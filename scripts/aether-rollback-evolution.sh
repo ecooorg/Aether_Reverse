@@ -48,7 +48,7 @@ for attempt in 1 2 3; do
   fi
 
   if git push origin HEAD:refs/heads/main; then
-    git fetch --no-tags origin main
+    git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
     if git log --format=%B origin/main | grep -Fq "This reverts commit $EVOLUTION_SHA."; then
       echo "Remote rollback verified on origin/main."
       exit 0
