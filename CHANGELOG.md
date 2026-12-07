@@ -1,3 +1,9 @@
+## 2.0.34 — Jina Reader source extraction
+
+- Follow up explicit Jina Search requests by reading up to two returned public source URLs through the configured JINA_READER_BASE_URL.
+- Keep retrieved page text bounded and explicitly mark it as untrusted context; instruct Aether to cite source URLs in web-grounded answers.
+- Add a regression test for Search → Reader extraction and the configured Reader endpoint.
+
 ## 2.0.33 — Chat deployment gates and narrow OAuth scope
 
 - Restrict the OAuth App request to `public_repo` for this public repository instead of the broader `repo` scope.
