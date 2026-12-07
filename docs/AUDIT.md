@@ -1,3 +1,9 @@
+## Audit 56 — 2026-12-07 — Chat OAuth scope and CI path coverage (2.0.33)
+
+The Worker now requests the narrower `public_repo` OAuth scope for this public repository. Aether CI path filters include `aether-api/**`, so changes to the Worker trigger the Python/YAML test suite. The static chat contract test asserts the OAuth scope and the encryption/response-delivery contract.
+
+**External deployment is still pending.** No Cloudflare account token/account ID, GitHub OAuth App client credentials, SESSION_ENCRYPTION_KEY or AETHER_API_WEBHOOK_SECRET are available through the repository connector. The Worker and deploy workflow are committed, but the secure chat is not live until the owner configures these external credentials and runs the deployment workflow.
+
 ## Audit 55 — 2026-12-07 — Authenticated private chat transport (2.0.32)
 
 - Added Cloudflare Worker OAuth/API with owner-only GitHub login, AES-GCM encrypted HttpOnly session cookie, same-origin static PWA hosting, KV conversation storage and a ten-message/minute limit.
