@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.25 — Mobile chat composer and quieter technical output
+
+- Keep the message composer visible at the bottom of the mobile chat with a compact one-line-friendly input and safe-area spacing.
+- Reduce mobile dashboard chrome and message-list height so the input is not pushed below the screen.
+- Render machine-readable JSON bot reports inside an optional collapsed technical-details disclosure instead of flooding the conversation.
+- Preserve the draft after opening GitHub so it remains available if the owner needs to retry the handoff.
+- Bump package, lockfile, server metadata, core version and PWA cache to 2.0.25.
+
 ## 2.0.24 — Readable chat bubbles and safe clipboard fallback
 
 - Render owner messages as “Вы” and workflow replies as “Aether”; hide the redundant Markdown heading in chat bubbles.
