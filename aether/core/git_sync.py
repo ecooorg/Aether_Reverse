@@ -64,8 +64,12 @@ _REQUIRED_WORKFLOWS=[
 def _gh(args,token,timeout=30):
     env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":"/tmp",
          "GH_TOKEN":token,"GITHUB_TOKEN":token,"GH_PROMPT_DISABLED":"1"}
-    return subprocess.run(["gh",*args],capture_output=True,text=True,timeout=timeout,
-                          check=False,env=env,cwd="/")
+    try:
+        return subprocess.run(["gh",*args],capture_output=True,text=True,timeout=timeout,
+                              check=False,env=env,cwd="/")
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        from types import SimpleNamespace
+        return SimpleNamespace(returncode=127,stdout="",stderr=str(exc))
 
 
 def _list_dispatch_runs(workflow,repo,token):
@@ -106,16 +110,17 @@ def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
     else:
         return {"verified":False,"reason":"Timed out waiting for remote rollback workflow",
                 "last_error":locals().get("last_error")}
-    check=_gh(["api",f"repos/{repo}/commits/main"],token)
+    check=_gh(["api",f"repos/{repo}/commits?sha=main&per_page=100"],token)
     if check.returncode!=0:
         return {"verified":False,"run_id":rollback_run.get("databaseId"),
                 "reason":"Cannot verify main after rollback: "+check.stderr[-800:]}
-    head=json.loads(check.stdout)
-    message=head.get("commit",{}).get("message","")
-    if f"This reverts commit {commit_sha}." not in message:
+    history=json.loads(check.stdout)
+    revert=next((item for item in history if f"This reverts commit {commit_sha}." in
+                 item.get("commit",{}).get("message","")),None)
+    if revert is None:
         return {"verified":False,"run_id":rollback_run.get("databaseId"),
-                "reason":"Rollback workflow succeeded but the current main commit is not the expected revert"}
-    return {"verified":True,"run_id":rollback_run.get("databaseId"),"rollback_commit":head.get("sha")}
+                "reason":"Rollback workflow succeeded but the expected revert is absent from main history"}
+    return {"verified":True,"run_id":rollback_run.get("databaseId"),"rollback_commit":revert.get("sha")}
 
 
 def dispatch_required_checks(commit_sha,settings=None):
