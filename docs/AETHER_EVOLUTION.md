@@ -15,3 +15,10 @@ The current Critic enforces protected paths and the explicit allowlist. `git_syn
 - `npm ci --ignore-scripts`, `npm run build`, `npm test` and relevant capability gates pass.
 - No protected path or workflow is modified.
 - Rollback is verified before enabling commits.
+
+
+## Proposal-only experiment command
+
+The owner may issue /experiment followed by a goal. When Gemini is configured, Aether asks the deep model for one low-dimensional ConsciousHypothesis (target, intervention, expected effect and risks), then runs the Critic's explicit path allowlist and historical-risk simulation. The result is proposal-only even when the Critic approves it. No file is edited or committed.
+
+This provides the hypothesis and review stage; R-21 remains open until isolated worktree application, baseline/candidate test and metric comparison, atomic commit and verified rollback are implemented.

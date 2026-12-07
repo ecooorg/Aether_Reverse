@@ -4,6 +4,7 @@ import os
 from aether.comms.github_issues import authorized,parse_command,fetch_issue,publish_comment
 from aether.core.loop import pulse
 from aether.core.sleep_engine import sleep_cycle
+from aether.core.experiment import propose_hypothesis
 from aether.core.memory import load_core_memory,archival_memory_search
 from aether.core.hypergraph import load_graph,spreading_activation
 from aether.storage.db import budget_snapshot
@@ -53,7 +54,7 @@ def main():
                        (args.issue_number,"owner",args.stimulus or stimulus))
     if command=="/status" or args.mode=="status": result=status_report(stimulus)
     elif command=="/sleep" or args.mode=="sleep": result=sleep_cycle(args.dry_run)
-    elif command=="/experiment" or args.mode=="experiment": result=sleep_cycle(args.dry_run,True)
+    elif command=="/experiment" or args.mode=="experiment": result=propose_hypothesis(stimulus,args.dry_run)
     elif command=="/graph":
         graph=load_graph()
         terms={w.casefold() for w in stimulus.split() if len(w)>2}

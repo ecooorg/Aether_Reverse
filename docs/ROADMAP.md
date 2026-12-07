@@ -18,14 +18,14 @@ This file is the single source of truth for **what is done, what is not done and
 
 ## Status at a glance
 
-State as of **2.0.15** (Q partial; Aether structured CoreMemory actions and sleep-time reflection; 2026-12-07).
+State as of **2.0.16** (Q partial; Aether hypothesis planning and Critic integration; 2026-12-07).
 
-**Verification.** Aether CI 47800110784, Structure 47800110773, Supply chain 47800110833 and Capabilities 47800110830 all passed on 2.0.14. The structured memory-action and sleep-reflection increment is 2.0.15; its CI run is pending. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5.
+**Verification.** Aether CI 47800864410 exposed a configuration-path defect in the new memory-action test; the package root resolution is corrected in 2.0.16. Structure 47800864667, Supply chain 47800864503 and Capabilities 47800864575 passed on 2.0.15. 2.0.16 verification is pending. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5.
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.15** (Q **partial**; Aether memory and sleep integration) |
-| What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions and sleep reflection when configured); autonomous source evolution remains disabled. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
+| What is the product version? | **2.0.16** (Q **partial**; Aether hypothesis planning) |
+| What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–Q complete**. Post-2.0 work is maintenance only. |
 | What has not started? | None of the roadmap product patches A–Q remain open. Residual items are explicit CAPABILITIES limitations. |
 | When must the accumulated debts be closed? | Each debt is a checkbox inside the plan of its patch (section 8 *Debts due in this patch* of M, N, O, P, Q); the [debt closure schedule](#debt-closure-schedule) is only an index. Step 0 of M closes F-75; nothing may stay open past the exit of Q (release 2.0.0). |
@@ -1411,6 +1411,7 @@ One line per release, oldest first. Details are in the patch records above and t
 | 2.0.13 | Aether/Reverse CI integration, nested package layout gate, documentation and version alignment | Aether CI follow-up |
 | 2.0.14 | Gemini-backed owner responses, last-10 Issue comment context, per-pulse model budget and authorization tests | Aether owner-message integration |
 | 2.0.15 | Structured CoreMemory append/replace actions, guarded memory updates and Gemini sleep-time reflection | Aether memory consolidation |
+| 2.0.16 | Fix Aether config path; add model-proposed ConsciousHypothesis and Critic scoring for /experiment | Aether hypothesis planning |
 | 1.4 / 1.5 / 2.0 | Patches O / P / Q (planned) | — |
 
 ### 0.1.0 — compact MVP

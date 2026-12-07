@@ -33,3 +33,9 @@
 - Restrict model memory writes to owner_context and active_focus, with validation and size limits.
 - Add optional Gemini sleep reflection after archival consolidation and SQLite WAL checkpoint.
 - Extend Aether tests for structured memory-action authorization.
+
+## 2.0.16 — Conscious hypothesis planning
+
+- Fix Aether settings resolution relative to the package directory; add a regression test.
+- Connect /experiment to deep-model ConsciousHypothesis generation and Critic path/risk scoring.
+- Keep experiment output proposal-only; no source mutation or commit is enabled.

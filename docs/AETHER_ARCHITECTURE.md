@@ -23,3 +23,8 @@ All of `.github/workflows/`, `aether/core/`, `aether/llm/`, `aether/storage/`, `
 When Gemini is configured, an owner-message turn may return a structured reply plus up to five memory actions. The action gate permits append to owner_context/active_focus and replacement only in owner_context; it rejects empty, oversized, malformed or disallowed actions. The CoreMemory size limit is checked before each write.
 
 The nightly sleep cycle consolidates SQLite history, indexes Reverse source, checkpoints the WAL and may ask Gemini for a reflection. Reflections are archival records, not verified facts or authorization to change source code.
+
+
+## Conscious hypothesis and Critic
+
+The /experiment command can request a compact ConsciousHypothesis from the deep Gemini model: one target component, one intervention, an expected effect and explicit risks. The Critic checks the target against protected paths and the configured allowlist, then performs a static historical-risk simulation. An approved proposal is not an authorization to edit code; source evolution remains disabled until R-21 is closed.

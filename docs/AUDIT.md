@@ -1,3 +1,14 @@
+## Audit 41 — 2026-12-07 — Aether hypothesis planning and config correction (2.0.16)
+
+**Scope.** Correct the Aether settings-root resolution discovered by the memory-action CI test and connect the /experiment command to Consciousness-Prior-style hypothesis generation.
+
+**Implemented.** Resolve settings relative to the aether package directory; add a configuration regression test. The /experiment command can request a low-dimensional ConsciousHypothesis from the deep Gemini model and passes it through the Critic's allowlist and historical-risk simulation. Dry-run and missing-key paths do not call the model. No source mutation is performed.
+
+**Verification.** Aether CI 47800864410 failed on the new CoreMemory action test because config_loader resolved settings one directory too high; corrected in 2.0.16. Prior Structure, Supply chain and Capabilities runs passed on 2.0.15; fresh 2.0.16 runs are required.
+
+**Open finding R-21.** Applying candidate source changes in isolated worktrees, comparing baseline/candidate metrics, committing and verified rollback remain disabled.
+**Status:** hypothesis planning and Critic scoring implemented; autonomous source evolution remains open.
+
 ## Audit 40 — 2026-12-07 — Structured memory actions and sleep reflection (2.0.15)
 
 **Scope.** Complete the first guarded memory self-editing path and optional sleep-time consolidation using the configured Gemini client.
