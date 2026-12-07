@@ -1,3 +1,8 @@
+## 2.0.57 — Preserve Critic's mental simulation API
+
+- Restore mental_simulation while retaining the new segment-aware path matcher.
+- Keep the GROUND path rules fail-closed without removing existing Critic behavior used by cognition and experiment modules.
+
 ## 2.0.56 — Preserve repository Knip exceptions in the nested probe
 
 - The temporary Knip config now carries the repository's existing ignored Stryker helper dependency and CLI binary.

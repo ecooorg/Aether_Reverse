@@ -51,3 +51,22 @@ def path_decision(path, settings):
     if not any(_glob_match(normalized, pattern) for pattern in patterns):
         return False, "outside allowed_evolution_paths"
     return True, "allowlisted"
+
+
+def mental_simulation(hypothesis, settings, reflections=None):
+    allowed, reason = path_decision(hypothesis.target_component, settings)
+    prior = [str(x.get("content", "")).lower() for x in (reflections or [])]
+    overlap = sum(
+        any(risk.lower() in old for old in prior)
+        for risk in hypothesis.risk_factors if risk.strip()
+    )
+    score = (0.9 if allowed else 0) - min(0.4, overlap * 0.15)
+    if not hypothesis.expected_effect.strip():
+        score -= 0.3
+    return {
+        "approved": bool(allowed and score >= 0.7),
+        "approval_score": max(0, min(1, score)),
+        "path_check": reason,
+        "matched_prior_failures": overlap,
+        "simulation": "Static counterfactual risk scan only; no files changed.",
+    }
