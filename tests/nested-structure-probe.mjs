@@ -40,6 +40,7 @@ try {
         }, null, 2),
         'biome.json': JSON.stringify({
             root: true,
+            vcs: { enabled: false },
             files: { includes: ['src/*.ts', 'src/**/*.ts', 'tests/*.ts', 'tests/**/*.ts'] },
             formatter: { enabled: false },
             assist: { enabled: false },
@@ -60,7 +61,7 @@ try {
     const bin = name => path.join(ROOT, 'node_modules', '.bin', name);
     if (requireTools) {
         run('TypeScript recursive include', bin('tsc'), ['--project', 'tsconfig.json', '--noEmit']);
-        run('Biome recursive include', bin('biome'), ['check', '.'], {
+        run('Biome recursive include', bin('biome'), ['check', 'src/main.ts', 'src/nested/index.ts', 'src/nested/deep/value.ts', 'src/alpha/shared.ts', 'src/beta/shared.ts', 'tests/nested/check.ts'], {
             env: { ...process.env, BIOME_CONFIG_PATH: path.join(fixture, 'biome.json') }
         });
         run('Knip recursive project', bin('knip'), ['--config', 'knip.json']);

@@ -1,3 +1,9 @@
+## 2.0.52 — Isolate Biome fixture VCS root
+
+- Disable VCS-root discovery in the temporary Biome config and pass every nested fixture file explicitly to Biome.
+- This keeps fixture path matching independent of the parent repository checkout while exercising the same direct and recursive include globs.
+- G0-12 remains pending until the complete required CI set is green on the exact SHA.
+
 ## 2.0.51 — Use Biome's documented config environment variable
 
 - The Biome CLI in this pinned toolchain does not accept --config-path for the check subcommand.
