@@ -1,5 +1,6 @@
 """Optional public-web retrieval through Jina Search/Reader."""
 import os
+import re
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -8,6 +9,9 @@ def web_search(query, max_chars=6000):
     enabled=os.getenv("ENABLE_WEB_SEARCH","false").strip().casefold() in {"1","true","yes","on"}
     if not enabled or not query.strip():
         return {"status":"disabled" if not enabled else "skipped","content":""}
+    # Do not transmit ordinary private chat turns to a third-party search service.
+    if not re.search(r"\\b(search|find|research|look up|latest|news|compare|sources?)\\b|найди|поищи|поиск|исследуй|сравни|актуальн|последн|новост",query,re.I):
+        return {"status":"skipped","content":""}
     base=os.getenv("JINA_SEARCH_BASE_URL","https://s.jina.ai").strip().rstrip("/")
     request=Request(base+"/"+quote(query[:500],safe=""),headers={"Accept":"text/plain","User-Agent":"Aether-Research/1.0"},method="GET")
     try:
