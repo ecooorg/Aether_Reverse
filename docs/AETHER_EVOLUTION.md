@@ -2,19 +2,19 @@
 
 ## Current release safety posture
 
-Autonomous source mutation is disabled (`evolution_enabled: false`). A safe implementation must apply a candidate patch in an isolated Git worktree, run Aether and Reverse validation, compare explicit metrics, and atomically commit only after all gates pass. On any failure it must discard the worktree and record the reason.
+Autonomous source mutation remains disabled (`evolution_enabled: false`). Proposal-only hypothesis generation is available, but the commit path is not approved for production activation.
 
-The current Critic enforces protected paths and the explicit allowlist. `git_sync.py` refuses autonomous commit/rollback calls rather than pretending those mechanisms exist. The sleep cycle performs memory consolidation and static source indexing only.
+The implementation now has an isolated Docker execution sandbox, Critic and patch gates, direct-main compare-and-push, explicit exact-SHA remote CI dispatch/wait and a race-aware revert workflow. These controls are under active acceptance testing. A passing CI suite is not equivalent to a successful model-generated evolution trial or a production GitHub rollback drill.
 
 ## Required gates before enabling evolution
 
 - Candidate is limited to one allowlisted source file.
 - ConsciousHypothesis includes target, intervention, expected effect and risks.
 - Critic score is at least 0.70.
-- Baseline and candidate tests run in isolated worktrees.
+- Baseline and candidate tests run in a detached worktree, with all candidate commands executed in the networkless Docker sandbox.
 - `npm ci --ignore-scripts`, `npm run build`, `npm test` and relevant capability gates pass.
 - No protected path or workflow is modified.
-- Rollback is verified before enabling commits.
+- Remote rollback is verified before enabling commits; both local bare-remote tests and a disposable GitHub failure drill must pass.
 
 
 ## Proposal-only experiment command
@@ -28,14 +28,16 @@ This provides the hypothesis and review stage; R-21 remains open until isolated 
 
 When evolution_enabled is deliberately enabled, Aether can request a one-file unified diff for the Critic-approved allowlisted target. It rejects file creation/deletion, rename, binary/mode changes, path traversal, multiple files and protected paths. The candidate is applied only in a detached Git worktree.
 
-Baseline and candidate both run npm build, npm test and the Aether/reverse pytest suite. Candidate validation runtime is compared with baseline. A successful candidate is committed as a direct child of the inspected main SHA and pushed to main only if origin/main has not moved; no branch or PR is created. A workflow_run guard reverts an evo(reverse) commit if Aether CI, Capabilities, Structure or Supply chain fails.
+Baseline and candidate both run npm build, npm test and the Aether/reverse pytest suite inside the disposable Docker sandbox. The source is mounted read-only, copied into a bounded writable tmpfs, and executed with no network, no host secrets or Git metadata, 2 GiB memory, 2 CPUs, 128 processes, a hard timeout and bounded output. Candidate validation runtime is compared with baseline.
 
-The feature remains disabled in aether/config/settings.yaml. It has not been exercised with evolution_enabled=true, and therefore is not yet considered verified. Branch protection or missing write permissions will cause the push to fail closed.
+A successful candidate is committed as a direct child of the inspected main SHA and pushed to main only if origin/main has not moved; no branch or PR is created. After the push, Aether explicitly dispatches Aether CI, Capabilities, Structure and Supply chain and waits for runs matching the exact commit SHA. Missing, failed or timed-out checks trigger a narrowly scoped manual rollback request; workflow_run also observes failed required workflows. Aether reports a candidate as applied only after remote checks succeed, as rolled back only after the revert is observed, and otherwise as applied_unverified.
+
+The feature remains disabled in aether/config/settings.yaml. It has not been exercised with evolution_enabled=true or a real model-generated candidate. Branch protection or missing write permissions cause publication/rollback to fail closed; an ambiguous push is never mislabeled as a local rollback.
 
 
 ## Git safety test coverage
 
-Aether tests construct a temporary local bare remote and verify that commit_evolution creates a direct fast-forward child of main. A second test advances the remote independently and confirms that the candidate is rejected when origin/main no longer equals the inspected SHA. The rollback workflow YAML is included in CI parsing. These tests do not simulate a full Gemini-generated patch or a remote workflow_run revert; R-21 remains open.
+Aether tests construct temporary local bare remotes and verify direct fast-forward publication, stale-main rejection, rollback to the baseline tree, preservation of unrelated concurrent updates, refusal of conflicting concurrent updates, and refusal to revert non-evolution commits. Dispatch logic is tested with a fake GitHub CLI for all-four-workflow success, failed-check handling and non-evolution rollback refusal. Aether CI builds and exercises the actual Docker sandbox, including read-only input, no network, no secrets, output cap and hard timeout. A separate live token probe dispatches a child workflow and observes its exact SHA. A full exact-SHA dispatch acceptance run and a disposable-GitHub failed-check/revert drill remain outstanding; R-21 is not closed.
 
 
 ## Readiness audit — 2026-12-07
@@ -44,9 +46,9 @@ The commit boundary now independently enforces a numeric Critic approval score o
 
 ### Release blockers (do not enable autonomous source mutation)
 
-1. **Execution isolation — implementation delivered; live CI proof pending.** Candidate commands now run in a disposable Docker container with no network, no inherited host environment, no Git metadata or credentials, read-only source mount, bounded writable tmpfs, CPU/memory/process/time/output limits and no Docker socket. Aether CI builds the image and exercises these properties. This blocker closes only after the actual Aether CI sandbox smoke job passes.
-2. **Remote CI dispatch — implementation delivered; live exact-SHA proof pending.** Aether now explicitly dispatches all four required workflows using a token with `actions: write`, waits for runs with the exact candidate SHA and requests rollback on failures, missing runs or timeouts. Aether CI also performs a real workflow_dispatch child-run probe. This blocker closes only after that probe and the candidate-specific dispatch/wait flow pass in GitHub Actions.
-3. **Rollback mechanics — script tested against a bare remote; GitHub event drill pending.** The exact rollback script used by the Actions workflow is exercised against a disposable local bare Git remote, including tree restoration and rejection of non-evolution commits. It retries concurrent main movement and never force-pushes. A deliberately failed GitHub Actions check followed by the real remote rollback workflow has not yet been run in a disposable GitHub repository.
+1. **Execution isolation — verified in CI.** Aether CI builds the Node 22 / Python 3.12 image and passes the actual sandbox smoke test: no network or secrets, read-only source mount, writable bounded tmpfs, resource limits, output cap and hard timeout. The sandbox gate is closed for the tested runner environment.
+2. **Remote CI dispatch — mechanism implemented; four-workflow live acceptance pending.** Aether explicitly dispatches all four required workflows using a token with `actions: write`, waits for runs with the exact candidate SHA and requests rollback on failures, missing runs or timeouts. Aether CI has passed a real workflow_dispatch child-run probe. The dedicated exact-SHA acceptance workflow is the next live check.
+3. **Rollback mechanics — local remote integration verified; GitHub failure drill pending.** The exact rollback script used by the Actions workflow passes tests against disposable bare remotes, including tree restoration, unrelated concurrent updates, conflicting updates and rejection of non-evolution commits. It retries main movement and never force-pushes. A deliberately failed GitHub Actions check followed by the real remote revert workflow has not yet been run in a disposable GitHub repository.
 4. **No end-to-end candidate trial has passed.** There is no recorded trial using a real model-generated patch, complete baseline/candidate validation, production-equivalent isolation, remote checks and verified remote rollback.
 
 ### Required acceptance gates
@@ -99,3 +101,15 @@ The production setting remains `evolution_enabled: false`. Before enabling it, t
 ### 2.0.45 implementation status
 
 The sandbox, workflow dispatch/wait protocol, rollback workflow/script and their regression tests have now been implemented. Aether CI additionally builds and executes the real sandbox and proves the GitHub token can start and observe a child workflow. The rollback script itself is exercised against a temporary bare remote. These checks are pending the current 2.0.45 Actions run; a production-equivalent GitHub failure drill remains deliberately outstanding. The production evolution flag remains false.
+
+
+## 2.0.45 verification record
+
+On commit `1a3acd8748eabea4c348378dbbde85ebb2aaa4f5`:
+- Aether CI **47871161040** — success; sandbox image build and smoke test passed; **60 Aether/Reverse tests passed**; real workflow token dispatched and observed a child run.
+- Capabilities **47871161008** — success (Linux push job; package/full cross-platform matrix is not implied).
+- Structure **47871160977** — success.
+- Supply chain **47871160911** — success.
+- Workflow dispatch child probe **47871433766** — success.
+
+The exact four-workflow dispatch acceptance workflow is added and awaits its dedicated non-mutating run. A production-equivalent failed-check/remote-revert drill and a model-generated candidate trial remain unproven. Production `evolution_enabled` remains false.
