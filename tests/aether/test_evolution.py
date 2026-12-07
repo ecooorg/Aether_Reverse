@@ -225,6 +225,51 @@ def test_remote_rollback_script_reverts_failed_evolution_on_bare_remote(tmp_path
     assert f"This reverts commit {evolution_sha}." in message
 
 
+def test_remote_rollback_preserves_unrelated_concurrent_main_update(tmp_path):
+    import os
+    from pathlib import Path
+    bare,repo,source,baseline_sha=_seed_repo(tmp_path)
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
+    _git(["add","src/analysis-demo.ts"],cwd=repo)
+    _git(["commit","-m","evo(reverse): concurrent preservation test"],cwd=repo)
+    evolution_sha=_git(["rev-parse","HEAD"],cwd=repo)
+    _git(["push","origin","main"],cwd=repo)
+    (repo/"concurrent-note.txt").write_text("keep this unrelated update\\n",encoding="utf-8")
+    _git(["add","concurrent-note.txt"],cwd=repo)
+    _git(["commit","-m","concurrent unrelated main update"],cwd=repo)
+    _git(["push","origin","main"],cwd=repo)
+    script=Path(__file__).resolve().parents[2]/"scripts"/"aether-rollback-evolution.sh"
+    result=subprocess.run(["bash",str(script)],cwd=repo,capture_output=True,text=True,
+                          env={**os.environ,"EVOLUTION_SHA":evolution_sha},timeout=30)
+    assert result.returncode==0,result.stderr
+    remote_source=_git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])
+    remote_note=_git(["--git-dir",str(bare),"show","refs/heads/main:concurrent-note.txt"])
+    assert remote_source=="export const value = 1;\\n"
+    assert remote_note=="keep this unrelated update\\n"
+
+
+def test_remote_rollback_refuses_conflicting_concurrent_target_update(tmp_path):
+    import os
+    from pathlib import Path
+    bare,repo,source,baseline_sha=_seed_repo(tmp_path)
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
+    _git(["add","src/analysis-demo.ts"],cwd=repo)
+    _git(["commit","-m","evo(reverse): conflicting rollback test"],cwd=repo)
+    evolution_sha=_git(["rev-parse","HEAD"],cwd=repo)
+    _git(["push","origin","main"],cwd=repo)
+    source.write_text("export const value = 3;\\n",encoding="utf-8")
+    _git(["add","src/analysis-demo.ts"],cwd=repo)
+    _git(["commit","-m","concurrent conflicting main update"],cwd=repo)
+    concurrent_sha=_git(["rev-parse","HEAD"],cwd=repo)
+    _git(["push","origin","main"],cwd=repo)
+    script=Path(__file__).resolve().parents[2]/"scripts"/"aether-rollback-evolution.sh"
+    result=subprocess.run(["bash",str(script)],cwd=repo,capture_output=True,text=True,
+                          env={**os.environ,"EVOLUTION_SHA":evolution_sha},timeout=30)
+    assert result.returncode==7
+    assert _git(["--git-dir",str(bare),"rev-parse","refs/heads/main"])==concurrent_sha
+    assert _git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])=="export const value = 3;\\n"
+
+
 def test_remote_rollback_script_refuses_non_evolution_commit(tmp_path):
     import os
     from pathlib import Path
