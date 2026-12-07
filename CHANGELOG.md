@@ -47,3 +47,9 @@
 - Push only a fast-forward child of the inspected main SHA; no branches, PRs or force-pushes.
 - Add workflow_run rollback for failed Aether CI, Capabilities, Structure or Supply chain checks.
 - Keep evolution_enabled false pending controlled end-to-end verification.
+
+## 2.0.18 — Evolution Git safety verification
+
+- Add local bare-remote tests for direct-main fast-forward commits and stale-main rejection.
+- Include the Aether rollback workflow in CI YAML validation.
+- Keep evolution_enabled false until a model-generated candidate and CI-triggered remote rollback are exercised end to end.

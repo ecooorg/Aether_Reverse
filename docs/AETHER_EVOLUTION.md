@@ -31,3 +31,8 @@ When evolution_enabled is deliberately enabled, Aether can request a one-file un
 Baseline and candidate both run npm build, npm test and the Aether/reverse pytest suite. Candidate validation runtime is compared with baseline. A successful candidate is committed as a direct child of the inspected main SHA and pushed to main only if origin/main has not moved; no branch or PR is created. A workflow_run guard reverts an evo(reverse) commit if Aether CI, Capabilities, Structure or Supply chain fails.
 
 The feature remains disabled in aether/config/settings.yaml. It has not been exercised with evolution_enabled=true, and therefore is not yet considered verified. Branch protection or missing write permissions will cause the push to fail closed.
+
+
+## Git safety test coverage
+
+Aether tests construct a temporary local bare remote and verify that commit_evolution creates a direct fast-forward child of main. A second test advances the remote independently and confirms that the candidate is rejected when origin/main no longer equals the inspected SHA. The rollback workflow YAML is included in CI parsing. These tests do not simulate a full Gemini-generated patch or a remote workflow_run revert; R-21 remains open.

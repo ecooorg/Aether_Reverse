@@ -18,13 +18,13 @@ This file is the single source of truth for **what is done, what is not done and
 
 ## Status at a glance
 
-State as of **2.0.17** (Q partial; isolated Aether evolution pipeline implemented but disabled by default; 2026-12-07).
+State as of **2.0.18** (Q partial; isolated evolution gates tested against a local bare remote; live evolution remains disabled; 2026-12-07).
 
-**Verification.** Aether CI 47801444965, Structure 47801444974, Supply chain 47801445008 and Capabilities 47801444923 all passed on 2.0.16. The isolated evolution pipeline in 2.0.17 is disabled by default and its end-to-end candidate/rollback path has not been exercised. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5.
+**Verification.** Aether CI 47803251150, Structure 47803251014, Supply chain 47803251255 and Capabilities 47803251075 all passed on 2.0.17. 2.0.18 adds local bare-remote tests for direct fast-forward commit and stale-main rejection plus YAML validation for the rollback workflow; its CI is pending. Live model-generated candidate execution remains untested. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5.
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.17** (Q **partial**; Aether evolution safety pipeline) |
+| What is the product version? | **2.0.18** (Q **partial**; Aether evolution safety tests) |
 | What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled by default until a controlled end-to-end trial succeeds. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–Q complete**. Post-2.0 work is maintenance only. |
 | What has not started? | None of the roadmap product patches A–Q remain open. Residual items are explicit CAPABILITIES limitations. |
@@ -1242,7 +1242,7 @@ Every finding (F-xx) and recommendation (R-xx) of [Audit 1](AUDIT.md) is an **ap
 | R-18 | Distribution: `npx` entry, install scripts that only check Node and print configuration, optional single binary, `server.json` for MCP registries | **L** |
 | R-19 | Windows and macOS metric parity: persistent helpers instead of a fork per sample; `typeperf`/ETW and `libproc` providers | **closed** — Windows 1.3.10; macOS 1.3.11 (`ps -p` / `pgrep -P`; true libproc not used) |
 | R-20 | Sandbox for executed targets under `CONTROLLED_EXECUTION` (bwrap/unshare, sandbox-exec, Job Objects/AppContainer or a container provider; no network by default; scratch directory; rlimits) | **M step 5 (2026-11-11):** Linux bwrap/unshare when present; process-group+scratch+timeout everywhere; Windows/macOS hard isolation still open |
-| R-21 | Aether autonomous Reverse evolution: model-proposed patch, isolated worktree, baseline/candidate tests and metrics, protected-path validation, atomic commit and verified rollback | **Open / disabled:** isolated worktree/build/test/metrics/fast-forward/CI-revert pipeline is implemented but not end-to-end exercised; source mutation remains off until a controlled trial |
+| R-21 | Aether autonomous Reverse evolution: model-proposed patch, isolated worktree, baseline/candidate tests and metrics, protected-path validation, atomic commit and verified rollback | **Open / disabled:** isolated worktree/build/test/metrics/fast-forward/CI-revert pipeline is implemented and local Git push/stale-head behavior is unit-tested, but model-generated candidate execution and CI-triggered remote revert remain unexercised; source mutation remains off until a controlled trial |
 
 ### Goal gaps (Audit 2, approved 2026-11-09)
 
@@ -1413,6 +1413,7 @@ One line per release, oldest first. Details are in the patch records above and t
 | 2.0.15 | Structured CoreMemory append/replace actions, guarded memory updates and Gemini sleep-time reflection | Aether memory consolidation |
 | 2.0.16 | Fix Aether config path; add model-proposed ConsciousHypothesis and Critic scoring for /experiment | Aether hypothesis planning |
 | 2.0.17 | Isolated worktree candidate pipeline, baseline/candidate tests, direct fast-forward push and CI-triggered revert guard | Aether evolution safety pipeline; disabled by default |
+| 2.0.18 | Unit-test direct-main fast-forward commit, stale-remote rejection and rollback workflow YAML | Aether evolution safety tests |
 | 1.4 / 1.5 / 2.0 | Patches O / P / Q (planned) | — |
 
 ### 0.1.0 — compact MVP

@@ -1,3 +1,14 @@
+## Audit 43 — 2026-12-07 — Evolution Git safety tests (2.0.18)
+
+**Scope.** Validate the direct-main commit primitive and stale-remote guard using an isolated local bare Git remote, and include the rollback workflow in YAML validation.
+
+**Implemented.** Tests create a temporary bare origin and working repository, create a detached candidate worktree, verify that commit_evolution pushes a direct fast-forward child to main, and verify that a moved remote main is rejected. The local candidate worktree is reset and removed after the test. Aether CI now parses the aether_rollback workflow YAML.
+
+**Verification target.** Aether CI, Structure, Capabilities and Supply chain must all pass on 2.0.18.
+
+**Open finding R-21.** A real Gemini-generated candidate, full isolated build/test/metric run, CI-triggered remote revert and post-revert verification remain untested. evolution_enabled remains false.
+**Status:** Git fast-forward and stale-head safety have local unit coverage; live evolution remains disabled.
+
 ## Audit 42 — 2026-12-07 — Isolated Aether evolution safety pipeline (2.0.17)
 
 **Scope.** Implement the guarded source-evolution path behind the existing evolution_enabled=false setting.
