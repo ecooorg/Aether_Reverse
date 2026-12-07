@@ -18,13 +18,13 @@ This file is the single source of truth for **what is done, what is not done and
 
 ## Status at a glance
 
-State as of **2.0.31** (Q partial; Aether Gemini model cascades, explicit Jina web research and archival-memory/hypergraph grounding wired; live Gemini validation and one-click chat backend remain pending; live evolution remains disabled; 2026-12-07).
+State as of **2.0.32** (Q partial; Aether Gemini model cascades, explicit Jina web research, memory/hypergraph grounding and authenticated chat backend code delivered; live Gemini validation and Cloudflare chat deployment remain pending; live evolution remains disabled; 2026-12-07).
 
-**Verification.** Aether CI 47803251150, Structure 47803251014, Supply chain 47803251255 and Capabilities 47803251075 all passed on 2.0.17. 2.0.18 adds local bare-remote tests for direct fast-forward commit and stale-main rejection plus YAML validation for the rollback workflow; its CI is pending. Live model-generated candidate execution remains untested. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5. Current 2.0.31 Aether CI, Structure, Supply chain and Capabilities runs are queued/in progress; do not infer a green gate until they complete.
+**Verification.** Aether CI 47803251150, Structure 47803251014, Supply chain 47803251255 and Capabilities 47803251075 all passed on 2.0.17. 2.0.18 adds local bare-remote tests for direct fast-forward commit and stale-main rejection plus YAML validation for the rollback workflow; its CI is pending. Live model-generated candidate execution remains untested. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5. Current 2.0.32 Aether CI, Structure, Supply chain and Capabilities runs are queued/in progress; do not infer a green gate until they complete.
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.31** (Q **partial**; Aether Gemini cascade, explicit web research and safe failure diagnostics) |
+| What is the product version? | **2.0.32** (Q **partial**; Aether Gemini cascade, explicit web research and safe failure diagnostics) |
 | What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled by default until a controlled end-to-end trial succeeds. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–Q complete**. Post-2.0 work is maintenance only. |
 | What has not started? | None of the roadmap product patches A–Q remain open. Residual items are explicit CAPABILITIES limitations. |
