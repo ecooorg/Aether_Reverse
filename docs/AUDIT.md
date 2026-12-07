@@ -1,3 +1,14 @@
+## Audit 59 — 2026-12-07 — Private chat security and memory isolation (2.0.36)
+
+- Replaced the broad OAuth-style authorization with a GitHub App user access token, PKCE S256, repository-only installation and token exchange restricted to repository ID 1405636802. Required app permission is Actions: write.
+- Encrypted private message plus last ten conversation turns are dispatched to GitHub Actions; only the runner decrypts them.
+- Private turns no longer persist user text, assistant replies or model memory actions into the public SQLite/CoreMemory. Hypergraph activation is read-only; only a generic completion marker and numeric homeostasis state are saved.
+- Added owner-readable responses for private slash commands and a workflow-failure callback to the chat.
+- Added regression tests for private data isolation, GitHub App PKCE/repository scope and failure delivery.
+
+**External gate:** Cloudflare Worker deployment and GitHub App setup are not active until the owner supplies the Cloudflare credentials, GitHub App client ID/secret, SESSION_ENCRYPTION_KEY and AETHER_API_WEBHOOK_SECRET. Gemini live authentication and the full private chat round-trip remain unverified. Evolution remains disabled.
+
+
 ## Audit 58 — 2026-12-07 — Cognitive integration tests (2.0.35)
 
 Added integration-level coverage for truth-weighted hypergraph activation, high-confidence contradiction detection, archival-memory recall from SQLite and sleep-time consolidation when Gemini is unavailable. These tests verify persistent cross-module behavior and complement the owner-turn prompt integration test added in Audit 53.
