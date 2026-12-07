@@ -44,19 +44,19 @@ The commit boundary now independently enforces a numeric Critic approval score o
 
 ### Release blockers (do not enable autonomous source mutation)
 
-1. **Execution isolation is not yet a security sandbox.** Candidate build and test commands currently run as the same OS user as the Aether process, inherit its environment, and the candidate worktree reuses the main checkout's `node_modules`. This is insufficient for executing model-generated code: environment secrets, Git configuration/credentials, filesystem access and outbound network access have not been proven inaccessible. A container/VM sandbox with no secrets, no write access to the host checkout, and restricted or disabled network is required.
-2. **Remote CI/rollback trigger is not demonstrated.** The evolution commit is pushed from a GitHub Actions job. If that push is authenticated with the repository's `GITHUB_TOKEN`, GitHub suppresses the normal downstream `push` workflow trigger. The current `workflow_run` rollback therefore cannot be assumed to observe the evolution commit. A separately configured GitHub App/PAT identity that triggers required checks, or an equivalent explicit dispatch-and-wait protocol, must be implemented and tested. Do not assume that a green pre-commit local suite is equivalent to remote branch checks.
-3. **Rollback is only partially exercised.** Existing tests verify local worktree reset and fast-forward/stale-main behavior using a temporary bare remote. They do not exercise a real failed Actions run followed by the remote revert workflow, nor prove recovery from a failed/partial push, concurrent updates, or a rollback push rejected by repository rules.
+1. **Execution isolation — implementation delivered; live CI proof pending.** Candidate commands now run in a disposable Docker container with no network, no inherited host environment, no Git metadata or credentials, read-only source mount, bounded writable tmpfs, CPU/memory/process/time/output limits and no Docker socket. Aether CI builds the image and exercises these properties. This blocker closes only after the actual Aether CI sandbox smoke job passes.
+2. **Remote CI dispatch — implementation delivered; live exact-SHA proof pending.** Aether now explicitly dispatches all four required workflows using a token with `actions: write`, waits for runs with the exact candidate SHA and requests rollback on failures, missing runs or timeouts. Aether CI also performs a real workflow_dispatch child-run probe. This blocker closes only after that probe and the candidate-specific dispatch/wait flow pass in GitHub Actions.
+3. **Rollback mechanics — script tested against a bare remote; GitHub event drill pending.** The exact rollback script used by the Actions workflow is exercised against a disposable local bare Git remote, including tree restoration and rejection of non-evolution commits. It retries concurrent main movement and never force-pushes. A deliberately failed GitHub Actions check followed by the real remote rollback workflow has not yet been run in a disposable GitHub repository.
 4. **No end-to-end candidate trial has passed.** There is no recorded trial using a real model-generated patch, complete baseline/candidate validation, production-equivalent isolation, remote checks and verified remote rollback.
 
 ### Required acceptance gates
 
-- Run candidate code only in a disposable, credential-free sandbox; mount only the minimum read-only inputs and a writable candidate directory. No GitHub/Gemini secrets or checkout credentials may be present in the sandbox.
-- Enforce CPU, memory, process, disk and wall-clock limits; disable network by default.
+- Obtain a passing Aether CI Docker image build and sandbox smoke test, including active read-only mount, no-network, no-secret, resource-limit and timeout checks.
+- Keep candidate execution in the disposable, credential-free sandbox; do not expose GitHub/Gemini secrets or checkout credentials.
 - Verify patch path, file identity, diff size, syntax and policy before execution; re-check the exact candidate commit and diff immediately before publication.
 - Require independent baseline and candidate test results, capability checks and measured regression limits; preserve machine-readable logs and provenance.
 - Publish only through an identity whose push is proven to trigger the required remote workflows; wait for every required check and fail closed on missing, skipped or timed-out checks.
-- Demonstrate remote rollback against a disposable test repository, including a deliberately failing required check and concurrent main update; verify the resulting main tree and commit ancestry.
+- Demonstrate the GitHub workflow_run/manual-dispatch rollback path in a disposable GitHub repository, including a deliberately failing required check and concurrent main update; verify the resulting main tree and commit ancestry.
 - Keep `evolution_enabled: false` until all gates above have passing evidence and an owner-approved trial record.
 
 **Current decision: NOT READY for autonomous source mutation.** Proposal-only hypothesis generation and ordinary Aether operation remain available. The 2.0.44 CI results validate the existing repository baseline; they do not satisfy the evolution-specific acceptance gates above.
@@ -94,3 +94,8 @@ Aether tests run this exact script against a disposable local bare Git remote: t
 ### Remaining acceptance gap
 
 The production setting remains `evolution_enabled: false`. Before enabling it, the new Aether CI run must pass the actual Docker build/sandbox smoke test and all regression tests. The workflow-token dispatch protocol must then be observed in a real GitHub run with the exact candidate SHA. A deliberately failing candidate must be exercised only in a disposable GitHub repository or an isolated test branch with an independently verified revert; it must not be injected into production `main`. No such real GitHub failure/rollback drill is claimed yet.
+
+
+### 2.0.45 implementation status
+
+The sandbox, workflow dispatch/wait protocol, rollback workflow/script and their regression tests have now been implemented. Aether CI additionally builds and executes the real sandbox and proves the GitHub token can start and observe a child workflow. The rollback script itself is exercised against a temporary bare remote. These checks are pending the current 2.0.45 Actions run; a production-equivalent GitHub failure drill remains deliberately outstanding. The production evolution flag remains false.
