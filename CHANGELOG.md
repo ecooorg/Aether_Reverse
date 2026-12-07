@@ -1,3 +1,12 @@
+## 2.0.32 — Authenticated private chat backend
+
+- Add an owner-only GitHub OAuth login and Cloudflare Worker API with encrypted HttpOnly sessions and rate limiting.
+- Store private conversation messages in Cloudflare KV; encrypt message payloads before GitHub Actions workflow dispatch and decrypt only inside the runner.
+- Return Aether responses to the Worker through a separate webhook secret; do not publish private chat turns to public Issues.
+- Serve the PWA and API from one Worker origin to avoid third-party cookie restrictions on mobile browsers; redirect the Pages entry point after deployment.
+- Add a manual Worker deployment workflow, setup guide and static security-contract tests.
+- External deployment remains pending Cloudflare account credentials, OAuth App configuration and the required repository secrets.
+
 ## 2.0.31 — Research fetch hardening
 
 - Reject local, loopback, private and non-HTTP(S) targets before Jina Reader requests to reduce SSRF exposure.
