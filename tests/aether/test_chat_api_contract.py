@@ -50,3 +50,9 @@ def test_browser_never_contains_github_or_gemini_credentials():
     assert "GITHUB_APP_CLIENT_SECRET" not in APP
     assert "GITHUB_APP_CLIENT_ID" not in APP
     assert "SESSION_ENCRYPTION_KEY" not in APP
+
+
+def test_restricted_app_secret_names_and_api_url_fallback():
+    assert 'GITHUB_APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}' in DEPLOY
+    assert 'GITHUB_APP_CLIENT_SECRET: ${{ secrets.APP_CLIENT_SECRET }}' in DEPLOY
+    assert 'vars.AETHER_API_URL || vars.AETHER_CHAT_URL' in PULSE
