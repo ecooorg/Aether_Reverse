@@ -11,6 +11,8 @@ def test_worker_enforces_owner_only_oauth_and_secure_session():
     assert 'toLowerCase()!==OWNER' in WORKER
     assert 'HttpOnly; Secure; SameSite=Lax' in WORKER
     assert 'SESSION_ENCRYPTION_KEY' in WORKER
+    assert 'await seal(item,env.SESSION_ENCRYPTION_KEY)' in WORKER
+    assert 'unseal(value,env.SESSION_ENCRYPTION_KEY)' in WORKER
     assert 'target.searchParams.set("code_challenge_method","S256")' in WORKER
     assert 'repository_id:1405636802' in WORKER
 
