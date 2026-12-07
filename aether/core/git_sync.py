@@ -3,7 +3,7 @@ import subprocess
 import json
 import os
 import time
-from datetime import datetime,timezone
+from datetime import datetime,timedelta,timezone
 from aether.core.critic import path_decision
 
 
@@ -82,7 +82,7 @@ def _list_dispatch_runs(workflow,repo,token):
 
 
 def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
-    started=datetime.now(timezone.utc)
+    started=datetime.now(timezone.utc).replace(microsecond=0)-timedelta(seconds=2)
     result=_gh(["api","--method","POST",f"repos/{repo}/actions/workflows/aether_rollback.yml/dispatches",
                 "-f","ref=main","-f",f"inputs[evolution_sha]={commit_sha}"],token)
     if result.returncode!=0:
