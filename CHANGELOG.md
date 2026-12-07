@@ -1,3 +1,8 @@
+## 2.0.59 — Import controlled-execution gates in the CLI
+
+- Wire the benchmark/validate CLI handlers to the command and path gate helpers.
+- The initial G0-04 CI run caught the missing import before the Docker acceptance step; no candidate or controlled command was executed on that failed run.
+
 ## 2.0.58 — Controlled-execution gates for benchmark and validation
 
 - Gate CLI benchmark/validate and generic fixture execution behind REVERSE_MODE=CONTROLLED_EXECUTION, an exact command allowlist and a confined working directory.

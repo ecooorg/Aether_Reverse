@@ -2,7 +2,7 @@
 
 Reverse is a compact, local-first analysis core for software investigation and optimization experiments. It provides a CLI and a standalone Model Context Protocol (MCP) stdio server. It focuses on deterministic observations, repeatable interleaved benchmarks, behavior checks, and typed, hash-chained research evidence rather than embedding an AI planner or reimplementing specialist reverse-engineering tools.
 
-> **Product status:** product patches A–Q are complete or recorded as partial; the current maintenance line is **2.0.58** and Q remains partial. Aether GROUND phase G0 is in progress; autonomous evolution remains disabled until GROUND and the separate acceptance gates are complete. Extension points and signed residuals are listed in [CAPABILITIES.md](docs/CAPABILITIES.md); read it before relying on a result.
+> **Product status:** product patches A–Q are complete or recorded as partial; the current maintenance line is **2.0.59** and Q remains partial. Aether GROUND phase G0 is in progress; autonomous evolution remains disabled until GROUND and the separate acceptance gates are complete. Extension points and signed residuals are listed in [CAPABILITIES.md](docs/CAPABILITIES.md); read it before relying on a result.
 
 ## Requirements
 

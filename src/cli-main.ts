@@ -6,6 +6,7 @@ import { analyzeAndroid } from './analysis-android.js';
 import { listProcesses, inspectProcess } from './process-inspector.js';
 import { profileProcess } from './profiling-profiler.js';
 import { runBenchmark, compareBenchmarks } from './benchmark-engine.js';
+import { checkCommandGate, checkExpectedFileGate, checkPathWithinRoot } from './benchmark-gate.js';
 import { validateBehavior } from './benchmark-validation.js';
 import { readJson } from './core-util.js';
 import { listProviders } from './providers-registry.js';
