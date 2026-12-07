@@ -1,7 +1,8 @@
 """Optional public-web retrieval through Jina Search/Reader."""
 import os
 import re
-from urllib.parse import quote
+import ipaddress
+from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -23,8 +24,18 @@ def web_search(query, max_chars=6000):
 
 
 def read_web_url(url, max_chars=6000):
-    if not (url.startswith("https://") or url.startswith("http://")):
+    parsed=urlsplit(url)
+    if parsed.scheme not in {"https","http"} or not parsed.hostname:
         return {"status":"rejected","content":""}
+    host=parsed.hostname.casefold()
+    if host=="localhost" or host.endswith(".localhost") or host.endswith(".local"):
+        return {"status":"rejected","content":""}
+    try:
+        address=ipaddress.ip_address(host)
+        if not address.is_global:
+            return {"status":"rejected","content":""}
+    except ValueError:
+        pass
     base=os.getenv("JINA_READER_BASE_URL","https://r.jina.ai").strip().rstrip("/")
     request=Request(base+"/"+url,headers={"Accept":"text/plain","User-Agent":"Aether-Research/1.0"})
     try:
