@@ -13,7 +13,7 @@ def test_owner_turn_uses_archival_memory_and_hypergraph_context(tmp_path,monkeyp
     monkeypatch.setattr(loop_module,"generate_codelets",lambda *args:[])
     monkeypatch.setattr(loop_module,"update_drives",lambda *args,**kwargs:{"curiosity":.5,"coherence":.5,"efficiency":.5,"reverse_mastery":.5})
     monkeypatch.setattr(loop_module,"load_graph",lambda:{"nodes":[{"id":"memory","name":"Memory"}],"hyperedges":[]})
-    monkeypatch.setattr(loop_module,"spreading_activation",lambda seeds:[{"id":"memory","activation":1.0}])
+    monkeypatch.setattr(loop_module,"spreading_activation",lambda seeds,**kwargs:[{"id":"memory","activation":1.0}])
     monkeypatch.setattr(loop_module,"archival_memory_search",lambda query,limit:[{"content":"Previously discussed memory persistence"}])
     monkeypatch.setattr(loop_module,"web_search",lambda query:{"status":"skipped","content":""})
     monkeypatch.setattr(loop_module,"has_api_key",lambda:True)
