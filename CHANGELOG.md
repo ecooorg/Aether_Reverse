@@ -1,3 +1,11 @@
+## 2.0.29 — Explicit web research and privacy guard
+
+- Add optional Jina Search retrieval to owner reasoning when ENABLE_WEB_SEARCH is enabled.
+- Use JINA_READER_BASE_URL for explicit URL reading; keep Gemini traffic direct to Google's SDK.
+- Search only when the owner explicitly requests research, lookup, current information or comparison; ordinary chat text is not sent to Jina.
+- Add bounded retrieval timeouts, response limits, URL scheme validation and tests.
+- Keep autonomous source evolution disabled pending the controlled end-to-end verification.
+
 ## 2.0.28 — Gemini model cascade and safe diagnostics
 
 - Consume the owner-provided Actions variables for direct Gemini mode and light/strong model cascades; use the requested Gemini 3.5 Flash-Lite then 3.1 Flash-Lite fallback order.
