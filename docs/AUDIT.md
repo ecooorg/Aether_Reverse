@@ -1,3 +1,14 @@
+## Audit 38 — 2026-12-07 — Aether cognitive subsystem baseline (2.0.13)
+
+**Scope.** Integrate the owner-requested Aether design as an optional Python subsystem without changing the Reverse TypeScript CLI/MCP runtime or adding npm runtime dependencies.
+
+**Implemented.** CoreMemory append/replace with a configured size cap; SQLite episodes, reflections, Issue history and API budget; LIDA-style salience/codelet competition and top-three workspace; homeostatic drives; truth-valued hypergraph with STI and spreading activation; path Critic and ConsciousHypothesis schema; read-only Reverse CLI adapter; owner-only GitHub Issues commands; memory consolidation and source indexing; Python tests and three GitHub Actions workflows.
+
+**Verification.** Aether CI 47798522386 passed: Reverse npm test, Python compilation, YAML parsing and Aether tests. Structure 47798665956 and Supply chain 47798665922 passed. Capabilities 47798666009 was blocked by stale roadmap-version assertions; this is corrected in 2.0.13 and requires a fresh run.
+
+**Open finding R-21.** Autonomous source evolution is intentionally disabled. Candidate generation, isolated worktree application, baseline/candidate metric comparison, atomic commit and verified rollback are not yet implemented. Do not describe Aether as self-modifying until R-21 is closed.
+**Status:** Aether baseline integrated; autonomous evolution remains open.
+
 ## Audit 37 — 2026-11-13 — Full audit-2.0.5 cleanup (2.0.7)
 
 **Scope.** Second-pass remediation of maintainer audit-2.0.5: every actionable defect that can be fixed in-tree without multi-month features; every non-actionable item recorded as signed residual with rationale.

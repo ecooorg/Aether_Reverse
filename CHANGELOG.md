@@ -12,3 +12,10 @@
 ## CI follow-up
 
 - Extend the repository layout checker to explicitly allow the Aether package structure and subsystem test directories required by the Aether specification.
+
+## 2.0.13 — Aether integration hardening
+
+- Align roadmap, architecture, capabilities, audit and repository instructions with the delivered Aether baseline and its explicit R-21 evolution limitation.
+- Update all package/version surfaces to 2.0.13.
+- Extend the structure checker to permit only the Aether package and subsystem test layouts.
+- Add a morning sleep summary to the Aether Direct Channel when that Issue exists.

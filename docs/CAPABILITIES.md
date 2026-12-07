@@ -442,3 +442,10 @@ Additional delivered surface: build/Play-services path markers; Frida call-frequ
 
 `stryker.config.json` sets `tsconfigFile` to `stryker-no-tsconfig.json` on purpose. Pointing Stryker at the real `tsconfig.json` under TypeScript 7 makes the preprocessor call `ts.parseConfigFileTextToJson`, which is not available in that API surface and crashes mutation CI. Mutation targets are already compiled `dist/*.js` files; a project tsconfig is not required. The stub name is retained for compatibility with the existing config key.
 
+
+
+## Aether subsystem (internal, optional)
+
+**Implemented and CI-verified:** Python 3.12 package; CoreMemory append/replace; SQLite archival memory and API budget; top-three salience competition; homeostasis; truth-valued hypergraph and spreading activation; path protection; read-only Reverse adapter; owner-authorized GitHub Issues commands; memory consolidation; workflow and tests. Aether CI run 47798522386 passed including the existing Reverse npm test.
+
+**Explicit limitations:** Gemini client is optional and not yet the autonomous reasoning driver for each pulse; codelet novelty and anomaly detection are baseline heuristics; the sleep cycle indexes and consolidates but does not generate source patches. Autonomous evolution, isolated worktree validation, measured candidate comparison, commit and rollback are disabled/open (R-21). Aether is not yet a self-modifying agent.

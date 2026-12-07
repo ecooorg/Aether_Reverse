@@ -28,20 +28,21 @@ The third numeric component of the product version tracks **delivered work steps
 - A finished product patch (M done → release **1.2.0**, etc.) advances MINOR (or MAJOR) per the roadmap release record; until then, keep incrementing the step digit.
 - Capability check `Package / one version everywhere` must stay green after the bump.
 
-## 2. Repository layout is flat — keep it flat
+## 2. Repository layout
 
-- At most **one level of folders**: `src/`, `tests/`, `docs/`, plus `.github/workflows/` as the single permitted exception. Never create nested folders anywhere else, and never add a new top-level folder without the user's approval.
-- Source files are named `<area>-<name>.ts` (for example `analysis-binary.ts`, `process-tree.ts`) and are imported as `./area-name.js` (ESM with the `.js` suffix). Do not recreate subfolders.
-- Run `node tests/check-structure.mjs` (and `--built` after a build). It checks the flat layout, Markdown links, the import graph and the `package.json` targets. It must pass.
+- The TypeScript product remains flat under src/; source files are named <area>-<name>.ts and imported as ./area-name.js.
+- The specified Aether subsystem is the sole non-GitHub nested package exception: aether/{core,llm,storage,comms,bridge,skills,config,state,memory}/. Subsystem tests may live under tests/aether/ and tests/reverse/.
+- Do not add other nested directories or new top-level folders without the user's approval.
+- Run node tests/check-structure.mjs (and --built after a build). The checker allows only the documented Aether/test layout exception and checks Markdown links, the TypeScript import graph and package targets.
 
-## 3. Deliver work as a patch: only new and changed files, with their paths
+## 3. Deliver work directly to the requested target
 
-- A patch is an archive (zip) that contains **only the files that are new or changed**, stored with their full repository-relative paths (`src/process-tree.ts`, `docs/ROADMAP.md`, `.github/workflows/capabilities.yml`). The user unpacks it over the repository.
-- Do not include unchanged files, `node_modules/`, `dist/`, `dist-tests/`, temporary directories, or files that merely differ in line endings or formatting. Include `package-lock.json` only if dependencies or the package name/version changed.
-- Build the file list by comparing the final tree with the pristine baseline you started from (for example `diff -rq`), and check that the archive lists exactly that set.
-- Files that were deleted or renamed cannot travel inside an archive: list them explicitly in your reply ("delete: …").
-- Name the archive after the work, for example `patch-a-defect-closure.zip`. One patch per roadmap patch letter; do not mix unrelated changes.
-- Deliver the archive to the user as a file and describe it in two or three sentences: what changed, what was verified, what was not.
+- For this repository, when the owner explicitly requests direct-main delivery and the GitHub connector has write access, commit changes directly to main using a fast-forward update guarded by the expected current SHA.
+- Do not create branches, pull requests, ZIP archives or ask for extra confirmation when direct-main delivery is available.
+- If connector write access is unavailable, use a ZIP containing only changed/new repository-relative files as the fallback and explain the access limitation.
+- Never force-push, rewrite history or overwrite concurrent commits. If the expected main SHA changes, fetch the new head and retry with a fresh expected SHA.
+- Every code, data and documentation change must be recorded in CHANGELOG.md; bump package/version metadata as required by the versioning rules above.
+- Verify changes through GitHub Actions and report run IDs, passing gates and anything still unverified.
 
 ## 3.0 Owner environment (mandatory)
 
@@ -50,7 +51,7 @@ The repository **owner has only GitHub’s website on an Android tablet**. There
 Consequences for every assistant:
 
 1. **Do not** tell the owner to run `npm ci`, `npm test`, `npm run verify`, format/lint commands, or any other local shell steps as if they could execute them. Those commands are for CI and for assistants with a sandbox — not for the owner.
-2. Patches are **uploaded by hand** into GitHub (web UI). Deliver a zip of only changed paths; the owner applies it and relies on **GitHub Actions**.
+2. Direct-main delivery through the connected GitHub integration is the default when the owner requests it. Do not ask the owner to apply a ZIP when write access is available. ZIP is only the fallback if connector write access is unavailable.
 3. **All** verification that matters must be encoded in **tests and workflows** already in the tree (`npm test`, capability suite, format/size/lint gates, Nightly Full Verification). If a check is required for the patch to be safe, add or extend an automated test/workflow in the same change — do not leave it as an owner-side instruction.
 4. When reporting status, cite **Actions run IDs** and what the workflows proved. “Run this locally” is not an acceptance path for the owner.
 5. Optional: a short note “assistants with a sandbox should still run X before packing” is fine; never present it as something the owner must do.

@@ -46,3 +46,13 @@ jobs:
             git commit -m "chore(aether): nightly memory consolidation"
             git push origin HEAD:main
           fi
+
+      - name: Publish morning report to the Aether Direct Channel when present
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          issue=$(gh issue list --state open --search "Aether Direct Channel in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            python -m aether.main --mode status > /tmp/aether-status.json
+            gh issue comment "$issue" --body-file /tmp/aether-status.json
+          fi

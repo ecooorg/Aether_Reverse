@@ -1,6 +1,6 @@
 # Architecture
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (1.4.2). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.13). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## Purpose and design principles
 
@@ -366,3 +366,10 @@ Reverse is intended to become a software performance research system, not merely
 - **Deep Observation:** Reverse knows what happens inside the studied system at the level of the available system metrics.
 - **Scientific Benchmarking:** Reverse objectively measures the effect of changes.
 - **Verifiable Evidence:** Reverse can show where data came from and what conclusions rest on it.
+
+
+## Aether cognitive subsystem (internal, optional; 2.0.13)
+
+Aether is an isolated Python 3.12 package in aether/. It owns persistent CoreMemory and SQLite archival memory, a salience-based Global Workspace, homeostatic drives, a truth-valued knowledge hypergraph, a read-only Reverse CLI adapter and an owner-authorized GitHub Issues channel. It adds no runtime dependencies to the TypeScript product.
+
+The current implementation performs state consolidation and static source indexing. Its Critic and hypothesis schema provide path/risk assessment, but no autonomous source patching is enabled. Isolated worktree execution, candidate-vs-baseline metric gates, automatic commit and verified rollback remain open under R-21.

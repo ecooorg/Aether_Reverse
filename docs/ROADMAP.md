@@ -18,14 +18,14 @@ This file is the single source of truth for **what is done, what is not done and
 
 ## Status at a glance
 
-State as of **2.0.11** (restore stryker-no-tsconfig for TS7/Stryker; Q partial; 2026-11-13).
+State as of **2.0.13** (Q partial; optional Aether cognitive subsystem integrated; 2026-12-07).
 
-**Verification.** Green Capabilities **43426001819** on 2.0.5 (`de2984c`): 6 environments, 0 failed. Structure/Supply/Mutation companions from the same green archive. Prior P baseline 43410508116 remains historical.
+**Verification.** Aether CI passed on 47798522386 (Reverse npm test, Python/YAML validation and Aether tests); Structure passed on 47798665956; Supply chain passed on 47798665922. Capabilities 47798666009 exposed stale roadmap-version assertions and is being rerun after this version/status alignment. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5.
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.11** (Q **partial**; audit remediation) |
-| What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
+| What is the product version? | **2.0.13** (Q **partial**; Aether integration baseline) |
+| What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive baseline integrated (memory, attention, graph, owner Issues channel); autonomous source evolution remains disabled. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–Q complete**. Post-2.0 work is maintenance only. |
 | What has not started? | None of the roadmap product patches A–Q remain open. Residual items are explicit CAPABILITIES limitations. |
 | When must the accumulated debts be closed? | Each debt is a checkbox inside the plan of its patch (section 8 *Debts due in this patch* of M, N, O, P, Q); the [debt closure schedule](#debt-closure-schedule) is only an index. Step 0 of M closes F-75; nothing may stay open past the exit of Q (release 2.0.0). |
@@ -1242,6 +1242,7 @@ Every finding (F-xx) and recommendation (R-xx) of [Audit 1](AUDIT.md) is an **ap
 | R-18 | Distribution: `npx` entry, install scripts that only check Node and print configuration, optional single binary, `server.json` for MCP registries | **L** |
 | R-19 | Windows and macOS metric parity: persistent helpers instead of a fork per sample; `typeperf`/ETW and `libproc` providers | **closed** — Windows 1.3.10; macOS 1.3.11 (`ps -p` / `pgrep -P`; true libproc not used) |
 | R-20 | Sandbox for executed targets under `CONTROLLED_EXECUTION` (bwrap/unshare, sandbox-exec, Job Objects/AppContainer or a container provider; no network by default; scratch directory; rlimits) | **M step 5 (2026-11-11):** Linux bwrap/unshare when present; process-group+scratch+timeout everywhere; Windows/macOS hard isolation still open |
+| R-21 | Aether autonomous Reverse evolution: model-proposed patch, isolated worktree, baseline/candidate tests and metrics, protected-path validation, atomic commit and verified rollback | **Open / disabled:** current Aether indexes and consolidates only; source mutation remains off until the full isolated experiment pipeline is implemented and tested |
 
 ### Goal gaps (Audit 2, approved 2026-11-09)
 
@@ -1406,6 +1407,8 @@ One line per release, oldest first. Details are in the patch records above and t
 | 2.0.5 | Capability: Patch O check accepts 2.0.x after Q close (43424345452) |
 | 2.0.6 | audit-2.0.5 remediation: Q→partial, EXEC_TOOLS gate, sandbox path, CLI options/commands, CI summary, docs |
 | 2.0.8 | Full audit-2.0.5 cleanup: sandbox/CLI/docs/residuals (Audit 37) |
+| 2.0.12 | Aether cognitive kernel baseline: memory, attention, hypergraph, Issue channel, CI and docs | Aether integration commit d1f908b |
+| 2.0.13 | Aether/Reverse CI integration, nested package layout gate, documentation and version alignment | Aether CI follow-up |
 | 1.4 / 1.5 / 2.0 | Patches O / P / Q (planned) | — |
 
 ### 0.1.0 — compact MVP
