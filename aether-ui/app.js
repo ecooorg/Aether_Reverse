@@ -42,6 +42,7 @@ function renderPrivateMessage(message){
 }
 async function refreshPrivateChat(){
  const me=await api("/api/me");authenticated=!!me.authenticated;
+ $("privacy").textContent="Защищённый чат: переписка доступна только владельцу. Не отправляй пароли и API-ключи.";
  const action=$("auth-action");action.hidden=false;
  const host=$("messages");host.replaceChildren();
  $("empty").hidden=true;$("open-channel").hidden=true;$("github-send-link").hidden=true;
@@ -77,7 +78,7 @@ async function loadRuns(){
  (data.workflow_runs||[]).forEach(r=>{const row=document.createElement("div");row.className="run";const left=document.createElement("div"),name=document.createElement("b"),detail=document.createElement("small"),badge=document.createElement("span");name.textContent=r.name;detail.textContent=date(r.updated_at)+" · "+r.head_sha.slice(0,7);left.append(name,detail);badge.className="badge"+(r.conclusion==="failure"?" failure":"");badge.textContent=r.status==="completed"?(r.conclusion||"завершён"):"выполняется";row.append(left,badge);row.onclick=()=>window.open(r.html_url,"_blank","noopener");host.append(row)});
 }
 async function refresh(){
- try{if(CHAT_API)await refreshPrivateChat();else{await loadChannel();$("connection").textContent="● Подключено";$("notice").textContent="Старый режим GitHub Issues: сообщения публичны.";lastRefresh=Date.now()}}
+ try{if(CHAT_API)await refreshPrivateChat();else{await loadChannel();$("connection").textContent="● Подключено";$("notice").textContent="Старый режим GitHub Issues: сообщения публичны.";$("privacy").textContent="ВНИМАНИЕ: переписка в GitHub Issues публична. Не отправляй секреты." ;lastRefresh=Date.now()}}
  catch(e){$("connection").textContent="Нет связи";$("notice").textContent=e.status===401?"Сессия истекла. Войди через GitHub снова.":"Не удалось обновить чат. Проверь подключение и нажми ↻."}
 }
 async function sendMessage(e){
