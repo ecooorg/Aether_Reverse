@@ -1,3 +1,9 @@
+## 2.0.37 — Gemini cascade budget accounting
+
+- Count each actual Gemini model/key fallback request against the per-pulse and daily API call budgets, rather than counting one logical generate() call.
+- Record failed API attempts in the daily budget as well as successful requests.
+- Add regression tests proving fallback attempts consume budget and cannot exceed the configured limit.
+
 ## 2.0.36 — Private chat data isolation
 
 - Replace broad OAuth scope with GitHub App user authorization, PKCE S256, Actions:write permission and a token restricted to repository ID 1405636802.
