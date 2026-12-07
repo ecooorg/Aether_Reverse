@@ -19,7 +19,7 @@ async function unseal(value,secret){
   const bytes=fromB64url(value),iv=bytes.slice(0,12),data=bytes.slice(12),key=await cryptoKey(secret);
   const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,data);
   const session=JSON.parse(new TextDecoder().decode(clear));
-  return session.exp>Date.now()?session:null;
+  return session&&(session.exp===undefined||session.exp>Date.now())?session:null;
  }catch{return null}
 }
 function cors(request,env){
@@ -46,12 +46,13 @@ async function messages(env,login){
    keys.push(...page.keys.map(item=>item.name));
    cursor=page.list_complete?undefined:page.cursor;
   }while(cursor);
-  const items=await Promise.all(keys.map(key=>env.AETHER_CHAT.get(key,"json")));
+  const encrypted=await Promise.all(keys.map(key=>env.AETHER_CHAT.get(key)));
+  const items=await Promise.all(encrypted.filter(Boolean).map(value=>unseal(value,env.SESSION_ENCRYPTION_KEY)));
   return items.filter(Boolean).sort((a,b)=>a.created_at.localeCompare(b.created_at)).slice(-100);
  }catch{return []}
 }
 async function saveMessages(env,login,items){
- await Promise.all(items.map(item=>env.AETHER_CHAT.put("message:"+login+":"+item.id,JSON.stringify(item),{expirationTtl:60*60*24*30})));
+ await Promise.all(items.map(async item=>env.AETHER_CHAT.put("message:"+login+":"+item.id,await seal(item,env.SESSION_ENCRYPTION_KEY),{expirationTtl:60*60*24*30})));
 }
 export default {
  async fetch(request,env){
