@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.22 — Simple owner chat and Gemini key detection
+
+- Fix all Aether reasoning gates to recognize GEMINI_API_KEY_8 and GEMINI_API_KEY_9 through the shared Gemini key selector; preserve legacy key support.
+- Make a newly created empty owner channel return a short welcome instead of a technical pulse dump.
+- Ensure fallback message selection uses the latest owner-authored comment, not an Aether bot reply.
+- Simplify owner replies in the chat and keep verbose command data collapsed.
+- Clarify the send → paste → Comment steps in the PWA and bump its service-worker cache.
+- Bump package, lockfile, MCP server metadata and TypeScript version to 2.0.22.
+
 ## 2.0.21 — Aether evolution test import repair
 
 - Import the rollback helper used by the direct-main evolution safety test so the Aether CI suite can execute the test body.
