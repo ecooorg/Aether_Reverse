@@ -24,11 +24,23 @@ def _run(command,cwd,timeout=300):
     image=os.environ.get("AETHER_EVOLUTION_SANDBOX_IMAGE","aether-evolution-sandbox:node22-python312")
     if not workspace.is_dir():
         return {"ok":False,"seconds":0.0,"stderr":"Sandbox workspace does not exist","exit_code":-1}
-    shell_command="cp -a /input/. /workspace/ && rm -rf /workspace/.git && ln -s /opt/aether/node_modules /workspace/node_modules && exec "+shlex.join(command)
+    output_limiter=(
+        "import subprocess,sys; "
+        "p=subprocess.Popen(sys.argv[1:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT); "
+        "b=bytearray(); "
+        "while True:\\n"
+        " c=p.stdout.read(4096)\\n"
+        " if not c: break\\n"
+        " if len(b)<8192: b.extend(c[:8192-len(b)])\\n"
+        "r=p.wait(); sys.stdout.buffer.write(b); sys.exit(r)"
+    )
+    shell_command=("cp -a /input/. /workspace/ && rm -rf /workspace/.git && "
+                   "ln -s /opt/aether/node_modules /workspace/node_modules && exec python -c "+
+                   shlex.quote(output_limiter)+" "+shlex.join(command))
     uid=os.getuid() if hasattr(os,"getuid") else 1000
     gid=os.getgid() if hasattr(os,"getgid") else 1000
     docker_command=[
-        "docker","run","--pull=never","--rm","--network=none","--read-only","--cap-drop=ALL",
+        "docker","run","--pull=never","--rm","--init","--network=none","--read-only","--cap-drop=ALL",
         "--security-opt=no-new-privileges","--pids-limit=128","--memory=2g","--cpus=2",
         "--ulimit=nofile=1024:1024","--tmpfs","/tmp:rw,nosuid,nodev,noexec,size=512m",
         "--tmpfs","/workspace:rw,nosuid,nodev,size=1g",
