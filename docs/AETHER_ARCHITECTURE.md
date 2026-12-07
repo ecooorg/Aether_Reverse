@@ -1,0 +1,18 @@
+# Aether architecture
+
+Aether is an optional Python 3.12 cognitive subsystem. Reverse remains a standalone TypeScript CLI/MCP product with no new npm runtime dependencies.
+
+## Cognitive cycle
+
+1. CoreMemory keeps persona, owner context and at most three active focus items.
+2. Owner, homeostasis, Reverse anomaly and curiosity codelets compete using
+   `0.45 urgency + 0.30 novelty + 0.25 drive alignment`.
+3. Only the top three signals enter the Global Workspace.
+4. SQLite stores episodes, reflections, issue conversations, evolution history and API budget.
+5. The knowledge hypergraph stores nodes and multi-node edges with strength, confidence and STI.
+6. Spreading activation propagates over two hops; high-confidence contradictions are surfaced, not silently overwritten.
+7. The Critic simulates path and historical risks before any proposed change.
+
+## Boundaries
+
+All of `.github/workflows/`, `aether/core/`, `aether/llm/`, `aether/storage/`, `aether/comms/`, configuration and Aether tests are protected. Evolution is disabled by default. The current sleep cycle consolidates memory and indexes Reverse; it does not edit source code.

@@ -116,3 +116,12 @@ The server writes protocol messages to stdout. Do not add logging to stdout; dia
 - [GitHub publishing guide](docs/GITHUB.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Audit log](docs/AUDIT.md) (newest audit first)
+
+
+## Aether cognitive subsystem
+
+Aether is an optional Python 3.12 subsystem for owner-directed cognitive orchestration, persistent memory, salience competition, a truth-valued knowledge hypergraph and safe Reverse inspection. It is isolated from the Reverse TypeScript CLI/MCP runtime and adds no npm runtime dependencies.
+
+See [Aether architecture](docs/AETHER_ARCHITECTURE.md), [evolution safety](docs/AETHER_EVOLUTION.md), [GitHub Issues guide](docs/AETHER_CHAT_GUIDE.md) and [operations](docs/AETHER_OPERATIONS.md). Install its optional dependencies with `pip install -r aether/requirements.txt`.
+
+Autonomous source evolution is disabled by default. Aether currently consolidates memory and indexes Reverse source; it will not mutate Reverse files until isolated worktree validation, metrics gates and rollback are implemented.

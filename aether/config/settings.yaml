@@ -1,0 +1,30 @@
+runtime:
+  python: "3.12"
+  fast_model: gemini-2.5-flash
+  deep_model: gemini-2.5-pro
+  max_api_calls_per_pulse: 8
+  max_tokens_per_pulse: 12000
+  workspace_token_limit: 1500
+  global_workspace_capacity: 3
+  issue_context_comments: 10
+security:
+  protected_paths:
+    - aether/core/
+    - aether/llm/
+    - aether/storage/
+    - aether/comms/
+    - aether/config/
+    - aether/state/
+    - aether/memory/
+    - .github/workflows/
+    - tests/aether/
+  allowed_evolution_paths:
+    - src/analysis-*.ts
+    - src/benchmark-*.ts
+    - src/providers-*.ts
+  evolution_enabled: false
+  max_changed_files: 1
+reverse:
+  node_command: node
+  cli_path: dist/cli-main.js
+  timeout_seconds: 45
