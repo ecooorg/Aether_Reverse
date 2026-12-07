@@ -35,6 +35,37 @@ jobs:
         run: |
           python -m compileall -q aether tests/aether tests/reverse
           python -c "import yaml; [yaml.safe_load(open(p, encoding='utf-8')) for p in ['aether/config/settings.yaml', '.github/workflows/aether_pulse.yml', '.github/workflows/aether_sleep.yml', '.github/workflows/aether_ci.yml', '.github/workflows/aether_rollback.yml', '.github/workflows/aether_pages.yml', '.github/workflows/aether_api_deploy.yml', '.github/workflows/aether_gemini_smoke.yml']]"
+      - name: Build credential-free Aether evolution sandbox image
+        run: |
+          tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
+            | docker build --pull --tag aether-evolution-sandbox:node22-python312 \
+                --file .github/docker/aether-evolution-sandbox.Dockerfile -
+      - name: Exercise isolated candidate sandbox
+        env:
+          PYTHONPATH: .
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from aether.core.evolution import _run
+
+          probe = (
+              "import os, socket, sys, subprocess; "
+              "assert sys.version_info[:2] == (3, 12); "
+              "assert subprocess.check_output(['node','-p','process.versions.node'], text=True).startswith('22.'); "
+              "open('/workspace/sandbox-write-probe','w').write('bounded'); "
+              "assert not os.path.exists('/input/sandbox-write-probe'); "
+              "assert 'GEMINI_API_KEY_8' not in os.environ; "
+              "assert 'GITHUB_TOKEN' not in os.environ; "
+              "s=socket.socket(); s.settimeout(1); "
+              "assert not (s.connect_ex(('1.1.1.1',53)) == 0)"
+          )
+          with TemporaryDirectory(prefix="aether-sandbox-smoke-") as directory:
+              result = _run(["python", "-c", probe], Path(directory), timeout=20)
+              if not result["ok"]:
+                  raise SystemExit("Sandbox smoke test failed: " + str(result))
+              print("Python 3.12 / Node 22 sandbox, read-only input, bounded writable tmpfs, no secrets and no network verified.")
+          PY
       - name: Run Aether tests
         env:
           PYTHONPATH: .
