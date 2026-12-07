@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[2]
 DRIVES_PATH=ROOT/"aether/state/homeostasis.json"
 
 
-def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context=""):
+def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",private_message=False):
     reset_pulse_budget()
     drives=json.loads(DRIVES_PATH.read_text(encoding="utf-8"))
     core_memory=load_core_memory()
@@ -26,7 +26,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="")
     terms={word.casefold().strip(".,!?;:()[]{}") for word in stimulus.split() if len(word)>2}
     seeds=[node["id"] for node in graph.get("nodes",[])
            if node.get("id","").casefold() in terms or node.get("name","").casefold() in terms]
-    graph_context=spreading_activation(seeds)[:8] if seeds else []
+    graph_context=spreading_activation(seeds,persist=not private_message)[:8] if seeds else []
     archival_context=archival_memory_search(stimulus,5) if stimulus else []
     result={"status":"dry_run" if dry_run else "completed","core_memory":core_memory,
             "global_workspace":[x.model_dump() for x in winners[:settings["runtime"]["global_workspace_capacity"]]],
@@ -70,12 +70,14 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="")
                         }}
                     },"required":["reply","memory_actions"]
                 }
-                raw=generate(prompt+"\n\nReturn JSON only with keys reply and memory_actions. Store only durable owner preferences or active tasks; never store secrets.",
+                raw=generate(prompt+"\n\nReturn JSON only with keys reply and memory_actions. Store only durable owner preferences or active tasks; never store secrets."
+                             + (" For this private chat, return an empty memory_actions array; do not write this conversation to repository memory." if private_message else ""),
                              response_schema=schema)
                 try:
                     payload=json.loads(raw)
                     actions=payload.get("memory_actions",[]) if isinstance(payload,dict) else []
-                    result["memory_actions"]=apply_memory_actions(actions if isinstance(actions,list) else [])
+                    result["memory_actions"]=([{"status":"skipped","reason":"private_chat_not_written_to_public_repository_memory"} for _ in actions]
+                                             if private_message else apply_memory_actions(actions if isinstance(actions,list) else []))
                     result["owner_response"]=str(payload.get("reply","")).strip() if isinstance(payload,dict) else ""
                     result["owner_response"]=result["owner_response"] or raw
                     core_memory=load_core_memory()
@@ -88,9 +90,12 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="")
                 result["reasoning_status"]="unavailable"
     if not dry_run:
         DRIVES_PATH.write_text(json.dumps(updated,indent=2)+"\n",encoding="utf-8")
-        remember(stimulus or "idle pulse","pulse")
-        if owner_message and stimulus:
-            remember(stimulus,"owner_issue")
-            if result.get("owner_response"):
-                remember(result["owner_response"],"aether_response")
+        if private_message:
+            remember("Private owner chat turn completed","private_chat_turn")
+        else:
+            remember(stimulus or "idle pulse","pulse")
+            if owner_message and stimulus:
+                remember(stimulus,"owner_issue")
+                if result.get("owner_response"):
+                    remember(result["owner_response"],"aether_response")
     return result
