@@ -17,6 +17,10 @@ on:
         description: Private chat correlation ID (set by authenticated API only)
         required: false
         type: string
+      encrypted_payload:
+        description: Encrypted private owner message (set by authenticated API only)
+        required: false
+        type: string
 
 concurrency:
   group: aether-cognitive-lock
@@ -68,11 +72,24 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           STIMULUS: ${{ github.event.comment.body || github.event.issue.body || inputs.stimulus }}
           MESSAGE_ID: ${{ inputs.message_id }}
+          ENCRYPTED_PAYLOAD: ${{ inputs.encrypted_payload }}
+          AETHER_SESSION_ENCRYPTION_KEY: ${{ secrets.SESSION_ENCRYPTION_KEY }}
           AETHER_API_URL: ${{ vars.AETHER_API_URL }}
           AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
         run: |
           if [ -n "$MESSAGE_ID" ]; then
-            test -n "$AETHER_API_URL" && test -n "$AETHER_API_WEBHOOK_SECRET"
+            test -n "$AETHER_API_URL" && test -n "$AETHER_API_WEBHOOK_SECRET" && test -n "$AETHER_SESSION_ENCRYPTION_KEY" && test -n "$ENCRYPTED_PAYLOAD"
+            node - <<'NODE'
+          const crypto = require("node:crypto"), fs = require("node:fs");
+          const raw = Buffer.from(process.env.ENCRYPTED_PAYLOAD.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((process.env.ENCRYPTED_PAYLOAD.length + 3) % 4), "base64");
+          const iv = raw.subarray(0, 12), tag = raw.subarray(-16), ciphertext = raw.subarray(12, -16);
+          const key = crypto.createHash("sha256").update(process.env.AETHER_SESSION_ENCRYPTION_KEY).digest();
+          const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv); decipher.setAuthTag(tag);
+          const payload = JSON.parse(Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8"));
+          if (typeof payload.message !== "string" || payload.message.length > 6000) throw new Error("Invalid encrypted owner payload");
+          fs.writeFileSync("/tmp/aether-stimulus.txt", payload.message, {mode: 0o600});
+          NODE
+            STIMULUS="$(cat /tmp/aether-stimulus.txt)"
             python -m aether.main --mode pulse --stimulus "$STIMULUS" --owner-message > /tmp/aether-result.json
             python - <<'PY'
           import json, os
