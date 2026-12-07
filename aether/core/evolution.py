@@ -28,6 +28,8 @@ def _run(command,cwd,timeout=300):
 
 
 def _patch_paths(patch):
+    if len(patch.encode("utf-8")) > 100_000:
+        raise ValueError("Patch exceeds the 100 KB safety limit")
     old_paths=[]
     new_paths=[]
     for line in patch.splitlines():
@@ -89,6 +91,8 @@ def run_evolution(hypothesis,critic_result):
     allowed,reason=path_decision(target,settings)
     if not allowed: return {"status":"rejected_path","reason":reason}
     source=ROOT/target
+    if source.is_symlink():
+        return {"status":"rejected_target","reason":"Symbolic-link targets are not eligible for evolution"}
     if not source.is_file() or ROOT not in source.resolve().parents:
         return {"status":"rejected_target","reason":"Target must be an existing file inside the repository"}
     if source.stat().st_size>50000:
