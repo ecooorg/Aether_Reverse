@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   aether:
@@ -78,3 +79,27 @@ jobs:
         env:
           PYTHONPATH: .
         run: pytest -q tests/aether tests/reverse
+      - name: Verify workflow token can dispatch and observe a child workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          test "$current_main" = "$GITHUB_SHA"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_dispatch_probe.yml/dispatches" -f ref=main
+          for attempt in $(seq 1 30); do
+            run="$(gh run list --workflow aether_dispatch_probe.yml --branch main --event workflow_dispatch \
+              --json databaseId,headSha,status,conclusion --limit 20 \
+              | jq -c --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha)][0] // empty')"
+            if [ -n "$run" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [ "$status" = "completed" ]; then
+                test "$conclusion" = "success"
+                echo "GITHUB_TOKEN workflow_dispatch and run observation succeeded."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for the workflow dispatch probe." >&2
+          exit 1
