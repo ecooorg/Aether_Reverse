@@ -1,0 +1,143 @@
+name: Aether Grounding G0 CLI evidence probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/aether_grounding_probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-grounding-g0-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install and build Reverse
+        run: npm ci --ignore-scripts && npm run build
+      - name: Prepare deterministic probe fixtures
+        run: |
+          set -euo pipefail
+          mkdir -p .grounding-probe/fixtures/mini-project/nested
+          mkdir -p .grounding-probe/fixtures/validation
+          mkdir -p .grounding-probe/out
+          cat > .grounding-probe/fixtures/mini-project/package.json <<'JSON'
+          {"name":"grounding-mini-project","version":"1.0.0","dependencies":{"left-pad":"1.3.0"}}
+          JSON
+          cat > .grounding-probe/fixtures/mini-project/index.ts <<'TS'
+          import { value } from "./nested/helper.js";
+          export const result = value;
+          TS
+          cat > .grounding-probe/fixtures/mini-project/nested/helper.ts <<'TS'
+          export const value = 42;
+          TS
+          cat > .grounding-probe/fixtures/bench.js <<'JS'
+          let total = 0;
+          for (let i = 0; i < 10000; i++) total += i;
+          process.stdout.write(String(total));
+          JS
+          cat > .grounding-probe/fixtures/expected.json <<'JSON'
+          {"exitCode":0,"stdout":"49995000"}
+          JSON
+          cat > .grounding-probe/fixtures/validation/case.json <<'JSON'
+          {"command":"node","args":["-e","process.stdout.write('grounding-fixture-ok')"],"cwd":"/workspace/.grounding-probe/fixtures/mini-project","expected":{"exitCode":0,"stdout":"grounding-fixture-ok"}}
+          JSON
+          node -e "const fs=require('fs');const b=Buffer.alloc(64);b.set([0x7f,0x45,0x4c,0x46,2,1,1]);b.writeUInt16LE(2,16);b.writeUInt16LE(62,18);fs.writeFileSync('.grounding-probe/fixtures/mini.elf',b)"
+          node dist/cli-main.js --help > .grounding-probe/out/00-help.txt
+      - name: Capture read-only CLI samples
+        env:
+          REVERSE_HOME: ${{ runner.temp }}/reverse-grounding-home
+        run: |
+          set -euo pipefail
+          export REVERSE_HOME
+          mkdir -p "$REVERSE_HOME"
+          node dist/cli-main.js doctor --json > .grounding-probe/out/01-doctor.json
+          node dist/cli-main.js analyzers --json > .grounding-probe/out/02-analyzers.json
+          node dist/cli-main.js source .grounding-probe/fixtures/mini-project --json > .grounding-probe/out/03-source-inventory.json
+          node dist/cli-main.js dependencies .grounding-probe/fixtures/mini-project --json > .grounding-probe/out/04-dependencies.json
+          node dist/cli-main.js binary .grounding-probe/fixtures/mini.elf --json > .grounding-probe/out/05-binary-header.json
+          node dist/cli-main.js hotspots "$$" --duration 100 --json > .grounding-probe/out/06-hotspots.json
+      - name: Pull disposable probe runtime
+        run: docker pull node:22-bookworm-slim
+      - name: Capture controlled-execution CLI samples in Docker
+        run: |
+          set -euo pipefail
+          docker run --pull=never --rm --init --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=64 \
+            --memory=1g --memory-swap=1g --cpus=2 --ipc=private --stop-timeout=2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/workspace,readonly" \
+            --workdir /workspace --user 1000:1000 \
+            --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
+            --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            node:22-bookworm-slim node /workspace/dist/cli-main.js benchmark \
+            --command node --arg /workspace/.grounding-probe/fixtures/bench.js \
+            --cwd /workspace/.grounding-probe/fixtures/mini-project --timeout 5000 --repeat 3 --json \
+            > .grounding-probe/out/07-benchmark-a.json
+          docker run --pull=never --rm --init --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=64 \
+            --memory=1g --memory-swap=1g --cpus=2 --ipc=private --stop-timeout=2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/workspace,readonly" \
+            --workdir /workspace --user 1000:1000 \
+            --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
+            --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            node:22-bookworm-slim node /workspace/dist/cli-main.js benchmark \
+            --command node --arg /workspace/.grounding-probe/fixtures/bench.js \
+            --cwd /workspace/.grounding-probe/fixtures/mini-project --timeout 5000 --repeat 3 --json \
+            > .grounding-probe/out/08-benchmark-b.json
+          docker run --pull=never --rm --init --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=64 \
+            --memory=1g --memory-swap=1g --cpus=2 --ipc=private --stop-timeout=2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/workspace,readonly" \
+            --workdir /workspace --user 1000:1000 \
+            --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
+            --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            node:22-bookworm-slim node /workspace/dist/cli-main.js validate \
+            --command node --arg /workspace/.grounding-probe/fixtures/bench.js \
+            --cwd /workspace/.grounding-probe/fixtures/mini-project \
+            --expected /workspace/.grounding-probe/fixtures/expected.json --timeout 5000 --repeat 2 --json \
+            > .grounding-probe/out/09-validate.json
+          docker run --pull=never --rm --init --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=64 \
+            --memory=1g --memory-swap=1g --cpus=2 --ipc=private --stop-timeout=2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/workspace,readonly" \
+            --workdir /workspace --user 1000:1000 \
+            --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
+            --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            node:22-bookworm-slim node /workspace/dist/cli-main.js fixtures \
+            /workspace/.grounding-probe/fixtures/validation --json \
+            > .grounding-probe/out/10-fixtures.json
+      - name: Capture compare sample and record probe metadata
+        env:
+          REVERSE_HOME: ${{ runner.temp }}/reverse-grounding-home
+        run: |
+          set -euo pipefail
+          node dist/cli-main.js compare .grounding-probe/out/07-benchmark-a.json \
+            .grounding-probe/out/08-benchmark-b.json --json > .grounding-probe/out/11-compare.json
+          node -e "const fs=require('fs');const p='.grounding-probe/out';const m={schema:'aether-grounding-cli-probe/v1',commit:process.env.GITHUB_SHA,reverseVersion:require('./package.json').version,commands:fs.readdirSync(p).sort(),note:'Candidate samples only; promote to tests/reverse/samples only after schema review.'};fs.writeFileSync(p+'/PROBE-METADATA.json',JSON.stringify(m,null,2)+'\\n')"
+      - name: Upload G0-01 CLI evidence candidates
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: aether-grounding-g0-cli-samples-${{ github.run_id }}
+          path: .grounding-probe/out/
+          if-no-files-found: warn
+          retention-days: 30

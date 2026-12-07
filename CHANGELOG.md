@@ -1,3 +1,11 @@
+## 2.0.46 — Start Aether Grounding phase G0
+
+- Begin the approved GROUND roadmap from the 2.0.45 baseline; autonomous evolution remains disabled.
+- Add a manual/push-triggered CLI evidence probe for the G0-01 command inventory. It captures candidate JSON samples as a 30-day Actions artifact; samples are not promoted to golden until reviewed against the specification.
+- Run benchmark, validate and fixture commands only inside a disposable Docker container with network disabled, read-only workspace, bounded resources and no inherited host secrets.
+- G0-01 remains pending until the workflow artifact is reviewed; G0-02 through G0-12 remain open.
+- Do not run a Gemini evolution candidate before G4 is complete, as required by the GROUND roadmap.
+
 ## 2.0.45 — Harden Aether autonomous evolution gates
 
 - Execute baseline and candidate validation only in a disposable Docker sandbox with Node 22 / Python 3.12, no network, no host secrets, read-only source input, 1 GiB writable tmpfs, resource limits and bounded output/time.

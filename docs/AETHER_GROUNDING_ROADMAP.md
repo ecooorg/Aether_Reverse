@@ -8,9 +8,11 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | Все фазы: **not started** |
+| Статус фаз | **G0: in progress**; G1–G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
+
+**Текущий инкремент G0.** G0-01 CLI evidence probe workflow добавлен в 2.0.46; запуск и артефакт ожидают проверки. До завершения G4 генерация эволюционного кандидата запрещена. `evolution_enabled` остаётся `false`.
 
 ---
 
