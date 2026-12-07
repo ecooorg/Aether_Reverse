@@ -33,7 +33,7 @@ def test_workflow_returns_only_correlated_response_to_worker():
     assert 'AETHER_WORKFLOW_SECRET' in WORKER
     assert 'target.status=body.status==="failed"?"failed":"completed"' in WORKER
     assert 'Return private chat failure to owner' in PULSE
-    assert 'message.status==="failed"' in APP
+    assert '["queued","failed"].includes(message.status)' in APP
 
 
 def test_worker_deploy_serves_pwa_on_same_origin():
