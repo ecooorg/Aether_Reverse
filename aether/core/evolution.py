@@ -107,6 +107,7 @@ def run_evolution(hypothesis,critic_result):
     worktree=None
     worktree_added=False
     head=""
+    published_commit=""
     try:
         response=json.loads(generate(prompt,deep=True,response_schema=schema))
         patch=str(response.get("patch",""))
@@ -150,11 +151,23 @@ def run_evolution(hypothesis,critic_result):
         if candidate_seconds>max(30.0,baseline_seconds*2.0):
             raise RuntimeError("Candidate validation runtime regressed by more than 2x")
         commit_sha=commit_evolution(worktree,changed,"evo(reverse): "+hypothesis.intervention[:120],head,settings)
+        published_commit=commit_sha
         details={"commit":commit_sha,"target":target,"baseline_seconds":baseline_seconds,
                  "candidate_seconds":candidate_seconds,"gates":"build/npm/pytest passed"}
         _log(target,hypothesis.model_dump(),"applied",details)
         return {"status":"applied","commit":commit_sha,"details":details}
     except Exception as exc:
+        if published_commit:
+            details={"reason":str(exc)[:1500],"commit":published_commit,
+                     "publication_state":"published; automatic remote rollback was not performed",
+                     "note":"Do not report this candidate as rolled back. Inspect main and required checks."}
+            try:
+                _log(target,hypothesis.model_dump(),"applied_unlogged",details)
+                reflect("Evolution commit published but post-publication bookkeeping failed: "+str(exc)[:400],
+                        "applied_unlogged")
+            except Exception:
+                pass
+            return {"status":"applied_unlogged","commit":published_commit,"details":details}
         details={"reason":str(exc)[:1500],"rollback":"isolated worktree discarded; main was not modified"}
         try:
             _log(target,hypothesis.model_dump(),"rolled_back",details)
