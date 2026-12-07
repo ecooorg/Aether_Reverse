@@ -4,7 +4,7 @@
 
 Autonomous source mutation remains disabled (`evolution_enabled: false`). Proposal-only hypothesis generation is available, but the commit path is not approved for production activation.
 
-The implementation now has an isolated Docker execution sandbox, Critic and patch gates, direct-main compare-and-push, explicit exact-SHA remote CI dispatch/wait and a race-aware revert workflow. These controls are under active acceptance testing. A passing CI suite is not equivalent to a successful model-generated evolution trial or a production GitHub rollback drill.
+The isolated Docker sandbox and exact-SHA dispatch/wait gates have passed live GitHub Actions acceptance. The actual rollback workflow has also been dispatched and verified to reject a non-evolution commit without changing main; the revert script passes local bare-remote integration tests, including concurrent updates and conflicts. A successful GitHub remote revert after a deliberately failed evolution check and a real model-generated candidate trial remain outstanding. Therefore production source mutation remains disabled.
 
 ## Required gates before enabling evolution
 
