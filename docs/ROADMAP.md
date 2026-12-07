@@ -20,7 +20,7 @@ This file is the single source of truth for **what is done, what is not done and
 
 State as of **2.0.43** (Q partial; Aether Gemini cascades, explicit Jina web research, memory/hypergraph grounding and authenticated Cloudflare chat Worker deployed; OAuth and end-to-end private message round-trip, live Gemini authentication and live evolution remain pending verification; 2026-12-07).
 
-**Verification.** Aether CI 47839340435 passed on parent `97587c13`; Structure 47839347870 and Supply chain 47839347722 passed on `56b6d4c`. Capabilities 47839347874 failed four metadata/version assertions because Roadmap, `src/core-version.ts` and `server.json` were stale at 2.0.38 while `package.json` was 2.0.41. This correction synchronizes the version sources; rerun Capabilities before claiming a green gate. Cloudflare Worker deploy 47840314710 and Pages deploy 47840485101 succeeded on `56b6d4c`. OAuth sign-in, private message round-trip and live Gemini authentication remain unverified. Autonomous evolution remains disabled.
+**Verification.** Aether CI 47844674966 passed on `bfca278a` (including Python tests, chat JavaScript syntax and YAML validation); Structure 47844800370 and Supply chain 47844799815 passed on `7d8e61f`. The Capabilities main job in 47844799749 passed after the 2.0.41 metadata and TypeScript formatting corrections; its artifact finalization was still running when recorded. This 2.0.43 release adds a manual live Gemini smoke workflow and explicit credential/fallback regression tests; its full CI is pending. Cloudflare Worker deploy 47840314710 and Pages deploy 47840485101 succeeded on `56b6d4c`. OAuth sign-in and private message round-trip remain unverified. Autonomous evolution remains disabled.
 
 | Question | Answer |
 |---|---|
