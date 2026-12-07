@@ -8,7 +8,7 @@ if [[ ! "$EVOLUTION_SHA" =~ ^[0-9a-f]{40}$ ]]; then
 fi
 
 for attempt in 1 2 3; do
-  git fetch --no-tags origin main
+  git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
   git checkout -B main origin/main
 
   if git log --format=%B origin/main | grep -Fq "This reverts commit $EVOLUTION_SHA."; then
