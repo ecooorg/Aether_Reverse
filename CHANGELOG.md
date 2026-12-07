@@ -1,3 +1,9 @@
+## 2.0.51 — Use Biome's documented config environment variable
+
+- The Biome CLI in this pinned toolchain does not accept --config-path for the check subcommand.
+- The nested fixture now selects its isolated configuration through BIOME_CONFIG_PATH, the documented CLI environment variable, before running the same check command.
+- Keep G0-12 pending until all four required workflows pass on the exact SHA.
+
 ## 2.0.50 — Load the fixture's explicit Biome configuration
 
 - The nested probe now passes its temporary Biome config explicitly, avoiding accidental discovery of the repository-root config from the external fixture directory.
