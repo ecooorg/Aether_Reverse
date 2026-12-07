@@ -137,6 +137,43 @@ def test_direct_main_evolution_is_fast_forward_and_reversible_locally(tmp_path):
     _git(["worktree","remove","--force",str(worktree)],cwd=repo)
 
 
+def test_remote_rollback_script_reverts_failed_evolution_on_bare_remote(tmp_path):
+    import os
+    from pathlib import Path
+    bare,repo,source,baseline_sha=_seed_repo(tmp_path)
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
+    _git(["add","src/analysis-demo.ts"],cwd=repo)
+    _git(["commit","-m","evo(reverse): test rollback"],cwd=repo)
+    evolution_sha=_git(["rev-parse","HEAD"],cwd=repo)
+    _git(["push","origin","main"],cwd=repo)
+    script=Path(__file__).resolve().parents[2]/"scripts"/"aether-rollback-evolution.sh"
+    result=subprocess.run(["bash",str(script)],cwd=repo,capture_output=True,text=True,
+                          env={**os.environ,"EVOLUTION_SHA":evolution_sha},timeout=30)
+    assert result.returncode==0,result.stderr
+    remote_sha=_git(["--git-dir",str(bare),"rev-parse","refs/heads/main"])
+    remote_tree=_git(["--git-dir",str(bare),"rev-parse",f"{remote_sha}^{{tree}}"])
+    baseline_tree=_git(["--git-dir",str(bare),"rev-parse",f"{baseline_sha}^{{tree}}"])
+    assert remote_tree==baseline_tree
+    message=_git(["--git-dir",str(bare),"log","-1","--format=%B","refs/heads/main"])
+    assert f"This reverts commit {evolution_sha}." in message
+
+
+def test_remote_rollback_script_refuses_non_evolution_commit(tmp_path):
+    import os
+    from pathlib import Path
+    bare,repo,source,baseline_sha=_seed_repo(tmp_path)
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
+    _git(["add","src/analysis-demo.ts"],cwd=repo)
+    _git(["commit","-m","ordinary maintenance"],cwd=repo)
+    ordinary_sha=_git(["rev-parse","HEAD"],cwd=repo)
+    _git(["push","origin","main"],cwd=repo)
+    script=Path(__file__).resolve().parents[2]/"scripts"/"aether-rollback-evolution.sh"
+    result=subprocess.run(["bash",str(script)],cwd=repo,capture_output=True,text=True,
+                          env={**os.environ,"EVOLUTION_SHA":ordinary_sha},timeout=30)
+    assert result.returncode==3
+    assert _git(["--git-dir",str(bare),"rev-parse","refs/heads/main"])==ordinary_sha
+
+
 def test_evolution_refuses_a_moved_remote_main(tmp_path):
     bare,repo,source,head=_seed_repo(tmp_path)
     worktree=tmp_path/"candidate"
