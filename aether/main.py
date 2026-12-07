@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--actor",default=os.getenv("AETHER_EVENT_ACTOR",""))
     parser.add_argument("--owner",default=os.getenv("GITHUB_REPOSITORY_OWNER",""))
     parser.add_argument("--dry-run",action="store_true")
+    parser.add_argument("--owner-message",action="store_true",help="Process an authenticated owner message without a public Issue")
     args=parser.parse_args()
     if args.issue_number and not authorized(args.sender,args.owner,args.actor):
         print(json.dumps({"status":"rejected","reason":"sender.login must equal repository_owner"}))
@@ -75,7 +76,7 @@ def main():
         seeds=[n["id"] for n in graph["nodes"] if n["id"].casefold() in terms or n["name"].casefold() in terms]
         result={"graph":spreading_activation(seeds)}
     else:
-        result=pulse(stimulus,bool(args.issue_number),args.dry_run,conversation_context)
+        result=pulse(stimulus,bool(args.issue_number) or args.owner_message,args.dry_run,conversation_context)
     result["command"]=command
     rendered=json.dumps(result,indent=2,ensure_ascii=False)
     print(rendered)
