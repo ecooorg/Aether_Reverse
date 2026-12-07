@@ -18,13 +18,13 @@ This file is the single source of truth for **what is done, what is not done and
 
 ## Status at a glance
 
-State as of **2.0.42** (Q partial; Aether Gemini cascades, explicit Jina web research, memory/hypergraph grounding and authenticated Cloudflare chat Worker deployed; OAuth and end-to-end private message round-trip, live Gemini authentication and live evolution remain pending verification; 2026-12-07).
+State as of **2.0.43** (Q partial; Aether Gemini cascades, explicit Jina web research, memory/hypergraph grounding and authenticated Cloudflare chat Worker deployed; OAuth and end-to-end private message round-trip, live Gemini authentication and live evolution remain pending verification; 2026-12-07).
 
 **Verification.** Aether CI 47839340435 passed on parent `97587c13`; Structure 47839347870 and Supply chain 47839347722 passed on `56b6d4c`. Capabilities 47839347874 failed four metadata/version assertions because Roadmap, `src/core-version.ts` and `server.json` were stale at 2.0.38 while `package.json` was 2.0.41. This correction synchronizes the version sources; rerun Capabilities before claiming a green gate. Cloudflare Worker deploy 47840314710 and Pages deploy 47840485101 succeeded on `56b6d4c`. OAuth sign-in, private message round-trip and live Gemini authentication remain unverified. Autonomous evolution remains disabled.
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.42** (Q **partial**; Aether Gemini cascade, explicit web research and authenticated chat Worker deployment) |
+| What is the product version? | **2.0.43** (Q **partial**; Aether Gemini cascade, explicit web research and authenticated chat Worker deployment) |
 | What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled by default until a controlled end-to-end trial succeeds. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–Q complete**. Post-2.0 work is maintenance only. |
 | What has not started? | None of the roadmap product patches A–Q remain open. Residual items are explicit CAPABILITIES limitations. |
