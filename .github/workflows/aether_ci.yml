@@ -148,13 +148,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          expected_sha="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
-          test -n "$expected_sha"
+          started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_dispatch_probe.yml/dispatches" -f ref=main
           for attempt in $(seq 1 30); do
             run="$(gh run list --workflow aether_dispatch_probe.yml --branch main --event workflow_dispatch \
-              --json databaseId,headSha,status,conclusion --limit 20 \
-              | jq -c --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha)][0] // empty')"
+              --json databaseId,headSha,status,conclusion,createdAt --limit 50 \
+              | jq -c --arg started "$started" '[.[] | select(.createdAt >= $started)][0] // empty')"
             if [ -n "$run" ]; then
               status="$(jq -r '.status' <<< "$run")"
               conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
