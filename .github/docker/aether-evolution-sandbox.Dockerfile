@@ -19,4 +19,3 @@ ENV PATH="/opt/aether/node_modules/.bin:${PATH}" \
     NODE_PATH="/opt/aether/node_modules" \
     HOME="/tmp/aether-home"
 
-ENTRYPOINT ["/bin/sh", "-lc"]
