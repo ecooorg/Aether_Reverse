@@ -87,7 +87,7 @@ jobs:
           PYTHONPATH: .
         run: pytest -q tests/aether tests/reverse
       - name: Run one-time exact-SHA remote dispatch acceptance
-        if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'test(aether): run remote dispatch acceptance')
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'dispatch acceptance gate')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
