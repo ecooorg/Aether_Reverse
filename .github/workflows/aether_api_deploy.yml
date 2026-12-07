@@ -34,10 +34,8 @@ jobs:
             test -n "$id"
             gh variable set AETHER_CHAT_KV_ID --body "$id"
             echo "kv_id=$id" >> "$GITHUB_OUTPUT"
-            echo "Created AETHER_CHAT_KV_ID repository variable."
           else
             echo "kv_id=$AETHER_CHAT_KV_ID" >> "$GITHUB_OUTPUT"
-            echo "Reusing configured AETHER_CHAT_KV_ID."
           fi
       - name: Deploy Worker and configure server-side secrets
         env:
@@ -45,7 +43,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           AETHER_CHAT_KV_ID: ${{ steps.kv.outputs.kv_id }}
           GITHUB_OAUTH_CLIENT_ID: ${{ vars.GITHUB_OAUTH_CLIENT_ID }}
-          APP_ORIGIN: https://ecooorg.github.io
           GITHUB_OAUTH_CLIENT_SECRET: ${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}
           SESSION_ENCRYPTION_KEY: ${{ secrets.SESSION_ENCRYPTION_KEY }}
           AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
@@ -54,7 +51,6 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           test -n "$AETHER_CHAT_KV_ID"
-          test -n "$GITHUB_OAUTH_CLIENT_ID"
           cat > wrangler.toml <<EOF
           name = "aether-chat-api"
           main = "aether-api/worker.js"
@@ -62,23 +58,28 @@ jobs:
           account_id = "$CLOUDFLARE_ACCOUNT_ID"
           workers_dev = true
 
+          [assets]
+          directory = "./aether-ui"
+          binding = "ASSETS"
+
           [[kv_namespaces]]
           binding = "AETHER_CHAT"
           id = "$AETHER_CHAT_KV_ID"
 
           [vars]
-          APP_ORIGIN = "$APP_ORIGIN"
           GITHUB_OAUTH_CLIENT_ID = "$GITHUB_OAUTH_CLIENT_ID"
           EOF
           wrangler deploy --config wrangler.toml | tee /tmp/wrangler-deploy.log
-          printf '%s' "$GITHUB_OAUTH_CLIENT_SECRET" | wrangler secret put GITHUB_OAUTH_CLIENT_SECRET --config wrangler.toml
-          printf '%s' "$SESSION_ENCRYPTION_KEY" | wrangler secret put SESSION_ENCRYPTION_KEY --config wrangler.toml
-          printf '%s' "$AETHER_API_WEBHOOK_SECRET" | wrangler secret put AETHER_WORKFLOW_SECRET --config wrangler.toml
+          if [ -n "$GITHUB_OAUTH_CLIENT_SECRET" ]; then printf '%s' "$GITHUB_OAUTH_CLIENT_SECRET" | wrangler secret put GITHUB_OAUTH_CLIENT_SECRET --config wrangler.toml; fi
+          if [ -n "$SESSION_ENCRYPTION_KEY" ]; then printf '%s' "$SESSION_ENCRYPTION_KEY" | wrangler secret put SESSION_ENCRYPTION_KEY --config wrangler.toml; fi
+          if [ -n "$AETHER_API_WEBHOOK_SECRET" ]; then printf '%s' "$AETHER_API_WEBHOOK_SECRET" | wrangler secret put AETHER_WORKFLOW_SECRET --config wrangler.toml; fi
           url=$(grep -Eo 'https://[^[:space:]]+workers\.dev' /tmp/wrangler-deploy.log | tail -1)
           if [ -n "$url" ]; then
             gh variable set AETHER_API_URL --body "$url"
-            echo "AETHER_API_URL repository variable updated."
+            gh variable set AETHER_CHAT_URL --body "$url"
+            gh workflow run "Aether Owner Console Pages" --ref main
+            echo "AETHER_API_URL and AETHER_CHAT_URL updated; Pages redeployment requested."
           else
-            echo "::warning::Could not parse workers.dev URL; set AETHER_API_URL manually from the deployment output."
+            echo "::warning::Set AETHER_API_URL and AETHER_CHAT_URL from the Worker URL shown above."
           fi
           rm -f wrangler.toml
