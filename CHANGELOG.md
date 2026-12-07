@@ -1,3 +1,8 @@
+## 2.0.35 — Cognitive pipeline integration coverage
+
+- Add integration-level tests for hypergraph spreading activation, high-confidence contradiction detection, archival-memory recall and sleep-time consolidation without Gemini credentials.
+- Verify that cognitive subsystems do more than exist independently: memory, graph activation and sleep consolidation are exercised through persistent storage.
+
 ## 2.0.34 — Jina Reader source extraction
 
 - Follow up explicit Jina Search requests by reading up to two returned public source URLs through the configured JINA_READER_BASE_URL.
