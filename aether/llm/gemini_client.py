@@ -93,6 +93,7 @@ def generate(prompt,deep=False,response_schema=None):
         for model in models:
             if _CALLS_THIS_PULSE>=runtime["max_api_calls_per_pulse"]:
                 budget_exhausted=True
+                failures.append("budget:EXHAUSTED")
                 break
             _CALLS_THIS_PULSE+=1
             record_api_call()
