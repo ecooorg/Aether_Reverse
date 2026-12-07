@@ -37,19 +37,19 @@ After the first Worker deployment, copy its `workers.dev` URL and create a GitHu
 
 `https://<your-worker-host>/auth/callback`
 
-Add its Client ID as the `GITHUB_APP_CLIENT_ID` repository Variable and Client Secret as `GITHUB_APP_CLIENT_SECRET` repository Secret. The Worker uses a GitHub App user access token with the repository-specific `Actions: write` permission. The token exchange includes this repository's numeric ID (`1405636802`) to restrict access further; no broad OAuth scope is requested. It rejects every login except `ecooorg`.
+Add its Client ID as the `GITHUB_APP_CLIENT_ID` repository Variable and Client Secret as `GITHUB_APP_CLIENT_SECRET` repository Secret. The Worker uses a GitHub App user access token with the repository-specific `Actions: write` permission. Install the app only on `ecooorg/reverse`, enable user authorization, and set the callback URL above. The authorization flow uses PKCE (`S256`) and the token exchange includes repository ID `1405636802` to restrict the token to this repository. No broad OAuth scope is requested. The Worker rejects every login except `ecooorg`.
 
 ## Deploy
 
 Run **Actions → Deploy Aether authenticated chat API → Run workflow**. The workflow creates/reuses the KV namespace, deploys the Worker and assets, sets its server-side secrets, records the Worker URL as repository Variables and requests a Pages redeployment.
 
-If the first deployment ran before the GitHub App was configured, add the OAuth Client ID/Secret and rerun the deployment workflow. Open the GitHub Pages URL; it redirects to the same-origin Worker-hosted chat.
+If the first deployment ran before the GitHub App was configured, add the GitHub App Client ID/Secret and rerun the deployment workflow. Open the GitHub Pages URL; it redirects to the same-origin Worker-hosted chat.
 
 ## Operational security
 
-- Never place OAuth, Gemini, webhook or encryption secrets in PWA files, Git commits or repository Variables.
+- Never place GitHub App, Gemini, webhook or encryption secrets in PWA files, Git commits or repository Variables.
 - The API is owner-only and rate-limited to ten messages per minute.
 - The Worker keeps at most the latest 100 messages in the UI and applies a 30-day KV TTL.
 - The GitHub workflow accepts private chat dispatch only from the repository owner.
 - The old public Issue #27 remains available for legacy operations but is no longer the private-chat transport.
-- Revoke the GitHub App grant from GitHub settings if the session/device is lost.
+- Revoke the GitHub App authorization from GitHub settings if the session/device is lost. Access tokens expire after eight hours; sign in again after expiry.
