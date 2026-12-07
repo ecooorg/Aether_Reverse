@@ -70,8 +70,21 @@ def run_evolution(hypothesis,critic_result):
     security=settings["security"]
     if not security.get("evolution_enabled",False):
         return {"status":"disabled_by_default","note":"No source files changed; evolution_enabled is false."}
-    if not critic_result.get("approved",False):
+    if critic_result.get("approved") is not True:
         return {"status":"rejected_by_critic","critic":critic_result}
+    try:
+        critic_score=float(critic_result.get("approval_score",0.0))
+    except (TypeError,ValueError):
+        critic_score=0.0
+    minimum_score=float(security.get("critic_min_score",0.70))
+    if not (0.0 <= critic_score <= 1.0) or critic_score < minimum_score:
+        return {"status":"rejected_critic_score","critic_score":critic_score,
+                "minimum_score":minimum_score,"critic":critic_result}
+    if not hypothesis.target_component.strip() or not hypothesis.intervention.strip() or not hypothesis.expected_effect.strip():
+        return {"status":"rejected_incomplete_hypothesis",
+                "note":"Target, intervention and expected effect must all be non-empty."}
+    if not isinstance(hypothesis.risk_factors,list):
+        return {"status":"rejected_incomplete_hypothesis","note":"Risk factors must be a list."}
     target=hypothesis.target_component
     allowed,reason=path_decision(target,settings)
     if not allowed: return {"status":"rejected_path","reason":reason}
