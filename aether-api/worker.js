@@ -111,11 +111,12 @@ export default {
    if(count>=10)return json({error:"rate_limited"},429,headers);
    await env.AETHER_CHAT.put(rateKey,String(count+1),{expirationTtl:120});
    const id=crypto.randomUUID(),list=await messages(env,current.login);
+   const conversation_context=list.slice(-10).map(item=>({role:item.role,content:item.content}));
    list.push({id,role:"user",content:text,created_at:new Date().toISOString(),status:"queued"});
    await saveMessages(env,current.login,list);
    const dispatched=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW+"/dispatches",{
     method:"POST",headers:{Authorization:"Bearer "+current.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json","User-Agent":"Aether-Chat"},
-    body:JSON.stringify({ref:"main",inputs:{encrypted_payload:await seal({message:text},env.SESSION_ENCRYPTION_KEY),message_id:id}})
+    body:JSON.stringify({ref:"main",inputs:{encrypted_payload:await seal({message:text,conversation_context},env.SESSION_ENCRYPTION_KEY),message_id:id}})
    });
    if(!dispatched.ok){
     list[list.length-1].status="failed";await saveMessages(env,current.login,list);
