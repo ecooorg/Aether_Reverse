@@ -40,5 +40,6 @@ def test_worker_deploy_serves_pwa_on_same_origin():
 
 def test_browser_never_contains_github_or_gemini_credentials():
     assert "GEMINI_API_KEY" not in APP
-    assert "GITHUB_OAUTH_CLIENT_SECRET" not in APP
+    assert "GITHUB_APP_CLIENT_SECRET" not in APP
+    assert "GITHUB_APP_CLIENT_ID" not in APP
     assert "SESSION_ENCRYPTION_KEY" not in APP
