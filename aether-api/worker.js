@@ -62,18 +62,27 @@ export default {
   }
   if(url.pathname==="/auth/login"&&request.method==="GET"){
    const state=b64url(crypto.getRandomValues(new Uint8Array(24)));
+   const verifier=b64url(crypto.getRandomValues(new Uint8Array(32)));
+   const challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+   const statePayload=b64url(new TextEncoder().encode(JSON.stringify({state,verifier})));
    const target=new URL("https://github.com/login/oauth/authorize");
-   target.searchParams.set("client_id",env.GITHUB_OAUTH_CLIENT_ID);
-   target.searchParams.set("scope","public_repo");
+   target.searchParams.set("client_id",env.GITHUB_APP_CLIENT_ID);
+   target.searchParams.set("redirect_uri",url.origin+"/auth/callback");
    target.searchParams.set("state",state);
+   target.searchParams.set("code_challenge",challenge);
+   target.searchParams.set("code_challenge_method","S256");
+   target.searchParams.set("login",OWNER);
+   target.searchParams.set("allow_signup","false");
    const redirectHeaders=new Headers({Location:target.toString()});
-   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,state,300));
+   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,statePayload,300));
    return new Response(null,{status:302,headers:redirectHeaders});
   }
   if(url.pathname==="/auth/callback"&&request.method==="GET"){
    const state=url.searchParams.get("state")||"";
-   if(!state||state!==cookie(request,STATE_COOKIE)||!url.searchParams.get("code"))return json({error:"oauth_state_invalid"},400,headers);
-   const exchange=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:env.GITHUB_OAUTH_CLIENT_ID,client_secret:env.GITHUB_OAUTH_CLIENT_SECRET,code:url.searchParams.get("code"),state})});
+   let stateData=null;
+   try{stateData=JSON.parse(new TextDecoder().decode(fromB64url(cookie(request,STATE_COOKIE))))}catch{}
+   if(!state||state!==stateData?.state||!stateData?.verifier||!url.searchParams.get("code"))return json({error:"oauth_state_invalid"},400,headers);
+   const exchange=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:env.GITHUB_APP_CLIENT_ID,client_secret:env.GITHUB_APP_CLIENT_SECRET,code:url.searchParams.get("code"),state,code_verifier:stateData.verifier,redirect_uri:url.origin+"/auth/callback",repository_id:"1405636802"})});
    const auth=await exchange.json();
    if(!exchange.ok||!auth.access_token)return json({error:"oauth_exchange_failed"},502,headers);
    const user=await githubUser(auth.access_token);
