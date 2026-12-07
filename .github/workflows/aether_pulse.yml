@@ -13,6 +13,10 @@ on:
         description: Optional owner stimulus
         required: false
         type: string
+      message_id:
+        description: Private chat correlation ID (set by authenticated API only)
+        required: false
+        type: string
 
 concurrency:
   group: aether-cognitive-lock
@@ -26,7 +30,7 @@ jobs:
   pulse:
     if: >-
       github.event_name == 'schedule' ||
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
       (github.event.sender.login == github.repository_owner && github.actor != 'github-actions[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -63,8 +67,26 @@ jobs:
           AETHER_EVENT_ACTOR: ${{ github.actor }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           STIMULUS: ${{ github.event.comment.body || github.event.issue.body || inputs.stimulus }}
+          MESSAGE_ID: ${{ inputs.message_id }}
+          AETHER_API_URL: ${{ vars.AETHER_API_URL }}
+          AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
         run: |
-          if [ -n "$ISSUE_NUMBER" ]; then
+          if [ -n "$MESSAGE_ID" ]; then
+            test -n "$AETHER_API_URL" && test -n "$AETHER_API_WEBHOOK_SECRET"
+            python -m aether.main --mode pulse --stimulus "$STIMULUS" --owner-message > /tmp/aether-result.json
+            python - <<'PY'
+          import json, os
+          with open("/tmp/aether-result.json", encoding="utf-8") as stream:
+              result=json.load(stream)
+          payload={"message_id":os.environ["MESSAGE_ID"],"reply":result.get("owner_response","Aether не смог сформировать ответ.")}
+          with open("/tmp/aether-api-result.json","w",encoding="utf-8") as stream:
+              json.dump(payload,stream,ensure_ascii=False)
+          PY
+            curl --fail --silent --show-error -X POST "$AETHER_API_URL/api/result" \
+              -H "Authorization: Bearer $AETHER_API_WEBHOOK_SECRET" \
+              -H "Content-Type: application/json" \
+              --data-binary @/tmp/aether-api-result.json
+          elif [ -n "$ISSUE_NUMBER" ]; then
             python -m aether.main --mode pulse --issue-number "$ISSUE_NUMBER" --sender "$AETHER_EVENT_SENDER" --actor "$AETHER_EVENT_ACTOR" --owner "$GITHUB_REPOSITORY_OWNER" --stimulus "$STIMULUS"
           else
             python -m aether.main --mode pulse --stimulus "$STIMULUS"
