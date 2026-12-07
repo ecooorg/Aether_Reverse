@@ -1,3 +1,11 @@
+## Audit 52 — 2026-12-07 — Gemini cascades and explicit web retrieval (2.0.29)
+
+- Wired repository Variables AETHER_GEMINI_DIRECT_MODE, ENABLE_WEB_SEARCH, JINA_READER_BASE_URL, MODEL_CASCADE_LIGHT and MODEL_CASCADE_STRONG into pulse and sleep workflows.
+- Gemini now uses the requested ordered model cascades, direct Google GenAI SDK transport, and sanitized model/status diagnostics. Key values and raw SDK messages are never included in the reported error.
+- Added optional Jina Search retrieval for explicit research requests only; normal conversational messages are not sent to the search provider. Explicit public URL reading is bounded and rejects non-HTTP schemes.
+- Added tests for model cascade selection, fallback, sanitized failures and web retrieval intent.
+- Evolution remains disabled. The PWA still uses the public GitHub Issues handoff; a secure one-click chat needs a separately deployed authenticated backend and credentials not present in this repository connection.
+
 ## Audit 51 — 2026-12-07 — Full chat interface rebuild (2.0.26)\n\nThe owner screenshot after 2.0.25 still showed the old dashboard and raw JSON occupying the viewport. Inspection confirmed the old HTML retained a dashboard header and metrics, the composer was hidden until channel discovery, and the message layout relied on nested scrolling. Replaced the PWA chat screen, CSS layout and rendering logic: viewport-height flex layout, permanently visible composer, compact header, separate Activity screen, and short summaries for structured Aether reports. Bumped the service-worker cache to force replacement of the previous app shell.\n\n**Transport remains explicit:** a static GitHub Pages app cannot safely post comments without an authenticated backend. The PWA opens GitHub and copies the draft; the owner still presses Comment.\n\n## Audit 50 — 2026-12-07 — Chat readability (2.0.24)
 
 Owner Console now labels messages as “Вы” and “Aether” rather than exposing raw GitHub usernames, and removes the redundant Markdown heading from reply bubbles. Service-worker cache and all package version surfaces are aligned at 2.0.24.
