@@ -25,14 +25,16 @@ def _run(command,cwd,timeout=300):
     if not workspace.is_dir():
         return {"ok":False,"seconds":0.0,"stderr":"Sandbox workspace does not exist","exit_code":-1}
     output_limiter=(
-        "import subprocess,sys; "
-        "p=subprocess.Popen(sys.argv[1:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT); "
-        "b=bytearray(); "
+        "import subprocess,sys\\n"
+        "p=subprocess.Popen(sys.argv[1:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)\\n"
+        "b=bytearray()\\n"
         "while True:\\n"
         " c=p.stdout.read(4096)\\n"
         " if not c: break\\n"
         " if len(b)<8192: b.extend(c[:8192-len(b)])\\n"
-        "r=p.wait(); sys.stdout.buffer.write(b); sys.exit(r)"
+        "r=p.wait()\\n"
+        "sys.stdout.buffer.write(b)\\n"
+        "sys.exit(r)"
     )
     shell_command=("cp -a /input/. /workspace/ && rm -rf /workspace/.git && "
                    "ln -s /opt/aether/node_modules /workspace/node_modules && exec python -c "+
