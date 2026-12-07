@@ -75,7 +75,7 @@ jobs:
           MESSAGE_ID: ${{ inputs.message_id }}
           ENCRYPTED_PAYLOAD: ${{ inputs.encrypted_payload }}
           AETHER_SESSION_ENCRYPTION_KEY: ${{ secrets.SESSION_ENCRYPTION_KEY }}
-          AETHER_API_URL: ${{ vars.AETHER_API_URL }}
+          AETHER_API_URL: ${{ vars.AETHER_API_URL || vars.AETHER_CHAT_URL }}
           AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
         run: |
           if [ -n "$MESSAGE_ID" ]; then
@@ -114,7 +114,7 @@ jobs:
         if: failure() && steps.process.outcome != 'success' && inputs.message_id != ''
         env:
           MESSAGE_ID: ${{ inputs.message_id }}
-          AETHER_API_URL: ${{ vars.AETHER_API_URL }}
+          AETHER_API_URL: ${{ vars.AETHER_API_URL || vars.AETHER_CHAT_URL }}
           AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
         run: |
           if [ -n "$AETHER_API_URL" ] && [ -n "$AETHER_API_WEBHOOK_SECRET" ]; then
