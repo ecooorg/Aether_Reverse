@@ -56,7 +56,9 @@ export default {
    target.searchParams.set("client_id",env.GITHUB_OAUTH_CLIENT_ID);
    target.searchParams.set("scope","repo");
    target.searchParams.set("state",state);
-   const redirectHeaders=new Headers({Location:target.toString()});\n   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,state,300));\n   return new Response(null,{status:302,headers:redirectHeaders});
+   const redirectHeaders=new Headers({Location:target.toString()});
+   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,state,300));
+   return new Response(null,{status:302,headers:redirectHeaders});
   }
   if(url.pathname==="/auth/callback"&&request.method==="GET"){
    const state=url.searchParams.get("state")||"";
