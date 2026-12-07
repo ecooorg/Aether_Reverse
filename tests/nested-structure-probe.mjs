@@ -24,7 +24,7 @@ try {
     const sourcePaths = [];
     sourcePaths.push(await write(
         sourceRoot, 'main.ts',
-        'import { answer } from "./nested/index.js";\\nexport const result = answer;\\n'
+        'import { answer } from "./nested/index.js";\nexport const result = answer;\n'
     ));
     sourcePaths.push(await write(sourceRoot, 'nested/index.ts', [
         'import { left } from "../alpha/shared.js";',
@@ -32,18 +32,18 @@ try {
         'import { deep } from "./deep/value.js";',
         'export const answer = left + right + deep;',
         ''
-    ].join('\\n')));
+    ].join('\n')));
     sourcePaths.push(await write(
-        sourceRoot, 'nested/deep/value.ts', 'export const deep = 39;\\n'
+        sourceRoot, 'nested/deep/value.ts', 'export const deep = 39;\n'
     ));
     sourcePaths.push(await write(
-        sourceRoot, 'alpha/shared.ts', 'export const left = 1;\\n'
+        sourceRoot, 'alpha/shared.ts', 'export const left = 1;\n'
     ));
     sourcePaths.push(await write(
-        sourceRoot, 'beta/shared.ts', 'export const right = 2;\\n'
+        sourceRoot, 'beta/shared.ts', 'export const right = 2;\n'
     ));
     const testPath = await write(
-        testRoot, 'check.ts', 'export const checkValue: number = 1;\\n'
+        testRoot, 'check.ts', 'export const checkValue: number = 1;\n'
     );
     const config = {
         entry: [sourcePaths[0], testPath],

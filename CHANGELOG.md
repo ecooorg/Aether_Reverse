@@ -1,3 +1,9 @@
+## 2.0.54 — Correct newline escapes in nested fixture sources
+
+- Fix the nested fixture writer so JavaScript escape sequences produce actual newline characters in generated TypeScript files, rather than literal backslash-n tokens.
+- Keep the fixture under src/ and tests/ so the real repository tsconfig, Biome config and recursive gates are exercised.
+- G0-12 remains pending until the complete CI set passes.
+
 ## 2.0.53 — Run nested fixture inside the repository workspace
 
 - Place the disposable nested source and test fixtures under the actual src/ and tests/ roots, then remove them in a finally block.
