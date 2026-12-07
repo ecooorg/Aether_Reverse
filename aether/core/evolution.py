@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from aether.core.critic import path_decision
-from aether.core.git_sync import commit_evolution,rollback_evolution,validate_changed_paths
+from aether.core.git_sync import commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate
 from aether.storage.db import connect,reflect
@@ -183,10 +183,24 @@ def run_evolution(hypothesis,critic_result):
             raise RuntimeError("Candidate validation runtime regressed by more than 2x")
         commit_sha=commit_evolution(worktree,changed,"evo(reverse): "+hypothesis.intervention[:120],head,settings)
         published_commit=commit_sha
+        remote_checks=dispatch_required_checks(commit_sha,settings)
         details={"commit":commit_sha,"target":target,"baseline_seconds":baseline_seconds,
-                 "candidate_seconds":candidate_seconds,"gates":"build/npm/pytest passed"}
-        _log(target,hypothesis.model_dump(),"applied",details)
-        return {"status":"applied","commit":commit_sha,"details":details}
+                 "candidate_seconds":candidate_seconds,"gates":"sandbox baseline/candidate build/npm/pytest passed",
+                 "remote_checks":remote_checks}
+        if remote_checks.get("ok") is True:
+            _log(target,hypothesis.model_dump(),"applied_verified",details)
+            return {"status":"applied_verified","commit":commit_sha,"details":details}
+        rollback=remote_checks.get("rollback",{})
+        if rollback.get("verified") is True:
+            details["rollback_commit"]=rollback.get("rollback_commit")
+            _log(target,hypothesis.model_dump(),"rolled_back",details)
+            reflect("Evolution candidate failed remote validation and remote rollback was verified: "+commit_sha,
+                    "rolled_back")
+            return {"status":"rolled_back","commit":commit_sha,"details":details}
+        _log(target,hypothesis.model_dump(),"applied_unverified",details)
+        reflect("Evolution commit published but remote checks or rollback could not be verified: "+commit_sha,
+                "applied_unverified")
+        return {"status":"applied_unverified","commit":commit_sha,"details":details}
     except Exception as exc:
         if published_commit:
             details={"reason":str(exc)[:1500],"commit":published_commit,
