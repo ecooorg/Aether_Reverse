@@ -57,6 +57,7 @@ jobs:
       - name: Install Aether dependencies
         run: pip install -r aether/requirements.txt
       - name: Process owner message or pulse
+        id: process
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
@@ -108,6 +109,23 @@ jobs:
             python -m aether.main --mode pulse --issue-number "$ISSUE_NUMBER" --sender "$AETHER_EVENT_SENDER" --actor "$AETHER_EVENT_ACTOR" --owner "$GITHUB_REPOSITORY_OWNER" --stimulus "$STIMULUS"
           else
             python -m aether.main --mode pulse --stimulus "$STIMULUS"
+          fi
+      - name: Return private chat failure to owner
+        if: failure() && steps.process.outcome != 'success' && inputs.message_id != ''
+        env:
+          MESSAGE_ID: ${{ inputs.message_id }}
+          AETHER_API_URL: ${{ vars.AETHER_API_URL }}
+          AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
+        run: |
+          if [ -n "$AETHER_API_URL" ] && [ -n "$AETHER_API_WEBHOOK_SECRET" ]; then
+            python - <<'PY'
+          import json, os
+          with open("/tmp/aether-failure.json","w",encoding="utf-8") as stream:
+              json.dump({"message_id":os.environ["MESSAGE_ID"],"reply":"Не удалось обработать сообщение: ошибка GitHub Actions до получения ответа Aether. Проверь раздел «Активность».","status":"failed"},stream,ensure_ascii=False)
+          PY
+            curl --fail --silent --show-error -X POST "$AETHER_API_URL/api/result" \
+              -H "Authorization: Bearer $AETHER_API_WEBHOOK_SECRET" \
+              -H "Content-Type: application/json" --data-binary @/tmp/aether-failure.json || true
           fi
       - name: Persist Aether state and archival memory only
         run: |
