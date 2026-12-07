@@ -36,3 +36,27 @@ The feature remains disabled in aether/config/settings.yaml. It has not been exe
 ## Git safety test coverage
 
 Aether tests construct a temporary local bare remote and verify that commit_evolution creates a direct fast-forward child of main. A second test advances the remote independently and confirms that the candidate is rejected when origin/main no longer equals the inspected SHA. The rollback workflow YAML is included in CI parsing. These tests do not simulate a full Gemini-generated patch or a remote workflow_run revert; R-21 remains open.
+
+
+## Readiness audit — 2026-12-07
+
+The commit boundary now independently enforces a numeric Critic approval score of at least `security.critic_min_score` (default 0.70), even if a caller passes `approved: true`. Missing, malformed, out-of-range or below-threshold scores fail closed. The hypothesis must also contain a non-empty target, intervention and expected effect. Regression tests cover the below-threshold and missing-score cases.
+
+### Release blockers (do not enable autonomous source mutation)
+
+1. **Execution isolation is not yet a security sandbox.** Candidate build and test commands currently run as the same OS user as the Aether process, inherit its environment, and the candidate worktree reuses the main checkout's `node_modules`. This is insufficient for executing model-generated code: environment secrets, Git configuration/credentials, filesystem access and outbound network access have not been proven inaccessible. A container/VM sandbox with no secrets, no write access to the host checkout, and restricted or disabled network is required.
+2. **Remote CI/rollback trigger is not demonstrated.** The evolution commit is pushed from a GitHub Actions job. If that push is authenticated with the repository's `GITHUB_TOKEN`, GitHub suppresses the normal downstream `push` workflow trigger. The current `workflow_run` rollback therefore cannot be assumed to observe the evolution commit. A separately configured GitHub App/PAT identity that triggers required checks, or an equivalent explicit dispatch-and-wait protocol, must be implemented and tested. Do not assume that a green pre-commit local suite is equivalent to remote branch checks.
+3. **Rollback is only partially exercised.** Existing tests verify local worktree reset and fast-forward/stale-main behavior using a temporary bare remote. They do not exercise a real failed Actions run followed by the remote revert workflow, nor prove recovery from a failed/partial push, concurrent updates, or a rollback push rejected by repository rules.
+4. **No end-to-end candidate trial has passed.** There is no recorded trial using a real model-generated patch, complete baseline/candidate validation, production-equivalent isolation, remote checks and verified remote rollback.
+
+### Required acceptance gates
+
+- Run candidate code only in a disposable, credential-free sandbox; mount only the minimum read-only inputs and a writable candidate directory. No GitHub/Gemini secrets or checkout credentials may be present in the sandbox.
+- Enforce CPU, memory, process, disk and wall-clock limits; disable network by default.
+- Verify patch path, file identity, diff size, syntax and policy before execution; re-check the exact candidate commit and diff immediately before publication.
+- Require independent baseline and candidate test results, capability checks and measured regression limits; preserve machine-readable logs and provenance.
+- Publish only through an identity whose push is proven to trigger the required remote workflows; wait for every required check and fail closed on missing, skipped or timed-out checks.
+- Demonstrate remote rollback against a disposable test repository, including a deliberately failing required check and concurrent main update; verify the resulting main tree and commit ancestry.
+- Keep `evolution_enabled: false` until all gates above have passing evidence and an owner-approved trial record.
+
+**Current decision: NOT READY for autonomous source mutation.** Proposal-only hypothesis generation and ordinary Aether operation remain available. The 2.0.44 CI results validate the existing repository baseline; they do not satisfy the evolution-specific acceptance gates above.
