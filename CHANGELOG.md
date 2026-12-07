@@ -1,3 +1,8 @@
+## 2.0.31 — Research fetch hardening
+
+- Reject local, loopback, private and non-HTTP(S) targets before Jina Reader requests to reduce SSRF exposure.
+- Extend web-retrieval tests for localhost and loopback rejection.
+
 ## 2.0.30 — Memory-grounded cognitive turns
 
 - Ground owner responses in relevant SQLite archival-memory recall and spreading activation over the knowledge hypergraph.
