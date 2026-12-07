@@ -39,7 +39,7 @@ def _run(command,cwd,timeout=300):
         " os.killpg(p.pid,signal.SIGKILL); p.wait(); r=124\n"
         "t.join(); sys.stdout.buffer.write(b); sys.exit(r)"
     )
-    shell_command=("cp -a /input/. /workspace/ && rm -rf /workspace/.git && "
+    shell_command=("cp -R /input/. /workspace/ && rm -rf /workspace/.git && "
                    "ln -s /opt/aether/node_modules /workspace/node_modules && exec python -c "+
                    shlex.quote(output_limiter)+" "+str(int(timeout))+" "+shlex.join(command))
     uid=os.getuid() if hasattr(os,"getuid") else 1000
