@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Repository integrity checks that need no build tools:
-//   1. flat layout: no file deeper than one folder, except under .github
+// Repository integrity checks:
+//   1. flat layout except .github and the explicitly structured Aether/test packages
 //   2. every relative Markdown link points at an existing file
 //   3. every relative import in src/*.ts points at an existing src/*.ts file
-//   4. package.json bin/exports/files targets exist (run with --built after `npm run build`)
-import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
+//   4. package.json bin/exports/files targets exist (run with --built after npm run build)
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const built = process.argv.includes('--built');
@@ -21,10 +21,14 @@ function walk(dir, depth, acc) {
 }
 const files = walk('.', 0, []);
 
-// 1. flat layout
+// Aether follows its specified package layout (core/, llm/, storage/, etc.).
+// Test suites are grouped by subsystem under tests/aether and tests/reverse.
 for (const { p, depth } of files) {
-  const top = p.split(path.sep)[0];
-  if (depth >= 2 && top !== '.github') errors.push(`nested too deep (max one folder level, except .github): ${p}`);
+  const segments = p.split(path.sep);
+  const top = segments[0];
+  const structured = top === '.github' || top === 'aether' ||
+    (top === 'tests' && ['aether', 'reverse'].includes(segments[1]));
+  if (depth >= 2 && !structured) errors.push(`nested too deep (max one folder level outside Aether/tests): ${p}`);
 }
 
 // 2. markdown links
@@ -42,7 +46,7 @@ const srcDir = 'src';
 if (existsSync(srcDir)) {
   for (const f of readdirSync(srcDir).filter(n => n.endsWith('.ts'))) {
     const text = readFileSync(path.join(srcDir, f), 'utf8');
-    for (const m of text.matchAll(/(?:from\s+|import\(\s*|export\s+\*\s+from\s+)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+    for (const m of text.matchAll(/(?:from\s+|import\(\s*|export\s+\*\s+from\s+)['"]([.]{1,2}\/[^'"]+)['"]/g)) {
       const target = path.join(srcDir, m[1]).replace(/\.js$/, '.ts');
       if (m[1].includes('/', 2) || m[1].startsWith('../')) errors.push(`src/${f}: import leaves flat src/: ${m[1]}`);
       else if (!existsSync(target)) errors.push(`src/${f}: unresolved import ${m[1]}`);

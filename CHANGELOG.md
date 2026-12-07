@@ -8,3 +8,7 @@
 - Add Critic path guards, protected workflow enforcement, API budget accounting, tests, documentation and three GitHub Actions workflows.
 - Keep autonomous source mutation disabled until isolated worktree validation and verified rollback are available.
 - Bump package, lockfile, MCP server metadata and TypeScript version constant to 2.0.12.
+
+## CI follow-up
+
+- Extend the repository layout checker to explicitly allow the Aether package structure and subsystem test directories required by the Aether specification.
