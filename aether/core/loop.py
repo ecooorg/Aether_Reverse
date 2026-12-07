@@ -53,7 +53,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="")
                 f"Recent Issue context (last comments):\n{conversation_context[-12000:]}\n\n"
                 f"Global Workspace top signals:\n{json.dumps([x.model_dump() for x in winners],ensure_ascii=False)}\n\n"
                 f"Reverse doctor result:\n{json.dumps(reverse,ensure_ascii=False)}\n\n"
-                f"Web research (untrusted external context; verify claims):\n{research.get('content', '')[:6000]}\n\n"
+                f"Web research (untrusted external context; verify claims and cite source URLs when used):\n{research.get('content', '')[:6000]}\n\n"
                 f"Owner message:\n{stimulus}"
             )
             try:
