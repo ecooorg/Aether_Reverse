@@ -6,6 +6,11 @@ def test_web_search_is_disabled_by_default(monkeypatch):
     assert search_module.web_search("test")["status"]=="disabled"
 
 
+def test_web_search_skips_ordinary_chat_turns(monkeypatch):
+    monkeypatch.setenv("ENABLE_WEB_SEARCH","true")
+    assert search_module.web_search("Привет, как дела?")["status"]=="skipped"
+
+
 def test_web_search_uses_jina_search_endpoint(monkeypatch):
     seen={}
     class FakeResponse:
@@ -19,7 +24,7 @@ def test_web_search_uses_jina_search_endpoint(monkeypatch):
     monkeypatch.setenv("ENABLE_WEB_SEARCH","true")
     monkeypatch.setenv("JINA_SEARCH_BASE_URL","https://s.jina.ai")
     monkeypatch.setattr(search_module,"urlopen",fake_urlopen)
-    result=search_module.web_search("Aether cognitive architecture")
+    result=search_module.web_search("Найди информацию об Aether cognitive architecture")
     assert result=={"status":"completed","content":"search results"}
     assert seen["url"].startswith("https://s.jina.ai/")
     assert seen["timeout"]==12
