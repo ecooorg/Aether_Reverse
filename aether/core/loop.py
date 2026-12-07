@@ -1,5 +1,4 @@
 import json
-import os
 from pathlib import Path
 from aether.core.attention import generate_codelets
 from aether.core.homeostasis import update_drives
@@ -7,7 +6,7 @@ from aether.core.memory import load_core_memory,apply_memory_actions
 from aether.storage.db import remember
 from aether.bridge.reverse_adapter import run_reverse
 from aether.config_loader import load_settings
-from aether.llm.gemini_client import generate,reset_pulse_budget
+from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
 
 ROOT=Path(__file__).resolve().parents[2]
 DRIVES_PATH=ROOT/"aether/state/homeostasis.json"
@@ -28,8 +27,8 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="")
         if dry_run:
             result["owner_response"]="Dry run: Gemini call skipped; no response was generated."
             result["reasoning_status"]="dry_run"
-        elif not os.getenv("GEMINI_API_KEY"):
-            result["owner_response"]="Your message was stored. Add GEMINI_API_KEY to enable Gemini reasoning."
+        elif not has_api_key():
+            result["owner_response"]="Your message was stored. Configure GEMINI_API_KEY_8 or GEMINI_API_KEY_9 in GitHub Actions secrets."
             result["reasoning_status"]="unavailable"
         else:
             prompt=(
