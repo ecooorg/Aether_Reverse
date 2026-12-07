@@ -1,3 +1,9 @@
+## Audit 53 — 2026-12-07 — Memory and hypergraph grounding (2.0.30)
+
+Owner turns now retrieve up to five relevant archival-memory records and run bounded spreading activation when message terms match known graph nodes. Both contexts are included in the Gemini reasoning prompt alongside CoreMemory, Global Workspace, Reverse diagnostics and optional Jina research. Added an integration test proving archival and graph context reach the prompt. This closes the earlier gap where archival memory existed but was not consulted by the owner-facing reasoning path.
+
+**Verification:** Aether CI passed on the preceding 2.0.29 code commit; the 2.0.30 integration test and complete gates are running. Gemini credentials/model access still require a live authenticated request. One-click PWA delivery remains pending deployment of an authenticated API backend. Evolution remains disabled.
+
 ## Audit 52 — 2026-12-07 — Gemini cascades and explicit web retrieval (2.0.29)
 
 - Wired repository Variables AETHER_GEMINI_DIRECT_MODE, ENABLE_WEB_SEARCH, JINA_READER_BASE_URL, MODEL_CASCADE_LIGHT and MODEL_CASCADE_STRONG into pulse and sleep workflows.
