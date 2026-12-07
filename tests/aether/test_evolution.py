@@ -244,8 +244,8 @@ def test_remote_rollback_preserves_unrelated_concurrent_main_update(tmp_path):
     assert result.returncode==0,result.stderr
     remote_source=_git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])
     remote_note=_git(["--git-dir",str(bare),"show","refs/heads/main:concurrent-note.txt"])
-    assert remote_source=="export const value = 1;\\n"
-    assert remote_note=="keep this unrelated update\\n"
+    assert remote_source=="export const value = 1;"
+    assert remote_note=="keep this unrelated update"
 
 
 def test_remote_rollback_refuses_conflicting_concurrent_target_update(tmp_path):
@@ -267,7 +267,7 @@ def test_remote_rollback_refuses_conflicting_concurrent_target_update(tmp_path):
                           env={**os.environ,"EVOLUTION_SHA":evolution_sha},timeout=30)
     assert result.returncode==7
     assert _git(["--git-dir",str(bare),"rev-parse","refs/heads/main"])==concurrent_sha
-    assert _git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])=="export const value = 3;\\n"
+    assert _git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])=="export const value = 3;"
 
 
 def test_remote_rollback_script_refuses_non_evolution_commit(tmp_path):
