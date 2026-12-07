@@ -1,3 +1,11 @@
+## Audit 48 — 2026-12-07 — Owner chat and Gemini key detection (2.0.22)
+
+Live inspection of Issue #26 found that its creation event had an empty body and no owner-authored comment. The pulse ran successfully but returned a technical status dump rather than a welcome message. Additionally, three Aether modules still checked only the legacy `GEMINI_API_KEY`, despite the Gemini client supporting numbered secrets. Added shared `has_api_key()` detection, corrected all three gates, selected owner-authored comments for fallback, added a concise welcome for an empty channel, and simplified chat replies. The PWA now explains the two-step GitHub comment handoff and invalidates its old service-worker cache.
+
+**Transport constraint.** A static GitHub Pages app cannot securely submit GitHub comments without an OAuth-backed service or a credential in the browser. Therefore sending remains an explicit owner-confirmed handoff: copy in the PWA, paste and submit in GitHub. Replies are read back automatically. No GitHub token is embedded.
+
+**Verification.** Unit tests added for numbered-secret detection; Aether CI and the owner comment round-trip must pass after deployment.
+
 ## Audit 47 — 2026-12-07 — Owner Console popup handoff (2.0.21)
 
 Adjusted message submission to open the GitHub comment tab synchronously in the user click handler before awaiting clipboard access. This avoids browser popup blockers suppressing the handoff. The owner still explicitly pastes and submits the message; no token is introduced.
