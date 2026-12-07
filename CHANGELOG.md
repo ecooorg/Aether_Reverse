@@ -1,3 +1,9 @@
+## 2.0.50 — Load the fixture's explicit Biome configuration
+
+- The nested probe now passes its temporary Biome config explicitly, avoiding accidental discovery of the repository-root config from the external fixture directory.
+- Keep direct and recursive include patterns; validate nested source and test files under the same Biome 2.6 configuration semantics.
+- G0-12 remains pending until the complete CI set is green on this SHA.
+
 ## 2.0.49 — Biome recursive include correction
 
 - Correct the Biome 2.6 fixture: include direct and nested TypeScript paths so directory traversal is not pruned before nested matches are discovered.
