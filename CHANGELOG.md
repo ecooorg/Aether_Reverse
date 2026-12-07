@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.23 — Preserve slash-command-only messages
+
+- Treat standalone /status, /sleep, /experiment and /graph as valid owner messages even when they have no trailing text; only an actually empty channel gets the welcome message.
+- Bump package metadata and TypeScript version to 2.0.23.
+
 ## 2.0.22 — Simple owner chat and Gemini key detection
 
 - Fix all Aether reasoning gates to recognize GEMINI_API_KEY_8 and GEMINI_API_KEY_9 through the shared Gemini key selector; preserve legacy key support.
