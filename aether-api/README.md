@@ -10,6 +10,8 @@ This Worker replaces the public GitHub-Issue message handoff with a same-origin,
 4. The GitHub Actions runner decrypts the payload in memory/on its ephemeral filesystem, invokes Aether, and posts only the response to the Worker using a separate webhook secret.
 5. The Worker stores the response in KV; the PWA polls the authenticated endpoint every five seconds.
 
+Private chat turns are deliberately excluded from the repository's public SQLite archival memory and CoreMemory writes. Hypergraph activation is read-only for private turns. Only a generic completion marker and non-content homeostasis values are persisted to `main`; recent private conversation context is carried encrypted into the runner for continuity.
+
 The message text is not placed in plaintext in the GitHub Actions dispatch payload or the public Issue channel. The reply and user message are stored in the private KV namespace. Gemini receives the reasoning prompt. If web search is explicitly requested, the query is sent to Jina Search.
 
 ## One-time setup
