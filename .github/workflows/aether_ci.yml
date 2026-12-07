@@ -92,6 +92,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ "$current_main" != "$GITHUB_SHA" ]; then
+            echo "Skipping stale acceptance run; main advanced after this workflow started."
+            exit 0
+          fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_remote_dispatch_test.yml/dispatches" \
             -f ref=main -f inputs[commit_sha]="$GITHUB_SHA"
           for attempt in $(seq 1 600); do
