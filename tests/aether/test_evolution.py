@@ -53,6 +53,11 @@ def test_patch_parser_rejects_cross_file_and_path_traversal():
         _patch_paths("--- a/src/analysis-a.ts\n+++ b/../aether/core/loop.py\n")
 
 
+def test_patch_parser_rejects_oversized_candidate():
+    with pytest.raises(ValueError,match="100 KB"):
+        _patch_paths("x" * 100_001)
+
+
 def test_git_commit_is_blocked_when_evolution_disabled():
     settings=load_settings()
     with pytest.raises(RuntimeError):
