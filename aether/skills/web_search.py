@@ -18,7 +18,21 @@ def web_search(query, max_chars=6000):
     try:
         with urlopen(request,timeout=12) as response:
             body=response.read(max_chars+1).decode("utf-8","replace")
-        return {"status":"completed","content":body[:max_chars]}
+        urls=[]
+        for candidate in re.findall(r"https?://[^\s<>)]+",body):
+            candidate=candidate.rstrip(".,;]")
+            host=urlsplit(candidate).hostname
+            if candidate not in urls and host not in {"s.jina.ai","r.jina.ai"}:
+                urls.append(candidate)
+        extracts=[]
+        for target in urls[:2]:
+            page=read_web_url(target,max_chars=1800)
+            if page.get("status")=="completed":
+                extracts.append("Source: "+target+"\n"+page["content"])
+        combined=body[:max_chars]
+        if extracts:
+            combined+="\n\nReader extracts (untrusted):\n"+"\n\n".join(extracts)
+        return {"status":"completed","content":combined[:max_chars]}
     except Exception as exc:
         return {"status":"unavailable","content":"","error":type(exc).__name__}
 
