@@ -7,6 +7,13 @@ from datetime import datetime,timedelta,timezone
 from aether.core.critic import path_decision
 
 
+class EvolutionPublishedError(RuntimeError):
+    """A push may have reached origin; caller must reconcile by exact commit SHA."""
+    def __init__(self,commit_sha,message):
+        super().__init__(message)
+        self.commit_sha=commit_sha
+
+
 def _run(args,cwd=None,timeout=30):
     return subprocess.run(["git",*args],cwd=cwd,capture_output=True,text=True,timeout=timeout,check=False)
 
@@ -45,12 +52,19 @@ def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
     if parent.returncode!=0 or parent.stdout.strip()!=expected_sha:
         raise RuntimeError("Candidate commit is not a direct child of the inspected main SHA")
     push=_run(["push","origin",f"{commit_sha}:refs/heads/main"],cwd=worktree,timeout=90)
-    if push.returncode!=0: raise RuntimeError("Direct main push rejected: "+push.stderr[-1500:])
     verify=_run(["ls-remote","origin","refs/heads/main"],cwd=worktree)
     published=verify.stdout.split()[0] if verify.returncode==0 and verify.stdout.split() else ""
-    if published!=commit_sha:
-        raise RuntimeError("Push returned success but origin/main does not point to the evolution commit")
-    return commit_sha
+    if published==commit_sha:
+        return commit_sha
+    if verify.returncode==0 and published:
+        fetch=_run(["fetch","origin","refs/heads/main"],cwd=worktree,timeout=60)
+        remote_head=_run(["rev-parse","FETCH_HEAD"],cwd=worktree)
+        ancestor=_run(["merge-base","--is-ancestor",commit_sha,remote_head.stdout.strip()],cwd=worktree) if remote_head.returncode==0 else None
+        if ancestor is not None and ancestor.returncode==0:
+            raise EvolutionPublishedError(commit_sha,"Evolution commit was published but main advanced before verification")
+    if push.returncode!=0:
+        raise RuntimeError("Direct main push rejected: "+push.stderr[-1500:])
+    raise EvolutionPublishedError(commit_sha,"Push returned success but origin/main does not contain the evolution commit at its verified tip")
 
 
 _REQUIRED_WORKFLOWS=[
