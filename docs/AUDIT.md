@@ -959,3 +959,12 @@ Green full matrix on commit `f85200e`: Capabilities 43110447213, Structure 43110
 ## Maintenance note — release 1.3.10 verification (2026-11-12)
 
 The first 1.3.10 matrix (run 43167151360) was red on all OS: `knip` ran before the build, so the tests' `dist` imports were unresolved and six exports used only by tests were reported unused. `knip` now runs right after the build. After that fix the workflows are green on all OS: Capabilities [43167841716](https://github.com/ecooorg/reverse/actions/runs/43167841716) (commit `aee7343`; six environments, 0 drift, 0 failed; 151/6 on darwin and linux, 150/7 on win32), Structure [43167239605](https://github.com/ecooorg/reverse/actions/runs/43167239605) (commit `58ed786`), Mutation testing (47.72 % in CI, equal to the local baseline; floor 45 % held) and Patch N Linux golden trials (reported green; no log attached, no run link recorded). R-01, R-04, R-05 and F-84 stay closed; F-83 is still not reproduced.
+
+
+## Audit 51 — Mobile owner chat usability (2026-12-07)
+
+- Corrected the mobile layout so the message composer is sticky at the bottom of the app viewport, with safe-area padding and a compact history area.
+- Reduced mobile dashboard chrome and made long machine-readable JSON bot reports opt-in via a collapsed technical-details disclosure.
+- Kept message drafts in the composer after opening GitHub; the static PWA still uses the explicit GitHub comment submission handoff and does not embed a write token.
+- Version surfaces aligned at 2.0.25; PWA cache advanced to v6.
+- Verification: JavaScript syntax check passed; a real-device viewport check remains necessary.
