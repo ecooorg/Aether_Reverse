@@ -1,3 +1,9 @@
+## 2.0.38 — Encrypt private conversation storage
+
+- Encrypt each private chat message and assistant response with AES-GCM before writing it to Cloudflare KV; decrypt only inside the authenticated Worker.
+- Keep encrypted workflow dispatch, encrypted HttpOnly sessions and private-memory isolation.
+- Extend chat security-contract tests to assert encrypted KV reads/writes.
+
 ## 2.0.37 — Gemini cascade budget accounting
 
 - Count each actual Gemini model/key fallback request against the per-pulse and daily API call budgets, rather than counting one logical generate() call.
