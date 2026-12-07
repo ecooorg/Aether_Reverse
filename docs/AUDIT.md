@@ -1,3 +1,10 @@
+## Audit 61 — 2026-12-07 — Encrypted KV conversation storage (2.0.38)
+
+Private conversation messages and assistant replies are now AES-GCM encrypted before being written to Cloudflare KV and decrypted only inside the authenticated Worker. The same server-side SESSION_ENCRYPTION_KEY protects the OAuth session cookie, private workflow dispatch payload and KV records. Added static security-contract coverage for encrypted KV reads/writes.
+
+**External gate:** Cloudflare Worker deployment and GitHub App configuration are still pending owner-provided account credentials and repository secrets. The secure chat is implemented but not live. Gemini live authentication and the full deployed round-trip remain unverified.
+
+
 ## Audit 60 — 2026-12-07 — Gemini fallback budget accounting (2.0.37)
 
 The Gemini client now charges every actual model/key fallback request against both the per-pulse call budget and the daily API call counter. A failed first model no longer permits uncounted retries through additional models or keys. Tests cover second-key fallback, model fallback, sanitized errors and budget exhaustion.
