@@ -12,7 +12,7 @@ def test_worker_enforces_owner_only_oauth_and_secure_session():
     assert 'HttpOnly; Secure; SameSite=Lax' in WORKER
     assert 'SESSION_ENCRYPTION_KEY' in WORKER
     assert 'target.searchParams.set("code_challenge_method","S256")' in WORKER
-    assert 'repository_id:"1405636802"' in WORKER
+    assert 'repository_id:1405636802' in WORKER
 
 
 def test_private_messages_are_encrypted_before_workflow_dispatch():
