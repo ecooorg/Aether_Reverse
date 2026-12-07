@@ -5,7 +5,7 @@
 - Explicitly dispatch Aether CI, Capabilities, Structure and Supply chain after a candidate push; wait for the exact candidate SHA and fail closed on missing, failed or timed-out checks.
 - Add a one-time non-mutating exact-SHA acceptance workflow for all four remote gates; verify real GITHUB_TOKEN dispatch with a child workflow. The acceptance passed for Aether CI, Capabilities, Structure and Supply chain on commit `8cb0bb7ee192d02dfb825f7a5d6a626ac5efd3d9`.
 - Add an idempotent, race-aware remote rollback script and manual exact-SHA rollback dispatch; test the script against a disposable bare Git remote and exercise dispatch/rollback logic with a fake GitHub CLI.
-- Keep `evolution_enabled: false`; production GitHub failure/rollback drill and a complete live model-generated candidate trial remain acceptance gates.
+- Exercise the real GitHub rollback workflow's refusal path against a non-evolution SHA and verify `main` remains unchanged; keep `evolution_enabled: false` until a successful remote revert drill and a complete live model-generated candidate trial pass.
 - Synchronize package, lockfile, core, server and documentation version metadata.
 
 ## 2.0.44 — Verify Aether private chat end to end
