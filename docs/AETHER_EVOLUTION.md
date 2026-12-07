@@ -47,7 +47,7 @@ The commit boundary now independently enforces a numeric Critic approval score o
 ### Release blockers (do not enable autonomous source mutation)
 
 1. **Execution isolation — verified in CI.** Aether CI builds the Node 22 / Python 3.12 image and passes the actual sandbox smoke test: no network or secrets, read-only source mount, writable bounded tmpfs, resource limits, output cap and hard timeout. The sandbox gate is closed for the tested runner environment.
-2. **Remote CI dispatch — mechanism implemented; four-workflow live acceptance pending.** Aether explicitly dispatches all four required workflows using a token with `actions: write`, waits for runs with the exact candidate SHA and requests rollback on failures, missing runs or timeouts. Aether CI has passed a real workflow_dispatch child-run probe. The dedicated exact-SHA acceptance workflow is the next live check.
+2. **Remote CI dispatch — verified end-to-end.** The dedicated non-mutating acceptance workflow dispatched Aether CI, Capabilities, Structure and Supply chain using the real GitHub token, observed all four runs with the exact main SHA and received four successful conclusions. Missing, failed or timed-out runs remain fail-closed.
 3. **Rollback mechanics — local remote integration verified; GitHub failure drill pending.** The exact rollback script used by the Actions workflow passes tests against disposable bare remotes, including tree restoration, unrelated concurrent updates, conflicting updates and rejection of non-evolution commits. It retries main movement and never force-pushes. A deliberately failed GitHub Actions check followed by the real remote revert workflow has not yet been run in a disposable GitHub repository.
 4. **No end-to-end candidate trial has passed.** There is no recorded trial using a real model-generated patch, complete baseline/candidate validation, production-equivalent isolation, remote checks and verified remote rollback.
 
@@ -57,7 +57,7 @@ The commit boundary now independently enforces a numeric Critic approval score o
 - Keep candidate execution in the disposable, credential-free sandbox; do not expose GitHub/Gemini secrets or checkout credentials.
 - Verify patch path, file identity, diff size, syntax and policy before execution; re-check the exact candidate commit and diff immediately before publication.
 - Require independent baseline and candidate test results, capability checks and measured regression limits; preserve machine-readable logs and provenance.
-- Publish only through an identity whose push is proven to trigger the required remote workflows; wait for every required check and fail closed on missing, skipped or timed-out checks.
+- Publish only through an identity proven to dispatch and observe every required remote workflow; wait for the exact candidate SHA and fail closed on missing, skipped or timed-out checks.
 - Demonstrate the GitHub workflow_run/manual-dispatch rollback path in a disposable GitHub repository, including a deliberately failing required check and concurrent main update; verify the resulting main tree and commit ancestry.
 - Keep `evolution_enabled: false` until all gates above have passing evidence and an owner-approved trial record.
 
@@ -112,4 +112,4 @@ On commit `1a3acd8748eabea4c348378dbbde85ebb2aaa4f5`:
 - Supply chain **47871160911** — success.
 - Workflow dispatch child probe **47871433766** — success.
 
-The exact four-workflow dispatch acceptance workflow is added and awaits its dedicated non-mutating run. A production-equivalent failed-check/remote-revert drill and a model-generated candidate trial remain unproven. Production `evolution_enabled` remains false.
+The exact four-workflow dispatch acceptance passed on commit `8cb0bb7ee192d02dfb825f7a5d6a626ac5efd3d9`: Aether CI run 47872128813, Capabilities 47872135169, Structure 47872141040 and Supply chain 47872146525 all completed successfully. The acceptance workflow itself (47872074165) passed. A production-equivalent deliberately failed check followed by the GitHub remote-revert workflow, and a model-generated candidate trial, remain unproven. Production `evolution_enabled` remains false.
