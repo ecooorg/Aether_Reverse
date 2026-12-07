@@ -74,6 +74,13 @@ jobs:
               if not result["ok"]:
                   raise SystemExit("Sandbox smoke test failed: " + str(result))
               print("Python 3.12 / Node 22 sandbox, read-only input, bounded writable tmpfs, no secrets and no network verified.")
+              noisy = _run(["python", "-c", "print('x' * 100000)"], Path(directory), timeout=20)
+              if not noisy["ok"] or len(noisy.get("stdout", "")) > 8192:
+                  raise SystemExit("Sandbox output cap failed: " + str(noisy))
+              timed = _run(["python", "-c", "import time; time.sleep(5)"], Path(directory), timeout=1)
+              if timed["ok"] or timed["exit_code"] != 124:
+                  raise SystemExit("Sandbox process timeout failed: " + str(timed))
+              print("Sandbox output cap and hard process timeout verified.")
           PY
       - name: Run Aether tests
         env:
