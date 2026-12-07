@@ -1,4 +1,15 @@
-# Changelog\n\n## 2.0.26 — Rebuilt Aether chat from scratch\n\n- Replace the previous dashboard-style conversation with a minimal mobile-first chat screen.\n- Keep the message composer in the app's fixed-height flex layout so it remains visible without scrolling past the message history.\n- Make the chat the only primary screen; move workflow runs behind a secondary Activity button.\n- Render large structured bot reports as short human-readable notices with optional collapsed details.\n- Preserve the GitHub owner-confirmed comment handoff; no credentials are embedded in the browser.\n- Bump package metadata and PWA cache version.\n\n# Changelog
+## 2.0.28 — Gemini model cascade and safe diagnostics
+
+- Consume the owner-provided Actions variables for direct Gemini mode and light/strong model cascades; use the requested Gemini 3.5 Flash-Lite then 3.1 Flash-Lite fallback order.
+- Keep Gemini requests on Google's official SDK endpoint; Jina Reader is reserved for web retrieval and never receives Gemini credentials.
+- Add model fallback and sanitized HTTP/SDK failure diagnostics without exposing key values or raw exception text.
+- Pass AETHER_GEMINI_DIRECT_MODE, ENABLE_WEB_SEARCH, JINA_READER_BASE_URL and both model cascade variables into pulse and sleep jobs.
+- Add regression tests for cascade selection, fallback and secret-safe diagnostics.
+- Bump package metadata and PWA cache version.
+
+# Changelog
+
+\n\n## 2.0.26 — Rebuilt Aether chat from scratch\n\n- Replace the previous dashboard-style conversation with a minimal mobile-first chat screen.\n- Keep the message composer in the app's fixed-height flex layout so it remains visible without scrolling past the message history.\n- Make the chat the only primary screen; move workflow runs behind a secondary Activity button.\n- Render large structured bot reports as short human-readable notices with optional collapsed details.\n- Preserve the GitHub owner-confirmed comment handoff; no credentials are embedded in the browser.\n- Bump package metadata and PWA cache version.\n\n# Changelog
 
 ## 2.0.27 — Keep the owner in the chat while preparing GitHub handoff
 
