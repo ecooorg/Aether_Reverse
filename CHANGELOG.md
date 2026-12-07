@@ -3,7 +3,7 @@
 - Execute baseline and candidate validation only in a disposable Docker sandbox with Node 22 / Python 3.12, no network, no host secrets, read-only source input, 1 GiB writable tmpfs, resource limits and bounded output/time.
 - Build and smoke-test the sandbox in Aether CI; verify the real GitHub workflow token can dispatch and observe a child workflow.
 - Explicitly dispatch Aether CI, Capabilities, Structure and Supply chain after a candidate push; wait for the exact candidate SHA and fail closed on missing, failed or timed-out checks.
-- Add a one-time non-mutating exact-SHA acceptance workflow for all four remote gates; verify real GITHUB_TOKEN dispatch with a child workflow.
+- Add a one-time non-mutating exact-SHA acceptance workflow for all four remote gates; verify real GITHUB_TOKEN dispatch with a child workflow. The acceptance passed for Aether CI, Capabilities, Structure and Supply chain on commit `8cb0bb7ee192d02dfb825f7a5d6a626ac5efd3d9`.
 - Add an idempotent, race-aware remote rollback script and manual exact-SHA rollback dispatch; test the script against a disposable bare Git remote and exercise dispatch/rollback logic with a fake GitHub CLI.
 - Keep `evolution_enabled: false`; production GitHub failure/rollback drill and a complete live model-generated candidate trial remain acceptance gates.
 - Synchronize package, lockfile, core, server and documentation version metadata.
