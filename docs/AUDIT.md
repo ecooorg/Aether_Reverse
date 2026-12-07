@@ -1,3 +1,10 @@
+## Audit 58 — 2026-12-07 — Cognitive integration tests (2.0.35)
+
+Added integration-level coverage for truth-weighted hypergraph activation, high-confidence contradiction detection, archival-memory recall from SQLite and sleep-time consolidation when Gemini is unavailable. These tests verify persistent cross-module behavior and complement the owner-turn prompt integration test added in Audit 53.
+
+**Verification:** Aether CI and repository-wide gates for 2.0.35 are running. The real Gemini API round-trip and live Cloudflare chat deployment remain external integration gates. Autonomous evolution remains disabled.
+
+
 ## Audit 57 — 2026-12-07 — Jina Reader source extraction (2.0.34)
 
 Explicit web research now follows Jina Search results by reading up to two public result URLs through the configured `JINA_READER_BASE_URL`. Source extracts are bounded, marked as untrusted in the Gemini prompt, and the model is asked to cite source URLs when it relies on web results. Ordinary chat turns remain excluded from third-party search. Added a regression test for Search → Reader extraction.
