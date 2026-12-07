@@ -116,6 +116,7 @@ jobs:
           done
           echo "Timed out waiting for exact-SHA remote dispatch acceptance." >&2
           exit 1
+      # One-time test of the real manual rollback workflow's non-evolution refusal guard.
       - name: Run safe GitHub rollback guard acceptance
         if: github.event_name == 'push' && contains(github.event.head_commit.message, 'rollback guard acceptance')
         env:
