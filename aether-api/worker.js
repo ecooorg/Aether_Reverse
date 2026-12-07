@@ -38,10 +38,14 @@ async function githubUser(token){
  return response.json();
 }
 async function messages(env,login){
- try{return await env.AETHER_CHAT.get("messages:"+login,"json")||[]}catch{return []}
+ try{
+  const listing=await env.AETHER_CHAT.list({prefix:"message:"+login+":",limit:100});
+  const items=await Promise.all(listing.keys.map(item=>env.AETHER_CHAT.get(item.name,"json")));
+  return items.filter(Boolean).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+ }catch{return []}
 }
 async function saveMessages(env,login,items){
- await env.AETHER_CHAT.put("messages:"+login,JSON.stringify(items.slice(-100)),{expirationTtl:60*60*24*30});
+ await Promise.all(items.map(item=>env.AETHER_CHAT.put("message:"+login+":"+item.id,JSON.stringify(item),{expirationTtl:60*60*24*30})));
 }
 export default {
  async fetch(request,env){
@@ -105,7 +109,7 @@ export default {
    await saveMessages(env,current.login,list);
    const dispatched=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW+"/dispatches",{
     method:"POST",headers:{Authorization:"Bearer "+current.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json","User-Agent":"Aether-Chat"},
-    body:JSON.stringify({ref:"main",inputs:{stimulus:text,message_id:id}})
+    body:JSON.stringify({ref:"main",inputs:{encrypted_payload:await seal({message:text},env.SESSION_ENCRYPTION_KEY),message_id:id}})
    });
    if(!dispatched.ok){
     list[list.length-1].status="failed";await saveMessages(env,current.login,list);
