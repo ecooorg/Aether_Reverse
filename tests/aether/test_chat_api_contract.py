@@ -11,6 +11,7 @@ def test_worker_enforces_owner_only_oauth_and_secure_session():
     assert 'toLowerCase()!==OWNER' in WORKER
     assert 'HttpOnly; Secure; SameSite=Lax' in WORKER
     assert 'SESSION_ENCRYPTION_KEY' in WORKER
+    assert 'target.searchParams.set("scope","public_repo")' in WORKER
 
 
 def test_private_messages_are_encrypted_before_workflow_dispatch():
