@@ -1,3 +1,9 @@
+## 2.0.55 — Scope the temporary Knip project to the nested fixture
+
+- The nested Knip probe now limits its project globs to the temporary src/ and tests/ subtrees, while retaining both direct and recursive patterns.
+- This tests recursive path discovery without classifying unrelated Reverse exports as unused under a fixture-only entry set.
+- The normal Capabilities unused-code gate continues to run with the repository's complete knip.json.
+
 ## 2.0.54 — Correct newline escapes in nested fixture sources
 
 - Fix the nested fixture writer so JavaScript escape sequences produce actual newline characters in generated TypeScript files, rather than literal backslash-n tokens.

@@ -45,9 +45,14 @@ try {
     const testPath = await write(
         testRoot, 'check.ts', 'export const checkValue: number = 1;\n'
     );
+    const sourcePrefix = path.relative(ROOT, sourceRoot).split(path.sep).join('/');
+    const testPrefix = path.relative(ROOT, testRoot).split(path.sep).join('/');
     const config = {
         entry: [sourcePaths[0], testPath],
-        project: ['src/**/*.ts', 'tests/**/*.ts']
+        project: [
+            sourcePrefix + '/*.ts', sourcePrefix + '/**/*.ts',
+            testPrefix + '/*.ts', testPrefix + '/**/*.ts'
+        ]
     };
     await writeFile(configFile, JSON.stringify(config, null, 2));
 
