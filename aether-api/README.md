@@ -37,7 +37,7 @@ After the first Worker deployment, copy its `workers.dev` URL and create a GitHu
 
 `https://<your-worker-host>/auth/callback`
 
-Add its Client ID as the `GITHUB_OAUTH_CLIENT_ID` repository Variable and Client Secret as `GITHUB_OAUTH_CLIENT_SECRET` repository Secret. The Worker requests the `repo` scope because it must dispatch the repository workflow. It rejects every login except `ecooorg`.
+Add its Client ID as the `GITHUB_OAUTH_CLIENT_ID` repository Variable and Client Secret as `GITHUB_OAUTH_CLIENT_SECRET` repository Secret. The Worker requests the narrower `public_repo` scope because this repository is public and the API only needs to dispatch its workflow. It rejects every login except `ecooorg`.
 
 ## Deploy
 
