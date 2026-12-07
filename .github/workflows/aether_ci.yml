@@ -2,7 +2,7 @@ name: Aether CI
 
 on:
   push:
-    paths: ["aether/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts"]
+    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts"]
   pull_request:
     paths: ["aether/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts"]
   workflow_dispatch:
