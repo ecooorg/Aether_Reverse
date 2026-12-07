@@ -19,3 +19,10 @@
 - Update all package/version surfaces to 2.0.13.
 - Extend the structure checker to permit only the Aether package and subsystem test layouts.
 - Add a morning sleep summary to the Aether Direct Channel when that Issue exists.
+
+## 2.0.14 — Gemini owner-message reasoning
+
+- Route free-text owner Issues messages through Gemini when GEMINI_API_KEY is configured.
+- Include up to ten recent Issue comments, CoreMemory, top Global Workspace signals and Reverse doctor context in the prompt.
+- Add per-pulse call/token budget accounting and explicit dry-run/missing-secret fallbacks.
+- Add tests for owner-only authorization and slash-command parsing.

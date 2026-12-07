@@ -2,7 +2,7 @@
 
 ## Required repository configuration
 
-Add repository secret `GEMINI_API_KEY` to enable Gemini calls. Status and sleep operations do not require a model key; the client is loaded only when a model call is requested.
+Add repository secret `GEMINI_API_KEY` to enable Gemini-backed responses to free-text owner messages. Status and slash-command paths do not require a model key; without the secret, Aether stores the message and posts an explicit unavailable response. Calls and tokens are bounded per pulse and recorded in SQLite.
 
 GitHub Actions must have read/write access to repository contents and issues for state commits and issue comments. The current workflows persist only Aether state and graph files; autonomous Reverse source evolution is disabled.
 

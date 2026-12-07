@@ -81,3 +81,12 @@ def checkpoint():
     db=sqlite3.connect(DB_PATH,timeout=15)
     try: db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     finally: db.close()
+
+
+def record_api_call():
+    with connect() as db:
+        db.execute(
+            "INSERT INTO budget(day,calls,tokens) VALUES(?,1,0) "
+            "ON CONFLICT(day) DO UPDATE SET calls=calls+1",
+            (date.today().isoformat(),)
+        )

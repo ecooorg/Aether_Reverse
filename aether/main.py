@@ -31,14 +31,20 @@ def main():
         return 2
     command,stimulus=parse_command(args.stimulus)
     issue=None
+    conversation_context=""
     if args.issue_number:
         issue=fetch_issue(args.issue_number,args.sender,args.owner,args.actor)
         if not issue.get("ok"):
             print(json.dumps(issue,ensure_ascii=False))
             return 2
+        comments=issue["issue"].get("comments") or []
+        recent=comments[-10:]
+        conversation_context="\n".join(
+            f"{item.get('author',{}).get('login','unknown')}: {item.get('body','')}"
+            for item in recent
+        )
         if not stimulus:
             body=issue["issue"].get("body") or ""
-            comments=issue["issue"].get("comments") or []
             latest=comments[-1].get("body","") if comments else ""
             command,stimulus=parse_command(latest or body)
         from aether.storage.db import connect
@@ -53,12 +59,15 @@ def main():
         terms={w.casefold() for w in stimulus.split() if len(w)>2}
         seeds=[n["id"] for n in graph["nodes"] if n["id"].casefold() in terms or n["name"].casefold() in terms]
         result={"graph":spreading_activation(seeds)}
-    else: result=pulse(stimulus,bool(args.issue_number),args.dry_run)
+    else:
+        result=pulse(stimulus,bool(args.issue_number),args.dry_run,conversation_context)
     result["command"]=command
     rendered=json.dumps(result,indent=2,ensure_ascii=False)
     print(rendered)
     if args.issue_number and not args.dry_run:
-        publish_comment(args.issue_number,"## Aether\n\n"+rendered[:6000],args.sender,args.owner,args.actor)
+        response=result.get("owner_response")
+        body="## Aether\n\n"+(response+"\n\n" if response else "")+rendered[:6000]
+        publish_comment(args.issue_number,body,args.sender,args.owner,args.actor)
     return 0
 
 

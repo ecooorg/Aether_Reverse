@@ -51,6 +51,7 @@ jobs:
       - name: Process owner message or pulse
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
           AETHER_EVENT_SENDER: ${{ github.event.sender.login || github.repository_owner }}
           AETHER_EVENT_ACTOR: ${{ github.actor }}

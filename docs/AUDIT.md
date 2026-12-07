@@ -1,3 +1,14 @@
+## Audit 39 — 2026-12-07 — Gemini owner-message integration (2.0.14)
+
+**Scope.** Complete the first live reasoning path between the owner-facing GitHub Issues channel and the configured Gemini client.
+
+**Implemented.** Free-text owner messages now include the last ten Issue comments, CoreMemory, top Global Workspace signals and the Reverse doctor result in the reasoning prompt. Gemini responses are posted back to the same Issue. Missing API secrets and dry-run mode have explicit non-model fallbacks. Model calls and token usage are bounded per pulse and recorded in the SQLite budget ledger. Added owner authorization and slash-command tests.
+
+**Verification target.** Aether CI must pass Python/YAML validation, Aether tests and the full existing Reverse npm test; Structure, Supply chain and Capabilities must remain green.
+
+**Open finding R-21.** Autonomous source evolution remains disabled until isolated worktree application, baseline/candidate metric comparison, commit and verified rollback exist.
+**Status:** owner-message reasoning integrated; autonomous source evolution remains open.
+
 ## Audit 38 — 2026-12-07 — Aether cognitive subsystem baseline (2.0.13)
 
 **Scope.** Integrate the owner-requested Aether design as an optional Python subsystem without changing the Reverse TypeScript CLI/MCP runtime or adding npm runtime dependencies.

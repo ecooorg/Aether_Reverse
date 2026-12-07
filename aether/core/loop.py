@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from aether.core.attention import generate_codelets
 from aether.core.homeostasis import update_drives
@@ -6,21 +7,53 @@ from aether.core.memory import load_core_memory
 from aether.storage.db import remember
 from aether.bridge.reverse_adapter import run_reverse
 from aether.config_loader import load_settings
+from aether.llm.gemini_client import generate,reset_pulse_budget
 
 ROOT=Path(__file__).resolve().parents[2]
 DRIVES_PATH=ROOT/"aether/state/homeostasis.json"
 
 
-def pulse(stimulus="",owner_message=False,dry_run=False):
+def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context=""):
+    reset_pulse_budget()
     drives=json.loads(DRIVES_PATH.read_text(encoding="utf-8"))
+    core_memory=load_core_memory()
     reverse=run_reverse("doctor")
     settings=load_settings()
     winners=generate_codelets(stimulus,owner_message,drives,reverse)
     updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
-    result={"status":"dry_run" if dry_run else "completed","core_memory":load_core_memory(),
+    result={"status":"dry_run" if dry_run else "completed","core_memory":core_memory,
             "global_workspace":[x.model_dump() for x in winners[:settings["runtime"]["global_workspace_capacity"]]],
             "reverse":reverse,"homeostasis":updated}
+    if owner_message and stimulus:
+        if dry_run:
+            result["owner_response"]="Dry run: Gemini call skipped; no response was generated."
+            result["reasoning_status"]="dry_run"
+        elif not os.getenv("GEMINI_API_KEY"):
+            result["owner_response"]="Your message was stored. Add GEMINI_API_KEY to enable Gemini reasoning."
+            result["reasoning_status"]="unavailable"
+        else:
+            prompt=(
+                "You are Aether, the owner-facing cognitive assistant for the Reverse repository. "
+                "Answer the owner's request directly. Separate measured facts from hypotheses; "
+                "never claim a code change or test result that did not happen. "
+                "Do not propose modifying protected Aether paths or GitHub workflows.\n\n"
+                f"CoreMemory:\n{json.dumps(core_memory,ensure_ascii=False)}\n\n"
+                f"Recent Issue context (last comments):\n{conversation_context[-12000:]}\n\n"
+                f"Global Workspace top signals:\n{json.dumps([x.model_dump() for x in winners],ensure_ascii=False)}\n\n"
+                f"Reverse doctor result:\n{json.dumps(reverse,ensure_ascii=False)}\n\n"
+                f"Owner message:\n{stimulus}"
+            )
+            try:
+                result["owner_response"]=generate(prompt)
+                result["reasoning_status"]="completed"
+            except Exception as exc:
+                result["owner_response"]="Your message was stored, but Gemini reasoning is unavailable: "+str(exc)[:300]
+                result["reasoning_status"]="unavailable"
     if not dry_run:
         DRIVES_PATH.write_text(json.dumps(updated,indent=2)+"\n",encoding="utf-8")
         remember(stimulus or "idle pulse","pulse")
+        if owner_message and stimulus:
+            remember(stimulus,"owner_issue")
+            if result.get("owner_response"):
+                remember(result["owner_response"],"aether_response")
     return result
