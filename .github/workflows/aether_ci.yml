@@ -49,17 +49,24 @@ jobs:
           from tempfile import TemporaryDirectory
           from aether.core.evolution import _run
 
-          probe = (
-              "import os, socket, sys, subprocess; "
-              "assert sys.version_info[:2] == (3, 12); "
-              "assert subprocess.check_output(['node','-p','process.versions.node'], text=True).startswith('22.'); "
-              "open('/workspace/sandbox-write-probe','w').write('bounded'); "
-              "assert not os.path.exists('/input/sandbox-write-probe'); "
-              "assert 'GEMINI_API_KEY_8' not in os.environ; "
-              "assert 'GITHUB_TOKEN' not in os.environ; "
-              "s=socket.socket(); s.settimeout(1); "
-              "assert not (s.connect_ex(('1.1.1.1',53)) == 0)"
-          )
+          probe = """
+          import os, socket, sys, subprocess
+          assert sys.version_info[:2] == (3, 12)
+          assert subprocess.check_output(['node','-p','process.versions.node'], text=True).startswith('22.')
+          open('/workspace/sandbox-write-probe','w').write('bounded')
+          assert not os.path.exists('/input/sandbox-write-probe')
+          try:
+              open('/input/sandbox-write-probe','w').write('must be denied')
+          except OSError:
+              pass
+          else:
+              raise AssertionError('read-only input mount accepted a write')
+          assert 'GEMINI_API_KEY_8' not in os.environ
+          assert 'GITHUB_TOKEN' not in os.environ
+          s=socket.socket()
+          s.settimeout(1)
+          assert s.connect_ex(('1.1.1.1',53)) != 0
+          """
           with TemporaryDirectory(prefix="aether-sandbox-smoke-") as directory:
               result = _run(["python", "-c", probe], Path(directory), timeout=20)
               if not result["ok"]:
