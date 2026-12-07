@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from aether.core.critic import path_decision
-from aether.core.git_sync import commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
+from aether.core.git_sync import EvolutionPublishedError,commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate
 from aether.storage.db import connect,reflect
@@ -152,6 +152,7 @@ def run_evolution(hypothesis,critic_result):
     worktree_added=False
     head=""
     published_commit=""
+    remote_checks=None
     try:
         response=json.loads(generate(prompt,deep=True,response_schema=schema))
         patch=str(response.get("patch",""))
@@ -199,7 +200,11 @@ def run_evolution(hypothesis,critic_result):
         candidate_seconds=candidate_build["seconds"]+candidate_tests["seconds"]+candidate_py["seconds"]
         if candidate_seconds>max(30.0,baseline_seconds*2.0):
             raise RuntimeError("Candidate validation runtime regressed by more than 2x")
-        commit_sha=commit_evolution(worktree,changed,"evo(reverse): "+hypothesis.intervention[:120],head,settings)
+        try:
+            commit_sha=commit_evolution(worktree,changed,"evo(reverse): "+hypothesis.intervention[:120],head,settings)
+        except EvolutionPublishedError as exc:
+            published_commit=exc.commit_sha
+            raise
         published_commit=commit_sha
         remote_checks=dispatch_required_checks(commit_sha,settings)
         details={"commit":commit_sha,"target":target,"baseline_seconds":baseline_seconds,
@@ -221,16 +226,31 @@ def run_evolution(hypothesis,critic_result):
         return {"status":"applied_unverified","commit":commit_sha,"details":details}
     except Exception as exc:
         if published_commit:
-            details={"reason":str(exc)[:1500],"commit":published_commit,
-                     "publication_state":"published; automatic remote rollback was not performed",
-                     "note":"Do not report this candidate as rolled back. Inspect main and required checks."}
+            if remote_checks is None:
+                try:
+                    remote_checks=dispatch_required_checks(published_commit,settings)
+                except Exception as remote_exc:
+                    remote_checks={"ok":False,"reason":"Remote check dispatch raised: "+str(remote_exc)[:1000]}
+            details={"reason":str(exc)[:1500],"commit":published_commit,"remote_checks":remote_checks,
+                     "publication_state":"commit may be present on origin; reconcile checks and rollback before claiming recovery"}
+            rollback=remote_checks.get("rollback",{})
             try:
-                _log(target,hypothesis.model_dump(),"applied_unlogged",details)
-                reflect("Evolution commit published but post-publication bookkeeping failed: "+str(exc)[:400],
-                        "applied_unlogged")
-            except Exception:
-                pass
-            return {"status":"applied_unlogged","commit":published_commit,"details":details}
+                if rollback.get("verified") is True:
+                    details["rollback_commit"]=rollback.get("rollback_commit")
+                    _log(target,hypothesis.model_dump(),"rolled_back",details)
+                    reflect("Evolution candidate remote rollback verified: "+published_commit,"rolled_back")
+                    return {"status":"rolled_back","commit":published_commit,"details":details}
+                if remote_checks.get("ok") is True:
+                    _log(target,hypothesis.model_dump(),"applied_unlogged",details)
+                    return {"status":"applied_unlogged","commit":published_commit,"details":details}
+                details["publication_state"]="published or ambiguous; remote rollback was not verified"
+                _log(target,hypothesis.model_dump(),"applied_unverified",details)
+                reflect("Evolution commit may be published but remote validation/rollback is unverified: "+published_commit,
+                        "applied_unverified")
+                return {"status":"applied_unverified","commit":published_commit,"details":details}
+            except Exception as bookkeeping_exc:
+                details["bookkeeping_error"]=str(bookkeeping_exc)[:1000]
+                return {"status":"applied_unlogged","commit":published_commit,"details":details}
         details={"reason":str(exc)[:1500],"rollback":"isolated worktree discarded; main was not modified"}
         try:
             _log(target,hypothesis.model_dump(),"rolled_back",details)
