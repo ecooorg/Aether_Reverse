@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.20 — Aether Owner Console PWA
+
+- Add a responsive, installable GitHub Pages PWA for the Aether owner interface.
+- Display the Aether Direct Channel conversation and recent GitHub Actions runs using the public GitHub REST API.
+- Add command shortcuts and clipboard handoff to the GitHub comment composer; no GitHub token or Gemini secret is stored in the browser.
+- Add a pinned Pages deployment workflow and document the public-Issue privacy model and first-use steps.
+- Bump package, lockfile, MCP server metadata and TypeScript version constant to 2.0.20.
+
 ## 2.0.12 — Aether integration baseline
 
 - Add the isolated Python Aether cognitive subsystem: CoreMemory, SQLite archival memory, salience/codelet competition, homeostasis and a top-three Global Workspace.

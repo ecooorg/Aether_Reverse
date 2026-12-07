@@ -11,3 +11,6 @@ Commands:
 - Any other text — owner message routed through the cognitive pulse and answered with Gemini when GEMINI_API_KEY is configured. The prompt includes up to ten recent Issue comments, CoreMemory and the top workspace signals; without the secret, the message is stored and Aether reports that model reasoning is unavailable.
 
 The response is posted to the same Issue. The GitHub Actions workflow uses the repository's `GITHUB_TOKEN`; no external server is required.
+
+
+For a graphical interface, use the [Aether Owner Console](AETHER_UI.md). It discovers the open Issue titled Aether Direct Channel, displays comments and recent Actions runs, and prepares messages for owner-confirmed submission in GitHub. It does not embed a GitHub token. Issues in a public repository are public.

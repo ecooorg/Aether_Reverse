@@ -125,3 +125,8 @@ Aether is an optional Python 3.12 subsystem for owner-directed cognitive orchest
 See [Aether architecture](docs/AETHER_ARCHITECTURE.md), [evolution safety](docs/AETHER_EVOLUTION.md), [GitHub Issues guide](docs/AETHER_CHAT_GUIDE.md) and [operations](docs/AETHER_OPERATIONS.md). Install its optional dependencies with `pip install -r aether/requirements.txt`.
 
 Autonomous source evolution is disabled by default. Aether currently consolidates memory and indexes Reverse source; it will not mutate Reverse files until isolated worktree validation, metrics gates and rollback are implemented.
+
+
+## Aether Owner Console
+
+Aether includes a static installable PWA deployed through GitHub Pages. It displays the owner Issue conversation and recent Actions runs; messages are prepared in the browser and submitted by the owner in GitHub, so no personal access token or Gemini key is exposed to the page. See [the Owner Console guide](docs/AETHER_UI.md).

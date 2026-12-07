@@ -1,3 +1,15 @@
+## Audit 45 — 2026-12-07 — Aether Owner Console PWA (2.0.20)
+
+**Scope.** Add a free graphical owner interface without an external server or exposing GitHub/Gemini credentials to browser code.
+
+**Implemented.** Responsive static PWA in `aether-ui/`, deployed by a least-privilege GitHub Pages workflow. It discovers the open `Aether Direct Channel` Issue, displays comments and recent Actions runs, and offers command shortcuts. Message delivery copies text and opens GitHub's authenticated Issue comment composer; the owner explicitly pastes and submits. The service worker caches only static shell assets. No token or Gemini key is present in the app.
+
+**Security limitation.** Issues/comments are public in a public repository. This is an owner interface, not a private messenger or authenticated write API. Do not send secrets or confidential data. GitHub Pages must be enabled with Actions as source.
+
+**Verification target.** Pages deployment workflow and existing Aether/Reverse CI must pass. A real conversation requires the owner to create the initial `Aether Direct Channel` Issue as the repository owner. No channel existed at implementation time.
+
+**Status.** Code integrated; Pages deployment and live owner-message round trip pending GitHub Actions verification.
+
 ## Audit 44 — 2026-12-07 — Dual Gemini API key wiring (2.0.19)
 
 **Implemented.** Aether pulse and sleep workflows now expose GEMINI_API_KEY_8 and GEMINI_API_KEY_9 from GitHub Actions secrets. The Gemini client tries configured keys in deterministic order and falls back to the next key after an SDK request failure. Legacy GEMINI_API_KEY remains supported for backward compatibility. No key values are logged or committed.
