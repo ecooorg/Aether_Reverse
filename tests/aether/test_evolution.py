@@ -1,9 +1,44 @@
 import pytest
 import subprocess
 from aether.config_loader import load_settings
-from aether.core.evolution import _patch_paths,run_evolution
+from aether.core.evolution import _patch_paths,_run,run_evolution
 from aether.core.git_sync import commit_evolution,rollback_evolution,validate_changed_paths
 from aether.storage.schemas import ConsciousHypothesis
+
+
+def test_candidate_commands_run_in_networkless_credential_free_docker(monkeypatch,tmp_path):
+    import subprocess
+    from types import SimpleNamespace
+    monkeypatch.setenv("GEMINI_API_KEY_8","must-not-enter-container")
+    captured={}
+    def fake_run(command,**kwargs):
+        captured["command"]=command
+        captured["kwargs"]=kwargs
+        return SimpleNamespace(returncode=0,stdout="ok",stderr="")
+    monkeypatch.setattr(subprocess,"run",fake_run)
+    result=_run(["npm","test"],tmp_path,timeout=17)
+    assert result["ok"] is True
+    assert result["sandbox"]=="docker-network-none"
+    command=captured["command"]
+    for flag in ("--network=none","--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
+                 "--pids-limit=128","--memory=2g","--cpus=2","--ipc=private"):
+        assert flag in command
+    assert "--mount" in command and f"src={tmp_path.resolve()},dst=/workspace,rw" in command
+    assert captured["kwargs"]["timeout"]==47
+    assert "must-not-enter-container" not in str(command)
+    assert "GEMINI_API_KEY_8" not in captured["kwargs"]["env"]
+    assert set(captured["kwargs"]["env"])=={"PATH","LANG"}
+
+
+def test_candidate_validation_fails_closed_when_docker_is_unavailable(monkeypatch,tmp_path):
+    import subprocess
+    def unavailable(*args,**kwargs):
+        raise FileNotFoundError("docker unavailable")
+    monkeypatch.setattr(subprocess,"run",unavailable)
+    result=_run(["npm","test"],tmp_path)
+    assert result["ok"] is False
+    assert result["exit_code"]==-1
+    assert result["sandbox"]=="docker-network-none"
 
 
 def test_evolution_is_disabled_by_default():
