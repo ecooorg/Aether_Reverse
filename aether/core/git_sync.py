@@ -51,17 +51,26 @@ def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
     parent=_run(["rev-parse","HEAD^"],cwd=worktree)
     if parent.returncode!=0 or parent.stdout.strip()!=expected_sha:
         raise RuntimeError("Candidate commit is not a direct child of the inspected main SHA")
-    push=_run(["push","origin",f"{commit_sha}:refs/heads/main"],cwd=worktree,timeout=90)
-    verify=_run(["ls-remote","origin","refs/heads/main"],cwd=worktree)
+    try:
+        push=_run(["push","origin",f"{commit_sha}:refs/heads/main"],cwd=worktree,timeout=90)
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        raise EvolutionPublishedError(commit_sha,"Evolution push outcome is ambiguous: "+str(exc)[:800]) from exc
+    try:
+        verify=_run(["ls-remote","origin","refs/heads/main"],cwd=worktree)
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        raise EvolutionPublishedError(commit_sha,"Cannot verify origin/main after evolution push: "+str(exc)[:800]) from exc
     published=verify.stdout.split()[0] if verify.returncode==0 and verify.stdout.split() else ""
     if verify.returncode!=0:
         raise EvolutionPublishedError(commit_sha,"Cannot verify origin/main after evolution push: "+verify.stderr[-800:])
     if published==commit_sha:
         return commit_sha
     if published:
-        fetch=_run(["fetch","origin","refs/heads/main"],cwd=worktree,timeout=60)
-        remote_head=_run(["rev-parse","FETCH_HEAD"],cwd=worktree)
-        ancestor=_run(["merge-base","--is-ancestor",commit_sha,remote_head.stdout.strip()],cwd=worktree) if remote_head.returncode==0 else None
+        try:
+            fetch=_run(["fetch","origin","refs/heads/main"],cwd=worktree,timeout=60)
+            remote_head=_run(["rev-parse","FETCH_HEAD"],cwd=worktree)
+            ancestor=_run(["merge-base","--is-ancestor",commit_sha,remote_head.stdout.strip()],cwd=worktree) if remote_head.returncode==0 else None
+        except (OSError,subprocess.TimeoutExpired) as exc:
+            raise EvolutionPublishedError(commit_sha,"Cannot determine whether origin/main contains the candidate: "+str(exc)[:800]) from exc
         if ancestor is not None and ancestor.returncode==0:
             raise EvolutionPublishedError(commit_sha,"Evolution commit was published but main advanced before verification")
     if push.returncode!=0:
