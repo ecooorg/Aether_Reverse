@@ -46,8 +46,8 @@ def _model_cascade(deep=False):
 
 def _safe_error_code(exc):
     """Extract only a numeric HTTP status or a generic SDK error category."""
-    for attr in ("status_code","code"):
-        value=getattr(exc,attr,None)
+    response=getattr(exc,"response",None)
+    for value in (getattr(exc,"status_code",None),getattr(response,"status_code",None),getattr(exc,"code",None)):
         if isinstance(value,int):
             return str(value)
     name=type(exc).__name__.casefold()
