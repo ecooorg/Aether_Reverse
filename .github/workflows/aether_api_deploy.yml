@@ -30,8 +30,8 @@ jobs:
         run: |
           if [ -z "$AETHER_CHAT_KV_ID" ]; then
             output=$(wrangler kv namespace create AETHER_CHAT)
-            printf '%s\\n' "$output"
-            id=$(printf '%s\\n' "$output" | grep -Eo '[0-9a-f]{32}' | head -1)
+            printf '%s\n' "$output"
+            id=$(printf '%s\n' "$output" | grep -Eo '[0-9a-f]{32}' | head -1)
             if [ -z "$id" ]; then
               echo "::error::Wrangler created or attempted to create the KV namespace, but its ID could not be parsed. Review the command output above."
               exit 1
