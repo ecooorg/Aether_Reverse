@@ -107,6 +107,15 @@ def _list_dispatch_runs(workflow,repo,token):
 
 
 def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
+    candidate=_gh(["api",f"repos/{repo}/commits/{commit_sha}"],token)
+    if candidate.returncode!=0:
+        return {"verified":False,"reason":"Cannot inspect candidate commit before rollback: "+candidate.stderr[-800:]}
+    try:
+        subject=json.loads(candidate.stdout).get("commit",{}).get("message","").splitlines()[0]
+    except (ValueError,IndexError,AttributeError):
+        subject=""
+    if not subject.startswith("evo(reverse):"):
+        return {"verified":False,"reason":"Refusing automatic rollback: commit subject is not an Aether evolution commit"}
     started=datetime.now(timezone.utc).replace(microsecond=0)-timedelta(seconds=2)
     result=_gh(["api","--method","POST",f"repos/{repo}/actions/workflows/aether_rollback.yml/dispatches",
                 "-f","ref=main","-f",f"inputs[evolution_sha]={commit_sha}"],token)
