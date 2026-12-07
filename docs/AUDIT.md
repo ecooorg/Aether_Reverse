@@ -1,3 +1,7 @@
+## Audit 50 — 2026-12-07 — Chat readability (2.0.24)
+
+Owner Console now labels messages as “Вы” and “Aether” rather than exposing raw GitHub usernames, and removes the redundant Markdown heading from reply bubbles. Service-worker cache and all package version surfaces are aligned at 2.0.24.
+
 ## Audit 49 — 2026-12-07 — Slash-command handling (2.0.23)
 
 A follow-up review found that a valid standalone slash command such as `/status` has an empty command argument, and could be mistaken for an empty new channel. Updated the welcome-message condition to treat all supported slash commands as messages. The PWA cache and version surfaces were advanced to 2.0.23.
