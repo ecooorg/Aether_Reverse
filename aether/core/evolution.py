@@ -47,8 +47,8 @@ def _run(command,cwd,timeout=300):
     docker_command=[
         "docker","run","--pull=never","--rm","--init","--network=none","--read-only","--cap-drop=ALL",
         "--security-opt=no-new-privileges","--stop-timeout=2","--pids-limit=128","--memory=2g","--memory-swap=2g","--cpus=2",
-        "--ulimit=nofile=1024:1024","--tmpfs","/tmp:rw,nosuid,nodev,noexec,size=512m",
-        "--tmpfs","/workspace:rw,nosuid,nodev,size=1g",
+        "--ulimit=nofile=1024:1024","--tmpfs",f"/tmp:rw,nosuid,nodev,noexec,size=512m,uid={uid},gid={gid},mode=1777",
+        "--tmpfs",f"/workspace:rw,nosuid,nodev,size=1g,uid={uid},gid={gid},mode=1777",
         "--ipc=private","--user",f"{uid}:{gid}",
         "--mount",f"type=bind,src={workspace},dst=/input,readonly",
         "--workdir","/workspace","--env","HOME=/tmp/aether-home",
