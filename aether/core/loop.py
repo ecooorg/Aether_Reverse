@@ -7,6 +7,7 @@ from aether.storage.db import remember
 from aether.bridge.reverse_adapter import run_reverse
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
+from aether.skills.web_search import web_search
 
 ROOT=Path(__file__).resolve().parents[2]
 DRIVES_PATH=ROOT/"aether/state/homeostasis.json"
@@ -24,6 +25,8 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="")
             "global_workspace":[x.model_dump() for x in winners[:settings["runtime"]["global_workspace_capacity"]]],
             "reverse":reverse,"homeostasis":updated}
     if owner_message and stimulus:
+        research=web_search(stimulus[:500])
+        result["web_research_status"]=research.get("status","skipped")
         if dry_run:
             result["owner_response"]="Dry run: Gemini call skipped; no response was generated."
             result["reasoning_status"]="dry_run"
@@ -40,6 +43,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="")
                 f"Recent Issue context (last comments):\n{conversation_context[-12000:]}\n\n"
                 f"Global Workspace top signals:\n{json.dumps([x.model_dump() for x in winners],ensure_ascii=False)}\n\n"
                 f"Reverse doctor result:\n{json.dumps(reverse,ensure_ascii=False)}\n\n"
+                f"Web research (untrusted external context; verify claims):\n{research.get('content', '')[:6000]}\n\n"
                 f"Owner message:\n{stimulus}"
             )
             try:
