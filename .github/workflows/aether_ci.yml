@@ -32,7 +32,7 @@ jobs:
       - name: Validate Python and YAML
         run: |
           python -m compileall -q aether tests/aether tests/reverse
-          python -c "import yaml; [yaml.safe_load(open(p, encoding='utf-8')) for p in ['aether/config/settings.yaml', '.github/workflows/aether_pulse.yml', '.github/workflows/aether_sleep.yml', '.github/workflows/aether_ci.yml', '.github/workflows/aether_rollback.yml']]"
+          python -c "import yaml; [yaml.safe_load(open(p, encoding='utf-8')) for p in ['aether/config/settings.yaml', '.github/workflows/aether_pulse.yml', '.github/workflows/aether_sleep.yml', '.github/workflows/aether_ci.yml', '.github/workflows/aether_rollback.yml', '.github/workflows/aether_pages.yml', '.github/workflows/aether_api_deploy.yml']]"
       - name: Run Aether tests
         env:
           PYTHONPATH: .
