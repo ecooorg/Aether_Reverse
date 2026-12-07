@@ -21,7 +21,7 @@ The implementation now has an isolated Docker execution sandbox, Critic and patc
 
 The owner may issue /experiment followed by a goal. When Gemini is configured, Aether asks the deep model for one low-dimensional ConsciousHypothesis (target, intervention, expected effect and risks), then runs the Critic's explicit path allowlist and historical-risk simulation. The result is proposal-only even when the Critic approves it. No file is edited or committed.
 
-This provides the hypothesis and review stage; R-21 remains open until isolated worktree application, baseline/candidate test and metric comparison, atomic commit and verified rollback are implemented.
+This provides the hypothesis and review stage; R-21 remains open until a real model-generated candidate trial, exact-SHA remote checks and a verified GitHub rollback drill pass.
 
 
 ## Isolated evolution pipeline (implemented, disabled)
