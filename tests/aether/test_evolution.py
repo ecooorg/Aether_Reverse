@@ -25,7 +25,7 @@ def test_candidate_commands_run_in_networkless_credential_free_docker(monkeypatc
     for flag in ("--pull=never","--rm","--init","--network=none","--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
                  "--stop-timeout=2","--pids-limit=128","--memory=2g","--memory-swap=2g","--cpus=2","--ipc=private"):
         assert flag in command
-    assert "--mount" in command and f"src={tmp_path.resolve()},dst=/input,readonly" in command
+    assert "--mount" in command and any(x==f"type=bind,src={tmp_path.resolve()},dst=/input,readonly" for x in command)
     assert "--tmpfs" in command and any(x.startswith("/workspace:rw,nosuid,nodev,size=1g,uid=") and "mode=1777" in x for x in command)
     assert captured["kwargs"]["timeout"]==47
     assert "must-not-enter-container" not in str(command)
@@ -98,11 +98,10 @@ def test_remote_check_dispatch_requires_all_four_workflows(monkeypatch,tmp_path)
 def test_failed_remote_check_dispatches_and_verifies_rollback(monkeypatch,tmp_path):
     import os
     sha="b"*40
-    fake=_fake_gh(tmp_path,sha)
+    fake=_fake_gh(tmp_path,sha,capabilities_result="failure")
     monkeypatch.setenv("PATH",fake+os.pathsep+os.environ.get("PATH",""))
     monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")
     monkeypatch.setenv("GH_TOKEN","test-token")
-    monkeypatch.setenv("AETHER_TEST_SHA",sha)
     result=dispatch_required_checks(sha,{"security":{"remote_checks_timeout_seconds":3}})
     assert result["ok"] is False
     assert result["rollback"]["verified"] is True
@@ -167,11 +166,11 @@ def test_push_timeout_is_reported_as_ambiguous_publication(monkeypatch):
     candidate="b"*40
     def fake_run(args,cwd=None,timeout=30):
         if args[:2]==["ls-remote","origin"]:
-            return subprocess.CompletedProcess(args,0,f"{parent}\\trefs/heads/main\\n","")
+            return subprocess.CompletedProcess(args,0,f"{parent}\trefs/heads/main\n","")
         if args==["rev-parse","HEAD"]:
-            return subprocess.CompletedProcess(args,0,candidate+"\\n","")
+            return subprocess.CompletedProcess(args,0,candidate+"\n","")
         if args==["rev-parse","HEAD^"]:
-            return subprocess.CompletedProcess(args,0,parent+"\\n","")
+            return subprocess.CompletedProcess(args,0,parent+"\n","")
         if args and args[0]=="push":
             raise subprocess.TimeoutExpired(args,timeout)
         return subprocess.CompletedProcess(args,0,"","")
@@ -267,8 +266,8 @@ def test_remote_rollback_preserves_unrelated_concurrent_main_update(tmp_path):
     assert result.returncode==0,result.stderr
     remote_source=_git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])
     remote_note=_git(["--git-dir",str(bare),"show","refs/heads/main:concurrent-note.txt"])
-    assert remote_source=="export const value = 1;"
-    assert remote_note=="keep this unrelated update"
+    assert remote_source=="export const value = 1;\\n"
+    assert remote_note=="keep this unrelated update\\n"
 
 
 def test_remote_rollback_refuses_conflicting_concurrent_target_update(tmp_path):
@@ -290,7 +289,7 @@ def test_remote_rollback_refuses_conflicting_concurrent_target_update(tmp_path):
                           env={**os.environ,"EVOLUTION_SHA":evolution_sha},timeout=30)
     assert result.returncode==7
     assert _git(["--git-dir",str(bare),"rev-parse","refs/heads/main"])==concurrent_sha
-    assert _git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])=="export const value = 3;"
+    assert _git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])=="export const value = 3;\\n"
 
 
 def test_remote_rollback_script_refuses_non_evolution_commit(tmp_path):
