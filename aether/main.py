@@ -40,14 +40,28 @@ def main():
             return 2
         comments=issue["issue"].get("comments") or []
         recent=comments[-10:]
-        conversation_context="\n".join(
+        conversation_context="\\n".join(
             f"{item.get('author',{}).get('login','unknown')}: {item.get('body','')}"
             for item in recent
         )
         if not stimulus:
             body=issue["issue"].get("body") or ""
-            latest=comments[-1].get("body","") if comments else ""
+            owner_comments=[
+                item for item in comments
+                if item.get("author",{}).get("login","").casefold()==args.owner.casefold()
+            ]
+            latest=owner_comments[-1].get("body","") if owner_comments else ""
             command,stimulus=parse_command(latest or body)
+        if not stimulus.strip():
+            welcome=(
+                "Привет! Я Aether. Канал подключён. Напиши сообщение в поле ниже, "
+                "нажми «Отправить сообщение», затем в открывшейся вкладке GitHub "
+                "вставь скопированный текст в поле комментария и нажми Comment. "
+                "Мой ответ появится здесь автоматически."
+            )
+            print(welcome)
+            publish_comment(args.issue_number,"## Aether\\n\\n"+welcome,args.sender,args.owner,args.actor)
+            return 0
         from aether.storage.db import connect
         with connect() as db:
             db.execute("INSERT INTO issue_conversations(issue_number,role,content) VALUES(?,?,?)",
@@ -67,7 +81,17 @@ def main():
     print(rendered)
     if args.issue_number and not args.dry_run:
         response=result.get("owner_response")
-        body="## Aether\n\n"+(response+"\n\n" if response else "")+rendered[:6000]
+        if not response and command=="/status":
+            graph=result.get("knowledge_graph",{})
+            response=(
+                "Статус: Aether работает.\\n"
+                f"Узлов графа: {graph.get('nodes','—')}; гиперрёбер: {graph.get('hyperedges','—')}.\\n"
+                "Команда /status выполнена."
+            )
+        if response:
+            body="## Aether\\n\\n"+response
+        else:
+            body="## Aether · результат команды\\n\\n<details><summary>Технические подробности</summary>\\n\\n\u0060\u0060\u0060json\\n"+rendered[:6000]+"\\n\u0060\u0060\u0060\\n</details>"
         publish_comment(args.issue_number,body,args.sender,args.owner,args.actor)
     return 0
 
