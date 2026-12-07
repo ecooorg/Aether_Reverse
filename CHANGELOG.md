@@ -1,5 +1,12 @@
 # Changelog\n\n## 2.0.26 — Rebuilt Aether chat from scratch\n\n- Replace the previous dashboard-style conversation with a minimal mobile-first chat screen.\n- Keep the message composer in the app's fixed-height flex layout so it remains visible without scrolling past the message history.\n- Make the chat the only primary screen; move workflow runs behind a secondary Activity button.\n- Render large structured bot reports as short human-readable notices with optional collapsed details.\n- Preserve the GitHub owner-confirmed comment handoff; no credentials are embedded in the browser.\n- Bump package metadata and PWA cache version.\n\n# Changelog
 
+## 2.0.27 — Keep the owner in the chat while preparing GitHub handoff
+
+- Stop automatically navigating away from the PWA when Send is pressed on mobile.
+- Copy the message and reveal a separate explicit link to the GitHub comment form; keep the draft in the composer.
+- Explain the two-step public GitHub handoff before the user leaves the chat.
+- Bump package metadata and PWA cache version.
+
 ## 2.0.25 — Mobile chat composer and quieter technical output
 
 - Keep the message composer visible at the bottom of the mobile chat with a compact one-line-friendly input and safe-area spacing.
