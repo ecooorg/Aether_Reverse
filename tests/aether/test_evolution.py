@@ -14,6 +14,26 @@ def test_evolution_is_disabled_by_default():
     assert load_settings()["security"]["evolution_enabled"] is False
 
 
+def test_evolution_rechecks_critic_score_at_commit_boundary(monkeypatch):
+    import aether.core.evolution as evolution
+    hypothesis=ConsciousHypothesis(target_component="src/analysis-x.ts",intervention="reduce work",
+                                   expected_effect="latency",risk_factors=[])
+    monkeypatch.setattr(evolution,"load_settings",lambda:{"security":{"evolution_enabled":True,"critic_min_score":0.70}})
+    result=evolution.run_evolution(hypothesis,{"approved":True,"approval_score":0.69})
+    assert result["status"]=="rejected_critic_score"
+    assert result["minimum_score"]==0.70
+
+
+def test_evolution_rejects_approved_critic_result_without_numeric_score(monkeypatch):
+    import aether.core.evolution as evolution
+    hypothesis=ConsciousHypothesis(target_component="src/analysis-x.ts",intervention="reduce work",
+                                   expected_effect="latency",risk_factors=[])
+    monkeypatch.setattr(evolution,"load_settings",lambda:{"security":{"evolution_enabled":True,"critic_min_score":0.70}})
+    result=evolution.run_evolution(hypothesis,{"approved":True})
+    assert result["status"]=="rejected_critic_score"
+    assert result["critic_score"]==0.0
+
+
 def test_candidate_patch_cannot_target_protected_paths():
     settings=load_settings()
     result=validate_changed_paths([".github/workflows/aether_ci.yml"],settings)
