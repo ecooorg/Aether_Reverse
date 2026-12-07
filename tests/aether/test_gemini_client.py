@@ -48,11 +48,13 @@ def test_generate_falls_back_to_second_key(monkeypatch):
         "max_api_calls_per_pulse":8,"max_tokens_per_pulse":100,
         "fast_model":"fast","deep_model":"deep"}})
     monkeypatch.setattr("google.genai.Client",FakeClient)
-    monkeypatch.setattr(gemini_client,"record_api_call",lambda:None)
+    recorded=[]
+    monkeypatch.setattr(gemini_client,"record_api_call",lambda:recorded.append(1))
     monkeypatch.setattr(gemini_client,"record_tokens",lambda count:None)
     gemini_client.reset_pulse_budget()
     assert gemini_client.generate("hello")=="ok"
     assert calls==["bad-key","good-key"]
+    assert len(recorded)==2
 
 
 def test_generate_fails_clearly_when_no_key_configured(monkeypatch):
@@ -87,11 +89,13 @@ def test_generate_falls_back_across_models_before_second_key(monkeypatch):
         "max_api_calls_per_pulse":8,"max_tokens_per_pulse":100,
         "fast_model":"legacy-fast","deep_model":"legacy-deep"}})
     monkeypatch.setattr("google.genai.Client",FakeClient)
-    monkeypatch.setattr(gemini_client,"record_api_call",lambda:None)
+    recorded=[]
+    monkeypatch.setattr(gemini_client,"record_api_call",lambda:recorded.append(1))
     monkeypatch.setattr(gemini_client,"record_tokens",lambda count:None)
     gemini_client.reset_pulse_budget()
     assert gemini_client.generate("hello")=="cascade-ok"
     assert calls==[("first","bad-model"),("first","good-model")]
+    assert len(recorded)==2
 
 
 def test_gemini_failure_is_sanitized(monkeypatch):
@@ -114,3 +118,26 @@ def test_gemini_failure_is_sanitized(monkeypatch):
     assert "secret=" not in str(error.value)
     assert "private-key" not in str(error.value)
     assert "bad-model:SDK_ERROR" in str(error.value)
+
+
+def test_model_fallback_attempts_consume_each_api_call_budget(monkeypatch):
+    calls=[]
+    class FakeClient:
+        def __init__(self,api_key): self.models=self
+        def generate_content(self,model,**kwargs):
+            calls.append(model)
+            raise RuntimeError("unavailable")
+    monkeypatch.setenv("GEMINI_API_KEY_8","key")
+    monkeypatch.delenv("GEMINI_API_KEY_9",raising=False)
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT","first-model,second-model")
+    monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE","true")
+    monkeypatch.setattr(gemini_client,"load_settings",lambda:{"runtime":{
+        "max_api_calls_per_pulse":1,"max_tokens_per_pulse":100,
+        "fast_model":"legacy-fast","deep_model":"legacy-deep"}})
+    monkeypatch.setattr("google.genai.Client",FakeClient)
+    monkeypatch.setattr(gemini_client,"record_api_call",lambda:None)
+    gemini_client.reset_pulse_budget()
+    with pytest.raises(gemini_client.GeminiRequestError,match="budget:EXHAUSTED"):
+        gemini_client.generate("hello")
+    assert calls==["first-model"]
+    assert gemini_client._CALLS_THIS_PULSE==1
