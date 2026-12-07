@@ -1,3 +1,10 @@
+## Audit 60 — 2026-12-07 — Gemini fallback budget accounting (2.0.37)
+
+The Gemini client now charges every actual model/key fallback request against both the per-pulse call budget and the daily API call counter. A failed first model no longer permits uncounted retries through additional models or keys. Tests cover second-key fallback, model fallback, sanitized errors and budget exhaustion.
+
+**Verification:** Final Aether CI and repository gates are pending. Live Gemini authorization remains unverified until a workflow executes with the configured Actions secrets.
+
+
 ## Audit 59 — 2026-12-07 — Private chat security and memory isolation (2.0.36)
 
 - Replaced the broad OAuth-style authorization with a GitHub App user access token, PKCE S256, repository-only installation and token exchange restricted to repository ID 1405636802. Required app permission is Actions: write.
