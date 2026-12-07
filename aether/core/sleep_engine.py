@@ -1,8 +1,7 @@
-import os
 from aether.storage.db import connect,reflect,checkpoint,recent_episodes,recent_reflections
 from aether.skills.repo_inspector import inspect_repository
 from aether.core.hypergraph import spreading_activation
-from aether.llm.gemini_client import generate,reset_pulse_budget
+from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
 from aether.config_loader import load_settings
 from aether.core.memory import load_core_memory
 
@@ -19,7 +18,7 @@ def sleep_cycle(dry_run=False,experiment=False):
     nightly_experiment=None
     if not dry_run:
         reflect(f"Sleep consolidation indexed {inspection['total']} Reverse source files.","consolidated")
-        if os.getenv("GEMINI_API_KEY"):
+        if has_api_key():
             context={"episodes":recent_episodes(15),"reflections":recent_reflections(10)}
             prompt=("Consolidate these Aether memories. Identify durable patterns, unresolved questions and "
                     "one next research focus. Do not invent measurements or claim source changes.\n"+
