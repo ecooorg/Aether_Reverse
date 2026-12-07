@@ -32,8 +32,8 @@ jobs:
           id=$(printf '%s' "$response" | jq -r '.result[]? | select(.title == "AETHER_CHAT") | .id' | head -1)
           if [ -z "$id" ]; then
             output=$(wrangler kv namespace create AETHER_CHAT)
-            printf '%s\\n' "$output"
-            id=$(printf '%s\\n' "$output" | grep -Eo '[0-9a-f]{32}' | head -1)
+            printf '%s\n' "$output"
+            id=$(printf '%s\n' "$output" | grep -Eo '[0-9a-f]{32}' | head -1)
           fi
           if [ -z "$id" ]; then
             echo "::error::Could not find or create the AETHER_CHAT KV namespace."
