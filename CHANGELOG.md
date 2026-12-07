@@ -1,3 +1,9 @@
+## 2.0.40 — Fix Aether Worker deployment permissions
+
+- Discover and reuse the existing AETHER_CHAT KV namespace directly through the Cloudflare API.
+- Remove deployment-time writes to GitHub repository Variables using the restricted GITHUB_TOKEN.
+- Print the deployed Worker URL and exact repository Variables that must be configured manually.
+
 ## 2.0.39 — Fix Cloudflare KV deployment
 
 - Remove the unsupported Wrangler `--json` flag from KV namespace creation.
