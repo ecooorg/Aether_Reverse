@@ -117,7 +117,7 @@ export default {
    }
    return json({ok:true,message_id:id},202,headers);
   }
-  if(url.pathname==="/config.js"&&request.method==="GET")return new Response("window.AETHER_API_URL = location.origin;\\n",{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store"}});
+  if(url.pathname==="/config.js"&&request.method==="GET")return new Response("window.AETHER_API_URL = location.origin;\n",{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store"}});
   if(env.ASSETS)return env.ASSETS.fetch(request);
   return json({error:"not_found"},404,headers);
  }
