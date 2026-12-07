@@ -69,7 +69,9 @@ export default {
    const user=await githubUser(auth.access_token);
    if((user.login||"").toLowerCase()!==OWNER)return json({error:"owner_only"},403,headers);
    const value=await seal({token:auth.access_token,login:user.login,exp:Date.now()+8*60*60*1000},env.SESSION_ENCRYPTION_KEY);
-   const redirectHeaders=new Headers({Location:env.APP_ORIGIN||url.origin});\n   redirectHeaders.append("Set-Cookie",secureCookie(COOKIE,value,8*60*60));\n   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,"",0));\n   return new Response(null,{status:302,headers:redirectHeaders});
+   const redirectHeaders=new Headers({Location:env.APP_ORIGIN||url.origin});
+   redirectHeaders.append("Set-Cookie",secureCookie(COOKIE,value,8*60*60));
+   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,"",0));\n   return new Response(null,{status:302,headers:redirectHeaders});
   }
   if(url.pathname==="/api/result"&&request.method==="POST"){
    if(request.headers.get("Authorization")!=="Bearer "+env.AETHER_WORKFLOW_SECRET)return json({error:"unauthorized"},401);
