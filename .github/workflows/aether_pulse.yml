@@ -88,9 +88,10 @@ jobs:
           const payload = JSON.parse(Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8"));
           if (typeof payload.message !== "string" || payload.message.length > 6000) throw new Error("Invalid encrypted owner payload");
           fs.writeFileSync("/tmp/aether-stimulus.txt", payload.message, {mode: 0o600});
+          fs.writeFileSync("/tmp/aether-context.txt", JSON.stringify(Array.isArray(payload.conversation_context) ? payload.conversation_context : []), {mode: 0o600});
           NODE
             STIMULUS="$(cat /tmp/aether-stimulus.txt)"
-            python -m aether.main --mode pulse --stimulus "$STIMULUS" --owner-message > /tmp/aether-result.json
+            python -m aether.main --mode pulse --stimulus "$STIMULUS" --owner-message --conversation-context-file /tmp/aether-context.txt > /tmp/aether-result.json
             python - <<'PY'
           import json, os
           with open("/tmp/aether-result.json", encoding="utf-8") as stream:
