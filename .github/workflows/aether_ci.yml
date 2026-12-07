@@ -87,6 +87,7 @@ jobs:
           PYTHONPATH: .
         run: pytest -q tests/aether tests/reverse
       - name: Verify workflow token can dispatch and observe a child workflow
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
