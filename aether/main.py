@@ -78,10 +78,22 @@ def main():
         graph=load_graph()
         terms={w.casefold() for w in stimulus.split() if len(w)>2}
         seeds=[n["id"] for n in graph["nodes"] if n["id"].casefold() in terms or n["name"].casefold() in terms]
-        result={"graph":spreading_activation(seeds)}
+        result={"graph":spreading_activation(seeds,persist=not args.owner_message)}
     else:
         result=pulse(stimulus,bool(args.issue_number) or args.owner_message,args.dry_run,conversation_context,private_message=args.owner_message)
     result["command"]=command
+    if args.owner_message and not result.get("owner_response"):
+        if command=="/status":
+            graph=result.get("knowledge_graph",{})
+            result["owner_response"]=f"Aether работает. Узлов графа: {graph.get('nodes',0)}; гиперрёбер: {graph.get('hyperedges',0)}."
+        elif command=="/graph":
+            result["owner_response"]=f"Активация графа завершена. Найдено активированных узлов: {len(result.get('graph',[]))}."
+        elif command=="/sleep":
+            result["owner_response"]="Цикл консолидации памяти завершён. Подробности доступны в разделе «Активность»."
+        elif command=="/experiment":
+            result["owner_response"]="Гипотеза подготовлена. Изменения исходного кода не применялись."
+        else:
+            result["owner_response"]="Команда обработана."
     rendered=json.dumps(result,indent=2,ensure_ascii=False)
     print(rendered)
     if args.issue_number and not args.dry_run:
