@@ -24,15 +24,16 @@ def _run(command,cwd,timeout=300):
     image=os.environ.get("AETHER_EVOLUTION_SANDBOX_IMAGE","aether-evolution-sandbox:node22-python312")
     if not workspace.is_dir():
         return {"ok":False,"seconds":0.0,"stderr":"Sandbox workspace does not exist","exit_code":-1}
-    shell_command="if [ ! -e node_modules ]; then ln -s /opt/aether/node_modules node_modules; fi; exec "+shlex.join(command)
+    shell_command="cp -a /input/. /workspace/ && rm -rf /workspace/.git && ln -s /opt/aether/node_modules /workspace/node_modules && exec "+shlex.join(command)
     uid=os.getuid() if hasattr(os,"getuid") else 1000
     gid=os.getgid() if hasattr(os,"getgid") else 1000
     docker_command=[
         "docker","run","--rm","--network=none","--read-only","--cap-drop=ALL",
         "--security-opt=no-new-privileges","--pids-limit=128","--memory=2g","--cpus=2",
         "--ulimit=nofile=1024:1024","--tmpfs","/tmp:rw,nosuid,nodev,noexec,size=512m",
+        "--tmpfs","/workspace:rw,nosuid,nodev,size=1g",
         "--ipc=private","--user",f"{uid}:{gid}",
-        "--mount",f"type=bind,src={workspace},dst=/workspace,rw",
+        "--mount",f"type=bind,src={workspace},dst=/input,readonly",
         "--workdir","/workspace","--env","HOME=/tmp/aether-home",
         "--env","CI=true","--env","PYTHONPATH=/workspace",
         image,"/bin/sh","-lc",shell_command
