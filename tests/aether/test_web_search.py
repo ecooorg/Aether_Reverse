@@ -1,0 +1,29 @@
+from aether.skills import web_search as search_module
+
+
+def test_web_search_is_disabled_by_default(monkeypatch):
+    monkeypatch.delenv("ENABLE_WEB_SEARCH",raising=False)
+    assert search_module.web_search("test")["status"]=="disabled"
+
+
+def test_web_search_uses_jina_search_endpoint(monkeypatch):
+    seen={}
+    class FakeResponse:
+        def __enter__(self): return self
+        def __exit__(self,*args): return False
+        def read(self,n): return b"search results"
+    def fake_urlopen(request,timeout):
+        seen["url"]=request.full_url
+        seen["timeout"]=timeout
+        return FakeResponse()
+    monkeypatch.setenv("ENABLE_WEB_SEARCH","true")
+    monkeypatch.setenv("JINA_SEARCH_BASE_URL","https://s.jina.ai")
+    monkeypatch.setattr(search_module,"urlopen",fake_urlopen)
+    result=search_module.web_search("Aether cognitive architecture")
+    assert result=={"status":"completed","content":"search results"}
+    assert seen["url"].startswith("https://s.jina.ai/")
+    assert seen["timeout"]==12
+
+
+def test_reader_rejects_non_http_urls():
+    assert search_module.read_web_url("file:///etc/passwd")["status"]=="rejected"
