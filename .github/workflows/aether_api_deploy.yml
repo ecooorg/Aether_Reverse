@@ -21,6 +21,7 @@ jobs:
       - name: Install Wrangler
         run: npm install --global wrangler@4
       - name: Create or reuse private chat KV namespace
+        id: kv
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -32,15 +33,17 @@ jobs:
             id=$(printf '%s' "$output" | jq -r '.id // empty')
             test -n "$id"
             gh variable set AETHER_CHAT_KV_ID --body "$id"
+            echo "kv_id=$id" >> "$GITHUB_OUTPUT"
             echo "Created AETHER_CHAT_KV_ID repository variable."
           else
+            echo "kv_id=$AETHER_CHAT_KV_ID" >> "$GITHUB_OUTPUT"
             echo "Reusing configured AETHER_CHAT_KV_ID."
           fi
       - name: Deploy Worker and configure server-side secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          AETHER_CHAT_KV_ID: ${{ vars.AETHER_CHAT_KV_ID }}
+          AETHER_CHAT_KV_ID: ${{ steps.kv.outputs.kv_id }}
           GITHUB_OAUTH_CLIENT_ID: ${{ vars.GITHUB_OAUTH_CLIENT_ID }}
           APP_ORIGIN: https://ecooorg.github.io
           GITHUB_OAUTH_CLIENT_SECRET: ${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}
