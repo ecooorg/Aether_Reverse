@@ -20,16 +20,18 @@ The repository connection cannot create Cloudflare resources, GitHub Apps or rep
 
 ### GitHub repository Variables
 
-- `GITHUB_APP_CLIENT_ID` — GitHub App client ID (may be added after the first Worker deploy).
+- `AETHER_API_URL` — deployed Worker origin, e.g. `https://aether-chat-api.ecooorg.workers.dev`.
+- `AETHER_CHAT_URL` — same Worker origin; the Pages frontend redirects to this origin.
 - Existing Aether variables: `AETHER_GEMINI_DIRECT_MODE=true`, `ENABLE_WEB_SEARCH=true`, `JINA_READER_BASE_URL=https://r.jina.ai`, `MODEL_CASCADE_LIGHT=gemini-3.5-flash-lite,gemini-3.1-flash-lite`, `MODEL_CASCADE_STRONG=gemini-3.5-flash-lite,gemini-3.1-flash-lite`.
 
-The deploy workflow creates `AETHER_CHAT_KV_ID`, then sets `AETHER_API_URL` and `AETHER_CHAT_URL` from the Worker deployment URL.
+The deploy workflow discovers or creates the KV namespace and deploys the Worker. It does not write repository Variables; set `AETHER_API_URL` and `AETHER_CHAT_URL` manually to the deployed Worker origin.
 
 ### GitHub repository Secrets
 
 - `CLOUDFLARE_API_TOKEN` — Cloudflare API token with Workers Scripts:Edit and Workers KV Storage:Edit.
 - `CLOUDFLARE_ACCOUNT_ID`.
-- `GITHUB_APP_CLIENT_SECRET`.
+- `APP_CLIENT_SECRET` — GitHub App Client Secret. The deploy workflow maps this restricted repository secret name to the Worker binding `GITHUB_APP_CLIENT_SECRET`.
+- `APP_CLIENT_ID` — GitHub App Client ID, stored as a repository Secret because the organization policy blocks names containing `GITHUB`; the deploy workflow maps it to the Worker variable `GITHUB_APP_CLIENT_ID`.
 - `SESSION_ENCRYPTION_KEY` — generate a high-entropy value, e.g. `openssl rand -base64 32`. Use the exact same value for the GitHub Actions secret and Worker secret.
 - `AETHER_API_WEBHOOK_SECRET` — generate a separate high-entropy value, e.g. `openssl rand -hex 32`. It authenticates runner-to-Worker result delivery.
 
@@ -39,11 +41,11 @@ After the first Worker deployment, copy its `workers.dev` URL and create a GitHu
 
 `https://<your-worker-host>/auth/callback`
 
-Configure the GitHub App with repository permission **Actions: Read and write**, enable user authorization, and install it only on `ecooorg/reverse`. Add its Client ID as the `GITHUB_APP_CLIENT_ID` repository Variable and Client Secret as `GITHUB_APP_CLIENT_SECRET` repository Secret. The Worker uses PKCE (`S256`) and includes repository ID `1405636802` in the token exchange, restricting the user access token to this repository. Only the `ecooorg` login is accepted.
+Configure the GitHub App with repository permission **Actions: Read and write**, enable user authorization, and install it only on `ecooorg/reverse`. Add its Client ID as repository Secret `APP_CLIENT_ID` and Client Secret as repository Secret `APP_CLIENT_SECRET`; the deploy workflow maps them to the Worker bindings. The Worker uses PKCE (`S256`) and includes repository ID `1405636802` in the token exchange, restricting the user access token to this repository. Only the `ecooorg` login is accepted.
 
 ## Deploy
 
-Run **Actions → Deploy Aether authenticated chat API → Run workflow**. The workflow creates/reuses the KV namespace, deploys the Worker and assets, sets its server-side secrets, records the Worker URL as repository Variables and requests a Pages redeployment.
+Run **Actions → Deploy Aether authenticated chat API → Run workflow**. The workflow creates/reuses the KV namespace, deploys the Worker and assets, and sets its server-side secrets. It prints the Worker URL; set repository Variables `AETHER_API_URL` and `AETHER_CHAT_URL` manually to that origin, then run the Pages workflow.
 
 If the first deployment ran before the GitHub App was configured, add the GitHub App Client ID/Secret and rerun the deployment workflow. Open the GitHub Pages URL; it redirects to the same-origin Worker-hosted chat.
 
