@@ -47,7 +47,9 @@ def _fake_gh(tmp_path,commit_sha,capabilities_result="success"):
 if [ "$1" = "api" ]; then
   case "$*" in
     *"commits?sha=main"*)
-      printf '[{"sha":"rollback-sha","commit":{"message":"Revert test\\n\\nThis reverts commit __SHA__."}}]'
+      cat <<'JSON'
+[{"sha":"rollback-sha","commit":{"message":"Revert test\\n\\nThis reverts commit __SHA__."}}]
+JSON
       ;;
     *) exit 0 ;;
   esac
