@@ -12,6 +12,7 @@ concurrency:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 jobs:
   sleep:
@@ -35,8 +36,14 @@ jobs:
           cache-dependency-path: aether/requirements.txt
       - name: Install Aether dependencies
         run: pip install -r aether/requirements.txt
+      - name: Build credential-free Aether evolution sandbox image
+        run: |
+          tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
+            | docker build --pull --tag aether-evolution-sandbox:node22-python312 \
+                --file .github/docker/aether-evolution-sandbox.Dockerfile -
       - name: Consolidate memory and inspect Reverse
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           AETHER_GEMINI_DIRECT_MODE: ${{ vars.AETHER_GEMINI_DIRECT_MODE || 'true' }}
