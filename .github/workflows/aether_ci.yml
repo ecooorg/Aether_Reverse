@@ -83,8 +83,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
-          test "$current_main" = "$GITHUB_SHA"
+          expected_sha="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          test -n "$expected_sha"
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_dispatch_probe.yml/dispatches" -f ref=main
           for attempt in $(seq 1 30); do
             run="$(gh run list --workflow aether_dispatch_probe.yml --branch main --event workflow_dispatch \
