@@ -42,13 +42,12 @@ def test_candidate_validation_fails_closed_when_docker_is_unavailable(monkeypatc
 
 
 def _fake_gh(tmp_path,commit_sha,capabilities_result="success"):
-    import os
     executable=tmp_path/"gh"
-    executable.write_text("""#!/bin/sh
+    script="""#!/bin/sh
 if [ "$1" = "api" ]; then
   case "$*" in
     *"commits?sha=main"*)
-      printf '[{"sha":"rollback-sha","commit":{"message":"Revert\\\"evo(reverse): test\\\"\\n\\nThis reverts commit %s."}}]' "$AETHER_TEST_SHA"
+      printf '[{"sha":"rollback-sha","commit":{"message":"Revert test\\n\\nThis reverts commit __SHA__."}}]'
       ;;
     *) exit 0 ;;
   esac
@@ -61,18 +60,20 @@ if [ "$1" = "run" ]; then
   done
   created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   case "$workflow" in
-    capabilities.yml) conclusion="$AETHER_CAPS_RESULT"; id=2 ;;
+    capabilities.yml) conclusion="__CAPS__"; id=2 ;;
     aether_rollback.yml) conclusion=success; id=99 ;;
     *) conclusion=success; id=1 ;;
   esac
-  printf '[{"databaseId":%s,"headSha":"%s","status":"completed","conclusion":"%s","createdAt":"%s"}]' "$id" "$AETHER_TEST_SHA" "$conclusion" "$created"
+  printf '[{"databaseId":%s,"headSha":"__SHA__","status":"completed","conclusion":"%s","createdAt":"%s"}]' "$id" "$conclusion" "$created"
   exit 0
 fi
 exit 2
-""",encoding="utf-8")
+"""
+    executable.write_text(script.replace("__SHA__",commit_sha).replace("__CAPS__",capabilities_result),encoding="utf-8")
     executable.chmod(0o755)
-    monkeypatch_path=str(tmp_path)
-    return monkeypatch_path
+    return str(tmp_path)
+
+
 
 
 def test_remote_check_dispatch_requires_all_four_workflows(monkeypatch,tmp_path):
@@ -82,8 +83,6 @@ def test_remote_check_dispatch_requires_all_four_workflows(monkeypatch,tmp_path)
     monkeypatch.setenv("PATH",fake+os.pathsep+os.environ.get("PATH",""))
     monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")
     monkeypatch.setenv("GH_TOKEN","test-token")
-    monkeypatch.setenv("AETHER_TEST_SHA",sha)
-    monkeypatch.setenv("AETHER_CAPS_RESULT","success")
     result=dispatch_required_checks(sha,{"security":{"remote_checks_timeout_seconds":3}})
     assert result["ok"] is True
     assert set(result["checks"])=={"aether_ci.yml","capabilities.yml","structure.yml","supply-chain.yml"}
@@ -97,7 +96,6 @@ def test_failed_remote_check_dispatches_and_verifies_rollback(monkeypatch,tmp_pa
     monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")
     monkeypatch.setenv("GH_TOKEN","test-token")
     monkeypatch.setenv("AETHER_TEST_SHA",sha)
-    monkeypatch.setenv("AETHER_CAPS_RESULT","failure")
     result=dispatch_required_checks(sha,{"security":{"remote_checks_timeout_seconds":3}})
     assert result["ok"] is False
     assert result["rollback"]["verified"] is True
