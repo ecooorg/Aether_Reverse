@@ -1,3 +1,9 @@
+## 2.0.41 — Support restricted GitHub App credential names
+
+- Read GitHub App Client ID from the `APP_CLIENT_ID` repository secret.
+- Read GitHub App Client Secret from the `APP_CLIENT_SECRET` repository secret.
+- Keep Worker runtime bindings named `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_CLIENT_SECRET`; only the GitHub Actions secret names change.
+
 ## 2.0.40 — Fix Aether Worker deployment permissions
 
 - Discover and reuse the existing AETHER_CHAT KV namespace directly through the Cloudflare API.
