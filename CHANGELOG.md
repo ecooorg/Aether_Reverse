@@ -1,3 +1,11 @@
+## 2.0.30 — Memory-grounded cognitive turns
+
+- Ground owner responses in relevant SQLite archival-memory recall and spreading activation over the knowledge hypergraph.
+- Expose bounded memory-hit and graph-context metadata in pulse results; keep prior conversation and CoreMemory context.
+- Add an integration regression test proving both memory systems reach the reasoning prompt.
+- Improve sanitized Gemini error classification by reading numeric HTTP status from the SDK response when available.
+- Keep evolution disabled and the chat backend deployment requirement explicit.
+
 ## 2.0.29 — Explicit web research and privacy guard
 
 - Add optional Jina Search retrieval to owner reasoning when ENABLE_WEB_SEARCH is enabled.
