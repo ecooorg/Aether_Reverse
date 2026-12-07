@@ -28,3 +28,8 @@ The nightly sleep cycle consolidates SQLite history, indexes Reverse source, che
 ## Conscious hypothesis and Critic
 
 The /experiment command can request a compact ConsciousHypothesis from the deep Gemini model: one target component, one intervention, an expected effect and explicit risks. The Critic checks the target against protected paths and the configured allowlist, then performs a static historical-risk simulation. An approved proposal is not an authorization to edit code; source evolution remains disabled until R-21 is closed.
+
+
+## Isolated source evolution
+
+The evolution module is implemented behind evolution_enabled=false. It requests a one-file diff for an allowlisted Reverse module, rejects protected or unsafe paths, applies it in a detached worktree, runs baseline/candidate npm and pytest gates, checks validation runtime, and uses a fast-forward-only direct-main push guarded by the inspected SHA. Failed post-push CI can trigger a normal revert commit. The pipeline has not yet been exercised with evolution enabled; R-21 remains open.

@@ -1,0 +1,157 @@
+"""Isolated, gated source evolution. Disabled unless explicitly enabled in settings."""
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from aether.core.critic import path_decision
+from aether.core.git_sync import commit_evolution,rollback_evolution,validate_changed_paths
+from aether.config_loader import load_settings
+from aether.llm.gemini_client import generate
+from aether.storage.db import connect,reflect
+
+ROOT=Path(__file__).resolve().parents[2]
+
+
+def _run(command,cwd,timeout=300):
+    started=time.monotonic()
+    try:
+        result=subprocess.run(command,cwd=cwd,capture_output=True,text=True,timeout=timeout,check=False,
+                              env={**os.environ,"PYTHONPATH":str(cwd)})
+        return {"ok":result.returncode==0,"seconds":time.monotonic()-started,
+                "stdout":result.stdout[-2500:],"stderr":result.stderr[-2500:],"exit_code":result.returncode}
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        return {"ok":False,"seconds":time.monotonic()-started,"stderr":str(exc),"exit_code":-1}
+
+
+def _patch_paths(patch):
+    old_paths=[]
+    new_paths=[]
+    for line in patch.splitlines():
+        if line.startswith("+++ /dev/null") or line.startswith("--- /dev/null"):
+            raise ValueError("File creation/deletion is not allowed")
+        if line.startswith("--- a/"): old_paths.append(line[6:])
+        if line.startswith("+++ b/"):
+            path=line[6:]
+            if path not in new_paths: new_paths.append(path)
+    if old_paths and old_paths!=new_paths:
+        raise ValueError("Renames and cross-file diffs are rejected")
+    if any(line.startswith(("old mode ","new mode ")) for line in patch.splitlines()):
+        raise ValueError("File-mode changes are rejected")
+    if "GIT binary patch" in patch or "rename from " in patch or "new file mode " in patch:
+        raise ValueError("Binary, rename and file-mode patches are rejected")
+    if any(path.startswith("/") or "\\" in path or ".." in Path(path).parts for path in new_paths):
+        raise ValueError("Unsafe patch path")
+    return new_paths
+
+
+def _log(target,hypothesis,status,details):
+    with connect() as db:
+        db.execute("INSERT INTO evolution_log(target,hypothesis,status,details) VALUES(?,?,?,?)",
+                   (target,json.dumps(hypothesis,ensure_ascii=False),status,json.dumps(details,ensure_ascii=False)))
+
+
+def _only_mutable_state_is_dirty():
+    status=subprocess.run(["git","status","--porcelain","--untracked-files=all"],cwd=ROOT,
+                          capture_output=True,text=True,check=True).stdout.splitlines()
+    dirty=[]
+    for line in status:
+        path=line[3:].split(" -> ")[-1]
+        if not (path.startswith("aether/state/") or path.startswith("aether/memory/")):
+            dirty.append(path)
+    return dirty
+
+
+def run_evolution(hypothesis,critic_result):
+    settings=load_settings()
+    security=settings["security"]
+    if not security.get("evolution_enabled",False):
+        return {"status":"disabled_by_default","note":"No source files changed; evolution_enabled is false."}
+    if not critic_result.get("approved",False):
+        return {"status":"rejected_by_critic","critic":critic_result}
+    target=hypothesis.target_component
+    allowed,reason=path_decision(target,settings)
+    if not allowed: return {"status":"rejected_path","reason":reason}
+    source=ROOT/target
+    if not source.is_file() or ROOT not in source.resolve().parents:
+        return {"status":"rejected_target","reason":"Target must be an existing file inside the repository"}
+    if source.stat().st_size>50000:
+        return {"status":"rejected_target","reason":"Target file exceeds the 50 KB evolution cap"}
+    dirty=_only_mutable_state_is_dirty()
+    if dirty: return {"status":"rejected_worktree","paths":dirty}
+
+    schema={"type":"OBJECT","properties":{"patch":{"type":"STRING"}},"required":["patch"]}
+    prompt=(
+        "Generate one minimal unified diff for exactly the target file. Do not include explanations or code fences. "
+        "Do not change tests, workflows, package metadata, Aether or any other file. "
+        f"Target: {target}\nHypothesis: {hypothesis.model_dump()}\n"
+        f"Current file:\n{source.read_text(encoding='utf-8')}"
+    )
+    temp_root=None
+    worktree=None
+    worktree_added=False
+    head=""
+    try:
+        response=json.loads(generate(prompt,deep=True,response_schema=schema))
+        patch=str(response.get("patch",""))
+        paths=_patch_paths(patch)
+        decision=validate_changed_paths(paths,settings)
+        if not decision["approved"] or paths!=[target]:
+            raise RuntimeError("Generated patch paths rejected: "+str(decision))
+        if len(paths)>int(security.get("max_changed_files",1)):
+            raise RuntimeError("Generated patch exceeds max_changed_files")
+        head=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
+
+        baseline_build=_run(["npm","run","build"],ROOT)
+        baseline_tests=_run(["npm","test"],ROOT)
+        baseline_py=_run(["python","-m","pytest","-q","tests/aether","tests/reverse"],ROOT)
+        if not (baseline_build["ok"] and baseline_tests["ok"] and baseline_py["ok"]):
+            raise RuntimeError("Baseline validation failed; refusing candidate")
+
+        temp_root=Path(tempfile.mkdtemp(prefix="aether-evolution-"))
+        worktree=temp_root/"candidate"
+        patch_file=temp_root/"candidate.patch"
+        patch_file.write_text(patch,encoding="utf-8")
+        add=subprocess.run(["git","worktree","add","--detach",str(worktree),head],cwd=ROOT,
+                           capture_output=True,text=True,timeout=60,check=False)
+        if add.returncode!=0: raise RuntimeError("Cannot create isolated worktree: "+add.stderr[-1000:])
+        worktree_added=True
+        modules=ROOT/"node_modules"
+        if modules.exists(): (worktree/"node_modules").symlink_to(modules,target_is_directory=True)
+        check=_run(["git","apply","--check",str(patch_file)],worktree)
+        if not check["ok"]: raise RuntimeError("Patch does not apply cleanly: "+check["stderr"])
+        apply=_run(["git","apply",str(patch_file)],worktree)
+        if not apply["ok"]: raise RuntimeError("Patch application failed: "+apply["stderr"])
+        changed=subprocess.run(["git","diff","--name-only"],cwd=worktree,capture_output=True,text=True,check=True).stdout.splitlines()
+        if changed!=[target]: raise RuntimeError("Candidate changed unexpected paths: "+str(changed))
+        candidate_build=_run(["npm","run","build"],worktree)
+        candidate_tests=_run(["npm","test"],worktree)
+        candidate_py=_run(["python","-m","pytest","-q","tests/aether","tests/reverse"],worktree)
+        if not (candidate_build["ok"] and candidate_tests["ok"] and candidate_py["ok"]):
+            raise RuntimeError("Candidate validation failed; isolated worktree will be discarded")
+        baseline_seconds=baseline_build["seconds"]+baseline_tests["seconds"]+baseline_py["seconds"]
+        candidate_seconds=candidate_build["seconds"]+candidate_tests["seconds"]+candidate_py["seconds"]
+        if candidate_seconds>max(30.0,baseline_seconds*2.0):
+            raise RuntimeError("Candidate validation runtime regressed by more than 2x")
+        commit_sha=commit_evolution(worktree,changed,"evo(reverse): "+hypothesis.intervention[:120],head,settings)
+        details={"commit":commit_sha,"target":target,"baseline_seconds":baseline_seconds,
+                 "candidate_seconds":candidate_seconds,"gates":"build/npm/pytest passed"}
+        _log(target,hypothesis.model_dump(),"applied",details)
+        return {"status":"applied","commit":commit_sha,"details":details}
+    except Exception as exc:
+        details={"reason":str(exc)[:1500],"rollback":"isolated worktree discarded; main was not modified"}
+        try:
+            _log(target,hypothesis.model_dump(),"rolled_back",details)
+            reflect("Evolution candidate rolled back: "+str(exc)[:500],"rolled_back")
+        except Exception:
+            pass
+        return {"status":"rolled_back","details":details}
+    finally:
+        if worktree_added and worktree is not None:
+            if head: rollback_evolution(worktree,head)
+            subprocess.run(["git","worktree","remove","--force",str(worktree)],cwd=ROOT,
+                           capture_output=True,text=True,timeout=60,check=False)
+        if temp_root is not None: shutil.rmtree(temp_root,ignore_errors=True)

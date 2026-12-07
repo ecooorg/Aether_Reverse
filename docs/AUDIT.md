@@ -1,3 +1,14 @@
+## Audit 42 — 2026-12-07 — Isolated Aether evolution safety pipeline (2.0.17)
+
+**Scope.** Implement the guarded source-evolution path behind the existing evolution_enabled=false setting.
+
+**Implemented.** Gemini can generate a unified diff for one allowlisted Reverse source file. Aether validates the target and patch paths, creates a detached Git worktree, applies the patch, runs baseline and candidate build/npm/Python tests, compares validation runtime, and pushes a direct fast-forward commit to main only when all gates pass and the remote SHA is unchanged. Mutable Aether state files are excluded from the source cleanliness gate. Pulse/sleep workflows rebase state-only commits after an evolution push. A separate workflow reverts an evo(reverse) commit without force-pushing if Aether CI, Capabilities, Structure or Supply chain fails.
+
+**Safety posture.** evolution_enabled remains false. No autonomous source edit or commit has been executed. The pipeline has unit coverage for the disabled gate, allowlist, cross-file/path-traversal rejection and workflow protections; an enabled end-to-end test is still required.
+
+**Open finding R-21.** Controlled live trial, post-push rollback verification and measured product-quality metrics remain outstanding.
+**Status:** implementation present; disabled pending controlled validation.
+
 ## Audit 41 — 2026-12-07 — Aether hypothesis planning and config correction (2.0.16)
 
 **Scope.** Correct the Aether settings-root resolution discovered by the memory-action CI test and connect the /experiment command to Consciousness-Prior-style hypothesis generation.

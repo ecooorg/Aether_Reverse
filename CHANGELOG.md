@@ -39,3 +39,11 @@
 - Fix Aether settings resolution relative to the package directory; add a regression test.
 - Connect /experiment to deep-model ConsciousHypothesis generation and Critic path/risk scoring.
 - Keep experiment output proposal-only; no source mutation or commit is enabled.
+
+## 2.0.17 — Isolated evolution safety pipeline
+
+- Implement one-file, allowlist-only candidate patches in detached Git worktrees.
+- Run baseline and candidate npm build/test plus Aether pytest; enforce a validation-runtime regression cap.
+- Push only a fast-forward child of the inspected main SHA; no branches, PRs or force-pushes.
+- Add workflow_run rollback for failed Aether CI, Capabilities, Structure or Supply chain checks.
+- Keep evolution_enabled false pending controlled end-to-end verification.

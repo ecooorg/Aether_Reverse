@@ -41,6 +41,9 @@ def propose_hypothesis(goal,dry_run=False):
         raw=generate(prompt,deep=True,response_schema=schema)
         hypothesis=ConsciousHypothesis.model_validate(json.loads(raw))
         critic=mental_simulation(hypothesis,settings,recent_reflections(20))
+        if settings["security"].get("evolution_enabled",False) and critic.get("approved",False):
+            from aether.core.evolution import run_evolution
+            return run_evolution(hypothesis,critic)
         return {
             "status":"proposal_only",
             "hypothesis":hypothesis.model_dump(),

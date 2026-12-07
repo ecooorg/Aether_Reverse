@@ -70,5 +70,7 @@ jobs:
           git add aether/state aether/memory
           if ! git diff --cached --quiet; then
             git commit -m "chore(aether): persist cognitive state"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi

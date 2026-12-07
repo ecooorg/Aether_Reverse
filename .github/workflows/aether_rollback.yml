@@ -1,0 +1,47 @@
+name: Aether evolution rollback
+
+on:
+  workflow_run:
+    workflows: ["Aether CI", "Capabilities", "Structure", "Supply chain"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  rollback:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      startsWith(github.event.workflow_run.head_commit.message, 'evo(reverse):')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Revert the failed evolution commit without rewriting history
+        env:
+          EVOLUTION_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          if git log --format=%B origin/main | grep -Fq "$EVOLUTION_SHA"; then
+            echo "Evolution commit already reverted; no action required."
+            exit 0
+          fi
+          git merge-base --is-ancestor "$EVOLUTION_SHA" origin/main
+          changed=$(git diff-tree --no-commit-id --name-only -r "$EVOLUTION_SHA")
+          count=$(printf '%s\n' "$changed" | sed '/^$/d' | wc -l)
+          if [ "$count" -ne 1 ]; then
+            echo "Refusing automatic rollback: expected exactly one changed file."
+            exit 1
+          fi
+          case "$changed" in
+            src/analysis-*.ts|src/benchmark-*.ts|src/providers-*.ts) ;;
+            *) echo "Refusing rollback outside evolution allowlist."; exit 1 ;;
+          esac
+          git revert --no-edit "$EVOLUTION_SHA"
+          git push origin HEAD:main
