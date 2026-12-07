@@ -100,7 +100,7 @@ export default {
    const list=await messages(env,OWNER);
    const target=list.find(item=>item.id===body.message_id&&item.role==="user");
    if(!target)return json({error:"message_not_found"},404);
-   target.status="completed";
+   target.status=body.status==="failed"?"failed":"completed";
    list.push({id:crypto.randomUUID(),role:"assistant",content:body.reply.slice(0,12000),created_at:new Date().toISOString(),reply_to:body.message_id});
    await saveMessages(env,OWNER,list);
    return json({ok:true});
