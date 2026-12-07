@@ -23,6 +23,10 @@ jobs:
           cache: npm
       - name: Verify Reverse remains operational
         run: npm ci --ignore-scripts && npm test
+      - name: Verify nested source tooling on a temporary fixture
+        env:
+          REVERSE_NESTED_REQUIRE_TOOLCHAIN: "1"
+        run: node tests/nested-structure-probe.mjs
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"

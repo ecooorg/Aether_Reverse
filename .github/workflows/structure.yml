@@ -72,6 +72,8 @@ jobs:
           echo "exit=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
           } > ci-logs/02-layout-links-and-import-graph-source-tre.log 2>&1
+      - name: Verify nested source structure fixture
+        run: node tests/nested-structure-probe.mjs
       - name: Hygiene warnings (never fail the run)
         if: always()
         run: |

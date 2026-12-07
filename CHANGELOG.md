@@ -1,3 +1,12 @@
+## 2.0.48 — Recursive source tooling and direct-main process
+
+- Allow arbitrary nested source/test paths; update TypeScript, Knip, Biome, structure, size and format gates to scan recursively.
+- Make repository indexing recursive, preserve full relative paths, and skip symlink files/directories and cycles.
+- Give Critic explicit segment-aware glob semantics: * never crosses '/', ** matches zero or more directories; reject absolute, traversal, duplicate-separator and backslash paths.
+- Add a temporary nested fixture exercised by Aether CI, Capabilities and Structure; verify tsc, Biome, Knip, size, format and import resolution.
+- Update assistant delivery rules and GitHub/README instructions for authorized direct commits to main; no branches, PRs, ZIPs or owner-side terminal work.
+- Autonomous evolution remains disabled; G0-04 Docker acceptance and G0-05 noise calibration remain open.
+
 ## 2.0.47 — Grounding contracts, evidence decisions and CLI schemas
 
 - Review G0-01 artifact 16100115483 from run 47907750608 and add normalized profile samples plus schema-negative tests.

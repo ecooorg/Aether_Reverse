@@ -1,26 +1,53 @@
 import fnmatch
-from pathlib import PurePosixPath
 
 
-def path_decision(path,settings):
-    normalized=str(PurePosixPath(path)).removeprefix("./")
-    for prefix in settings["security"]["protected_paths"]:
-        prefix=prefix.rstrip("/")
-        if normalized==prefix or normalized.startswith(prefix+"/"):
-            return False,f"protected path: {prefix}"
-    if normalized.startswith(".github/workflows/"):
-        return False,"all GitHub workflow files are protected"
-    if not any(fnmatch.fnmatch(normalized,p) for p in settings["security"]["allowed_evolution_paths"]):
-        return False,"outside allowed_evolution_paths"
-    return True,"allowlisted"
+def _valid_relative_path(path):
+    if not isinstance(path, str) or not path or "\\" in path:
+        return None
+    normalized = path.removeprefix("./")
+    parts = normalized.split("/")
+    if normalized.startswith("/") or any(part in ("", ".", "..") for part in parts):
+        return None
+    return normalized
 
 
-def mental_simulation(hypothesis,settings,reflections=None):
-    allowed,reason=path_decision(hypothesis.target_component,settings)
-    prior=[str(x.get("content","")).lower() for x in (reflections or [])]
-    overlap=sum(any(risk.lower() in old for old in prior) for risk in hypothesis.risk_factors if risk.strip())
-    score=(.9 if allowed else 0)-min(.4,overlap*.15)
-    if not hypothesis.expected_effect.strip(): score-=.3
-    return {"approved":bool(allowed and score>=.7),"approval_score":max(0,min(1,score)),
-            "path_check":reason,"matched_prior_failures":overlap,
-            "simulation":"Static counterfactual risk scan only; no files changed."}
+def _glob_match(path, pattern):
+    """Match path segments; '*' stays within one segment and '**' spans directories."""
+    path_parts = path.split("/")
+    pattern_parts = pattern.split("/")
+
+    def match(path_index, pattern_index):
+        if pattern_index == len(pattern_parts):
+            return path_index == len(path_parts)
+        token = pattern_parts[pattern_index]
+        if token == "**":
+            return any(
+                match(index, pattern_index + 1)
+                for index in range(path_index, len(path_parts) + 1)
+            )
+        return (
+            path_index < len(path_parts)
+            and fnmatch.fnmatchcase(path_parts[path_index], token)
+            and match(path_index + 1, pattern_index + 1)
+        )
+
+    return match(0, 0)
+
+
+def path_decision(path, settings):
+    normalized = _valid_relative_path(path)
+    if normalized is None:
+        return False, "invalid relative path"
+
+    security = settings["security"]
+    for prefix in security["protected_paths"]:
+        prefix = prefix.rstrip("/")
+        if normalized == prefix or normalized.startswith(prefix + "/"):
+            return False, f"protected path: {prefix}"
+    if normalized == ".github/workflows" or normalized.startswith(".github/workflows/"):
+        return False, "all GitHub workflow files are protected"
+
+    patterns = security["allowed_evolution_paths"]
+    if not any(_glob_match(normalized, pattern) for pattern in patterns):
+        return False, "outside allowed_evolution_paths"
+    return True, "allowlisted"

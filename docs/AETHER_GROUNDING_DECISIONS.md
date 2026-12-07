@@ -75,3 +75,22 @@ All paths must be canonicalized and confined to the repository or tests/aether/c
 - evolution_enabled remains false throughout GROUND and is not enabled by completion of this roadmap.
 - No new npm runtime dependency. No new Python dependency is required for JSON schema checks; tests use the standard library.
 - New measurement work must not add LLM calls to the pulse; LLM is limited to explanations/hypotheses under existing budgets.
+
+
+## D-08 — Nested tooling inventory (G0-11)
+
+| Tool / gate | Finding | Decision |
+|---|---|---|
+| TypeScript | tsconfig.json used src/*.ts | Changed to src/**/*.ts; nested fixture compiles with the same glob. |
+| Knip | entry and project used flat globs | Changed to recursive src/**/*.ts and tests/**/*.ts. |
+| Biome | files.includes used flat globs | Changed to recursive source/test globs. |
+| Structure checker | Flat import enumeration and depth restriction | Recursively checks source files; resolves imports from each file; permits ../ only while inside src; skips symlinks. |
+| Size gate | Top-level readdir only | Changed to recursive source/test walk. |
+| Format gate | Top-level readdir only | Changed to recursive source/test walk; supports a temporary root for fixture verification. |
+| Static hygiene / jscpd | Recursive walk / source-root path | No flat source glob; retained. |
+| MCP docs generator | Reads built dist/mcp-tools.js | No source-tree glob; retained. |
+| Capability suite | Exercises built dist and temporary fixtures | No flat source-tree glob; retained. |
+| Stryker | Explicit compiled dist mutation targets | Not a source-discovery gate; targets remain intentionally explicit. |
+| Docker evolution sandbox | Copies the complete candidate workspace | No flat source glob; retained. |
+
+G0-12 uses a disposable fixture with nested src/ and tests/, a nested index.ts, an internal ../ import, duplicate basenames, and a symlink cycle. Aether CI and Linux Capabilities run the full TypeScript/Biome/Knip/size/format/structure toolchain; Structure independently runs the recursive structure fixture. No nested product source file is added before these checks pass.

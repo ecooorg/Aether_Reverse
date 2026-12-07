@@ -6,9 +6,9 @@ Reverse is a compact, local-first analysis core (CLI plus MCP stdio server) that
 
 Before reading code or making any change:
 
-1. Read `docs/ROADMAP.md` from the top. It opens with *Status at a glance* (current version, active patch, next step, what is unverified), then the delivery plan (patches A–L as the completed 1.0 foundation, then the single sequential product plan M–Q: Windows through 2010, old Linux, Classic Mac/early macOS, legacy Android, then newer generations plus unified compatibility intelligence), then *Active work* with the working checklist of the current patch (Patch M today) and the *Carry-over debt register*: find the patch you are working on, what it closes, what it depends on, and its status. Do not start work that belongs to a later patch, and do not skip a dependency. M–Q are the only future product patch units; do not invent parallel tracks, platform-wave sub-patches or cross-cutting patch families. Internal tasks are not roadmap patches.
+1. Read `docs/ROADMAP.md` from the top. It opens with *Status at a glance* (current version, active patch, next step, what is unverified), then the delivery plan (patches A–L as the completed 1.0 foundation, then the sequential Reverse product plan M–Q: Windows through 2010, old Linux, Classic Mac/early macOS, legacy Android, then newer generations plus unified compatibility intelligence), then *Active work* and the *Carry-over debt register*. M–Q remain the only future Reverse product patches. Aether GROUND is a separately approved staged program governed by `docs/AETHER_GROUNDING_ROADMAP.md` and `docs/AETHER_GROUNDING_SPEC.md`; when the user explicitly requests GROUND, follow that phase order and its gates. Do not invent other parallel tracks or platform-wave sub-patches.
 2. Read the newest audit at the top of `docs/AUDIT.md`: findings addressed by your patch must be closed there (`Status: closed in <version>, <patch>`). Then read `docs/ARCHITECTURE.md` (what is implemented versus planned), `docs/CAPABILITIES.md` (what really works), `docs/MCP.md` and `docs/SECURITY.md`.
-3. If the user's request is not covered by the roadmap, say so and ask whether to add it to the roadmap before building it.
+3. If the user's request is not covered by the Reverse roadmap or the explicitly approved Aether GROUND roadmap, say so and ask whether to add it before building it.
 4. Audit tasks are project tasks: the "Approved audit backlog" table in the roadmap lists every finding and recommendation with its patch. Work the rows of your patch, and close the matching findings in `docs/AUDIT.md`. A new audit is added at the top of `docs/AUDIT.md` and its IDs are appended to that table in the same change.
 5. When a patch is done, update the roadmap in the same change: mark the patch (and the checklist items it closes) done, add its release section and its row in the version index, update *Status at a glance* and the debt register, and move the matching items in `ARCHITECTURE.md` from *planned* to *implemented*. After every delivered increment (not only at patch end) tick the checklist items it closes, so the roadmap always shows where the project stands. Use the roadmap's status vocabulary (done, in progress, not started, open, partial, pending verification) and never tick an item without code and a passing check.
 6. Keep one source of truth: status lives in `docs/ROADMAP.md`; do not repeat a different status in README, CAPABILITIES or ARCHITECTURE. Documentation-only maintenance is not a product patch and gets an audit entry (new IDs appended to the backlog) but no patch letter.
@@ -30,15 +30,15 @@ The third numeric component of the product version tracks **delivered work steps
 
 ## 2. Repository layout
 
-- The TypeScript product remains flat under src/; source files are named <area>-<name>.ts and imported as ./area-name.js.
-- The specified Aether subsystem is the sole non-GitHub nested package exception: aether/{core,llm,storage,comms,bridge,skills,config,state,memory}/. Subsystem tests may live under tests/aether/ and tests/reverse/.
-- Do not add other nested directories or new top-level folders without the user's approval.
-- Run node tests/check-structure.mjs (and --built after a build). The checker allows only the documented Aether/test layout exception and checks Markdown links, the TypeScript import graph and package targets.
+- Nested directories are permitted under `src/`, `tests/`, `aether/` and `docs/`. Source indexing, imports and quality gates must preserve complete relative paths; do not assume a flat `src/` or `tests/` tree.
+- Keep the existing top-level repository layout; do not add new top-level folders without the user's approval. Use `.js` specifiers for TypeScript ESM imports and keep relative imports inside `src/`.
+- Symlink directories/files are not traversed by source inventory or structure checks. Reject path traversal, absolute paths, duplicate separators and symlinks escaping approved roots.
+- Run `node tests/check-structure.mjs` (and --built after a build). The checker recursively validates Markdown links, the TypeScript import graph and package targets.
 
 ## 3. Deliver work directly to the requested target
 
-- For this repository, when the owner explicitly requests direct-main delivery and the GitHub connector has write access, commit changes directly to main using a fast-forward update guarded by the expected current SHA.
-- Do not create branches, pull requests, ZIP archives or ask for extra confirmation when direct-main delivery is available.
+- For this repository, connected assistants with GitHub write access deliver authorized work directly to `main` using fast-forward commits guarded by the expected current SHA. This is the default delivery process for tasks the owner has asked to execute.
+- Do not create branches, pull requests, ZIP archives or ask for extra confirmation when direct-main delivery is available; do not ask the owner to copy files or run local commands.
 - If connector write access is unavailable, use a ZIP containing only changed/new repository-relative files as the fallback and explain the access limitation.
 - Never force-push, rewrite history or overwrite concurrent commits. If the expected main SHA changes, fetch the new head and retry with a fresh expected SHA.
 - Every code, data and documentation change must be recorded in CHANGELOG.md; bump package/version metadata as required by the versioning rules above.

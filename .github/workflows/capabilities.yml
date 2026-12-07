@@ -93,6 +93,11 @@ jobs:
           {
           npm ci --ignore-scripts
           } > ci-logs/02-npm-ci-ignore-scripts.log 2>&1
+      - name: Verify nested source tooling on a temporary fixture
+        if: runner.os == 'Linux'
+        env:
+          REVERSE_NESTED_REQUIRE_TOOLCHAIN: "1"
+        run: node tests/nested-structure-probe.mjs
       - name: Static quality gates (format, size, lint, duplication)
         run: |
           mkdir -p ci-logs

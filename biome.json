@@ -6,8 +6,8 @@
   },
   "files": {
     "includes": [
-      "src/*.ts",
-      "tests/*.ts"
+      "src/**/*.ts",
+      "tests/**/*.ts"
     ]
   },
   "formatter": {
