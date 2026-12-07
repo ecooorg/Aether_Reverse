@@ -26,7 +26,7 @@ def test_candidate_commands_run_in_networkless_credential_free_docker(monkeypatc
                  "--stop-timeout=2","--pids-limit=128","--memory=2g","--memory-swap=2g","--cpus=2","--ipc=private"):
         assert flag in command
     assert "--mount" in command and f"src={tmp_path.resolve()},dst=/input,readonly" in command
-    assert "--tmpfs" in command and "/workspace:rw,nosuid,nodev,size=1g" in command
+    assert "--tmpfs" in command and any(x.startswith("/workspace:rw,nosuid,nodev,size=1g,uid=") and "mode=1777" in x for x in command)
     assert captured["kwargs"]["timeout"]==47
     assert "must-not-enter-container" not in str(command)
     assert "github-token-must-not-enter-container" not in str(command)
