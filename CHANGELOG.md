@@ -1,3 +1,8 @@
+## 2.0.56 — Preserve repository Knip exceptions in the nested probe
+
+- The temporary Knip config now carries the repository's existing ignored Stryker helper dependency and CLI binary.
+- This prevents fixture-only entry points from reclassifying intentional root configuration references as unlisted while still testing nested project globs.
+
 ## 2.0.55 — Scope the temporary Knip project to the nested fixture
 
 - The nested Knip probe now limits its project globs to the temporary src/ and tests/ subtrees, while retaining both direct and recursive patterns.

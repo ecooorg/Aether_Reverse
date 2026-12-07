@@ -52,7 +52,9 @@ try {
         project: [
             sourcePrefix + '/*.ts', sourcePrefix + '/**/*.ts',
             testPrefix + '/*.ts', testPrefix + '/**/*.ts'
-        ]
+        ],
+        ignoreDependencies: ['@stryker-mutator/command-runner'],
+        ignoreBinaries: ['reverse']
     };
     await writeFile(configFile, JSON.stringify(config, null, 2));
 
