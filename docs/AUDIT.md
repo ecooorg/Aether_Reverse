@@ -1,3 +1,7 @@
+## Audit 47 — 2026-12-07 — Owner Console popup handoff (2.0.21)
+
+Adjusted message submission to open the GitHub comment tab synchronously in the user click handler before awaiting clipboard access. This avoids browser popup blockers suppressing the handoff. The owner still explicitly pastes and submits the message; no token is introduced.
+
 ## Audit 46 — 2026-12-07 — Evolution safety test import repair (2.0.21)
 
 Aether CI exposed a test-only NameError: the direct-main evolution test called `rollback_evolution` without importing it. Added the missing import; no production evolution behavior changed. Version surfaces are aligned at 2.0.21. Re-run Aether CI and the repository verification workflows.

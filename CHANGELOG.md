@@ -3,6 +3,7 @@
 ## 2.0.21 — Aether evolution test import repair
 
 - Import the rollback helper used by the direct-main evolution safety test so the Aether CI suite can execute the test body.
+- Open the GitHub comment tab synchronously from the send click so browser popup blockers do not suppress the clipboard handoff.
 - Bump package, lockfile, MCP server metadata and TypeScript version constant to 2.0.21.
 
 ## 2.0.20 — Aether Owner Console PWA
