@@ -1,3 +1,9 @@
+## 2.0.43 — Add an explicit live Gemini authentication gate
+
+- Add a manual GitHub Actions smoke workflow that tests direct Gemini authentication and the configured model cascade without exposing key material or response content.
+- Keep the smoke test opt-in so normal CI does not consume Gemini API quota.
+- Bump package, lockfile, CLI/MCP and server metadata versions together.
+
 ## 2.0.42 — Aether deployment hardening and version synchronization
 
 - Synchronize `package.json`, `package-lock.json`, `src/core-version.ts`, `server.json` and Roadmap to version 2.0.42; preserve the TypeScript printer's exact newline format.
