@@ -1,0 +1,40 @@
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+WORKER=(ROOT/"aether-api/worker.js").read_text(encoding="utf-8")
+PULSE=(ROOT/".github/workflows/aether_pulse.yml").read_text(encoding="utf-8")
+DEPLOY=(ROOT/".github/workflows/aether_api_deploy.yml").read_text(encoding="utf-8")
+APP=(ROOT/"aether-ui/app.js").read_text(encoding="utf-8")
+
+
+def test_worker_enforces_owner_only_oauth_and_secure_session():
+    assert 'toLowerCase()!==OWNER' in WORKER
+    assert 'HttpOnly; Secure; SameSite=Lax' in WORKER
+    assert 'SESSION_ENCRYPTION_KEY' in WORKER
+
+
+def test_private_messages_are_encrypted_before_workflow_dispatch():
+    assert 'encrypted_payload:await seal({message:text}' in WORKER
+    assert 'encrypted_payload:' in PULSE
+    assert 'createDecipheriv("aes-256-gcm"' in PULSE
+    assert 'AETHER_SESSION_ENCRYPTION_KEY' in PULSE
+
+
+def test_workflow_returns_only_correlated_response_to_worker():
+    assert 'MESSAGE_ID' in PULSE
+    assert '"/api/result"' in PULSE
+    assert 'AETHER_API_WEBHOOK_SECRET' in PULSE
+    assert 'AETHER_WORKFLOW_SECRET' in WORKER
+
+
+def test_worker_deploy_serves_pwa_on_same_origin():
+    assert 'directory = "./aether-ui"' in DEPLOY
+    assert 'binding = "ASSETS"' in DEPLOY
+    assert 'window.AETHER_API_URL = location.origin' in WORKER
+    assert 'location.replace(CHAT_URL)' in APP
+
+
+def test_browser_never_contains_github_or_gemini_credentials():
+    assert "GEMINI_API_KEY" not in APP
+    assert "GITHUB_OAUTH_CLIENT_SECRET" not in APP
+    assert "SESSION_ENCRYPTION_KEY" not in APP
