@@ -60,3 +60,57 @@ def test_generate_fails_clearly_when_no_key_configured(monkeypatch):
         monkeypatch.delenv(name,raising=False)
     with pytest.raises(RuntimeError,match="GEMINI_API_KEY_8"):
         gemini_client.generate("hello")
+
+def test_model_cascade_uses_variables_and_deduplicates(monkeypatch):
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT","gemini-a, gemini-b,gemini-a")
+    monkeypatch.setenv("MODEL_CASCADE_STRONG","gemini-c, gemini-d")
+    assert gemini_client._model_cascade(False)==["gemini-a","gemini-b"]
+    assert gemini_client._model_cascade(True)==["gemini-c","gemini-d"]
+
+
+def test_generate_falls_back_across_models_before_second_key(monkeypatch):
+    calls=[]
+    class FakeClient:
+        def __init__(self,api_key):
+            self.api_key=api_key
+            self.models=self
+        def generate_content(self,model,**kwargs):
+            calls.append((self.api_key,model))
+            if model=="bad-model":
+                raise RuntimeError("model unavailable")
+            return SimpleNamespace(text="cascade-ok",usage_metadata=None)
+    monkeypatch.setenv("GEMINI_API_KEY_8","first")
+    monkeypatch.delenv("GEMINI_API_KEY_9",raising=False)
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT","bad-model,good-model")
+    monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE","true")
+    monkeypatch.setattr(gemini_client,"load_settings",lambda:{"runtime":{
+        "max_api_calls_per_pulse":8,"max_tokens_per_pulse":100,
+        "fast_model":"legacy-fast","deep_model":"legacy-deep"}})
+    monkeypatch.setattr("google.genai.Client",FakeClient)
+    monkeypatch.setattr(gemini_client,"record_api_call",lambda:None)
+    monkeypatch.setattr(gemini_client,"record_tokens",lambda count:None)
+    gemini_client.reset_pulse_budget()
+    assert gemini_client.generate("hello")=="cascade-ok"
+    assert calls==[("first","bad-model"),("first","good-model")]
+
+
+def test_gemini_failure_is_sanitized(monkeypatch):
+    class BrokenClient:
+        def __init__(self,api_key):
+            self.models=self
+        def generate_content(self,**kwargs):
+            raise RuntimeError("secret=must-never-appear")
+    monkeypatch.setenv("GEMINI_API_KEY_8","private-key")
+    monkeypatch.delenv("GEMINI_API_KEY_9",raising=False)
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT","bad-model")
+    monkeypatch.setenv("AETHER_GEMINI_DIRECT_MODE","true")
+    monkeypatch.setattr(gemini_client,"load_settings",lambda:{"runtime":{
+        "max_api_calls_per_pulse":8,"max_tokens_per_pulse":100,
+        "fast_model":"legacy-fast","deep_model":"legacy-deep"}})
+    monkeypatch.setattr("google.genai.Client",BrokenClient)
+    gemini_client.reset_pulse_budget()
+    with pytest.raises(gemini_client.GeminiRequestError) as error:
+        gemini_client.generate("hello")
+    assert "secret=" not in str(error.value)
+    assert "private-key" not in str(error.value)
+    assert "bad-model:SDK_ERROR" in str(error.value)
