@@ -1,3 +1,11 @@
+## 2.0.36 — Private chat data isolation
+
+- Replace broad OAuth scope with GitHub App user authorization, PKCE S256, Actions:write permission and a token restricted to repository ID 1405636802.
+- Carry the last ten private conversation turns encrypted into the runner for continuity.
+- Prevent private message content from entering public SQLite archival memory or CoreMemory; private hypergraph activation is read-only and memory actions are skipped.
+- Return readable results for private slash commands and report workflow failures back into the chat.
+- Add regression coverage for private-memory isolation, repository-scoped auth, PKCE and failure feedback.
+
 ## 2.0.35 — Cognitive pipeline integration coverage
 
 - Add integration-level tests for hypergraph spreading activation, high-confidence contradiction detection, archival-memory recall and sleep-time consolidation without Gemini credentials.
