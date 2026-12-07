@@ -1,3 +1,10 @@
+## 2.0.44 — Verify Aether private chat end to end
+
+- Record owner-confirmed GitHub OAuth sign-in, protected private chat messaging, Gemini-backed reply and conversation persistence after page reload.
+- Record the successful live Gemini direct-authentication and model-cascade smoke run (47848371504) without exposing credentials or response payloads.
+- Keep autonomous source evolution disabled until a separate controlled evolution trial and acceptance gate pass.
+- Synchronize package, lockfile, core, server and documentation version metadata.
+
 ## 2.0.43 — Add an explicit live Gemini authentication gate
 
 - Add a manual GitHub Actions smoke workflow that tests direct Gemini authentication and the configured model cascade without exposing key material or response content.
