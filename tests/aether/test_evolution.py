@@ -2,7 +2,7 @@ import pytest
 import subprocess
 from aether.config_loader import load_settings
 from aether.core.evolution import _patch_paths,_run,run_evolution
-from aether.core.git_sync import commit_evolution,rollback_evolution,validate_changed_paths
+from aether.core.git_sync import commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
 from aether.storage.schemas import ConsciousHypothesis
 
 
@@ -39,6 +39,68 @@ def test_candidate_validation_fails_closed_when_docker_is_unavailable(monkeypatc
     assert result["ok"] is False
     assert result["exit_code"]==-1
     assert result["sandbox"]=="docker-network-none"
+
+
+def _fake_gh(tmp_path,commit_sha,capabilities_result="success"):
+    import os
+    executable=tmp_path/"gh"
+    executable.write_text("""#!/bin/sh
+if [ "$1" = "api" ]; then
+  case "$*" in
+    *"commits?sha=main"*)
+      printf '[{"sha":"rollback-sha","commit":{"message":"Revert\\\"evo(reverse): test\\\"\\n\\nThis reverts commit %s."}}]' "$AETHER_TEST_SHA"
+      ;;
+    *) exit 0 ;;
+  esac
+  exit 0
+fi
+if [ "$1" = "run" ]; then
+  workflow=""
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--workflow" ]; then workflow="$2"; shift 2; else shift; fi
+  done
+  created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  case "$workflow" in
+    capabilities.yml) conclusion="$AETHER_CAPS_RESULT"; id=2 ;;
+    aether_rollback.yml) conclusion=success; id=99 ;;
+    *) conclusion=success; id=1 ;;
+  esac
+  printf '[{"databaseId":%s,"headSha":"%s","status":"completed","conclusion":"%s","createdAt":"%s"}]' "$id" "$AETHER_TEST_SHA" "$conclusion" "$created"
+  exit 0
+fi
+exit 2
+""",encoding="utf-8")
+    executable.chmod(0o755)
+    monkeypatch_path=str(tmp_path)
+    return monkeypatch_path
+
+
+def test_remote_check_dispatch_requires_all_four_workflows(monkeypatch,tmp_path):
+    import os
+    sha="a"*40
+    fake=_fake_gh(tmp_path,sha)
+    monkeypatch.setenv("PATH",fake+os.pathsep+os.environ.get("PATH",""))
+    monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")
+    monkeypatch.setenv("GH_TOKEN","test-token")
+    monkeypatch.setenv("AETHER_TEST_SHA",sha)
+    monkeypatch.setenv("AETHER_CAPS_RESULT","success")
+    result=dispatch_required_checks(sha,{"security":{"remote_checks_timeout_seconds":3}})
+    assert result["ok"] is True
+    assert set(result["checks"])=={"aether_ci.yml","capabilities.yml","structure.yml","supply-chain.yml"}
+
+
+def test_failed_remote_check_dispatches_and_verifies_rollback(monkeypatch,tmp_path):
+    import os
+    sha="b"*40
+    fake=_fake_gh(tmp_path,sha)
+    monkeypatch.setenv("PATH",fake+os.pathsep+os.environ.get("PATH",""))
+    monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")
+    monkeypatch.setenv("GH_TOKEN","test-token")
+    monkeypatch.setenv("AETHER_TEST_SHA",sha)
+    monkeypatch.setenv("AETHER_CAPS_RESULT","failure")
+    result=dispatch_required_checks(sha,{"security":{"remote_checks_timeout_seconds":3}})
+    assert result["ok"] is False
+    assert result["rollback"]["verified"] is True
 
 
 def test_evolution_is_disabled_by_default():
