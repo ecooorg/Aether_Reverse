@@ -31,7 +31,7 @@ def test_workflow_returns_only_correlated_response_to_worker():
     assert '/api/result' in PULSE
     assert 'AETHER_API_WEBHOOK_SECRET' in PULSE
     assert 'AETHER_WORKFLOW_SECRET' in WORKER
-    assert 'target.status=body.status=="failed"?"failed":"completed"' in WORKER
+    assert 'target.status=body.status==="failed"?"failed":"completed"' in WORKER
     assert 'Return private chat failure to owner' in PULSE
     assert 'message.status==="failed"' in APP
 
