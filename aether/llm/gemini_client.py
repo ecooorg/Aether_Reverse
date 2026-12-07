@@ -12,6 +12,11 @@ def reset_pulse_budget():
     _TOKENS_THIS_PULSE=0
 
 
+def has_api_key():
+    """Return whether any supported Gemini API key is configured."""
+    return bool(_configured_api_keys())
+
+
 def _configured_api_keys():
     """Return configured Gemini keys in deterministic priority order."""
     keys=[]
