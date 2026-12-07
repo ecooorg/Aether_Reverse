@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.21 — Aether evolution test import repair
+
+- Import the rollback helper used by the direct-main evolution safety test so the Aether CI suite can execute the test body.
+- Bump package, lockfile, MCP server metadata and TypeScript version constant to 2.0.21.
+
 ## 2.0.20 — Aether Owner Console PWA
 
 - Add a responsive, installable GitHub Pages PWA for the Aether owner interface.

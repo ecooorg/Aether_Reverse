@@ -1,3 +1,7 @@
+## Audit 46 — 2026-12-07 — Evolution safety test import repair (2.0.21)
+
+Aether CI exposed a test-only NameError: the direct-main evolution test called `rollback_evolution` without importing it. Added the missing import; no production evolution behavior changed. Version surfaces are aligned at 2.0.21. Re-run Aether CI and the repository verification workflows.
+
 ## Audit 45 — 2026-12-07 — Aether Owner Console PWA (2.0.20)
 
 **Scope.** Add a free graphical owner interface without an external server or exposing GitHub/Gemini credentials to browser code.

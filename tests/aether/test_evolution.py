@@ -2,7 +2,7 @@ import pytest
 import subprocess
 from aether.config_loader import load_settings
 from aether.core.evolution import _patch_paths,run_evolution
-from aether.core.git_sync import commit_evolution,validate_changed_paths
+from aether.core.git_sync import commit_evolution,rollback_evolution,validate_changed_paths
 from aether.storage.schemas import ConsciousHypothesis
 
 
