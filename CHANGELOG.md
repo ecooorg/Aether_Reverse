@@ -1,3 +1,12 @@
+## 2.0.45 — Harden Aether autonomous evolution gates
+
+- Execute baseline and candidate validation only in a disposable Docker sandbox with Node 22 / Python 3.12, no network, no host secrets, read-only source input, 1 GiB writable tmpfs, resource limits and bounded output/time.
+- Build and smoke-test the sandbox in Aether CI; verify the real GitHub workflow token can dispatch and observe a child workflow.
+- Explicitly dispatch Aether CI, Capabilities, Structure and Supply chain after a candidate push; wait for the exact candidate SHA and fail closed on missing, failed or timed-out checks.
+- Add an idempotent, race-aware remote rollback script and manual exact-SHA rollback dispatch; test the script against a disposable bare Git remote and exercise dispatch/rollback logic with a fake GitHub CLI.
+- Keep `evolution_enabled: false`; production GitHub failure/rollback drill and a complete live model-generated candidate trial remain acceptance gates.
+- Synchronize package, lockfile, core, server and documentation version metadata.
+
 ## 2.0.44 — Verify Aether private chat end to end
 
 - Record owner-confirmed GitHub OAuth sign-in, protected private chat messaging, Gemini-backed reply and conversation persistence after page reload.
