@@ -1,3 +1,14 @@
+## Audit 40 — 2026-12-07 — Structured memory actions and sleep reflection (2.0.15)
+
+**Scope.** Complete the first guarded memory self-editing path and optional sleep-time consolidation using the configured Gemini client.
+
+**Implemented.** Gemini owner turns request a structured JSON response with a reply and bounded memory actions. The memory action gate permits append to owner_context/active_focus and replace only in owner_context, rejects malformed/oversized actions, and enforces the CoreMemory size limit. Sleep-time compute consolidates SQLite history, indexes Reverse source, optionally asks Gemini for a reflection, stores the reflection and checkpoints SQLite WAL.
+
+**Verification target.** Aether CI must pass the memory-action tests, Python/YAML validation and the full Reverse npm test; Structure, Supply chain and Capabilities must remain green.
+
+**Open finding R-21.** Autonomous source evolution remains disabled until isolated worktree application, baseline/candidate metric comparison, commit and verified rollback exist.
+**Status:** structured CoreMemory actions and optional sleep reflection integrated; autonomous source evolution remains open.
+
 ## Audit 39 — 2026-12-07 — Gemini owner-message integration (2.0.14)
 
 **Scope.** Complete the first live reasoning path between the owner-facing GitHub Issues channel and the configured Gemini client.

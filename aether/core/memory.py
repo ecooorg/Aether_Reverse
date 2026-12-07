@@ -42,3 +42,34 @@ def core_memory_replace(section,old_text,new_text):
 
 def archival_memory_search(query,limit=10):
     return recall(query,limit)
+
+
+def apply_memory_actions(actions):
+    results=[]
+    if not isinstance(actions,list):
+        return results
+    for item in actions[:5]:
+        if not isinstance(item,dict):
+            results.append({"status":"rejected","reason":"action must be an object"})
+            continue
+        action=item.get("action")
+        section=item.get("section")
+        try:
+            if action=="append" and section in {"owner_context","active_focus"}:
+                content=str(item.get("content","")).strip()
+                if not content or len(content)>1000:
+                    raise ValueError("memory append must contain 1..1000 characters")
+                core_memory_append(section,content)
+                results.append({"action":action,"section":section,"status":"applied"})
+            elif action=="replace" and section=="owner_context":
+                old_text=str(item.get("old_text",""))
+                new_text=str(item.get("new_text","")).strip()
+                if not old_text or not new_text or len(new_text)>1000:
+                    raise ValueError("memory replacement requires old_text and 1..1000 new characters")
+                core_memory_replace(section,old_text,new_text)
+                results.append({"action":action,"section":section,"status":"applied"})
+            else:
+                results.append({"action":action,"section":section,"status":"rejected"})
+        except (ValueError,OSError) as exc:
+            results.append({"action":action,"section":section,"status":"rejected","reason":str(exc)})
+    return results

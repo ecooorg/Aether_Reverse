@@ -36,6 +36,8 @@ jobs:
       - name: Install Aether dependencies
         run: pip install -r aether/requirements.txt
       - name: Consolidate memory and inspect Reverse
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python -m aether.main --mode sleep
       - name: Persist Aether state and archival memory only
         run: |

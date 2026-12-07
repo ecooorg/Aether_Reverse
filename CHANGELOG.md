@@ -26,3 +26,10 @@
 - Include up to ten recent Issue comments, CoreMemory, top Global Workspace signals and Reverse doctor context in the prompt.
 - Add per-pulse call/token budget accounting and explicit dry-run/missing-secret fallbacks.
 - Add tests for owner-only authorization and slash-command parsing.
+
+## 2.0.15 — Structured CoreMemory and sleep-time compute
+
+- Add Gemini JSON-mode owner turns with bounded CoreMemory append/replace actions.
+- Restrict model memory writes to owner_context and active_focus, with validation and size limits.
+- Add optional Gemini sleep reflection after archival consolidation and SQLite WAL checkpoint.
+- Extend Aether tests for structured memory-action authorization.

@@ -90,3 +90,10 @@ def record_api_call():
             "ON CONFLICT(day) DO UPDATE SET calls=calls+1",
             (date.today().isoformat(),)
         )
+
+
+def recent_episodes(limit=20):
+    with connect() as db:
+        rows=db.execute("SELECT content,source,created_at FROM episodes ORDER BY id DESC LIMIT ?",
+                        (max(1,min(int(limit),50)),)).fetchall()
+    return [dict(row) for row in rows]

@@ -16,3 +16,10 @@ Aether is an optional Python 3.12 cognitive subsystem. Reverse remains a standal
 ## Boundaries
 
 All of `.github/workflows/`, `aether/core/`, `aether/llm/`, `aether/storage/`, `aether/comms/`, configuration and Aether tests are protected. Evolution is disabled by default. The current sleep cycle consolidates memory and indexes Reverse; it does not edit source code.
+
+
+## Memory self-editing and sleep-time compute
+
+When Gemini is configured, an owner-message turn may return a structured reply plus up to five memory actions. The action gate permits append to owner_context/active_focus and replacement only in owner_context; it rejects empty, oversized, malformed or disallowed actions. The CoreMemory size limit is checked before each write.
+
+The nightly sleep cycle consolidates SQLite history, indexes Reverse source, checkpoints the WAL and may ask Gemini for a reflection. Reflections are archival records, not verified facts or authorization to change source code.

@@ -12,7 +12,7 @@ def reset_pulse_budget():
     _TOKENS_THIS_PULSE=0
 
 
-def generate(prompt,deep=False):
+def generate(prompt,deep=False,response_schema=None):
     global _CALLS_THIS_PULSE,_TOKENS_THIS_PULSE
     settings=load_settings()
     runtime=settings["runtime"]
@@ -28,7 +28,8 @@ def generate(prompt,deep=False):
     _CALLS_THIS_PULSE+=1
     try:
         client=genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-        response=client.models.generate_content(model=model,contents=prompt)
+        config={"response_mime_type":"application/json","response_schema":response_schema} if response_schema else None
+        response=client.models.generate_content(model=model,contents=prompt,config=config)
     except Exception:
         _CALLS_THIS_PULSE-=1
         raise
