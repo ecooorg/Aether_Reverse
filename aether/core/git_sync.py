@@ -1,5 +1,9 @@
 """Guarded direct-main Git operations for isolated Aether experiments."""
 import subprocess
+import json
+import os
+import time
+from datetime import datetime,timezone
 from aether.core.critic import path_decision
 
 
@@ -26,8 +30,10 @@ def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
     if remote.returncode!=0: raise RuntimeError("Unable to read origin/main: "+remote.stderr[-500:])
     remote_sha=remote.stdout.split()[0] if remote.stdout.split() else ""
     if remote_sha!=expected_sha: raise RuntimeError("origin/main moved; refusing non-fast-forward evolution push")
-    _run(["config","user.name","github-actions[bot]"],cwd=worktree)
-    _run(["config","user.email","41898282+github-actions[bot]@users.noreply.github.com"],cwd=worktree)
+    name=_run(["config","user.name","github-actions[bot]"],cwd=worktree)
+    email=_run(["config","user.email","41898282+github-actions[bot]@users.noreply.github.com"],cwd=worktree)
+    if name.returncode!=0 or email.returncode!=0:
+        raise RuntimeError("Unable to configure evolution commit identity")
     add=_run(["add","--",*changed_paths],cwd=worktree)
     if add.returncode!=0: raise RuntimeError(add.stderr[-1000:])
     commit=_run(["commit","-m",message[:180]],cwd=worktree,timeout=60)
@@ -40,7 +46,129 @@ def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
         raise RuntimeError("Candidate commit is not a direct child of the inspected main SHA")
     push=_run(["push","origin",f"{commit_sha}:refs/heads/main"],cwd=worktree,timeout=90)
     if push.returncode!=0: raise RuntimeError("Direct main push rejected: "+push.stderr[-1500:])
+    verify=_run(["ls-remote","origin","refs/heads/main"],cwd=worktree)
+    published=verify.stdout.split()[0] if verify.returncode==0 and verify.stdout.split() else ""
+    if published!=commit_sha:
+        raise RuntimeError("Push returned success but origin/main does not point to the evolution commit")
     return commit_sha
+
+
+_REQUIRED_WORKFLOWS=[
+    ("aether_ci.yml",False),
+    ("capabilities.yml",True),
+    ("structure.yml",True),
+    ("supply-chain.yml",False),
+]
+
+
+def _gh(args,token,timeout=30):
+    env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":"/tmp",
+         "GH_TOKEN":token,"GITHUB_TOKEN":token,"GH_PROMPT_DISABLED":"1"}
+    return subprocess.run(["gh",*args],capture_output=True,text=True,timeout=timeout,
+                          check=False,env=env,cwd="/")
+
+
+def _list_dispatch_runs(workflow,repo,token):
+    result=_gh(["run","list","--repo",repo,"--workflow",workflow,"--branch","main",
+                "--event","workflow_dispatch","--json",
+                "databaseId,headSha,status,conclusion,createdAt","--limit","50"],token)
+    if result.returncode!=0:
+        raise RuntimeError("Cannot inspect workflow_dispatch runs for "+workflow+": "+result.stderr[-800:])
+    return json.loads(result.stdout or "[]")
+
+
+def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
+    started=datetime.now(timezone.utc)
+    result=_gh(["api","--method","POST",f"repos/{repo}/actions/workflows/aether_rollback.yml/dispatches",
+                "-f","ref=main","-f",f"inputs[evolution_sha]={commit_sha}"],token)
+    if result.returncode!=0:
+        return {"verified":False,"reason":"Rollback dispatch failed: "+result.stderr[-1000:]}
+    deadline=time.monotonic()+timeout_seconds
+    rollback_run=None
+    while time.monotonic()<deadline:
+        try:
+            runs=_list_dispatch_runs("aether_rollback.yml",repo,token)
+            recent=[]
+            for run in runs:
+                try: created=datetime.fromisoformat(run["createdAt"].replace("Z","+00:00"))
+                except (KeyError,ValueError): continue
+                if created>=started: recent.append(run)
+            if recent:
+                rollback_run=recent[0]
+                if rollback_run["status"]=="completed":
+                    if rollback_run.get("conclusion")!="success":
+                        return {"verified":False,"run_id":rollback_run.get("databaseId"),
+                                "reason":"Remote rollback workflow concluded "+str(rollback_run.get("conclusion"))}
+                    break
+        except Exception as exc:
+            last_error=str(exc)
+        time.sleep(5)
+    else:
+        return {"verified":False,"reason":"Timed out waiting for remote rollback workflow",
+                "last_error":locals().get("last_error")}
+    check=_gh(["api",f"repos/{repo}/commits/main"],token)
+    if check.returncode!=0:
+        return {"verified":False,"run_id":rollback_run.get("databaseId"),
+                "reason":"Cannot verify main after rollback: "+check.stderr[-800:]}
+    head=json.loads(check.stdout)
+    message=head.get("commit",{}).get("message","")
+    if f"This reverts commit {commit_sha}." not in message:
+        return {"verified":False,"run_id":rollback_run.get("databaseId"),
+                "reason":"Rollback workflow succeeded but the current main commit is not the expected revert"}
+    return {"verified":True,"run_id":rollback_run.get("databaseId"),"rollback_commit":head.get("sha")}
+
+
+def dispatch_required_checks(commit_sha,settings=None):
+    """Dispatch every required remote gate explicitly; GITHUB_TOKEN push events are not relied upon."""
+    repo=os.environ.get("GITHUB_REPOSITORY","")
+    token=os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not repo or not token:
+        return {"ok":False,"reason":"GITHUB_REPOSITORY and GH_TOKEN are required to dispatch remote checks"}
+    dispatched=[]
+    for workflow,ubuntu_input in _REQUIRED_WORKFLOWS:
+        args=["api","--method","POST",f"repos/{repo}/actions/workflows/{workflow}/dispatches","-f","ref=main"]
+        if ubuntu_input:
+            args.extend(["-f","inputs[os]=ubuntu-latest"])
+        result=_gh(args,token)
+        if result.returncode!=0:
+            rollback=_dispatch_rollback(commit_sha,repo,token)
+            return {"ok":False,"reason":"Dispatch failed for "+workflow+": "+result.stderr[-1000:],
+                    "dispatched":dispatched,"rollback":rollback}
+        dispatched.append(workflow)
+
+    timeout_seconds=int((settings or {}).get("security",{}).get("remote_checks_timeout_seconds",720))
+    deadline=time.monotonic()+timeout_seconds
+    completed={}
+    while time.monotonic()<deadline:
+        all_done=True
+        for workflow,_ in _REQUIRED_WORKFLOWS:
+            if workflow in completed: continue
+            try:
+                matches=[r for r in _list_dispatch_runs(workflow,repo,token) if r.get("headSha")==commit_sha]
+            except Exception as exc:
+                all_done=False
+                last_error=str(exc)
+                continue
+            if not matches:
+                all_done=False
+                continue
+            run=matches[0]
+            if run.get("status")!="completed":
+                all_done=False
+                continue
+            completed[workflow]={"run_id":run.get("databaseId"),"conclusion":run.get("conclusion")}
+        if all_done and len(completed)==len(_REQUIRED_WORKFLOWS):
+            failures={name:data for name,data in completed.items() if data.get("conclusion")!="success"}
+            if not failures:
+                return {"ok":True,"commit":commit_sha,"checks":completed}
+            rollback=_dispatch_rollback(commit_sha,repo,token)
+            return {"ok":False,"reason":"One or more remote required checks failed","checks":completed,
+                    "failures":failures,"rollback":rollback}
+        time.sleep(8)
+
+    rollback=_dispatch_rollback(commit_sha,repo,token)
+    return {"ok":False,"reason":"Timed out or could not observe every required remote check",
+            "checks":completed,"last_error":locals().get("last_error"),"rollback":rollback}
 
 
 def rollback_evolution(worktree,expected_sha):
