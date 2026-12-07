@@ -1,4 +1,4 @@
-# Changelog
+# Changelog\n\n## 2.0.26 — Rebuilt Aether chat from scratch\n\n- Replace the previous dashboard-style conversation with a minimal mobile-first chat screen.\n- Keep the message composer in the app's fixed-height flex layout so it remains visible without scrolling past the message history.\n- Make the chat the only primary screen; move workflow runs behind a secondary Activity button.\n- Render large structured bot reports as short human-readable notices with optional collapsed details.\n- Preserve the GitHub owner-confirmed comment handoff; no credentials are embedded in the browser.\n- Bump package metadata and PWA cache version.\n\n# Changelog
 
 ## 2.0.25 — Mobile chat composer and quieter technical output
 
