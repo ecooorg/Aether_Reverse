@@ -52,7 +52,7 @@ def main():
             ]
             latest=owner_comments[-1].get("body","") if owner_comments else ""
             command,stimulus=parse_command(latest or body)
-        if not stimulus.strip():
+        if not (stimulus.strip() or command in {"/status","/sleep","/experiment","/graph"}):
             welcome=(
                 "Привет! Я Aether. Канал подключён. Напиши сообщение в поле ниже, "
                 "нажми «Отправить сообщение», затем в открывшейся вкладке GitHub "
