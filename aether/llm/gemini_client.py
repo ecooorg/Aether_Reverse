@@ -81,9 +81,9 @@ def generate(prompt,deep=False,response_schema=None):
     from google import genai
     models=_model_cascade(deep)
     config={"response_mime_type":"application/json","response_schema":response_schema} if response_schema else None
-    _CALLS_THIS_PULSE+=1
     failures=[]
     response=None
+    budget_exhausted=False
     for key_index,key in enumerate(keys,1):
         try:
             client=genai.Client(api_key=key)
@@ -91,6 +91,11 @@ def generate(prompt,deep=False,response_schema=None):
             failures.append(f"key{key_index}:{_safe_error_code(exc)}")
             continue
         for model in models:
+            if _CALLS_THIS_PULSE>=runtime["max_api_calls_per_pulse"]:
+                budget_exhausted=True
+                break
+            _CALLS_THIS_PULSE+=1
+            record_api_call()
             try:
                 response=client.models.generate_content(model=model,contents=prompt,config=config)
                 break
@@ -100,10 +105,9 @@ def generate(prompt,deep=False,response_schema=None):
                 # Auth/permission failures cannot be repaired by changing model.
                 if code in {"AUTH","401","403"}:
                     break
-        if response is not None:
+        if response is not None or budget_exhausted:
             break
     if response is None:
-        _CALLS_THIS_PULSE-=1
         attempts=", ".join(failures[:8]) or "no successful request"
         raise GeminiRequestError(
             f"Gemini request failed after {len(keys)} key(s) and {len(models)} model(s); "
@@ -112,6 +116,5 @@ def generate(prompt,deep=False,response_schema=None):
     usage=getattr(response,"usage_metadata",None)
     tokens=max(0,int(getattr(usage,"total_token_count",0) or 0)) if usage else 0
     _TOKENS_THIS_PULSE+=tokens
-    record_api_call()
     record_tokens(tokens)
     return response.text or ""
