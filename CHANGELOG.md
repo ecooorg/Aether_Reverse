@@ -1,3 +1,11 @@
+## 2.0.42 — Aether deployment hardening and version synchronization
+
+- Synchronize `package.json`, `package-lock.json`, `src/core-version.ts`, `server.json` and Roadmap to version 2.0.42; preserve the TypeScript printer's exact newline format.
+- Allow the private-message workflow to use `AETHER_CHAT_URL` as a fallback when `AETHER_API_URL` is not separately configured.
+- Correct the Aether deployment README for organization-restricted `APP_CLIENT_ID` / `APP_CLIENT_SECRET` names and manually configured Worker URL Variables.
+- Record the successful Cloudflare Worker and Pages deployments while keeping OAuth, Gemini live authentication and private-message round-trip explicitly unverified.
+- Keep autonomous source evolution disabled pending live end-to-end validation.
+
 ## 2.0.41 — Version metadata and deployment verification correction
 
 - Synchronize `src/core-version.ts`, `server.json` and the Roadmap dashboard with package version 2.0.41 so MCP initialize and capability checks report a consistent version.
