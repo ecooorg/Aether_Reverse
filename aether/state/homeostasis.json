@@ -1,6 +1,7 @@
 {
-  "curiosity": 0.5,
-  "coherence": 1.0,
+  "curiosity": 0.58,
+  "coherence": 1,
   "efficiency": 0.8,
-  "reverse_mastery": 0.0
+  "reverse_mastery": 0,
+  "updated_at": "2026-12-07T11:47:28.331776+00:00"
 }
