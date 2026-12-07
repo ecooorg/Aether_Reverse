@@ -1,3 +1,8 @@
+## 2.0.41 — Version metadata and deployment verification correction
+
+- Synchronize `src/core-version.ts`, `server.json` and the Roadmap dashboard with package version 2.0.41 so MCP initialize and capability checks report a consistent version.
+- Record successful Worker and Pages deployments while explicitly leaving OAuth, Gemini authentication and private-message round-trip pending live verification.
+
 ## 2.0.41 — Support restricted GitHub App credential names
 
 - Read GitHub App Client ID from the `APP_CLIENT_ID` repository secret.
