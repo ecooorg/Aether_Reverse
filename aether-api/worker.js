@@ -23,11 +23,11 @@ async function unseal(value,secret){
  }catch{return null}
 }
 function cors(request,env){
- const origin=request.headers.get("Origin");
- if(origin!==env.APP_ORIGIN)return {};
+ const origin=request.headers.get("Origin"),allowed=env.APP_ORIGIN||new URL(request.url).origin;
+ if(origin!==allowed)return {};
  return {"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Credentials":"true","Vary":"Origin"};
 }
-function sameOrigin(request,env){const origin=request.headers.get("Origin");return !origin||origin===env.APP_ORIGIN}
+function sameOrigin(request,env){const origin=request.headers.get("Origin"),allowed=env.APP_ORIGIN||new URL(request.url).origin;return !origin||origin===allowed}
 async function session(request,env){
  const raw=cookie(request,COOKIE);
  return raw?unseal(raw,env.SESSION_ENCRYPTION_KEY):null;
@@ -67,7 +67,7 @@ export default {
    const user=await githubUser(auth.access_token);
    if((user.login||"").toLowerCase()!==OWNER)return json({error:"owner_only"},403,headers);
    const value=await seal({token:auth.access_token,login:user.login,exp:Date.now()+8*60*60*1000},env.SESSION_ENCRYPTION_KEY);
-   const redirectHeaders=new Headers({Location:env.APP_ORIGIN});\n   redirectHeaders.append("Set-Cookie",secureCookie(COOKIE,value,8*60*60));\n   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,"",0));\n   return new Response(null,{status:302,headers:redirectHeaders});
+   const redirectHeaders=new Headers({Location:env.APP_ORIGIN||url.origin});\n   redirectHeaders.append("Set-Cookie",secureCookie(COOKIE,value,8*60*60));\n   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,"",0));\n   return new Response(null,{status:302,headers:redirectHeaders});
   }
   if(url.pathname==="/api/result"&&request.method==="POST"){
    if(request.headers.get("Authorization")!=="Bearer "+env.AETHER_WORKFLOW_SECRET)return json({error:"unauthorized"},401);
@@ -108,6 +108,6 @@ export default {
    }
    return json({ok:true,message_id:id},202,headers);
   }
-  return json({error:"not_found"},404,headers);
+  if(url.pathname==="/config.js"&&request.method==="GET")return new Response("window.AETHER_API_URL = location.origin;\\n",{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store"}});\n  if(env.ASSETS)return env.ASSETS.fetch(request);\n  return json({error:"not_found"},404,headers);
  }
 };
