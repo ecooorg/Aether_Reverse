@@ -10,6 +10,8 @@ def test_candidate_commands_run_in_networkless_credential_free_docker(monkeypatc
     import subprocess
     from types import SimpleNamespace
     monkeypatch.setenv("GEMINI_API_KEY_8","must-not-enter-container")
+    monkeypatch.setenv("GITHUB_TOKEN","github-token-must-not-enter-container")
+    monkeypatch.setenv("GH_TOKEN","gh-token-must-not-enter-container")
     captured={}
     def fake_run(command,**kwargs):
         captured["command"]=command
@@ -20,14 +22,16 @@ def test_candidate_commands_run_in_networkless_credential_free_docker(monkeypatc
     assert result["ok"] is True
     assert result["sandbox"]=="docker-network-none"
     command=captured["command"]
-    for flag in ("--network=none","--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
+    for flag in ("--pull=never","--network=none","--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
                  "--pids-limit=128","--memory=2g","--cpus=2","--ipc=private"):
         assert flag in command
     assert "--mount" in command and f"src={tmp_path.resolve()},dst=/input,readonly" in command
     assert "--tmpfs" in command and "/workspace:rw,nosuid,nodev,size=1g" in command
     assert captured["kwargs"]["timeout"]==47
     assert "must-not-enter-container" not in str(command)
-    assert "GEMINI_API_KEY_8" not in captured["kwargs"]["env"]
+    assert "github-token-must-not-enter-container" not in str(command)
+    assert "gh-token-must-not-enter-container" not in str(command)
+    assert not ({"GEMINI_API_KEY_8","GITHUB_TOKEN","GH_TOKEN"} & set(captured["kwargs"]["env"]))
     assert set(captured["kwargs"]["env"])=={"PATH","LANG"}
 
 
