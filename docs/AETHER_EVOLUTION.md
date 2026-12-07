@@ -40,7 +40,7 @@ Aether tests construct a temporary local bare remote and verify that commit_evol
 
 ## Readiness audit — 2026-12-07
 
-The commit boundary now independently enforces a numeric Critic approval score of at least `security.critic_min_score` (default 0.70), even if a caller passes `approved: true`. Missing, malformed, out-of-range or below-threshold scores fail closed. The hypothesis must also contain a non-empty target, intervention and expected effect. Regression tests cover the below-threshold and missing-score cases.
+The commit boundary now independently enforces a numeric Critic approval score of at least `security.critic_min_score` (default 0.70), even if a caller passes `approved: true`. Missing, malformed, out-of-range or below-threshold scores fail closed. The hypothesis must also contain a non-empty target, intervention and expected effect. Regression tests cover the below-threshold and missing-score cases. Candidate diffs are capped at 100 KB and symlink targets are rejected. If bookkeeping fails after a successful remote push, the result is now reported as `applied_unlogged` with the published commit SHA—not falsely labelled `rolled_back`; this status still requires manual inspection because it does not perform a remote rollback.
 
 ### Release blockers (do not enable autonomous source mutation)
 
