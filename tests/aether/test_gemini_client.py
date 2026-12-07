@@ -10,6 +10,19 @@ def test_configured_keys_are_ordered_and_deduplicated(monkeypatch):
     assert gemini_client._configured_api_keys()==["key-eight","key-nine"]
 
 
+def test_has_api_key_recognizes_numbered_secrets(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY",raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY_8","key-eight")
+    monkeypatch.delenv("GEMINI_API_KEY_9",raising=False)
+    assert gemini_client.has_api_key() is True
+
+
+def test_has_api_key_false_when_no_key_exists(monkeypatch):
+    for name in ("GEMINI_API_KEY_8","GEMINI_API_KEY_9","GEMINI_API_KEY"):
+        monkeypatch.delenv(name,raising=False)
+    assert gemini_client.has_api_key() is False
+
+
 def test_legacy_key_remains_supported(monkeypatch):
     for name in ("GEMINI_API_KEY_8","GEMINI_API_KEY_9"):
         monkeypatch.delenv(name,raising=False)
