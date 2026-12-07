@@ -37,7 +37,7 @@ function renderPrivateMessage(message){
  const meta=document.createElement("div");meta.className="meta";const who=document.createElement("b"),when=document.createElement("span");
  who.textContent=owner?"Вы":"Aether";when.textContent=date(message.created_at)+(owner&&message.status==="queued"?" · отправлено":"");meta.append(who,when);
  const body=document.createElement("div");body.className="body";body.textContent=message.content||"";
- if(owner&&message.status==="queued"){const state=document.createElement("small");state.className="technical";state.textContent="Aether обрабатывает сообщение…";body.append(document.createElement("br"),state)}
+ if(owner&&["queued","failed"].includes(message.status)){const state=document.createElement("small");state.className="technical";state.textContent=message.status==="queued"?"Aether обрабатывает сообщение…":"Сообщение не обработано. Попробуй отправить ещё раз.";body.append(document.createElement("br"),state)}
  box.append(meta,body);return box
 }
 async function refreshPrivateChat(){
