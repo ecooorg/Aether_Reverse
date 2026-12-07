@@ -1,8 +1,9 @@
 # Changelog
 
-## 2.0.24 — Readable chat bubbles
+## 2.0.24 — Readable chat bubbles and safe clipboard fallback
 
 - Render owner messages as “Вы” and workflow replies as “Aether”; hide the redundant Markdown heading in chat bubbles.
+- Keep the drafted message in the input if clipboard access is blocked by the browser.
 - Refresh the PWA service-worker cache and bump package metadata to 2.0.24.
 
 ## 2.0.23 — Preserve slash-command-only messages
