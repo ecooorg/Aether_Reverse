@@ -112,6 +112,7 @@ def test_gemini_failure_is_sanitized(monkeypatch):
         "max_api_calls_per_pulse":8,"max_tokens_per_pulse":100,
         "fast_model":"legacy-fast","deep_model":"legacy-deep"}})
     monkeypatch.setattr("google.genai.Client",BrokenClient)
+    monkeypatch.setattr(gemini_client,"record_api_call",lambda:None)
     gemini_client.reset_pulse_budget()
     with pytest.raises(gemini_client.GeminiRequestError) as error:
         gemini_client.generate("hello")
