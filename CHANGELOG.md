@@ -1,3 +1,9 @@
+## 2.0.33 — Chat deployment gates and narrow OAuth scope
+
+- Restrict the OAuth App request to `public_repo` for this public repository instead of the broader `repo` scope.
+- Include `aether-api/**` changes in Aether CI path filters and assert the OAuth scope in the chat security contract tests.
+- Keep the Cloudflare deployment explicitly pending until the owner supplies the required external account credentials and OAuth configuration.
+
 ## 2.0.32 — Authenticated private chat backend
 
 - Add an owner-only GitHub OAuth login and Cloudflare Worker API with encrypted HttpOnly sessions and rate limiting.
