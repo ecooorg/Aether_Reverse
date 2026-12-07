@@ -25,17 +25,17 @@ def _run(command,cwd,timeout=300):
     if not workspace.is_dir():
         return {"ok":False,"seconds":0.0,"stderr":"Sandbox workspace does not exist","exit_code":-1}
     output_limiter=(
-        "import os,signal,subprocess,sys\\n"
-        "p=subprocess.Popen(sys.argv[2:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)\\n"
-        "b=bytearray()\\n"
-        "while True:\\n"
-        " c=p.stdout.read(4096)\\n"
-        " if not c: break\\n"
-        " if len(b)<8192: b.extend(c[:8192-len(b)])\\n"
-        "try: r=p.wait(timeout=float(sys.argv[1]))\\n"
-        "except subprocess.TimeoutExpired:\\n"
-        " os.killpg(p.pid,signal.SIGKILL); p.wait(); r=124\\n"
-        "sys.stdout.buffer.write(b)\\n"
+        "import os,signal,subprocess,sys\n"
+        "p=subprocess.Popen(sys.argv[2:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)\n"
+        "b=bytearray()\n"
+        "while True:\n"
+        " c=p.stdout.read(4096)\n"
+        " if not c: break\n"
+        " if len(b)<8192: b.extend(c[:8192-len(b)])\n"
+        "try: r=p.wait(timeout=float(sys.argv[1]))\n"
+        "except subprocess.TimeoutExpired:\n"
+        " os.killpg(p.pid,signal.SIGKILL); p.wait(); r=124\n"
+        "sys.stdout.buffer.write(b)\n"
         "sys.exit(r)"
     )
     shell_command=("cp -a /input/. /workspace/ && rm -rf /workspace/.git && "
