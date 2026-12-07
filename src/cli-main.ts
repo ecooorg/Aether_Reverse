@@ -104,6 +104,13 @@ Commands:
 Output is always JSON on stdout; --json is accepted and has no effect. Errors go to stderr with exit code 1.
 Environment: REVERSE_HOME (artifact directory), REVERSE_EXEC_TIMEOUT_MS (timeout for ps/tasklist/powershell helpers).
 See docs/ for limitations and security.`;
+function assertControlledCommand(command: string, cwd?: string): void {
+    const commandError = checkCommandGate({ command, cwd });
+    if (commandError) throw new Error(commandError);
+    const cwdError = checkPathWithinRoot(cwd ?? process.cwd(), process.env, 'Working directory');
+    if (cwdError) throw new Error(cwdError);
+}
+
 async function main() {
     let out: any;
     switch (cmd) {
@@ -134,23 +141,33 @@ async function main() {
         case 'profile':
             out = await profileProcess(Number(positional('profile <pid>')), num('--duration', 3000), num('--interval', 250));
             break;
-        case 'benchmark':
+        case 'benchmark': {
+            const command = value('--command') ?? '';
+            const cwd = value('--cwd');
+            assertControlledCommand(command, cwd);
             out = await runBenchmark({
-                command: value('--command') ?? '',
+                command,
                 args: commandArgs(),
-                cwd: value('--cwd'),
+                cwd,
                 timeoutMs: num('--timeout', 30000),
                 repetitions: num('--repeat', 3),
                 label: value('--label')
             });
             break;
+        }
         case 'compare':
             out = await compareBenchmarks(await readJson(positional('compare <before.json> <after.json>')), await readJson(args[1] ?? ''));
             break;
         case 'validate': {
-            const expected = await readJson(value('--expected') ?? '');
+            const command = value('--command') ?? '';
+            const cwd = value('--cwd');
+            assertControlledCommand(command, cwd);
+            const expectedPath = value('--expected') ?? '';
+            const expectedGate = checkExpectedFileGate(expectedPath);
+            if (expectedGate) throw new Error(expectedGate);
+            const expected = await readJson(expectedPath);
             out = await validateBehavior({
-                command: value('--command') ?? '', args: commandArgs(), cwd: value('--cwd'), timeoutMs: num('--timeout', 30000)
+                command, args: commandArgs(), cwd, timeoutMs: num('--timeout', 30000)
             }, expected, num('--repeat', 1));
             break;
         }

@@ -340,3 +340,31 @@ def test_evolution_refuses_a_moved_remote_main(tmp_path):
     with pytest.raises(RuntimeError,match="origin/main moved"):
         commit_evolution(worktree,["src/analysis-demo.ts"],"evo(reverse): stale",head,settings)
     _git(["worktree","remove","--force",str(worktree)],cwd=repo)
+
+
+
+def test_sandbox_forwards_only_explicit_controlled_execution_environment(monkeypatch,tmp_path):
+    import subprocess
+    from types import SimpleNamespace
+    captured={}
+    def fake_run(command,**kwargs):
+        captured["command"]=command
+        captured["kwargs"]=kwargs
+        return SimpleNamespace(returncode=0,stdout="ok",stderr="")
+    monkeypatch.setattr(subprocess,"run",fake_run)
+    sandbox_env={
+        "REVERSE_MODE":"CONTROLLED_EXECUTION",
+        "REVERSE_COMMAND_ALLOWLIST":"node",
+        "REVERSE_CWD_ROOT":"/workspace/tests/reverse/grounding-corpus",
+        "REVERSE_HOME":"/tmp/reverse-grounding",
+    }
+    result=_run(["node","--version"],tmp_path,sandbox_env=sandbox_env)
+    assert result["ok"] is True
+    for key,value in sandbox_env.items():
+        assert f"{key}={value}" in captured["command"]
+    assert set(captured["kwargs"]["env"]) == {"PATH","LANG"}
+
+
+def test_sandbox_rejects_unapproved_environment_keys(tmp_path):
+    with pytest.raises(ValueError,match="not allowlisted"):
+        _run(["node","--version"],tmp_path,sandbox_env={"GEMINI_API_KEY":"must-not-enter"})

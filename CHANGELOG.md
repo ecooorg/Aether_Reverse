@@ -1,3 +1,10 @@
+## 2.0.58 — Controlled-execution gates for benchmark and validation
+
+- Gate CLI benchmark/validate and generic fixture execution behind REVERSE_MODE=CONTROLLED_EXECUTION, an exact command allowlist and a confined working directory.
+- Confine validation expected files and fixture directories to REVERSE_CWD_ROOT.
+- Extend the Docker sandbox with a narrow, explicit environment allowlist; add real benchmark/validate acceptance against a fixed corpus fixture.
+- Run ten benchmark repetitions per Aether CI run for the G0 runner-noise series. No Gemini or evolution candidate is generated.
+
 ## 2.0.57 — Preserve Critic's mental simulation API
 
 - Restore mental_simulation while retaining the new segment-aware path matcher.

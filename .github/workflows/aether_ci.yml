@@ -45,6 +45,10 @@ jobs:
           tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
             | docker build --pull --tag aether-evolution-sandbox:node22-python312 \
                 --file .github/docker/aether-evolution-sandbox.Dockerfile -
+      - name: Verify Reverse benchmark and validation inside controlled Docker sandbox
+        env:
+          PYTHONPATH: .
+        run: python tests/aether/grounding_sandbox_acceptance.py
       - name: Exercise isolated candidate sandbox
         env:
           PYTHONPATH: .

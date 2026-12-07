@@ -17,8 +17,21 @@ from aether.storage.db import connect,reflect
 ROOT=Path(__file__).resolve().parents[2]
 
 
-def _run(command,cwd,timeout=300):
+SANDBOX_ENV_ALLOWLIST = frozenset({
+    "REVERSE_MODE", "REVERSE_COMMAND_ALLOWLIST", "REVERSE_CWD_ROOT", "REVERSE_HOME"
+})
+
+
+def _run(command,cwd,timeout=300,sandbox_env=None):
     """Run untrusted candidate validation in a credential-free, networkless Docker sandbox."""
+    extra_env = sandbox_env or {}
+    if not isinstance(extra_env, dict):
+        raise ValueError("sandbox_env must be a dictionary of approved environment values")
+    for key, value in extra_env.items():
+        if key not in SANDBOX_ENV_ALLOWLIST:
+            raise ValueError(f"Sandbox environment key is not allowlisted: {key}")
+        if not isinstance(value, str) or any(ch in value for ch in ("\0", "\n", "\r")):
+            raise ValueError(f"Invalid sandbox environment value for {key}")
     started=time.monotonic()
     workspace=Path(cwd).resolve()
     image="aether-evolution-sandbox:node22-python312"
@@ -52,9 +65,11 @@ def _run(command,cwd,timeout=300):
         "--ipc=private","--user",f"{uid}:{gid}",
         "--mount",f"type=bind,src={workspace},dst=/input,readonly",
         "--workdir","/workspace","--env","HOME=/tmp/aether-home",
-        "--env","CI=true","--env","PYTHONPATH=/workspace",
-        image,"/bin/sh","-lc",shell_command
+        "--env","CI=true","--env","PYTHONPATH=/workspace"
     ]
+    for key, value in sorted(extra_env.items()):
+        docker_command.extend(["--env", f"{key}={value}"])
+    docker_command.extend([image,"/bin/sh","-lc",shell_command])
     try:
         result=subprocess.run(docker_command,cwd="/",capture_output=True,text=True,
                               timeout=timeout+30,check=False,
