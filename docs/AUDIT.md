@@ -1,4 +1,4 @@
-## Audit 53 — 2026-12-07 — Memory and hypergraph grounding (2.0.30)
+## Audit 54 — 2026-12-07 — Jina Reader SSRF guard (2.0.31)\n\nJina Reader URL fetches now reject non-HTTP(S), localhost, `.localhost`, `.local`, and non-global IP literals before issuing outbound requests. Added regression coverage for loopback and localhost. This narrows the retrieval surface; DNS rebinding and remote-site prompt injection still require operational controls.\n\n## Audit 53 — 2026-12-07 — Memory and hypergraph grounding (2.0.30)
 
 Owner turns now retrieve up to five relevant archival-memory records and run bounded spreading activation when message terms match known graph nodes. Both contexts are included in the Gemini reasoning prompt alongside CoreMemory, Global Workspace, Reverse diagnostics and optional Jina research. Added an integration test proving archival and graph context reach the prompt. This closes the earlier gap where archival memory existed but was not consulted by the owner-facing reasoning path.
 
