@@ -40,7 +40,7 @@ try {
         }, null, 2),
         'biome.json': JSON.stringify({
             root: true,
-            files: { includes: ['src/**/*.ts', 'tests/**/*.ts'] },
+            files: { includes: ['src/*.ts', 'src/**/*.ts', 'tests/*.ts', 'tests/**/*.ts'] },
             formatter: { enabled: false },
             assist: { enabled: false },
             linter: { enabled: false }
@@ -60,7 +60,7 @@ try {
     const bin = name => path.join(ROOT, 'node_modules', '.bin', name);
     if (requireTools) {
         run('TypeScript recursive include', bin('tsc'), ['--project', 'tsconfig.json', '--noEmit']);
-        run('Biome recursive include', bin('biome'), ['check', 'src', 'tests']);
+        run('Biome recursive include', bin('biome'), ['check', '.']);
         run('Knip recursive project', bin('knip'), ['--config', 'knip.json']);
         run('Recursive size gate', process.execPath, [path.join(ROOT, 'tests/size-gate.mjs')], {
             env: { ...process.env, REVERSE_GATE_ROOT: fixture }

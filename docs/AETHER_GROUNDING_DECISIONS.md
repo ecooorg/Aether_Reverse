@@ -83,7 +83,7 @@ All paths must be canonicalized and confined to the repository or tests/aether/c
 |---|---|---|
 | TypeScript | tsconfig.json used src/*.ts | Changed to src/**/*.ts; nested fixture compiles with the same glob. |
 | Knip | entry and project used flat globs | Changed to recursive src/**/*.ts and tests/**/*.ts. |
-| Biome | files.includes used flat globs | Changed to recursive source/test globs. |
+| Biome | files.includes used flat globs | Changed to direct plus recursive source/test globs; fixture invokes Biome from the root so the directory walk is not pruned. |
 | Structure checker | Flat import enumeration and depth restriction | Recursively checks source files; resolves imports from each file; permits ../ only while inside src; skips symlinks. |
 | Size gate | Top-level readdir only | Changed to recursive source/test walk. |
 | Format gate | Top-level readdir only | Changed to recursive source/test walk; supports a temporary root for fixture verification. |

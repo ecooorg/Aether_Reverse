@@ -1,3 +1,9 @@
+## 2.0.49 — Biome recursive include correction
+
+- Correct the Biome 2.6 fixture: include direct and nested TypeScript paths so directory traversal is not pruned before nested matches are discovered.
+- Run Biome against the fixture root with the same explicit include set; retain the temporary-fixture gate in Aether CI, Capabilities and Structure.
+- No product source files are added. G0-12 remains pending until all four required CI workflows are green on the verified SHA.
+
 ## 2.0.48 — Recursive source tooling and direct-main process
 
 - Allow arbitrary nested source/test paths; update TypeScript, Knip, Biome, structure, size and format gates to scan recursively.

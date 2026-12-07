@@ -6,7 +6,9 @@
   },
   "files": {
     "includes": [
+      "src/*.ts",
       "src/**/*.ts",
+      "tests/*.ts",
       "tests/**/*.ts"
     ]
   },
