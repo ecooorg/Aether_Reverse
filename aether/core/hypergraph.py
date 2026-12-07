@@ -32,7 +32,7 @@ def add_fact(sources,relation,targets,strength,confidence,evidence_count=1):
     return {"conflict":False,"edge":edge}
 
 
-def spreading_activation(seed_ids,depth=2,decay=.65):
+def spreading_activation(seed_ids,depth=2,decay=.65,persist=True):
     graph=load_graph()
     nodes={n["id"]:n for n in graph["nodes"]}
     activation={key:1.0 for key in seed_ids}
@@ -53,6 +53,7 @@ def spreading_activation(seed_ids,depth=2,decay=.65):
         frontier=nxt
     for key,value in activation.items():
         if key in nodes: nodes[key]["sti"]=min(1,max(nodes[key].get("sti",0),value))
-    save_graph(graph)
+    if persist:
+        save_graph(graph)
     return sorted([{"id":k,"activation":v,"node":nodes.get(k)} for k,v in activation.items()],
                   key=lambda x:x["activation"],reverse=True)
