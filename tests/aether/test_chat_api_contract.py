@@ -15,7 +15,9 @@ def test_worker_enforces_owner_only_oauth_and_secure_session():
 
 
 def test_private_messages_are_encrypted_before_workflow_dispatch():
-    assert 'encrypted_payload:await seal({message:text}' in WORKER
+    assert 'encrypted_payload:await seal({message:text,conversation_context}' in WORKER
+    assert 'private_message=args.owner_message' in (ROOT/'aether/main.py').read_text(encoding='utf-8')
+    assert 'persist=not private_message' in (ROOT/'aether/core/loop.py').read_text(encoding='utf-8')
     assert 'encrypted_payload:' in PULSE
     assert 'createDecipheriv("aes-256-gcm"' in PULSE
     assert 'AETHER_SESSION_ENCRYPTION_KEY' in PULSE
