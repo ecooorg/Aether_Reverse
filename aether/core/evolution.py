@@ -21,7 +21,7 @@ def _run(command,cwd,timeout=300):
     """Run untrusted candidate validation in a credential-free, networkless Docker sandbox."""
     started=time.monotonic()
     workspace=Path(cwd).resolve()
-    image=os.environ.get("AETHER_EVOLUTION_SANDBOX_IMAGE","aether-evolution-sandbox:node22-python312")
+    image="aether-evolution-sandbox:node22-python312"
     if not workspace.is_dir():
         return {"ok":False,"seconds":0.0,"stderr":"Sandbox workspace does not exist","exit_code":-1}
     output_limiter=(
