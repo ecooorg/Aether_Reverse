@@ -41,9 +41,9 @@ async function loadRuns(){
 async function refresh(){try{await loadChannel();$("connection").textContent="● Подключено";$("notice").textContent="Сообщения обновляются автоматически.";lastRefresh=Date.now()}catch(e){$("connection").textContent="Нет связи";$("notice").textContent="Не удалось загрузить чат. Проверь подключение и нажми ↻.";}}
 async function sendMessage(e){
  e?.preventDefault();const input=$("message"),text=input.value.trim();if(!text||!channel)return;
- const url=channel.html_url+"#issuecomment-new";window.open(url,"_blank","noopener");
- try{await navigator.clipboard.writeText(text);$("notice").textContent="Текст скопирован. В GitHub вставь его в комментарий и нажми Comment. После этого ответ вернётся сюда.";$("draft-state").textContent="Скопировано"}
- catch{$("notice").textContent="Скопируй текст из поля, вставь его в комментарий GitHub и нажми Comment.";$("draft-state").textContent="Черновик сохранён"}
+ const link=$("github-send-link");link.href=channel.html_url+"#issuecomment-new";link.hidden=false;
+ try{await navigator.clipboard.writeText(text);$("notice").textContent="Сообщение скопировано. Ты остаёшься в чате. Нажми «Открыть форму отправки», вставь текст в GitHub и нажми Comment.";$("draft-state").textContent="Скопировано"}
+ catch{$("notice").textContent="Ты остаёшься в чате. Скопируй текст из поля, затем нажми «Открыть форму отправки» и вставь его в GitHub.";$("draft-state").textContent="Черновик сохранён"}
  input.focus()
 }
 $("composer").addEventListener("submit",sendMessage);
