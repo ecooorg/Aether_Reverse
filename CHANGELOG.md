@@ -1,3 +1,9 @@
+## 2.0.53 — Run nested fixture inside the repository workspace
+
+- Place the disposable nested source and test fixtures under the actual src/ and tests/ roots, then remove them in a finally block.
+- Exercise the repository's real tsconfig and Biome config, plus a temporary Knip entry config; run recursive size, format and structure checks against those same paths.
+- This avoids false negatives caused by Biome resolving a temporary project outside the checkout. No fixture file remains after the workflow step.
+
 ## 2.0.52 — Isolate Biome fixture VCS root
 
 - Disable VCS-root discovery in the temporary Biome config and pass every nested fixture file explicitly to Biome.
