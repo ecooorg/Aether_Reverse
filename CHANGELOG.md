@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.24 — Readable chat bubbles
+
+- Render owner messages as “Вы” and workflow replies as “Aether”; hide the redundant Markdown heading in chat bubbles.
+- Refresh the PWA service-worker cache and bump package metadata to 2.0.24.
+
 ## 2.0.23 — Preserve slash-command-only messages
 
 - Treat standalone /status, /sleep, /experiment and /graph as valid owner messages even when they have no trailing text; only an actually empty channel gets the welcome message.
