@@ -48,7 +48,7 @@ async function refreshPrivateChat(){
  $("channel-detail").textContent="Защищённый чат";
  if(!authenticated){
   action.textContent="Войти через GitHub ↗";action.href=CHAT_API+"/auth/login";action.onclick=null;
-  $("send").disabled=true;$("notice").textContent="Войди в аккаунт ec oo rg владельца репозитория, чтобы начать защищённый диалог.";
+  $("send").disabled=true;$("notice").textContent="Войди в аккаунт ecooorg владельца репозитория, чтобы начать защищённый диалог.";
   host.innerHTML='<div class="welcome"><div class="welcome-mark">A</div><b>Aether</b><p>Войди через GitHub, чтобы открыть личный чат.</p></div>';
  }else{
   action.textContent="Выйти";action.href="#logout";action.onclick=async e=>{e.preventDefault();await api("/api/logout",{method:"POST"});await refresh()};
