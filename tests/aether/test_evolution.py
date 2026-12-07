@@ -46,11 +46,16 @@ def test_candidate_validation_fails_closed_when_docker_is_unavailable(monkeypatc
     assert result["sandbox"]=="docker-network-none"
 
 
-def _fake_gh(tmp_path,commit_sha,capabilities_result="success"):
+def _fake_gh(tmp_path,commit_sha,capabilities_result="success",candidate_subject="evo(reverse): test"):
     executable=tmp_path/"gh"
     script="""#!/bin/sh
 if [ "$1" = "api" ]; then
   case "$*" in
+    *"commits/__SHA__"*)
+      cat <<'JSON'
+{"sha":"__SHA__","commit":{"message":"__SUBJECT__"}}
+JSON
+      ;;
     *"commits?sha=main"*)
       cat <<'JSON'
 [{"sha":"rollback-sha","commit":{"message":"Revert test\\n\\nThis reverts commit __SHA__."}}]
@@ -76,7 +81,7 @@ if [ "$1" = "run" ]; then
 fi
 exit 2
 """
-    executable.write_text(script.replace("__SHA__",commit_sha).replace("__CAPS__",capabilities_result),encoding="utf-8")
+    executable.write_text(script.replace("__SHA__",commit_sha).replace("__CAPS__",capabilities_result).replace("__SUBJECT__",candidate_subject),encoding="utf-8")
     executable.chmod(0o755)
     return str(tmp_path)
 
