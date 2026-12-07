@@ -64,7 +64,7 @@ export default {
    const state=b64url(crypto.getRandomValues(new Uint8Array(24)));
    const target=new URL("https://github.com/login/oauth/authorize");
    target.searchParams.set("client_id",env.GITHUB_OAUTH_CLIENT_ID);
-   target.searchParams.set("scope","repo");
+   target.searchParams.set("scope","public_repo");
    target.searchParams.set("state",state);
    const redirectHeaders=new Headers({Location:target.toString()});
    redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,state,300));
