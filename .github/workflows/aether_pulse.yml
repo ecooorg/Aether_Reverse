@@ -58,11 +58,14 @@ jobs:
       - name: Install Aether dependencies
         run: pip install -r aether/requirements.txt
       - name: Build credential-free Aether evolution sandbox image
-        if: vars.AETHER_EVOLUTION_SANDBOX == 'true'
         run: |
-          tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
-            | docker build --pull --tag aether-evolution-sandbox:node22-python312 \
-                --file .github/docker/aether-evolution-sandbox.Dockerfile -
+          if grep -Eq '^  evolution_enabled:[[:space:]]*true$' aether/config/settings.yaml; then
+            tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
+              | docker build --pull --tag aether-evolution-sandbox:node22-python312 \
+                  --file .github/docker/aether-evolution-sandbox.Dockerfile -
+          else
+            echo "Autonomous evolution is disabled; sandbox image build skipped."
+          fi
       - name: Process owner message or pulse
         id: process
         env:
