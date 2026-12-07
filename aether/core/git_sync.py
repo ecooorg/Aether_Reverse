@@ -54,9 +54,11 @@ def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
     push=_run(["push","origin",f"{commit_sha}:refs/heads/main"],cwd=worktree,timeout=90)
     verify=_run(["ls-remote","origin","refs/heads/main"],cwd=worktree)
     published=verify.stdout.split()[0] if verify.returncode==0 and verify.stdout.split() else ""
+    if verify.returncode!=0:
+        raise EvolutionPublishedError(commit_sha,"Cannot verify origin/main after evolution push: "+verify.stderr[-800:])
     if published==commit_sha:
         return commit_sha
-    if verify.returncode==0 and published:
+    if published:
         fetch=_run(["fetch","origin","refs/heads/main"],cwd=worktree,timeout=60)
         remote_head=_run(["rev-parse","FETCH_HEAD"],cwd=worktree)
         ancestor=_run(["merge-base","--is-ancestor",commit_sha,remote_head.stdout.strip()],cwd=worktree) if remote_head.returncode==0 else None
