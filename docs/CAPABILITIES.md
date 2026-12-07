@@ -17,7 +17,9 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Product status 2.0.43
+## Product status 2.0.44
+
+Aether private chat is deployed and owner-verified end to end: GitHub OAuth sign-in, protected message exchange, assistant response, and conversation-history persistence after page reload. Live Gemini direct authentication and the configured model cascade passed Actions smoke run **47848371504**. Reverse Doctor reported healthy runtime, memory/orchestration and 26 registered analysis providers. Autonomous source evolution remains disabled and is not claimed as operational.
 
 **Q is partial (Audit 36 / audit-2.0.5).** Delivered: unified report envelope, knowledge query, newer-gen inventory, MCP+CLI entrypoints. Not delivered: full multi-family KB contradiction checker, full environment registry, Merkle/Ed25519 export-verify, full live-agent harness, single-file binary, full modern-OS oracles. Green matrix: Capabilities **43426001819**.
 
