@@ -1,3 +1,7 @@
+## Audit 49 — 2026-12-07 — Slash-command handling (2.0.23)
+
+A follow-up review found that a valid standalone slash command such as `/status` has an empty command argument, and could be mistaken for an empty new channel. Updated the welcome-message condition to treat all supported slash commands as messages. The PWA cache and version surfaces were advanced to 2.0.23.
+
 ## Audit 48 — 2026-12-07 — Owner chat and Gemini key detection (2.0.22)
 
 Live inspection of Issue #26 found that its creation event had an empty body and no owner-authored comment. The pulse ran successfully but returned a technical status dump rather than a welcome message. Additionally, three Aether modules still checked only the legacy `GEMINI_API_KEY`, despite the Gemini client supporting numbered secrets. Added shared `has_api_key()` detection, corrected all three gates, selected owner-authored comments for fallback, added a concise welcome for an empty channel, and simplified chat replies. The PWA now explains the two-step GitHub comment handoff and invalidates its old service-worker cache.
