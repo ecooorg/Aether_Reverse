@@ -1,3 +1,9 @@
+## 2.0.39 — Fix Cloudflare KV deployment
+
+- Remove the unsupported Wrangler `--json` flag from KV namespace creation.
+- Parse the namespace ID from Wrangler's documented creation output and fail with a clear diagnostic if it is unavailable.
+- Keep the Cloudflare Worker deployment blocked only by actual configuration or deployment errors.
+
 ## 2.0.38 — Encrypt private conversation storage
 
 - Encrypt each private chat message and assistant response with AES-GCM before writing it to Cloudflare KV; decrypt only inside the authenticated Worker.
