@@ -27,7 +27,7 @@ function cors(request,env){
  if(origin!==env.APP_ORIGIN)return {};
  return {"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Credentials":"true","Vary":"Origin"};
 }
-function sameOrigin(request,env){return request.headers.get("Origin")===env.APP_ORIGIN}
+function sameOrigin(request,env){const origin=request.headers.get("Origin");return !origin||origin===env.APP_ORIGIN}
 async function session(request,env){
  const raw=cookie(request,COOKIE);
  return raw?unseal(raw,env.SESSION_ENCRYPTION_KEY):null;
@@ -56,7 +56,7 @@ export default {
    target.searchParams.set("client_id",env.GITHUB_OAUTH_CLIENT_ID);
    target.searchParams.set("scope","repo");
    target.searchParams.set("state",state);
-   return Response.redirect(target.toString(),302,{headers:{...headers,"Set-Cookie":secureCookie(STATE_COOKIE,state,300)}});
+   const redirectHeaders=new Headers({Location:target.toString()});\n   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,state,300));\n   return new Response(null,{status:302,headers:redirectHeaders});
   }
   if(url.pathname==="/auth/callback"&&request.method==="GET"){
    const state=url.searchParams.get("state")||"";
@@ -67,7 +67,7 @@ export default {
    const user=await githubUser(auth.access_token);
    if((user.login||"").toLowerCase()!==OWNER)return json({error:"owner_only"},403,headers);
    const value=await seal({token:auth.access_token,login:user.login,exp:Date.now()+8*60*60*1000},env.SESSION_ENCRYPTION_KEY);
-   return Response.redirect(env.APP_ORIGIN,{status:302,headers:{...headers,"Set-Cookie":secureCookie(COOKIE,value,8*60*60)+"; "+STATE_COOKIE+"=; Path=/; Max-Age=0; Secure; SameSite=Lax"}});
+   const redirectHeaders=new Headers({Location:env.APP_ORIGIN});\n   redirectHeaders.append("Set-Cookie",secureCookie(COOKIE,value,8*60*60));\n   redirectHeaders.append("Set-Cookie",secureCookie(STATE_COOKIE,"",0));\n   return new Response(null,{status:302,headers:redirectHeaders});
   }
   if(url.pathname==="/api/result"&&request.method==="POST"){
    if(request.headers.get("Authorization")!=="Bearer "+env.AETHER_WORKFLOW_SECRET)return json({error:"unauthorized"},401);
@@ -81,7 +81,7 @@ export default {
    await saveMessages(env,OWNER,list);
    return json({ok:true});
   }
-  if(!headers["Access-Control-Allow-Origin"]||!sameOrigin(request,env))return json({error:"origin_forbidden"},403);
+  if(!sameOrigin(request,env))return json({error:"origin_forbidden"},403);
   const current=await session(request,env);
   if(url.pathname==="/api/me"&&request.method==="GET")return json({authenticated:!!current,login:current?.login||null},200,headers);
   if(url.pathname==="/api/logout"&&request.method==="POST")return json({ok:true},200,{...headers,"Set-Cookie":secureCookie(COOKIE,"",0)});
