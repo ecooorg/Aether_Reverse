@@ -28,7 +28,7 @@ def _run(command,cwd,timeout=300):
     uid=os.getuid() if hasattr(os,"getuid") else 1000
     gid=os.getgid() if hasattr(os,"getgid") else 1000
     docker_command=[
-        "docker","run","--rm","--network=none","--read-only","--cap-drop=ALL",
+        "docker","run","--pull=never","--rm","--network=none","--read-only","--cap-drop=ALL",
         "--security-opt=no-new-privileges","--pids-limit=128","--memory=2g","--cpus=2",
         "--ulimit=nofile=1024:1024","--tmpfs","/tmp:rw,nosuid,nodev,noexec,size=512m",
         "--tmpfs","/workspace:rw,nosuid,nodev,size=1g",
