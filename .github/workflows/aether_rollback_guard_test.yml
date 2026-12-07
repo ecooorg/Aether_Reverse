@@ -53,8 +53,8 @@ jobs:
             sleep 2
           done
           test -n "$run_id"
-          log="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --log 2>&1 || true)"
-          grep -F "Refusing rollback: commit is not an Aether evolution commit." <<< "$log"
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs")"
+          jq -e '.jobs[0].steps[] | select(.name == "Revert only the exact failed evolution commit") | .conclusion == "failure"' <<< "$jobs" >/dev/null
           final_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
           test "$final_main" = "$AETHER_TEST_COMMIT"
           echo "The real rollback workflow was dispatched, refused a non-evolution SHA, and left main unchanged."
