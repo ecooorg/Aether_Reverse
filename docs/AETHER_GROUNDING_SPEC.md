@@ -3,12 +3,12 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_SPEC.md` |
-| Версия документа | 1.1 (учтены прямая поставка ассистентами в `main` и разрешение любых вложенных каталогов; см. §16) |
+| Версия документа | 1.2 (профили сверены с реальными CLI-образцами G0-01; см. §16) |
 | Дата | 2026-12-07 |
 | Базовая версия продукта | Reverse / Aether **2.0.45** (Q partial; `evolution_enabled: false`) |
 | Целевые версии | **2.1.x – 2.3.x** (см. `AETHER_GROUNDING_ROADMAP.md`) |
 | Парный документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Статус | Не реализовано. Всё ниже — требования и проектные решения, а не описание существующего кода |
+| Статус | G0 in progress; G1–G7 not started. Всё ниже — требования и проектные решения, а не описание реализованного Grounding runtime |
 
 > Нумерация. В репозитории `R-xx` — это идентификаторы находок аудита (например, R-21), а `A–Q` — продуктовые патчи. Чтобы не путать, этот этап называется **GROUND**, требования — **GR-xx**, фазы — **G0–G7**.
 
@@ -320,13 +320,12 @@ CREATE TABLE IF NOT EXISTS measure_queue(
 | `analyzers` | `analyzers` | read-only | — | Инвентарь провайдеров |
 | `source_inventory` | `source <dir>` | read-only | каталог в репозитории или корпусе | Файлы и текстовые импорты |
 | `dependencies` | `dependencies <dir>` | read-only | то же | Прямые npm-зависимости |
-| `binary_header` | `binary <file>` | read-only | только файлы корпуса | Разбор заголовков ELF/PE/Mach-O |
-| `hotspots` | `hotspots …` (уточнить) | read-only | корпус | Горячие точки (если применимо) |
-| `bench_cli` | `benchmark --command node --arg <script> --repeat N --timeout T` | controlled-exec | сценарий из корпуса | Производительность |
-| `validate_golden` | `validate --command … --expected <json>` | controlled-exec | пары из корпуса | Корректность на golden-выводе |
-| `compare_runs` | `compare …` (уточнить) | read-only | сохранённые результаты | Сравнение базы и кандидата |
+| `binary_header` | `binary <file>` | read-only | только сгенерированные файлы корпуса | Разбор заголовков ELF/PE/Mach-O |
+| `bench_cli` | `benchmark --command node --arg <script> --cwd <corpus-dir> --timeout T --repeat N` | controlled-exec | фиксированный сценарий из корпуса | Производительность; профиль задаёт N ≥ 7 |
+| `validate_golden` | `validate --command node --arg <script> --cwd <corpus-dir> --expected <json> --timeout T --repeat N` | controlled-exec | фиксированные пары из корпуса | Корректность на golden-выводе |
+| `compare_runs` | `compare <before.json> <after.json>` | read-only | сохранённые результаты | Сравнение базы и кандидата |
 
-Не входят в этап: `processes`, `process`, `profile <pid>` (зависят от среды), `android`, `analyze-legacy-*`, `javascript`, `dotnet`, `wasm`, `mcp*`, `setup`, `workspace`, `decide`, `fixtures` (последний может быть полезен для корпуса — решается в G0).
+Не входят в этап: `hotspots` (G0-01 вернул `partial` в обычном режиме и сообщил о требовании `CONTROLLED_EXECUTION` для host process profiling; нет стабильной цели в корпусе), `fixtures` (generic caller-authored JSON может задавать произвольные команды; безопасный поднабор покрывается фиксированным `validate_golden`), `processes`, `process`, `profile <pid>` (зависят от среды), `android`, `analyze-legacy-*`, `javascript`, `dotnet`, `wasm`, `mcp*`, `setup`, `workspace`, `decide`.
 
 ### 6.2. Правила безопасности запуска
 
@@ -606,7 +605,7 @@ grounding:
 
 | # | Вопрос | Предварительное решение |
 |---|---|---|
-| Q-1 | Есть ли у CLI Reverse способ выгрузить/сослаться на hash-chained evidence (сейчас известно про MCP research sessions) | Леджер Aether самостоятельный; при наличии идентификатора доказательства Reverse он хранится как `external_ref` |
+| Q-1 | Есть ли у CLI Reverse способ выгрузить/сослаться на hash-chained evidence (сейчас известно про MCP research sessions) | Решено в G0-03: отдельного CLI-интерфейса нет; MCP предоставляет `get_research_session`, `verify_evidence_integrity` и ресурс `reverse://…/sessions`. Aether хранит `external_ref` на `session_id`/`evidence_id` и hash; класс доказательства не повышается без проверки цепочки |
 | Q-2 | Точные сигнатуры и схемы вывода `hotspots`, `compare`, `fixtures` | Снять `--help` и образцы в CI на G0; профили без подтверждения не включаются |
 | Q-3 | Достаточно ли `REVERSE_COMMAND_ALLOWLIST` для запуска сценариев корпуса внутри песочницы | Проверить на G4; запасной вариант — внешний таймер сценариев в песочнице без `benchmark` |
 | Q-4 | Нужно ли измерять `npm run build`/`test` (M-01, M-02) тем же мостом | Это команды не Reverse; выполняются песочницей как отдельный профиль `external_build`, помечены классом E2 |
@@ -636,3 +635,5 @@ grounding:
 |---|---|---|
 | 1.0 | 2026-12-07 | Первая редакция |
 | 1.1 | 2026-12-07 | Добавлен §2.1: изменения вносят ИИ-ассистенты прямыми коммитами в `main` через коннекторы/плагины (без веток, PR, ZIP и дополнительных подтверждений), владелец файлы не копирует; следствия для проектирования (атомарные коммиты, «выкл/тень» по умолчанию, обратная совместимость, fix-forward/revert). Разрешены любые вложенные каталоги: рекурсивный индексатор `src/**/*.ts`, узлы по полному пути, явная семантика `**` в Critic, раскладка §3.2, новые требования GR-21/GR-22, риски RK-11/RK-12, вопросы Q-7/Q-8, обновлены K-1, NR-05, GR-04, GR-20, RK-4, RK-8…RK-10, корпус §6.4, тестовая стратегия §11 |
+
+| 1.2 | 2026-12-07 | G0-01 реальные CLI-образцы; G0-03 Q-1 разрешён через MCP-only hash-chained sessions; G0-06 зафиксированы веса/пороги/corpus/retention; G0-08 уточнён allowlist профилей: hotspots и generic fixtures исключены, benchmark/validate имеют точные argv и sandbox-only режим. |

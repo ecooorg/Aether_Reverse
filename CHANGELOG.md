@@ -1,3 +1,11 @@
+## 2.0.47 — Grounding contracts, evidence decisions and CLI schemas
+
+- Review G0-01 artifact 16100115483 from run 47907750608 and add normalized profile samples plus schema-negative tests.
+- Resolve Q-1: Reverse evidence is exposed through MCP research-session tools/resources, not a dedicated CLI command; hash-chain verification is available, with optional HMAC and no default Ed25519 signature.
+- Record GROUND evidence weights, confidence thresholds, corpus policy, artifact retention and profile allowlist in an ADR.
+- Finalize G1 profile selection: exclude live-process hotspots and arbitrary JSON fixtures; keep benchmark and validation strictly sandboxed.
+- Keep autonomous evolution disabled; G0-04 Docker acceptance, G0-05 noise calibration and G0-07/G0-09…G0-12 remain open.
+
 ## 2.0.46 — Start Aether Grounding phase G0
 
 - Begin the approved GROUND roadmap from the 2.0.45 baseline; autonomous evolution remains disabled.

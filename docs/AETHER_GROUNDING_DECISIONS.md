@@ -1,0 +1,77 @@
+# Aether Grounding decisions (G0-06)
+
+Date: 2026-12-07  
+Baseline: Reverse / Aether 2.0.45; current increment: 2.0.47  
+Status: accepted technical decisions for GROUND; implementation remains staged and evolution remains disabled.
+
+## D-01 — Reverse evidence interoperability (Q-1)
+
+- Reverse has no dedicated CLI command to export or verify a research session.
+- The MCP surface exposes get_research_session, verify_evidence_integrity, and session/evidence resources under reverse://.
+- Research sessions contain append-only SHA-256 hash-linked entries. Evidence records are individually hashed and matched to their hash-chained entries.
+- An optional HMAC-SHA256 signature uses REVERSE_EVIDENCE_KEY; without that key the chain can be verified but no HMAC signature is asserted. This is not Ed25519 signing.
+- Decision: Aether keeps its own ledger. Reverse references are stored as external_ref with repository commit, session_id, evidence_id, evidence hash and verification result. An external reference alone never upgrades evidence class or confidence.
+
+## D-02 — Evidence weights, confidence and thresholds
+
+| Class | Weight |
+|---|---:|
+| E0 — LLM hypothesis | 0.15 |
+| E1 — deterministic source index | 0.80 |
+| E2 — one completed, schema-valid Reverse observation | 0.60 |
+| E3 — replicated interleaved measurement | 0.85 |
+| E4 — same-session validate/benchmark confirmation | 0.90 |
+
+- E0-only confidence is capped at 0.30.
+- Confidence is 1 - product(1 - weight × freshness × coverage).
+- Duplicate evidence is deduplicated by (method, input_hash); identical repeated runs do not inflate confidence.
+- E3 requires at least three interleaved replications and CV within the metric threshold.
+- The metric registry default is seven runs per arm for baseline/regression decisions; this is stricter than the minimum E3 replication count.
+- Default relative noise threshold is 10 %, subject to G4 calibration. A noisy metric is explicitly excluded from a pass claim, never silently treated as green.
+- No edge above 0.50 without E1-or-better evidence; I-1…I-7 remain hard invariants.
+
+## D-03 — Initial G1 measurement profile allowlist (G0-08)
+
+Read-only: health -> doctor; analyzers -> analyzers; source_inventory -> source <dir>; dependencies -> dependencies <dir>; binary_header -> binary <file> on generated corpus files only; compare_runs -> compare <before.json> <after.json>.
+
+Sandbox-only controlled execution:
+- bench_cli: fixed node executable and script from the corpus; no caller-supplied executable, shell, arbitrary args, or external cwd.
+- validate_golden: fixed node executable, corpus script and expected JSON.
+
+Explicit exclusions:
+- hotspots: G0-01 returned partial in normal mode and reported a CONTROLLED_EXECUTION requirement for host process profiling. It depends on a live host process, not a stable corpus target.
+- fixtures: generic JSON fixtures can specify arbitrary commands. The narrow validate_golden profile replaces this need.
+- processes, process, profile, device and legacy-target commands remain outside this stage.
+
+All paths must be canonicalized and confined to the repository or tests/aether/corpus/; symlinks escaping those roots are rejected. Controlled profiles use Docker with --network=none, read-only input, bounded tmpfs/resources and no host credentials. The exact command allowlist is enforced by the Aether profile layer, not trusted merely because an environment variable is present.
+
+## D-04 — Corpus
+
+- Canonical location: tests/aether/corpus/.
+- Text corpus: tiny deterministic TS/JS sources, package manifest and fixed relative imports, including nested paths, ../, index.ts and duplicate basenames in different directories.
+- Binary corpus: generated at test time from fixed bytes; no binary payloads are committed.
+- Benchmark corpus: deterministic CPU/startup scripts with bounded runtime and fixed stdout.
+- Validation corpus: expected JSON committed beside the script. No discovery of arbitrary project test commands.
+- Corpus changes require updating schemas/goldens and this decision log in the same increment.
+
+## D-05 — Artifacts and retention
+
+- Raw CLI probe outputs and full run logs stay in GitHub Actions artifacts for 30 days.
+- Only normalized, reviewed golden samples and schemas are committed to Git.
+- Golden comparisons omit volatile UUIDs, timestamps, absolute runner paths, host CPU/RAM facts and timing values; these remain in the expiring artifact.
+- Long-lived ledger, graph and metric baselines remain versioned in the repository within specified size limits. No owner/chat content or secrets enter the ledger.
+
+## D-06 — Probe findings and limitations
+
+- G0-01 run 47907750608 succeeded and uploaded artifact 16100115483 (13 files).
+- doctor, source, dependencies, binary, benchmark, validate, fixtures and compare returned parseable JSON. analyzers returned a JSON array, not the standard Result envelope.
+- The hotspots sample was partial; excluded from the G1 profile list.
+- Three benchmark repetitions per arm produced insufficient_evidence for comparison (the CLI currently requires at least five for its verdict; the GROUND metric registry will use seven). A single timing delta is descriptive only.
+- Initial benchmark/validate/fixtures samples ran in a Docker container with network disabled, read-only workspace, bounded resources and no host secrets. This probe is not the complete G0-04 isolation acceptance.
+
+## D-07 — Safe defaults and dependencies
+
+- grounding.enabled remains false until the relevant phase is delivered and verified.
+- evolution_enabled remains false throughout GROUND and is not enabled by completion of this roadmap.
+- No new npm runtime dependency. No new Python dependency is required for JSON schema checks; tests use the standard library.
+- New measurement work must not add LLM calls to the pulse; LLM is limited to explanations/hypotheses under existing budgets.
