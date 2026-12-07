@@ -53,3 +53,9 @@
 - Add local bare-remote tests for direct-main fast-forward commits and stale-main rejection.
 - Include the Aether rollback workflow in CI YAML validation.
 - Keep evolution_enabled false until a model-generated candidate and CI-triggered remote rollback are exercised end to end.
+
+## 2.0.19 — Dual Gemini API key support
+
+- Wire GitHub Actions secrets GEMINI_API_KEY_8 and GEMINI_API_KEY_9 into Aether pulse and sleep jobs.
+- Add ordered key fallback in the Gemini client; retain legacy GEMINI_API_KEY compatibility.
+- Add tests for key ordering, fallback and missing-key handling. No API key values are read or stored in repository files.

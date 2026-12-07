@@ -18,13 +18,13 @@ This file is the single source of truth for **what is done, what is not done and
 
 ## Status at a glance
 
-State as of **2.0.18** (Q partial; isolated evolution gates tested against a local bare remote; live evolution remains disabled; 2026-12-07).
+State as of **2.0.19** (Q partial; isolated evolution gates tested against a local bare remote; live evolution remains disabled; 2026-12-07).
 
 **Verification.** Aether CI 47803251150, Structure 47803251014, Supply chain 47803251255 and Capabilities 47803251075 all passed on 2.0.17. 2.0.18 adds local bare-remote tests for direct fast-forward commit and stale-main rejection plus YAML validation for the rollback workflow; its CI is pending. Live model-generated candidate execution remains untested. Historical full matrix baseline: Capabilities 43426001819 on 2.0.5.
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.18** (Q **partial**; Aether evolution safety tests) |
+| What is the product version? | **2.0.19** (Q **partial**; Aether evolution safety tests) |
 | What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled by default until a controlled end-to-end trial succeeds. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–Q complete**. Post-2.0 work is maintenance only. |
 | What has not started? | None of the roadmap product patches A–Q remain open. Residual items are explicit CAPABILITIES limitations. |
@@ -1414,6 +1414,7 @@ One line per release, oldest first. Details are in the patch records above and t
 | 2.0.16 | Fix Aether config path; add model-proposed ConsciousHypothesis and Critic scoring for /experiment | Aether hypothesis planning |
 | 2.0.17 | Isolated worktree candidate pipeline, baseline/candidate tests, direct fast-forward push and CI-triggered revert guard | Aether evolution safety pipeline; disabled by default |
 | 2.0.18 | Unit-test direct-main fast-forward commit, stale-remote rejection and rollback workflow YAML | Aether evolution safety tests |
+| 2.0.19 | Configure two Gemini Actions secrets with ordered fallback and legacy compatibility | Dual-key Gemini integration |
 | 1.4 / 1.5 / 2.0 | Patches O / P / Q (planned) | — |
 
 ### 0.1.0 — compact MVP

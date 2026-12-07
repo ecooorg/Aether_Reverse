@@ -1,3 +1,11 @@
+## Audit 44 — 2026-12-07 — Dual Gemini API key wiring (2.0.19)
+
+**Implemented.** Aether pulse and sleep workflows now expose GEMINI_API_KEY_8 and GEMINI_API_KEY_9 from GitHub Actions secrets. The Gemini client tries configured keys in deterministic order and falls back to the next key after an SDK request failure. Legacy GEMINI_API_KEY remains supported for backward compatibility. No key values are logged or committed.
+
+**Verification.** Unit tests cover key ordering/deduplication, legacy compatibility, fallback after a failed first key and a clear missing-key error. GitHub Actions will run the suite after this commit. Secret values cannot be inspected by the repository contents integration, so presence of the two named Actions secrets must be confirmed in repository Settings.
+
+**Open item.** Confirm the secrets exist and trigger a controlled workflow_dispatch pulse to validate real API authentication and model access.
+
 ## Audit 43 — 2026-12-07 — Evolution Git safety tests (2.0.18)
 
 **Scope.** Validate the direct-main commit primitive and stale-remote guard using an isolated local bare Git remote, and include the rollback workflow in YAML validation.

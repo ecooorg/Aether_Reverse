@@ -1,0 +1,49 @@
+from types import SimpleNamespace
+import pytest
+from aether.llm import gemini_client
+
+
+def test_configured_keys_are_ordered_and_deduplicated(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY_8","key-eight")
+    monkeypatch.setenv("GEMINI_API_KEY_9","key-nine")
+    monkeypatch.setenv("GEMINI_API_KEY","key-eight")
+    assert gemini_client._configured_api_keys()==["key-eight","key-nine"]
+
+
+def test_legacy_key_remains_supported(monkeypatch):
+    for name in ("GEMINI_API_KEY_8","GEMINI_API_KEY_9"):
+        monkeypatch.delenv(name,raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY","legacy")
+    assert gemini_client._configured_api_keys()==["legacy"]
+
+
+def test_generate_falls_back_to_second_key(monkeypatch):
+    calls=[]
+    class FakeClient:
+        def __init__(self,api_key):
+            self.api_key=api_key
+            self.models=self
+        def generate_content(self,**kwargs):
+            calls.append(self.api_key)
+            if self.api_key=="bad-key":
+                raise RuntimeError("invalid key")
+            return SimpleNamespace(text="ok",usage_metadata=SimpleNamespace(total_token_count=3))
+    monkeypatch.setenv("GEMINI_API_KEY_8","bad-key")
+    monkeypatch.setenv("GEMINI_API_KEY_9","good-key")
+    monkeypatch.delenv("GEMINI_API_KEY",raising=False)
+    monkeypatch.setattr(gemini_client,"load_settings",lambda:{"runtime":{
+        "max_api_calls_per_pulse":8,"max_tokens_per_pulse":100,
+        "fast_model":"fast","deep_model":"deep"}})
+    monkeypatch.setattr("google.genai.Client",FakeClient)
+    monkeypatch.setattr(gemini_client,"record_api_call",lambda:None)
+    monkeypatch.setattr(gemini_client,"record_tokens",lambda count:None)
+    gemini_client.reset_pulse_budget()
+    assert gemini_client.generate("hello")=="ok"
+    assert calls==["bad-key","good-key"]
+
+
+def test_generate_fails_clearly_when_no_key_configured(monkeypatch):
+    for name in ("GEMINI_API_KEY_8","GEMINI_API_KEY_9","GEMINI_API_KEY"):
+        monkeypatch.delenv(name,raising=False)
+    with pytest.raises(RuntimeError,match="GEMINI_API_KEY_8"):
+        gemini_client.generate("hello")

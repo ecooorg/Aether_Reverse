@@ -12,12 +12,23 @@ def reset_pulse_budget():
     _TOKENS_THIS_PULSE=0
 
 
+def _configured_api_keys():
+    """Return configured Gemini keys in deterministic priority order."""
+    keys=[]
+    for name in ("GEMINI_API_KEY_8","GEMINI_API_KEY_9","GEMINI_API_KEY"):
+        value=os.getenv(name,"").strip()
+        if value and value not in keys:
+            keys.append(value)
+    return keys
+
+
 def generate(prompt,deep=False,response_schema=None):
     global _CALLS_THIS_PULSE,_TOKENS_THIS_PULSE
     settings=load_settings()
     runtime=settings["runtime"]
-    if not os.getenv("GEMINI_API_KEY"):
-        raise RuntimeError("GEMINI_API_KEY is not configured")
+    keys=_configured_api_keys()
+    if not keys:
+        raise RuntimeError("Configure GEMINI_API_KEY_8 and/or GEMINI_API_KEY_9 in GitHub Actions secrets")
     if _CALLS_THIS_PULSE>=runtime["max_api_calls_per_pulse"]:
         raise RuntimeError("Aether per-pulse API call budget exhausted")
     if _TOKENS_THIS_PULSE>=runtime["max_tokens_per_pulse"]:
@@ -25,14 +36,23 @@ def generate(prompt,deep=False,response_schema=None):
     from google import genai
     model=os.getenv("AETHER_DEEP_MODEL" if deep else "AETHER_FAST_MODEL",
                     runtime["deep_model"] if deep else runtime["fast_model"])
+    config={"response_mime_type":"application/json","response_schema":response_schema} if response_schema else None
     _CALLS_THIS_PULSE+=1
-    try:
-        client=genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-        config={"response_mime_type":"application/json","response_schema":response_schema} if response_schema else None
-        response=client.models.generate_content(model=model,contents=prompt,config=config)
-    except Exception:
-        _CALLS_THIS_PULSE-=1
-        raise
+    failures=[]
+    response=None
+    for index,key in enumerate(keys):
+        try:
+            client=genai.Client(api_key=key)
+            response=client.models.generate_content(model=model,contents=prompt,config=config)
+            break
+        except Exception as exc:
+            # Do not log exception text: SDK errors may contain request metadata.
+            failures.append(type(exc).__name__)
+            if index==len(keys)-1:
+                _CALLS_THIS_PULSE-=1
+                raise RuntimeError(
+                    "All configured Gemini API keys failed ("+", ".join(failures)+")"
+                ) from exc
     usage=getattr(response,"usage_metadata",None)
     tokens=max(0,int(getattr(usage,"total_token_count",0) or 0)) if usage else 0
     _TOKENS_THIS_PULSE+=tokens
