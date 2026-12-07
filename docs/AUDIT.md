@@ -1,3 +1,10 @@
+## Audit 57 — 2026-12-07 — Jina Reader source extraction (2.0.34)
+
+Explicit web research now follows Jina Search results by reading up to two public result URLs through the configured `JINA_READER_BASE_URL`. Source extracts are bounded, marked as untrusted in the Gemini prompt, and the model is asked to cite source URLs when it relies on web results. Ordinary chat turns remain excluded from third-party search. Added a regression test for Search → Reader extraction.
+
+**Verification:** Awaiting the 2.0.34 Aether CI and repository gates. Live Jina retrieval and Gemini key authentication still need an external integration run.
+
+
 ## Audit 56 — 2026-12-07 — Chat OAuth scope and CI path coverage (2.0.33)
 
 The Worker now requests the narrower `public_repo` OAuth scope for this public repository. Aether CI path filters include `aether-api/**`, so changes to the Worker trigger the Python/YAML test suite. The static chat contract test asserts the OAuth scope and the encryption/response-delivery contract.
