@@ -1,3 +1,14 @@
+## Audit 55 — 2026-12-07 — Authenticated private chat transport (2.0.32)
+
+- Added Cloudflare Worker OAuth/API with owner-only GitHub login, AES-GCM encrypted HttpOnly session cookie, same-origin static PWA hosting, KV conversation storage and a ten-message/minute limit.
+- Private chat requests are encrypted before dispatching the public GitHub Actions workflow; the runner decrypts them using the server-side SESSION_ENCRYPTION_KEY and sends only the Aether reply to the Worker with AETHER_API_WEBHOOK_SECRET.
+- Added PWA redirect from GitHub Pages to the Worker origin, API polling, one-click send, login/logout and static contract tests.
+- Added a manual Cloudflare deployment workflow. Deployment is **not yet active** because the repository connection cannot create Cloudflare account credentials, GitHub OAuth App credentials or repository secrets. The old Issues channel remains as a legacy fallback until the owner configures those external prerequisites.
+- Private chat payloads are encrypted in workflow_dispatch inputs, but the runner and Gemini necessarily process plaintext while answering. Explicit web-search queries are sent to Jina when enabled.
+
+**Verification:** JavaScript syntax checks passed locally through the repository connector; Aether CI/Structure/Capabilities/Supply chain must pass on the final commit. Worker deployment and OAuth round-trip are not yet end-to-end verified.
+
+
 ## Audit 54 — 2026-12-07 — Jina Reader SSRF guard (2.0.31)\n\nJina Reader URL fetches now reject non-HTTP(S), localhost, `.localhost`, `.local`, and non-global IP literals before issuing outbound requests. Added regression coverage for loopback and localhost. This narrows the retrieval surface; DNS rebinding and remote-site prompt injection still require operational controls.\n\n## Audit 53 — 2026-12-07 — Memory and hypergraph grounding (2.0.30)
 
 Owner turns now retrieve up to five relevant archival-memory records and run bounded spreading activation when message terms match known graph nodes. Both contexts are included in the Gemini reasoning prompt alongside CoreMemory, Global Workspace, Reverse diagnostics and optional Jina research. Added an integration test proving archival and graph context reach the prompt. This closes the earlier gap where archival memory existed but was not consulted by the owner-facing reasoning path.
