@@ -39,9 +39,15 @@ async function githubUser(token){
 }
 async function messages(env,login){
  try{
-  const listing=await env.AETHER_CHAT.list({prefix:"message:"+login+":",limit:100});
-  const items=await Promise.all(listing.keys.map(item=>env.AETHER_CHAT.get(item.name,"json")));
-  return items.filter(Boolean).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+  const prefix="message:"+login+":",keys=[];
+  let cursor;
+  do{
+   const page=await env.AETHER_CHAT.list({prefix,limit:1000,cursor});
+   keys.push(...page.keys.map(item=>item.name));
+   cursor=page.list_complete?undefined:page.cursor;
+  }while(cursor);
+  const items=await Promise.all(keys.map(key=>env.AETHER_CHAT.get(key,"json")));
+  return items.filter(Boolean).sort((a,b)=>a.created_at.localeCompare(b.created_at)).slice(-100);
  }catch{return []}
 }
 async function saveMessages(env,login,items){
