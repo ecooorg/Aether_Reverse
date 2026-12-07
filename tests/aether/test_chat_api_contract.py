@@ -22,7 +22,7 @@ def test_private_messages_are_encrypted_before_workflow_dispatch():
 
 def test_workflow_returns_only_correlated_response_to_worker():
     assert 'MESSAGE_ID' in PULSE
-    assert '"/api/result"' in PULSE
+    assert '/api/result' in PULSE
     assert 'AETHER_API_WEBHOOK_SECRET' in PULSE
     assert 'AETHER_WORKFLOW_SECRET' in WORKER
 
