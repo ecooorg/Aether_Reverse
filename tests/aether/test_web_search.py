@@ -30,5 +30,7 @@ def test_web_search_uses_jina_search_endpoint(monkeypatch):
     assert seen["timeout"]==12
 
 
-def test_reader_rejects_non_http_urls():
+def test_reader_rejects_non_http_and_local_urls():
     assert search_module.read_web_url("file:///etc/passwd")["status"]=="rejected"
+    assert search_module.read_web_url("http://127.0.0.1/admin")["status"]=="rejected"
+    assert search_module.read_web_url("http://localhost/")["status"]=="rejected"
