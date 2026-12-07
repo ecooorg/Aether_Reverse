@@ -2,7 +2,7 @@ import pytest
 import subprocess
 from aether.config_loader import load_settings
 from aether.core.evolution import _patch_paths,_run,run_evolution
-from aether.core.git_sync import commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
+from aether.core.git_sync import EvolutionPublishedError,commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
 from aether.storage.schemas import ConsciousHypothesis
 
 
@@ -158,6 +158,29 @@ def test_patch_parser_rejects_cross_file_and_path_traversal():
 def test_patch_parser_rejects_oversized_candidate():
     with pytest.raises(ValueError,match="100 KB"):
         _patch_paths("x" * 100_001)
+
+
+def test_push_timeout_is_reported_as_ambiguous_publication(monkeypatch):
+    import subprocess
+    import aether.core.git_sync as git_sync
+    parent="a"*40
+    candidate="b"*40
+    def fake_run(args,cwd=None,timeout=30):
+        if args[:2]==["ls-remote","origin"]:
+            return subprocess.CompletedProcess(args,0,f"{parent}\\trefs/heads/main\\n","")
+        if args==["rev-parse","HEAD"]:
+            return subprocess.CompletedProcess(args,0,candidate+"\\n","")
+        if args==["rev-parse","HEAD^"]:
+            return subprocess.CompletedProcess(args,0,parent+"\\n","")
+        if args and args[0]=="push":
+            raise subprocess.TimeoutExpired(args,timeout)
+        return subprocess.CompletedProcess(args,0,"","")
+    monkeypatch.setattr(git_sync,"_run",fake_run)
+    settings={"security":{"evolution_enabled":True,"protected_paths":["aether/core/"],
+                          "allowed_evolution_paths":["src/analysis-*.ts"],"max_changed_files":1}}
+    with pytest.raises(EvolutionPublishedError) as error:
+        commit_evolution("/tmp/candidate",["src/analysis-demo.ts"],"evo(reverse): ambiguous",parent,settings)
+    assert error.value.commit_sha==candidate
 
 
 def test_git_commit_is_blocked_when_evolution_disabled():
