@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import shlex
 import subprocess
 import tempfile
 import time
@@ -17,14 +18,35 @@ ROOT=Path(__file__).resolve().parents[2]
 
 
 def _run(command,cwd,timeout=300):
+    """Run untrusted candidate validation in a credential-free, networkless Docker sandbox."""
     started=time.monotonic()
+    workspace=Path(cwd).resolve()
+    image=os.environ.get("AETHER_EVOLUTION_SANDBOX_IMAGE","aether-evolution-sandbox:node22-python312")
+    if not workspace.is_dir():
+        return {"ok":False,"seconds":0.0,"stderr":"Sandbox workspace does not exist","exit_code":-1}
+    shell_command="if [ ! -e node_modules ]; then ln -s /opt/aether/node_modules node_modules; fi; exec "+shlex.join(command)
+    uid=os.getuid() if hasattr(os,"getuid") else 1000
+    gid=os.getgid() if hasattr(os,"getgid") else 1000
+    docker_command=[
+        "docker","run","--rm","--network=none","--read-only","--cap-drop=ALL",
+        "--security-opt=no-new-privileges","--pids-limit=128","--memory=2g","--cpus=2",
+        "--ulimit=nofile=1024:1024","--tmpfs","/tmp:rw,nosuid,nodev,noexec,size=512m",
+        "--ipc=private","--user",f"{uid}:{gid}",
+        "--mount",f"type=bind,src={workspace},dst=/workspace,rw",
+        "--workdir","/workspace","--env","HOME=/tmp/aether-home",
+        "--env","CI=true","--env","PYTHONPATH=/workspace",
+        image,"/bin/sh","-lc",shell_command
+    ]
     try:
-        result=subprocess.run(command,cwd=cwd,capture_output=True,text=True,timeout=timeout,check=False,
-                              env={**os.environ,"PYTHONPATH":str(cwd)})
+        result=subprocess.run(docker_command,cwd="/",capture_output=True,text=True,
+                              timeout=timeout+30,check=False,
+                              env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"LANG":"C.UTF-8"})
         return {"ok":result.returncode==0,"seconds":time.monotonic()-started,
-                "stdout":result.stdout[-2500:],"stderr":result.stderr[-2500:],"exit_code":result.returncode}
+                "stdout":result.stdout[-2500:],"stderr":result.stderr[-2500:],
+                "exit_code":result.returncode,"sandbox":"docker-network-none"}
     except (OSError,subprocess.TimeoutExpired) as exc:
-        return {"ok":False,"seconds":time.monotonic()-started,"stderr":str(exc),"exit_code":-1}
+        return {"ok":False,"seconds":time.monotonic()-started,"stderr":str(exc),
+                "exit_code":-1,"sandbox":"docker-network-none"}
 
 
 def _patch_paths(patch):
@@ -123,13 +145,20 @@ def run_evolution(hypothesis,critic_result):
             raise RuntimeError("Generated patch exceeds max_changed_files")
         head=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
 
-        baseline_build=_run(["npm","run","build"],ROOT)
-        baseline_tests=_run(["npm","test"],ROOT)
-        baseline_py=_run(["python","-m","pytest","-q","tests/aether","tests/reverse"],ROOT)
-        if not (baseline_build["ok"] and baseline_tests["ok"] and baseline_py["ok"]):
-            raise RuntimeError("Baseline validation failed; refusing candidate")
-
         temp_root=Path(tempfile.mkdtemp(prefix="aether-evolution-"))
+        baseline_root=temp_root/"baseline"
+        baseline_root.mkdir()
+        archive=subprocess.run(["git","archive",head],cwd=ROOT,capture_output=True,check=True)
+        subprocess.run(["tar","-xf","-","-C",str(baseline_root)],input=archive.stdout,
+                       capture_output=True,check=True,timeout=60)
+        if (baseline_root/".git").exists():
+            raise RuntimeError("Baseline snapshot unexpectedly contains Git metadata")
+        baseline_build=_run(["npm","run","build"],baseline_root)
+        baseline_tests=_run(["npm","test"],baseline_root)
+        baseline_py=_run(["python","-m","pytest","-q","tests/aether","tests/reverse"],baseline_root)
+        if not (baseline_build["ok"] and baseline_tests["ok"] and baseline_py["ok"]):
+            raise RuntimeError("Sandbox baseline validation failed; refusing candidate")
+
         worktree=temp_root/"candidate"
         patch_file=temp_root/"candidate.patch"
         patch_file.write_text(patch,encoding="utf-8")
@@ -137,8 +166,6 @@ def run_evolution(hypothesis,critic_result):
                            capture_output=True,text=True,timeout=60,check=False)
         if add.returncode!=0: raise RuntimeError("Cannot create isolated worktree: "+add.stderr[-1000:])
         worktree_added=True
-        modules=ROOT/"node_modules"
-        if modules.exists(): (worktree/"node_modules").symlink_to(modules,target_is_directory=True)
         check=_run(["git","apply","--check",str(patch_file)],worktree)
         if not check["ok"]: raise RuntimeError("Patch does not apply cleanly: "+check["stderr"])
         apply=_run(["git","apply",str(patch_file)],worktree)
