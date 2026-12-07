@@ -100,6 +100,19 @@ def test_remote_check_dispatch_requires_all_four_workflows(monkeypatch,tmp_path)
     assert set(result["checks"])=={"aether_ci.yml","capabilities.yml","structure.yml","supply-chain.yml"}
 
 
+def test_remote_rollback_refuses_non_evolution_sha_before_dispatch(monkeypatch,tmp_path):
+    import os
+    import aether.core.git_sync as git_sync
+    sha="c"*40
+    fake=_fake_gh(tmp_path,sha,candidate_subject="ordinary maintenance")
+    monkeypatch.setenv("PATH",fake+os.pathsep+os.environ.get("PATH",""))
+    monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")
+    monkeypatch.setenv("GH_TOKEN","test-token")
+    result=git_sync._dispatch_rollback(sha,"ecooorg/reverse","test-token")
+    assert result["verified"] is False
+    assert "not an Aether evolution commit" in result["reason"]
+
+
 def test_failed_remote_check_dispatches_and_verifies_rollback(monkeypatch,tmp_path):
     import os
     sha="b"*40
