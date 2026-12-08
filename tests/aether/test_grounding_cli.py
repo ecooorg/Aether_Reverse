@@ -128,3 +128,26 @@ def test_measure_mode_passes_explicit_repository_target(monkeypatch, capsys):
     assert aether_main.main() == 0
     assert captured == {"profile": "source_inventory", "target": "tests/aether/corpus"}
     assert json.loads(capsys.readouterr().out)["observation"]["id"] == "obs-corpus"
+
+
+def test_controlled_measurement_profile_routes_only_to_fixed_sandbox_suite(monkeypatch, capsys):
+    captured = {}
+    monkeypatch.setattr(sys, "argv", ["aether", "--mode", "measure", "--profile", "bench_cli"])
+    def fake_suite():
+        captured["called"] = True
+        return {"status": "completed", "run_id": "run-controlled"}
+    monkeypatch.setattr(aether_main, "run_controlled_suite", fake_suite)
+    monkeypatch.setattr(aether_main, "run_profile", lambda *args, **kwargs: (_ for _ in ()).throw(
+        AssertionError("controlled profile must not use read-only subprocess bridge")))
+    assert aether_main.main() == 0
+    assert captured["called"]
+    assert json.loads(capsys.readouterr().out)["run_id"] == "run-controlled"
+
+
+def test_controlled_measurement_profile_rejects_user_target(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["aether", "--mode", "measure", "--profile", "bench_cli",
+                                      "--target", "arbitrary/path"])
+    monkeypatch.setattr(aether_main, "run_controlled_suite", lambda: (_ for _ in ()).throw(
+        AssertionError("user target must be rejected before sandbox")))
+    assert aether_main.main() == 2
+    assert json.loads(capsys.readouterr().out)["errors"] == ["controlled_profile_target_not_allowed"]

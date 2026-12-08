@@ -1,0 +1,177 @@
+"""Fixed G4 benchmark/validation runner inside the credential-free Docker sandbox."""
+import hashlib
+import json
+import os
+import re
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+from aether.bridge.measurement import (
+    CORPUS_ROOT, ROOT, _host, _record_observation, _repo_sha, _target_digest,
+)
+from aether.bridge.profiles import get_profile
+from aether.config_loader import load_settings, grounding_settings
+from aether.storage.db import connect
+from aether.storage.schemas import Observation
+
+SANDBOX_ENV = {
+    "REVERSE_MODE": "CONTROLLED_EXECUTION",
+    "REVERSE_COMMAND_ALLOWLIST": "node",
+    "REVERSE_CWD_ROOT": "/workspace/tests/reverse/grounding-corpus",
+    "REVERSE_HOME": "/tmp/reverse-grounding",
+}
+
+
+def _run_sandbox(root):
+    from aether.core.evolution import _run
+    return _run(["node", "tests/aether/grounding_docker_acceptance.mjs"],
+                root, timeout=90, sandbox_env=SANDBOX_ENV)
+
+
+def _marker(output, name):
+    match = re.search(r"^" + re.escape(name) + r"=(\{.*\})$", output, re.MULTILINE)
+    if not match:
+        raise ValueError("controlled_result_marker_missing:" + name)
+    return json.loads(match.group(1))
+
+
+def _record_metric_evidence(observations, target_hash, repo_sha, host_class):
+    from aether.core.evidence import record_evidence
+    from aether.core.metrics import (
+        load_metric_registry, persist_baseline, summarize_samples,
+    )
+    evidence = []
+    bench = next(item for item in observations if item["profile"] == "bench_cli")
+    validation = next(item for item in observations if item["profile"] == "validate_golden")
+    bench_input_hash = "sha256:" + hashlib.sha256(
+        f"{repo_sha}:{target_hash}:bench_cli@1".encode("utf-8")
+    ).hexdigest()
+    validation_input_hash = "sha256:" + hashlib.sha256(
+        f"{repo_sha}:{target_hash}:validate_golden@1".encode("utf-8")
+    ).hexdigest()
+    evidence.append(record_evidence(
+        bench["id"], "E2", "reverse-profile@1/bench_cli", bench_input_hash,
+    ))
+    evidence.append(record_evidence(
+        validation["id"], "E2", "reverse-profile@1/validate_golden", validation_input_hash,
+    ))
+    metric = load_metric_registry()["M-03"]
+    with connect() as db:
+        rows = db.execute(
+            """SELECT o.id, ms.value FROM observations o
+               JOIN metric_samples ms ON ms.observation_id=o.id
+               WHERE o.profile='bench_cli' AND o.status='completed'
+                 AND o.target_hash=? AND o.repo_sha=? AND json_extract(o.host_json,'$.host_class')=?
+                 AND ms.metric_id='M-03' AND ms.arm='single'
+               ORDER BY o.started_at DESC LIMIT ?""",
+            (target_hash, repo_sha, host_class, metric["min_runs"]),
+        ).fetchall()
+    if len(rows) >= metric["min_runs"]:
+        values = [float(row["value"]) for row in reversed(rows)]
+        stats = summarize_samples(values)
+        if stats["cv"] <= metric["max_cv"]:
+            ids = [row["id"] for row in rows]
+            evidence.append(record_evidence(
+                ids[0], "E3", "bench_cli@1", bench_input_hash,
+                observation_ids=ids[1:], metric_id="M-03", cv=stats["cv"],
+            ))
+            persist_baseline("M-03", repo_sha, host_class, values)
+    return evidence
+
+
+def run_controlled_suite(root=None):
+    """Run only the two reviewed G4 corpus profiles; arbitrary argv is impossible."""
+    root = Path(root or ROOT).resolve()
+    settings = load_settings()
+    grounding = grounding_settings(settings)
+    if not grounding["enabled"] or grounding["mode"] != "shadow":
+        return {"status": "unavailable", "errors": ["grounding_disabled_or_not_shadow"]}
+    if not CORPUS_ROOT.is_dir() or not (root / "dist" / "cli-main.js").is_file():
+        return {"status": "unavailable", "errors": ["controlled_corpus_or_built_cli_missing"]}
+    try:
+        repo_sha = _repo_sha(root)
+        target_hash = _target_digest(root / "tests" / "reverse" / "grounding-corpus")
+    except (OSError, RuntimeError):
+        return {"status": "unavailable", "errors": ["controlled_target_identity_unavailable"]}
+    if not target_hash:
+        return {"status": "unavailable", "errors": ["controlled_target_digest_unavailable"]}
+
+    started_at = datetime.now(timezone.utc)
+    started = time.monotonic()
+    sandbox = _run_sandbox(root)
+    output = sandbox.get("stdout", "") if isinstance(sandbox, dict) else ""
+    benchmark = validation = None
+    error = None
+    try:
+        if not sandbox.get("ok"):
+            raise ValueError("controlled_sandbox_failed:" + str(sandbox.get("exit_code")))
+        benchmark = _marker(output, "AETHER_GROUND_BENCHMARK_RESULT")
+        validation = _marker(output, "AETHER_GROUND_VALIDATE_RESULT")
+        if benchmark.get("repetitions") != 10 or benchmark.get("successfulRuns") != 10:
+            raise ValueError("controlled_benchmark_incomplete")
+        if validation.get("passed") is not True:
+            raise ValueError("controlled_golden_validation_failed")
+    except (ValueError, TypeError, json.JSONDecodeError) as exc:
+        error = str(exc)
+
+    run_id = "run_" + started_at.strftime("%Y%m%dT%H%M%SZ") + "_" + uuid.uuid4().hex[:8]
+    payload_digest = "sha256:" + hashlib.sha256(output.encode("utf-8")).hexdigest()
+    version = "unknown"
+    try:
+        version = str(json.loads((root / "package.json").read_text(encoding="utf-8")).get("version", "unknown"))[:32]
+    except (OSError, ValueError):
+        pass
+    host = _host("v22")
+    target = "tests/reverse/grounding-corpus"
+    duration = max(0, int((time.monotonic() - started) * 1000))
+    definitions = [
+        ("bench_cli", "benchmark", benchmark or {}, "M-03", "ms",
+         ["benchmark", "--command", "node", "--arg", "stable-output.mjs", "--repeat", "10"]),
+        ("validate_golden", "validate", validation or {}, "M-07", "ratio",
+         ["validate", "--command", "node", "--arg", "stable-output.mjs", "--repeat", "1"]),
+    ]
+    recorded = []
+    for name, command, summary, metric_id, unit, args in definitions:
+        profile = get_profile(name)
+        passed = error is None
+        observation = Observation(
+            id="obs_" + uuid.uuid4().hex, run_id=run_id, profile=name, command=command,
+            args=args, target=target, target_hash=target_hash, repo_sha=repo_sha,
+            reverse_version=version, host=host, started_at=started_at,
+            duration_ms=duration, status="completed" if passed else "failed",
+            exit_code=0 if passed else (sandbox.get("exit_code") if isinstance(sandbox, dict) else -1),
+            payload_digest=payload_digest,
+            summary=summary if passed else {},
+            coverage={"examined": passed, "complete": passed},
+            limitations=[] if passed else [error or "controlled_execution_failed"],
+        )
+        try:
+            _record_observation(observation)
+            if passed:
+                value = summary.get("medianDurationMs") if metric_id == "M-03" else (1.0 if summary.get("passed") else 0.0)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    from aether.core.metrics import persist_metric_samples
+                    persist_metric_samples(observation.id, metric_id, [float(value)], unit, "single")
+            recorded.append(observation.model_dump(mode="json"))
+        except Exception:
+            return {"status": "unavailable", "errors": ["measurement_ledger_write_failed"]}
+
+    with connect() as db:
+        db.execute("UPDATE measurement_runs SET status=?, finished_at=? WHERE run_id=?",
+                   ("completed" if error is None else "failed",
+                    datetime.now(timezone.utc).isoformat(), run_id))
+    evidence = []
+    if error is None:
+        try:
+            evidence = _record_metric_evidence(recorded, target_hash, repo_sha, host["host_class"])
+        except (ValueError, RuntimeError):
+            evidence = [{"status": "not_eligible", "reason": "evidence_gate_not_met"}]
+    return {
+        "status": "completed" if error is None else "failed",
+        "run_id": run_id, "repo_sha": repo_sha, "host_class": host.host_class,
+        "observations": recorded, "evidence": evidence,
+        "benchmark": benchmark, "validation": validation,
+        "errors": [] if error is None else [error],
+    }

@@ -1,3 +1,10 @@
+## 2.0.103 — Controlled G4 benchmark and golden-validation runner
+
+- Route fixed `bench_cli` and `validate_golden` profiles through the credential-free, networkless Docker sandbox.
+- Persist provenance-bound Observations and M-03/M-07 samples; deduplicate E2 evidence by repo/target/profile hash.
+- Create E3 M-03 evidence and a SHA/host baseline only after the required repeated runs meet the registered CV ceiling.
+- Add weekly/manual measurement workflow with 30-day artifact retention and ledger persistence; no arbitrary command or target input is accepted.
+
 ## 2.0.102 — Fix G3/G4 test-contract regressions
 
 - Update legacy graph fixtures to mark externally verified edges as measured; keep hypothesis confidence capped at 0.30 and excluded from activation by default.

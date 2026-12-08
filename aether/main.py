@@ -11,6 +11,7 @@ from aether.core.hypergraph import load_graph,spreading_activation
 from aether.storage.db import budget_snapshot,read_measurement_ledger
 from aether.bridge.profiles import get_profile
 from aether.bridge.measurement import run_profile
+from aether.bridge.controlled import run_controlled_suite
 
 
 def status_report(query=""):
@@ -67,6 +68,11 @@ def main():
                             "name":profile.name,"command":profile.command,"mode":profile.mode,
                             "target_scope":profile.target_scope,"timeout_seconds":profile.timeout_seconds,
                             "max_output_bytes":profile.max_output_bytes}}
+                    elif profile.mode == "controlled-exec":
+                        if args.target:
+                            result={"status":"rejected","errors":["controlled_profile_target_not_allowed"]}
+                        else:
+                            result=run_controlled_suite()
                     else:
                         result=run_profile(args.profile,target=args.target or None)
         else:
