@@ -1,3 +1,10 @@
+## 2.0.73 — Add Aether measurement and ledger CLI modes (G1-06)
+
+- Add `--mode measure --profile` using the fixed measurement profile registry; `--dry-run` reports the reviewed profile without executing it.
+- Add `--mode ledger --limit N` as a sanitized, bounded read-only observation report.
+- Read ledger rows through SQLite `mode=ro`; do not migrate or mutate the database from the reporting path.
+- Add CLI, dry-run, profile-rejection, ledger-read-only and limit tests. Exact-SHA acceptance is pending.
+
 ## 2.0.72 — Verify GROUND G1-05 legacy adapter compatibility
 
 - Keep the existing `run_reverse` command allowlist and response contract unchanged.

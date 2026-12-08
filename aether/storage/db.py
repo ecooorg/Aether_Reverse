@@ -285,3 +285,57 @@ def recent_episodes(limit=20):
             (max(1, min(int(limit), 50)),),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def read_measurement_ledger(limit=20):
+    """Return bounded, sanitized observation rows using a read-only SQLite connection."""
+    bounded_limit = max(1, min(int(limit), 100))
+    if not DB_PATH.exists():
+        return []
+    uri = DB_PATH.resolve().as_uri() + "?mode=ro"
+    connection = sqlite3.connect(uri, uri=True, timeout=5)
+    connection.row_factory = sqlite3.Row
+
+    def decode(value, fallback):
+        try:
+            parsed = json.loads(value) if value is not None else fallback
+            return parsed if isinstance(parsed, type(fallback)) else fallback
+        except (TypeError, ValueError):
+            return fallback
+
+    try:
+        exists = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='observations'"
+        ).fetchone()
+        if not exists:
+            return []
+        rows = connection.execute(
+            """SELECT id, run_id, profile, target, target_hash, repo_sha,
+                      reverse_version, host_json, started_at, duration_ms, status,
+                      exit_code, payload_digest, summary_json, coverage_json, limitations_json
+               FROM observations ORDER BY started_at DESC, rowid DESC LIMIT ?""",
+            (bounded_limit,),
+        ).fetchall()
+        return [
+            {
+                "id": row["id"],
+                "run_id": row["run_id"],
+                "profile": row["profile"],
+                "target": row["target"],
+                "target_hash": row["target_hash"],
+                "repo_sha": row["repo_sha"],
+                "reverse_version": row["reverse_version"],
+                "host": decode(row["host_json"], {}),
+                "started_at": row["started_at"],
+                "duration_ms": row["duration_ms"],
+                "status": row["status"],
+                "exit_code": row["exit_code"],
+                "payload_digest": row["payload_digest"],
+                "summary": decode(row["summary_json"], {}),
+                "coverage": decode(row["coverage_json"], {}),
+                "limitations": decode(row["limitations_json"], []),
+            }
+            for row in rows
+        ]
+    finally:
+        connection.close()

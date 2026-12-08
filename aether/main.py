@@ -8,7 +8,9 @@ from aether.core.sleep_engine import sleep_cycle
 from aether.core.experiment import propose_hypothesis
 from aether.core.memory import load_core_memory,archival_memory_search
 from aether.core.hypergraph import load_graph,spreading_activation
-from aether.storage.db import budget_snapshot
+from aether.storage.db import budget_snapshot,read_measurement_ledger
+from aether.bridge.profiles import get_profile
+from aether.bridge.measurement import run_profile
 
 
 def status_report(query=""):
@@ -20,16 +22,49 @@ def status_report(query=""):
 
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
-    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status"],default="status")
+    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger"],default="status")
     parser.add_argument("--issue-number",type=int)
     parser.add_argument("--stimulus",default="")
     parser.add_argument("--sender",default=os.getenv("AETHER_EVENT_SENDER",""))
     parser.add_argument("--actor",default=os.getenv("AETHER_EVENT_ACTOR",""))
     parser.add_argument("--owner",default=os.getenv("GITHUB_REPOSITORY_OWNER",""))
     parser.add_argument("--dry-run",action="store_true")
+    parser.add_argument("--profile",default="")
+    parser.add_argument("--limit",type=int,default=20)
     parser.add_argument("--owner-message",action="store_true",help="Process an authenticated owner message without a public Issue")
     parser.add_argument("--conversation-context-file",default="",help="Private recent conversation context file")
     args=parser.parse_args()
+    if args.mode in {"measure","ledger"}:
+        if args.issue_number:
+            if not authorized(args.sender,args.owner,args.actor):
+                result={"status":"rejected","errors":["sender.login must equal repository_owner"]}
+            else:
+                result={"status":"rejected","errors":["measure_ledger_issue_commands_not_enabled"]}
+        elif args.mode=="measure":
+            if not args.profile:
+                result={"status":"rejected","errors":["profile_required"]}
+            else:
+                try:
+                    profile=get_profile(args.profile)
+                except KeyError:
+                    result={"status":"rejected","errors":["unknown_profile"]}
+                else:
+                    if args.dry_run:
+                        result={"status":"dry_run","executed":False,"profile":{
+                            "name":profile.name,"command":profile.command,"mode":profile.mode,
+                            "target_scope":profile.target_scope,"timeout_seconds":profile.timeout_seconds,
+                            "max_output_bytes":profile.max_output_bytes}}
+                    else:
+                        result=run_profile(args.profile)
+        else:
+            try:
+                observations=read_measurement_ledger(args.limit)
+                result={"status":"completed","count":len(observations),
+                        "limit":max(1,min(int(args.limit),100)),"observations":observations}
+            except (OSError,ValueError,RuntimeError):
+                result={"status":"unavailable","errors":["ledger_read_failed"]}
+        print(json.dumps(result,indent=2,ensure_ascii=False))
+        return 0 if result.get("status") in {"completed","dry_run"} else 2
     if args.issue_number and not authorized(args.sender,args.owner,args.actor):
         print(json.dumps({"status":"rejected","reason":"sender.login must equal repository_owner"}))
         return 2
