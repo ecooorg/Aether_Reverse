@@ -29,3 +29,22 @@ def generate_codelets(stimulus="", owner_message=False, drives=None, reverse_sta
                drive_alignment=float(drives.get("curiosity",.5)))
     ]
     return compete(candidates,3)
+
+
+def rank_motivation_candidates(candidates, capacity=3):
+    """Return eligible shadow motivation candidates in deterministic score order."""
+    if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 0:
+        raise ValueError("capacity must be a non-negative integer")
+    eligible = []
+    for item in candidates:
+        if not isinstance(item, dict) or item.get("status") != "eligible":
+            continue
+        score = item.get("score")
+        identifier = item.get("id")
+        if isinstance(score, bool) or not isinstance(score, (int, float)):
+            continue
+        if not 0.0 <= float(score) <= 1.0 or not isinstance(identifier, str):
+            continue
+        eligible.append(item)
+    eligible.sort(key=lambda item: (-float(item["score"]), item["id"]))
+    return eligible[:capacity]

@@ -1,10 +1,15 @@
 from datetime import datetime, timezone
 
 DRIVES = ("curiosity","coherence","efficiency","reverse_mastery")
+COMPETENCIES = ("allowlist_mastery",)
 
 
-def update_drives(state,idle=False,contradiction=False,tests_passed=None,token_cost=None,indexed_ratio=None):
+def update_drives(state,idle=False,contradiction=False,tests_passed=None,token_cost=None,indexed_ratio=None,allowlist_ratio=None):
     result = {key:float(state.get(key,.5)) for key in DRIVES}
+    # Operational allowlist coverage is separate from Reverse Mastery.
+    result["allowlist_mastery"] = max(0.0, min(1.0, float(state.get("allowlist_mastery", 0.0))))
+    if allowlist_ratio is not None:
+        result["allowlist_mastery"] = max(0.0, min(1.0, float(allowlist_ratio)))
     if idle: result["curiosity"] += .08
     if contradiction: result["coherence"] -= .15
     if tests_passed is False: result["coherence"] -= .2
