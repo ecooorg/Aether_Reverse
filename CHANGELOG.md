@@ -1,3 +1,10 @@
+## 2.0.72 — Verify GROUND G1-05 legacy adapter compatibility
+
+- Keep the existing `run_reverse` command allowlist and response contract unchanged.
+- Test that the eight measurement profiles remain separate from the legacy raw-command adapter and that `optimize` is still rejected.
+- Record exact-SHA Aether CI, Capabilities, Structure, Supply chain and workflow dispatch probe results.
+- Synchronize GROUND, README, Architecture, Capabilities, the main Roadmap and execution checkpoint.
+
 ## 2.0.71 — Preserve the legacy Aether Reverse adapter contract (G1-05)
 
 - Keep the legacy `run_reverse` command allowlist narrow and unchanged (`doctor`, `analyzers`, `--help`).

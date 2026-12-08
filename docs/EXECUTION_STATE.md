@@ -30,32 +30,22 @@ Continue the owner's authorized GROUND and TRACE roadmaps through their full acc
 
 - Read current `AGENTS.md`, project roadmap, GROUND/TRACE specifications, evolution/operations/security documentation and GitHub Actions state.
 - Completed G1-04: bounded read-only measurement bridge, canonical repository/corpus path confinement, symlink and parent-traversal rejection, shell-free profile argv, process-tree timeout termination, combined 1 MiB output cap, profile JSON validation, SHA-256 digests and SQLite Observation persistence.
-- G1-04 code/test SHA `64024be30a77bc9c5ceb659a807ccdb7cf036f5c` passed:
-  - Aether CI **47985186944**.
-  - Capabilities **47985187116**.
-  - Structure **47985186935**.
-  - Supply chain **47985187012**.
-  - Aether workflow dispatch probe **47985358650**.
-- G1-04 documentation/version synchronization SHA `242f99139289a23bad761b5e8df5cd3f58de6f0e` passed:
-  - Aether CI **47985636871**.
-  - Capabilities **47985636777**.
-  - Structure **47985636799**.
-  - Supply chain **47985636742**.
-  - Aether workflow dispatch probe **47985802827**.
-- Earlier failed checks were fixed forward: the 2.0.67/2.0.68 Roadmap version assertions and the missing subprocess import in the timeout test. No checks were weakened.
+- G1-04 code/test SHA `64024be30a77bc9c5ceb659a807ccdb7cf036f5c` passed Aether CI **47985186944**, Capabilities **47985187116**, Structure **47985186935**, Supply chain **47985187012**, and workflow dispatch probe **47985358650**.
+- Completed G1-05: preserved the legacy `run_reverse` allowlist and response contract; kept the eight measurement profiles separate; added tests for default argv/response shape, timeout clamping and rejection of `optimize`.
+- G1-05 exact-SHA verification passed on `83084b369ecf88e55057dc021cd1c76c7d52a7fd`: Aether CI **47986031919**, Capabilities **47986031953**, Structure **47986031894**, Supply chain **47986031983**, and workflow dispatch probe **47986201817**.
+- Earlier CI failures were fixed forward: stale Roadmap version assertions and a missing timeout-test import. No checks were weakened.
 
 ## Current task
 
-G1-05: preserve the legacy `reverse_adapter.run_reverse` contract. The legacy allowlist remains exactly `doctor`, `analyzers`, and `--help`; measurement profiles remain a separate registry. Tests cover the old response shape, default argv, bounded timeout and rejection of `optimize`. The 2.0.71 implementation/documentation commit is awaiting exact-SHA CI.
+G1-06: implement `--mode measure --profile` and `--mode ledger` in `aether/main.py`, including dry-run behavior and a read-only ledger report.
 
 ## Remaining work, in order
 
-1. Verify G1-05 exact-SHA Aether CI, Capabilities, Structure and Supply chain; fix forward any failures and record run IDs.
-2. Complete G1-06…G1-12: measure/ledger CLI, deterministic corpus, untrusted-output boundary, /ledger, safe grounding settings, sleep integration and phase documentation.
-3. Complete G2–G7 in dependency order; calibrate G4 metric noise/regression gates; satisfy G7 KPIs and the minimum 14-night soak before accepting GROUND.
-4. Complete TRACE T0–T8 in order, respecting GROUND dependencies and the specified 14-day/28-day observation periods.
-5. Use Gemini for candidate trials only when G4 permits them, within documented API/token budgets and without exposing credentials.
-6. Enable autonomous evolution only after ELG-1…ELG-9, required real rollback/candidate drills, independent verification and the owner's already-granted authorization.
+1. Complete G1-06…G1-12: measure/ledger CLI, deterministic corpus, untrusted-output boundary, /ledger, safe grounding settings, sleep integration and phase documentation.
+2. Complete G2–G7 in dependency order; calibrate G4 metric noise/regression gates; satisfy G7 KPIs and the minimum 14-night soak before accepting GROUND.
+3. Complete TRACE T0–T8 in order, respecting GROUND dependencies and the specified 14-day/28-day observation periods.
+4. Use Gemini for candidate trials only when G4 permits them, within documented API/token budgets and without exposing credentials.
+5. Enable autonomous evolution only after ELG-1…ELG-9, required real rollback/candidate drills, independent verification and the owner's already-granted authorization.
 
 ## Known limitations and safety posture
 
@@ -67,6 +57,7 @@ G1-05: preserve the legacy `reverse_adapter.run_reverse` contract. The legacy al
 
 ## Latest commit and next action
 
-- Last fully verified SHA before G1-05: `242f99139289a23bad761b5e8df5cd3f58de6f0e` (version 2.0.70).
-- G1-05 work is being committed as version 2.0.71; check its four required workflows on the exact resulting SHA.
-- Next action: after G1-05 acceptance, proceed to G1-06 `--mode measure` / `--mode ledger`.
+- G1-05 verified implementation SHA: `83084b369ecf88e55057dc021cd1c76c7d52a7fd` (version 2.0.71).
+- Aether CI **47986031919**, Capabilities **47986031953**, Structure **47986031894**, Supply chain **47986031983**, and workflow dispatch probe **47986201817** all succeeded on that exact SHA.
+- G1-05 documentation/version synchronization is being committed as version 2.0.72; verify all four required workflows on its exact SHA.
+- Next action: proceed to G1-06 `--mode measure` / `--mode ledger`.
