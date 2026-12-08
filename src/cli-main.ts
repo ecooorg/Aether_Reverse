@@ -107,11 +107,12 @@ Environment: REVERSE_HOME (artifact directory), REVERSE_EXEC_TIMEOUT_MS (timeout
 See docs/ for limitations and security.`;
 function assertControlledCommand(command: string, cwd?: string): void {
     const commandError = checkCommandGate({ command, cwd });
-    if (commandError) throw new Error(commandError);
+    if (commandError)
+        throw new Error(commandError);
     const cwdError = checkPathWithinRoot(cwd ?? process.cwd(), process.env, 'Working directory');
-    if (cwdError) throw new Error(cwdError);
+    if (cwdError)
+        throw new Error(cwdError);
 }
-
 async function main() {
     let out: any;
     switch (cmd) {
@@ -165,7 +166,8 @@ async function main() {
             assertControlledCommand(command, cwd);
             const expectedPath = value('--expected') ?? '';
             const expectedGate = checkExpectedFileGate(expectedPath);
-            if (expectedGate) throw new Error(expectedGate);
+            if (expectedGate)
+                throw new Error(expectedGate);
             const expected = await readJson(expectedPath);
             out = await validateBehavior({
                 command, args: commandArgs(), cwd, timeoutMs: num('--timeout', 30000)
