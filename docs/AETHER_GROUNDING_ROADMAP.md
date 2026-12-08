@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (shadow, 1/7 daily reports; accelerated 7/7 graph checks passed); G4: **in progress** (daily metrics pipeline; seeded regression detected; M-04 process-only timer correction awaiting exact-SHA rerun); G5–G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (shadow, 1/7 daily reports; accelerated 7/7 graph checks passed); G4: **in progress** (daily M-01…M-08 profiles; all eight accelerated baselines calibrated in run 48107263654; same-code M-04/M-05 noise gate remains open; five-warmup/21-sample rerun 48108610623 in progress); G5–G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -468,7 +468,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 ## Accelerated G3/G4 diagnostic and measurement correction — 2.0.105 (2026-12-08)
 
-Run **48101695721** прошёл 7/7 независимых G3 shadow-проверок реального графа, нарушений инвариантов — 0. G4 выполнил 14 controlled-suite повторов; seeded M-03 20+20 контроль обнаружил регрессию. Семь метрик откалиброваны, M-04 корректно заблокировал приёмку из-за шума. Причина найдена: длительность включала подготовительные операции и отдельный запуск `node --version`. Теперь таймер охватывает только bounded analyzer subprocess; повторная exact-SHA проверка ожидается. M-08 сравнивает нормализованный семантический digest, исключая случайные ID, временные метки и пути артефактов. Порог CV не снижен. Ускоренные проверки не заменяют семидневный календарный soak; `evolution_enabled: false`.
+Run **48101695721** прошёл 7/7 независимых G3 shadow-проверок реального графа, нарушений инвариантов — 0. G4 выполнил 14 controlled-suite повторов; seeded M-03 20+20 контроль обнаружил регрессию. Семь метрик откалиброваны, M-04 корректно заблокировал приёмку из-за шума. Причина найдена: длительность включала подготовительные операции и отдельный запуск `node --version`. Теперь таймер охватывает только bounded analyzer subprocess; ежедневный runner 48108610641 записал M-04/M-05/M-06. В ускоренном run 48107263654 все восемь baseline откалиброваны, но same-code контроль выявил ранние выбросы M-04/M-05. Следующий run 48108610623 использует пять прогревов и 21 измерение для M-04/M-05/M-06, а отрицательный контроль сравнивает последние 14 измерений как две группы 7+7. M-08 сравнивает нормализованный семантический digest, исключая случайные ID, временные метки и пути артефактов. Порог CV не снижен. Ускоренные проверки не заменяют семидневный календарный soak; `evolution_enabled: false`.
 
 ## G3/G4 implementation checkpoint — 2.0.104 (2026-12-08)
 
