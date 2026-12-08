@@ -156,7 +156,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|---|
 | G2-01 [x] | 🔒 Расширить схемы: типы узлов `test`, `mcp_tool`, `cli_command`, `measurement`; связи `tested_by`, `exposes`, `measured_as`, `regressed_by`; поля `origin`, `status`, `evidence_ids`, `content_hash` | `schemas.py` | совместимость с v1 |
 | G2-02 [x] | 🔒 Граф v2: загрузчик v1→v2, запись, атомарность, лимит размера (шардирование — заглушка до необходимости) | `aether/core/hypergraph.py` | чтение пустого v1; идемпотентная миграция |
-| G2-03 | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@1`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
+| G2-03 [x] | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@1`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
 | G2-04 | Каждый факт → доказательство E1 с `input_hash`; инкрементальный режим по хешу | skills | повторный запуск без изменений ничего не меняет |
 | G2-05 | Заменить `repo_inspector.inspect_repository` вызовом индексатора (обратная совместимость возвращаемых полей `indexed/total/coverage`) | skills | существующие тесты sleep |
 | G2-06 | `--mode index [--full]` и `/graph` с отображением `confidence/origin/evidence` | `main.py`, comms 🔒 | контрактные тесты |
@@ -547,11 +547,11 @@ Status: **done**. Exact-SHA acceptance commit `61a2de5fc85f21da8daa1ecc4a2ec4043
 
 ### G2-03 — deterministic structural indexer — increment 2.0.98
 
-Status: **pending verification**. The code is present; the first Capabilities run exposed a stale product-version answer in the main Roadmap. This is corrected in 2.0.99. Do not mark G2-03 done until the four required workflows pass on one exact SHA.
+Status: **done**. Exact-SHA acceptance: `04aaedb607775065cfac96cbd656fef1d8355758`; Aether CI 48040207907, Capabilities 48040207798, Structure 48040207826, Supply chain 48040207871 — all success.
 
 - Added `aether/skills/structural_indexer.py` with recursive TypeScript discovery, symlink exclusion, bounded depth, SHA-256 content hashes, exported names, relative import resolution, test relationships and MCP/CLI registration nodes.
 - Node identities use repository-relative paths, so duplicate basenames remain distinct. The method is versioned as `indexer@1`.
 - Indexing is explicit and deterministic; it does not run from the pulse path, invoke a model or execute repository commands.
 - Non-structural graph knowledge is retained. E1 evidence attachment and incremental no-op persistence remain G2-04; repo_inspector integration remains G2-05.
 - Tests cover nested paths, duplicate basenames, index.ts resolution, symlink cycles/files, external imports and graph preservation.
-- Exact-SHA Aether CI, Capabilities, Structure and Supply chain runs are pending.
+- Exact-SHA Aether CI, Capabilities, Structure and Supply chain all passed: 48040207907, 48040207798, 48040207826 and 48040207871.

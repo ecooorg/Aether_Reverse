@@ -1,3 +1,9 @@
+## 2.0.100 — Accept GROUND structural indexer (G2-03)
+
+- Record exact-SHA acceptance for Aether CI, Capabilities, Structure and Supply chain.
+- Close G2-03 and make G2-04 E1 evidence plus incremental no-op indexing the next task.
+- Keep indexing explicit, shadow-only and outside the pulse path; autonomous evolution remains disabled.
+
 ## 2.0.99 — Fix GROUND version consistency and pending acceptance status
 
 - Correct the main Roadmap product-version answer to match package metadata.

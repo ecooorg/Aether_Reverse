@@ -19,8 +19,8 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 
 ## Current state
 
-- Product version: **2.0.99** (GROUND G1 milestone **2.1.0** complete).
-- GROUND: G0 and G1 (G1-01…G1-12) done; G2 in progress (G2-01 and G2-02 done; G2-03 implementation present; exact-SHA verification pending after documentation fix); G3–G7 not started.
+- Product version: **2.0.100** (GROUND G1 milestone **2.1.0** complete).
+- GROUND: G0 and G1 (G1-01…G1-12) done; G2 in progress (G2-01 and G2-02 done; G2-03 done on exact SHA `04aaedb607775065cfac96cbd656fef1d8355758`; Aether CI 48040207907, Capabilities 48040207798, Structure 48040207826, Supply chain 48040207871 all passed); G3–G7 not started.
 - TRACE: T0–T8 not started except T2-07, delivered early inside G1-12 by owner authorization.
 - G7 requires at least 14 consecutive nights; T3 shadow requires 14 days; T8 soak requires 28 days. Code completion cannot waive these calendar gates.
 
@@ -53,7 +53,7 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 
 ## Next work
 
-1. Verify G2-03 on exact SHA; fix failures before proceeding to G2-04 E1 evidence and incremental no-op indexing.
+1. Start G2-04: attach deterministic E1 evidence with input hashes and implement incremental no-op indexing; test repeated indexing produces no graph diff.
 2. Continue G2–G7 in roadmap dependency order; G4 must calibrate per-metric noise on repeated observations and G7 must satisfy its KPIs plus the 14-night soak.
 3. Start TRACE T0 after G6 and in parallel with G7 as specified; T4-01…03 may be done earlier where their dependencies permit. Keep T1/T2/T3 behind their gates.
 4. Keep T7 deferred. Do not generate or apply a live evolution candidate before all gates and a fresh D-6 instruction.
