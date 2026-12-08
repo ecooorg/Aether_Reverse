@@ -184,3 +184,27 @@ def test_metric_samples_and_baselines_are_persisted_with_observation_provenance(
     assert saved["median"] == restored["median"] == 10
     with pytest.raises(ValueError, match="already_recorded"):
         persist_metric_samples("obs-1", "M-03", [10], "ms", "baseline")
+
+
+def test_seeded_interleaved_regression_uses_twenty_samples_per_arm():
+    metric = load_metric_registry()["M-03"]
+    baseline = [100.0 + (index % 3) * 0.2 for index in range(20)]
+    candidate = [130.0 + (index % 3) * 0.2 for index in range(20)]
+    interleaved = []
+    for base, changed in zip(baseline, candidate):
+        interleaved.extend([
+            {"arm": "baseline", "value": base},
+            {"arm": "candidate", "value": changed},
+        ])
+    base_values, candidate_values = interleaved_arms(interleaved)
+    assert len(base_values) == len(candidate_values) == 20
+    result = analyze_metric(metric, base_values, candidate_values)
+    assert result["status"] == "regression"
+    gate = quality_gate([
+        result,
+        {"metric_id": "M-07", "kind": "correctness", "status": "stable", "noisy": False},
+        {"metric_id": "M-08", "kind": "correctness", "status": "stable", "noisy": False},
+    ])
+    assert gate["status"] == "not_passed"
+    assert gate["blocking_regressions"] == ["M-03"]
+    assert gate["evolution_blocking"] is True
