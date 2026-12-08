@@ -63,10 +63,10 @@ def _record_metric_evidence(observations, target_hash, repo_sha, host_class, cod
             """SELECT o.id, ms.value FROM observations o
                JOIN metric_samples ms ON ms.observation_id=o.id
                WHERE o.profile='bench_cli' AND o.status='completed'
-                 AND o.target_hash=? AND o.repo_sha=? AND json_extract(o.host_json,'$.host_class')=?
+                 AND o.target_hash=? AND json_extract(o.host_json,'$.host_class')=?
                  AND ms.metric_id='M-03' AND ms.arm='single' AND json_extract(o.summary_json,'$.code_fingerprint')=?
                ORDER BY o.started_at DESC LIMIT ?""",
-            (target_hash, repo_sha, host_class, code_id, metric["min_runs"]),
+            (target_hash, host_class, code_id, metric["min_runs"]),
         ).fetchall()
     if len(rows) >= metric["min_runs"]:
         values = [float(row["value"]) for row in reversed(rows)]
