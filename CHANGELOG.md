@@ -1,3 +1,9 @@
+## 3.1.2 — preserve dependency lock versions during product semver bump
+
+- Correct the 3.1.1 package-lock update: only the root package and root package entry may follow product semver; dependency package versions remain unchanged.
+- Fix the Supply chain ETARGET failure caused by accidentally rewriting the transitive jsesc 3.1.0 package entry to a non-existent 3.1.1.
+- Keep the 3.1.x capability-contract and G5-10 documentation updates. Exact-SHA verification for this fix-forward is pending.
+
 ## 3.1.1 — version contract and G5-10 verification follow-up
 
 - Record the owner-directed product semver move to 3.1.x while Patch Q remains partial; preserve historical patch closure versions and GROUND/TRACE milestone numbering.

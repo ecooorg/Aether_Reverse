@@ -104,3 +104,10 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - G5-10 code on 3.1.0: typed Pydantic signal contract; measured/derived provenance only; E1–E4 evidence references; fail-closed freshness/noise validation; provisional motivation@1 scoring; deterministic shadow ranking; allowlist_mastery kept separate from reverse_mastery. No live pulse integration or action authority.
 - Exact-SHA run state for 75d62ab939a79b7a69fb9ba7c41fcf38d0177d8d: Structure 48153318098 success; Supply chain 48153318258 success; Aether sleep 48153318126 success; Capabilities 48153318172 failed because tests still hard-coded the former 2.0.x product version (and status dashboard was not yet synchronized); Aether CI 48153318149 in progress; measurement 48153318304 in progress; accelerated G3/G4 48153318160 in progress. The capability failure is a contract mismatch, not a failure of motivation-signal unit tests; 3.1.1 updates the test and documentation contract. Do not mark G5-10 accepted until exact-SHA checks pass.
 - G3 scheduled-night requirement remains 0/3 until three consecutive scheduled runs spanning at least 48 hours; push-triggered sleep does not count. G4 remains provisionally accepted, with long-term monitoring open. G2–G4 are not closed by this code commit. grounding.codelets remains shadow; evolution_enabled=false; no source evolution authorization.
+
+
+## Product 3.1.2 dependency-lock fix-forward — 2026-12-08
+
+- The 3.1.1 Supply chain run **48154028850** failed at npm audit/signature setup with `ETARGET: No matching version found for jsesc@3.1.1`. Root cause: the package-lock semver replacement changed a transitive dependency entry whose actual version was 3.1.0.
+- 3.1.2 changes only the root `package-lock.json` version fields plus the product version surfaces; all dependency package versions are preserved. No application dependency or lockfile integrity data is intentionally changed.
+- The 3.1.1 Capabilities and Aether CI results remain under verification; no claim of G5-10 acceptance until the exact-SHA 3.1.2 workflows pass.
