@@ -57,6 +57,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
+          set -o pipefail
           : > /tmp/aether-g3-accelerated.jsonl
           for run in 1 2 3 4 5 6 7; do
             echo "G3 independent shadow process $run/7"
@@ -75,7 +76,9 @@ jobs:
       - name: Run accelerated G4 repetitions and controls
         env:
           PYTHONPATH: .
-        run: python -m aether.bridge.accelerated_acceptance --g4 | tee /tmp/aether-g4-accelerated.json
+        run: |
+          set -o pipefail
+          python -m aether.bridge.accelerated_acceptance --g4 | tee /tmp/aether-g4-accelerated.json
       - name: Publish accelerated acceptance summary
         if: always()
         run: |
