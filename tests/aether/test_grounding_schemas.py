@@ -200,3 +200,20 @@ def test_graph_v2_hyperedge_relations_and_provenance_are_bounded():
         }
         with pytest.raises(ValidationError):
             Hyperedge.model_validate(payload)
+
+
+def test_graph_v2_legacy_hyperedges_keep_conservative_provenance_defaults():
+    from aether.storage.schemas import Hyperedge
+
+    legacy = Hyperedge.model_validate({
+        "sources": ["module:src/legacy.ts"],
+        "relation": "implements",
+        "targets": ["concept:legacy-api"],
+        "strength": 0.7,
+        "confidence": 0.6,
+        "evidence_count": 1,
+        "updated_at": "2026-12-08T03:00:00Z",
+    })
+    assert legacy.origin == "hypothesis"
+    assert legacy.status == "active"
+    assert legacy.evidence_ids == []
