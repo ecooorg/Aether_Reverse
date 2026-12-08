@@ -1,3 +1,11 @@
+## 2.0.76 — Add deterministic GROUND measurement corpus v0 (G1-07)
+
+- Add nested mini-project source fixtures with `../` imports, `index.ts` barrels and duplicate basenames.
+- Add fixed startup, CPU and temporary-file I/O benchmark scripts for later controlled execution.
+- Add a deterministic generator for minimal ELF, PE32+ and Mach-O 64-bit headers with reviewed SHA-256 manifest.
+- Ignore generated binaries; commit only source fixtures and expected digests.
+- Add repeatability, magic-byte, nested-path and mini-project digest tests. Exact-SHA acceptance is pending.
+
 ## 2.0.75 — Verify GROUND G1-06 measure and ledger CLI
 
 - Close G1-06 after exact-SHA Aether CI, Capabilities, Structure and Supply chain passed.
