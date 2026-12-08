@@ -1,7 +1,7 @@
 import os
 import subprocess
 
-COMMANDS={"/status","/sleep","/experiment","/graph"}
+COMMANDS={"/status","/sleep","/experiment","/graph","/ledger"}
 
 
 def authorized(sender_login,repository_owner,actor=None):

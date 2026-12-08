@@ -101,3 +101,17 @@ def test_read_measurement_ledger_uses_read_only_connection_and_clamps_limit(tmp_
 def test_read_measurement_ledger_returns_empty_for_missing_database(tmp_path, monkeypatch):
     monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "missing.db")
     assert storage_db.read_measurement_ledger(20) == []
+
+ 
+def test_ledger_report_clamps_limit_and_returns_read_only_contract(monkeypatch):
+    captured = {}
+    def fake_ledger(limit):
+        captured["limit"] = limit
+        return [{"id": "obs-1"}]
+    monkeypatch.setattr(aether_main, "read_measurement_ledger", fake_ledger)
+    result = aether_main.ledger_report(500)
+    assert captured["limit"] == 100
+    assert result["status"] == "completed"
+    assert result["limit"] == 100
+    assert result["count"] == 1
+    assert result["observations"][0]["id"] == "obs-1"

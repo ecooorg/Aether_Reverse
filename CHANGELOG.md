@@ -1,3 +1,10 @@
+## 2.0.82 — Add owner read-only measurement ledger command
+
+- Add authenticated `/ledger [limit]` owner command with a bounded 1–100 row report.
+- Reuse one read-only ledger report contract for owner chat and CLI mode.
+- Add slash-command and report-contract regression tests.
+- G1-09 delivered; G1 remains in progress.
+
 ## 2.0.81 — Quarantine Reverse CLI output in Gemini prompts
 
 - Add a bounded prompt-context serializer that exposes only allowlisted status and numeric exit-code metadata as trusted text.

@@ -20,6 +20,18 @@ def status_report(query=""):
             "api_budget_today":budget_snapshot()}
 
 
+
+def ledger_report(limit=20):
+    """Build a bounded, read-only ledger report for CLI and owner chat."""
+    bounded_limit = max(1, min(int(limit), 100))
+    observations = read_measurement_ledger(bounded_limit)
+    return {
+        "status": "completed",
+        "count": len(observations),
+        "limit": bounded_limit,
+        "observations": observations,
+    }
+
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
     parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger"],default="status")
@@ -58,9 +70,7 @@ def main():
                         result=run_profile(args.profile)
         else:
             try:
-                observations=read_measurement_ledger(args.limit)
-                result={"status":"completed","count":len(observations),
-                        "limit":max(1,min(int(args.limit),100)),"observations":observations}
+                result=ledger_report(args.limit)
             except (OSError,ValueError,RuntimeError):
                 result={"status":"unavailable","errors":["ledger_read_failed"]}
         print(json.dumps(result,indent=2,ensure_ascii=False))
@@ -92,7 +102,7 @@ def main():
             ]
             latest=owner_comments[-1].get("body","") if owner_comments else ""
             command,stimulus=parse_command(latest or body)
-        if not (stimulus.strip() or command in {"/status","/sleep","/experiment","/graph"}):
+        if not (stimulus.strip() or command in {"/status","/sleep","/experiment","/graph","/ledger"}):
             welcome=(
                 "Привет! Я Aether. Канал подключён. Напиши сообщение в поле ниже, "
                 "нажми «Отправить сообщение», затем в открывшейся вкладке GitHub "
@@ -109,6 +119,12 @@ def main():
     if command=="/status" or args.mode=="status": result=status_report(stimulus)
     elif command=="/sleep" or args.mode=="sleep": result=sleep_cycle(args.dry_run)
     elif command=="/experiment" or args.mode=="experiment": result=propose_hypothesis(stimulus,args.dry_run)
+    elif command=="/ledger":
+        try:
+            limit = int(stimulus.strip()) if stimulus.strip() else 20
+            result = ledger_report(limit)
+        except (TypeError, ValueError, OSError, RuntimeError):
+            result = {"status":"rejected","errors":["invalid_or_unavailable_ledger_request"]}
     elif command=="/graph":
         graph=load_graph()
         terms={w.casefold() for w in stimulus.split() if len(w)>2}
@@ -127,6 +143,8 @@ def main():
             result["owner_response"]="Цикл консолидации памяти завершён. Подробности доступны в разделе «Активность»."
         elif command=="/experiment":
             result["owner_response"]="Гипотеза подготовлена. Изменения исходного кода не применялись."
+        elif command=="/ledger":
+            result["owner_response"]=f"Леджер доступен только для чтения. Наблюдений в отчёте: {result.get('count', 0)}."
         else:
             result["owner_response"]="Команда обработана."
     rendered=json.dumps(result,indent=2,ensure_ascii=False)
