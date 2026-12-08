@@ -50,6 +50,17 @@ jobs:
           cache-dependency-path: aether/requirements.txt
       - name: Install Aether dependencies
         run: pip install -r aether/requirements.txt
+      - name: Measure full test suite duration on CI runner
+        env:
+          PYTHONPATH: .
+        run: |
+          set +e
+          started=$(date +%s%3N)
+          npm test
+          test_rc=$?
+          test_ms=$(( $(date +%s%3N) - started ))
+          python -m aether.bridge.ci_metrics --metric M-02 --duration-ms "$test_ms" --exit-code "$test_rc"
+          if [ "$test_rc" -ne 0 ]; then exit 1; fi
       - name: Build credential-free measurement sandbox
         run: |
           tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
