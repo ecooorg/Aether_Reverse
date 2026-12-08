@@ -12,6 +12,12 @@ on:
   schedule:
     - cron: "0 4 * * *"
   workflow_dispatch:
+    inputs:
+      seeded_regression:
+        description: "Run the 20+20 interleaved seeded regression (+25% workload)"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: aether-cognitive-lock
@@ -68,6 +74,7 @@ jobs:
       - name: Run fixed G4 benchmark and golden validation profiles
         env:
           PYTHONPATH: .
+          AETHER_SEEDED_REGRESSION: ${{ inputs.seeded_regression || false }}
         run: |
           python -m aether.main --mode measure --profile bench_cli > /tmp/aether-g4-report.json
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
