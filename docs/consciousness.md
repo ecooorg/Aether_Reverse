@@ -1,18 +1,30 @@
+# Исследовательские проекты: сознание, мотивация и автономные агенты
 
-Архитектуры сознания и активного вывода
+Этот файл — каталог девяти исследовательских источников, рассмотренных для Aether. Он не является спецификацией интеграции. Утверждённые архитектурные решения, границы и порядок внедрения находятся в [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md).
 
-• infer-actively/pymdp — главная Python-библиотека для симуляции активного вывода (Active Inference) на базе принципа свободной энергии Карла Фристона. Позволяет создавать агентов, которые сами минимизируют неопределенность, строят внутренние модели мира и балансируют между любопытством (эпистемической ценностью) и достижением целей. [1] (https://github.com/infer-actively/pymdp), [2] (https://activeinference.institute/active-inference/computational/), [3] (https://www.youtube.com/watch?v=skf3sOM-7WI)
-• venturaEffect/the_consciousness_ai — экспериментальная реализация теории глобального рабочего пространства (Global Neuronal Workspace). В архитектуре разные сенсорные и когнитивные потоки конкурируют за доступ к единому «рабочему пространству» (информационному бутылочному горлышку), после чего победивший сигнал транслируется всей системе. [1] (https://github.com/venturaEffect/the_consciousness_ai)
-• consciousness-lab.github.io (CTM-AI) — открытая архитектура на основе теории «Сознательной машины Тьюринга». Вместо одной монолитной LLM здесь параллельно работают десятки специализированных модулей (память, инструменты, восприятие), конкурирующих за право поместить свой блок данных в глобальное пространство. [1] (https://consciousness-lab.github.io/)
+## Active Inference и архитектуры рабочего пространства
 
-Внутренняя мотивация и любопытство (Intrinsic Motivation)
+- [infer-actively/pymdp](https://github.com/infer-actively/pymdp) — Active Inference, belief updating, epistemic value. Для Aether: заимствовать идеи оценки информационной ценности; не подключать библиотеку/JAX как runtime на старте.
+- [venturaEffect/the_consciousness_ai](https://github.com/venturaEffect/the_consciousness_ai) — экспериментальная реализация Global Workspace. Для Aether: сравнивать механизмы конкуренции за внимание с уже существующими Codelets/Global Workspace; не переносить архитектуру целиком.
+- [CTM-AI](https://consciousness-lab.github.io/) — Conscious Turing Machine, множество специализированных процессов с конкуренцией за глобальное рабочее пространство. Для Aether: теоретический ориентир, не повод размножать подсистемы.
 
-• pathak22/noreward-rl — классическая реализация Intrinsic Curiosity Module (ICM), которая позволяет агентам обучаться в средах вообще без внешних наград. Система вознаграждает себя сама за ошибку предсказания (удивление), когда сталкивается с новыми или непонятными состояниями среды. [1] (https://github.com/mhngu23/Intrinsic-Reward-Motivati-Reinforcement-Learning-Re-Implementation), [2] (https://github.com/pathak22/noreward-rl), [3] (https://pathak22.github.io/noreward-rl/), [4] (https://arxiv.org/html/2501.11463v2)
-• mhngu23/Intrinsic-Reward-Motivation-RL — сборник современных реализаций алгоритмов внутренней мотивации. Включает методы исследования на основе новизны (Count-Based Exploration, Episodic Curiosity), удивления (Random Network Distillation) и причинно-следственного влияния агента на среду (Causal Intrinsic Reward). [1] (https://github.com/mhngu23/Intrinsic-Reward-Motivati-Reinforcement-Learning-Re-Implementation)
-• Iskandor/MotivationModels — библиотека на PyTorch, объединяющая стандартные RL-алгоритмы (PPO, A2C, DDPG) с модулями искусственной мотивации, основанной на накоплении знаний о мире. [1] (https://github.com/Iskandor/MotivationModels)
+## Внутренняя мотивация и любопытство
 
-Инициатива, саморефлексия и проактивные агенты
+- [pathak22/noreward-rl](https://github.com/pathak22/noreward-rl) — Intrinsic Curiosity Module: ошибка предсказания как сигнал новизны/удивления.
+- [mhngu23/Intrinsic-Reward-Motivation-RL](https://github.com/mhngu23/Intrinsic-Reward-Motivati-Reinforcement-Learning-Re-Implementation) — подборка intrinsic reward идей: count-based exploration, episodic curiosity, RND, causal intrinsic reward.
+- [Iskandor/MotivationModels](https://github.com/Iskandor/MotivationModels) — RL-агенты и модели мотивации; для Aether полезнее принцип взаимодействия драйвов, чем внедрение RL-стека.
 
-• thunlp/ProactiveAgent — разработка исследователей Университета Цинхуа (ICLR 2025). Это LLM-агент, который отслеживает контекст действий пользователя (код, браузер, окна) и сам предугадывает задачи, предлагая помощь без явного запроса.
-• reflectt/agent-autonomy-kit — фреймворк, превращающий реактивных ИИ-агентов в непрерывно работающих автономных исполнителей. Вместо ожидания промпта система использует циклы самопланирования и фонового прогресса по задачам.
-• rtj1/reflexive-llm-agent — реализация паттерна Reflexion, при котором агент после каждого действия оценивает собственный результат, записывает выводы в долговременную память и корректирует будущую стратегию без участия человека. [1] (https://github.com/thunlp/ProactiveAgent), [2] (https://github.com/reflectt/agent-autonomy-kit), [3] (https://github.com/rtj1/reflexive-llm-agent)
+## Саморефлексия, проактивность и долгосрочные задачи
+
+- [Reflexion paper](https://arxiv.org/abs/2303.11366) и [rtj1/reflexive-llm-agent](https://github.com/rtj1/reflexive-llm-agent) — рефлексия по результатам действий и запись уроков в эпизодическую память.
+- [thunlp/ProactiveAgent](https://github.com/thunlp/ProactiveAgent) — контекстная проактивность и предложение задач без явного запроса.
+- [reflectt/agent-autonomy-kit](https://github.com/reflectt/agent-autonomy-kit) — долгосрочное планирование, возобновление и отслеживание прогресса.
+
+## Правила использования источников
+
+1. Берём принципы и проверяемые алгоритмические идеи, а не зависимости «по списку».
+2. Не считаем репозитории проверенными компонентами или подтверждением научной состоятельности каждой реализации.
+3. Любое заимствование кода требует отдельной проверки лицензии, безопасности, supply chain, поддержки и необходимости.
+4. Мотивационные сигналы не заменяют доказательства и не дают разрешения на изменение кода.
+
+**Утверждённая архитектура:** [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md).
