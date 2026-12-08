@@ -121,6 +121,7 @@ def run_controlled_suite(root=None):
     sandbox = _run_sandbox(root, seeded_regression=True) if seeded_requested else _run_sandbox(root)
     output = sandbox.get("stdout", "") if isinstance(sandbox, dict) else ""
     benchmark = validation = seeded_result = None
+    ci_metrics = {}
     error = None
     try:
         if not sandbox.get("ok"):
