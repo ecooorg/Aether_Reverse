@@ -1,3 +1,10 @@
+## 2.0.87 — Unify evolution rollback path policy
+
+- Make `aether/config/settings.yaml` the single source for the evolution path allowlist and `max_changed_files`.
+- Have the rollback script read the same policy and apply segment-aware `**` matching instead of a divergent Bash `case` allowlist.
+- Add a shared positive/negative path corpus, Critic-to-shell parity assertions and nested rollback integration tests.
+- Pull T2-07 into G1-12 under the owner's explicit authorization; autonomous evolution remains disabled.
+
 ## 2.0.86 — Stabilize nightly GROUND evidence collection
 
 - Identify GitHub Actions runners from `RUNNER_OS`, `RUNNER_ARCH`, `ImageOS` and `ImageVersion`; retain an explicit override and a local fallback. Runner metadata is folded into the existing `host_class` contract without changing the Observation schema.

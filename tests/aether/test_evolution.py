@@ -210,17 +210,29 @@ def _git(args,cwd=None):
     return subprocess.run(["git",*args],cwd=cwd,capture_output=True,text=True,check=True).stdout.strip()
 
 
-def _seed_repo(tmp_path):
+def _seed_repo(tmp_path, source_relative="src/analysis-demo.ts"):
     bare=tmp_path/"origin.git"
     repo=tmp_path/"repo"
     _git(["init","--bare",str(bare)])
     _git(["init","-b","main",str(repo)])
     _git(["config","user.name","test"],cwd=repo)
     _git(["config","user.email","test@example.invalid"],cwd=repo)
-    source=repo/"src"/"analysis-demo.ts"
+    source=repo/source_relative
     source.parent.mkdir(parents=True)
     source.write_text("export const value = 1;\\n",encoding="utf-8")
-    _git(["add","src/analysis-demo.ts"],cwd=repo)
+    settings=repo/"aether"/"config"/"settings.yaml"
+    settings.parent.mkdir(parents=True)
+    settings.write_text(
+        "security:\\n"
+        "  allowed_evolution_paths:\\n"
+        "    - src/**/analysis-*.ts\\n"
+        "    - src/**/benchmark-*.ts\\n"
+        "    - src/**/providers-*.ts\\n"
+        "  max_changed_files: 1\\n",
+        encoding="utf-8",
+    )
+    relative=source.relative_to(repo).as_posix()
+    _git(["add",relative,"aether/config/settings.yaml"],cwd=repo)
     _git(["commit","-m","seed"],cwd=repo)
     _git(["remote","add","origin",str(bare)],cwd=repo)
     _git(["push","-u","origin","main"],cwd=repo)
@@ -368,3 +380,100 @@ def test_sandbox_forwards_only_explicit_controlled_execution_environment(monkeyp
 def test_sandbox_rejects_unapproved_environment_keys(tmp_path):
     with pytest.raises(ValueError,match="not allowlisted"):
         _run(["node","--version"],tmp_path,sandbox_env={"GEMINI_API_KEY":"must-not-enter"})
+
+
+
+def test_rollback_path_policy_matches_critic_for_shared_corpus():
+    from pathlib import Path
+    from aether.core.critic import path_decision
+
+    root = Path(__file__).resolve().parents[2]
+    helper = root / "scripts" / "aether-evolution-path-policy.sh"
+    settings_file = root / "aether" / "config" / "settings.yaml"
+    settings = load_settings()
+    paths = [
+        "src/analysis-main.ts",
+        "src/nested/analysis-nested.ts",
+        "src/nested/deep/benchmark-run.ts",
+        "src/providers-core.ts",
+        "src/nested/deep/providers-core.ts",
+        "src/other.ts",
+        "src/nested/analysis-main.js",
+        "src/../analysis-main.ts",
+        "/src/analysis-main.ts",
+        "aether/core/analysis-main.ts",
+        "src//analysis-main.ts",
+        "src/nested/./analysis-main.ts",
+        r"src\nested\analysis-main.ts",
+    ]
+    for path in paths:
+        expected = path_decision(path, settings)[0]
+        result = subprocess.run(
+            [
+                "bash", "-c",
+                'source "$1"; aether_evolution_path_allowed "$2" "$3"',
+                "bash", str(helper), path, str(settings_file),
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        assert (result.returncode == 0) is expected, path
+
+    maximum = subprocess.run(
+        [
+            "bash", "-c",
+            'source "$1"; aether_evolution_max_changed_files "$2"',
+            "bash", str(helper), str(settings_file),
+        ],
+        capture_output=True, text=True, check=True,
+    )
+    assert int(maximum.stdout.strip()) == settings["security"]["max_changed_files"]
+
+
+def test_remote_rollback_script_accepts_nested_allowlisted_path(tmp_path):
+    import os
+    from pathlib import Path
+
+    bare, repo, source, baseline_sha = _seed_repo(
+        tmp_path, "src/nested/deep/analysis-demo.ts"
+    )
+    source.write_text("export const value = 2;\\n", encoding="utf-8")
+    relative = source.relative_to(repo).as_posix()
+    _git(["add", relative], cwd=repo)
+    _git(["commit", "-m", "evo(reverse): nested rollback test"], cwd=repo)
+    evolution_sha = _git(["rev-parse", "HEAD"], cwd=repo)
+    _git(["push", "origin", "main"], cwd=repo)
+
+    script = Path(__file__).resolve().parents[2] / "scripts" / "aether-rollback-evolution.sh"
+    result = subprocess.run(
+        ["bash", str(script)], cwd=repo, capture_output=True, text=True,
+        env={**os.environ, "EVOLUTION_SHA": evolution_sha}, timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    remote_sha = _git(["--git-dir", str(bare), "rev-parse", "refs/heads/main"])
+    remote_tree = _git(["--git-dir", str(bare), "rev-parse", f"{remote_sha}^{{tree}}"])
+    baseline_tree = _git(["--git-dir", str(bare), "rev-parse", f"{baseline_sha}^{{tree}}"])
+    assert remote_tree == baseline_tree
+
+
+def test_remote_rollback_refuses_unallowlisted_nested_path(tmp_path):
+    import os
+    from pathlib import Path
+
+    bare, repo, source, baseline_sha = _seed_repo(
+        tmp_path, "src/nested/deep/unapproved.ts"
+    )
+    source.write_text("export const value = 2;\\n", encoding="utf-8")
+    relative = source.relative_to(repo).as_posix()
+    _git(["add", relative], cwd=repo)
+    _git(["commit", "-m", "evo(reverse): disallowed nested rollback test"], cwd=repo)
+    evolution_sha = _git(["rev-parse", "HEAD"], cwd=repo)
+    _git(["push", "origin", "main"], cwd=repo)
+
+    script = Path(__file__).resolve().parents[2] / "scripts" / "aether-rollback-evolution.sh"
+    result = subprocess.run(
+        ["bash", str(script)], cwd=repo, capture_output=True, text=True,
+        env={**os.environ, "EVOLUTION_SHA": evolution_sha}, timeout=30,
+    )
+    assert result.returncode == 6
+    remote_sha = _git(["--git-dir", str(bare), "rev-parse", "refs/heads/main"])
+    assert remote_sha == evolution_sha
