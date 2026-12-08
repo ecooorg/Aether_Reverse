@@ -37,23 +37,23 @@ Integrate the mandatory execution protocol, add the checkpoint, synchronize docu
 
 ## Remaining tasks
 
-1. Complete the documentation edits and commit them as a fast-forward from the inspected baseline SHA.
+1. The initial documentation commit is on main; a package-lock dependency-version correction is being applied as a follow-up fast-forward.
 2. Inspect Actions triggered by that exact commit; wait for all required workflows and retrieve logs for any failure.
 3. Fix forward or revert if any required check fails; do not stack unrelated work on a red `main`.
 4. Update this checkpoint with the exact resulting SHA, run IDs, conclusions and next action. Set `COMPLETE` only after all acceptance criteria and required exact-SHA checks pass.
 
 ## Latest commit and verification evidence
 
-- Latest verified commit: `4d66b6da56fdfc3c52126115fe2fa3a73f115e99` (baseline; update after commit).
-- Actions run IDs for this change: pending.
+- Latest commit: `db2d63302d7230c3a6257fbe4d29829eef20643f` (documentation change; follow-up correction pending).
+- Actions runs for the initial documentation commit: 47982934568 (Supply chain), 47982934566 (Aether CI), 47982934709 (Capabilities), 47982934481 (Structure); results were in progress when checked.
 - Local checks: not available through the connected GitHub repository interface; do not claim they ran.
 - Required remote checks: pending.
 
 ## Known failures and blockers
 
-- Known failures: none identified for this documentation change.
+- Known issue under correction: an overly broad lockfile version replacement also touched the `node-releases` dependency version; restoring its original value while retaining the root package version bump.
 - Genuine blockers: none identified.
 
 ## Precise next action
 
-Finish the atomic documentation update, advance `main` only if its head still equals the expected baseline SHA, then inspect and await the resulting Actions runs.
+Complete the lockfile correction, then inspect and await all required Actions runs for the resulting exact SHA.
