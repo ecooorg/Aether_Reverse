@@ -1,3 +1,9 @@
+## 2.0.60 — Normalize TypeScript formatting and Biome schema
+
+- Normalize the controlled-execution gate, CLI and validation source files to the repository TypeScript printer output.
+- Align the Biome schema URL with the pinned Biome 2.6.10 CLI.
+- Keep G0-04, G0-05 and G0-12 pending until the required workflows pass on the exact commit.
+
 ## 2.0.59 — Import controlled-execution gates in the CLI
 
 - Wire the benchmark/validate CLI handlers to the command and path gate helpers.
