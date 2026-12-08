@@ -298,10 +298,6 @@ def _host(node_version):
         "arch": platform.machine().lower()[:64] or "unknown",
         "node": node_version[:64],
         "host_class": host_class[:128],
-        "runner_os": runner_os or None,
-        "runner_arch": runner_arch or None,
-        "image_os": image_os or None,
-        "image_version": image_version or None,
         "cpus": os.cpu_count(),
     }
 

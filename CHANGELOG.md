@@ -1,3 +1,9 @@
+## 2.0.86 — Stabilize nightly GROUND evidence collection
+
+- Identify GitHub Actions runners from `RUNNER_OS`, `RUNNER_ARCH`, `ImageOS` and `ImageVersion`; retain an explicit override and a local fallback. Runner metadata is folded into the existing `host_class` contract without changing the Observation schema.
+- Persist Aether state and archival memory even when nightly observations are incomplete; evaluate the three-observation acceptance gate only after persistence and report publication.
+- Add runner-class regression tests and keep GROUND shadow-only and autonomous evolution disabled.
+
 ## 2.0.85 — Enforce three-observation nightly acceptance
 
 - Require health, corpus and nested mini-project runs to each produce a completed observation with an ID.

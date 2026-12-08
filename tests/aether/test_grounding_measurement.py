@@ -288,10 +288,6 @@ def test_host_uses_github_runner_environment_and_image_version(monkeypatch):
     monkeypatch.setenv("ImageVersion", "20261201.1.0")
     host = measurement._host("v22.0.0")
     assert host["host_class"] == "gh-linux-x64-ubuntu24-20261201.1.0"
-    assert host["runner_os"] == "linux"
-    assert host["runner_arch"] == "x64"
-    assert host["image_os"] == "ubuntu24"
-    assert host["image_version"] == "20261201.1.0"
 
 
 def test_host_class_override_is_preserved_and_local_fallback_is_explicit(monkeypatch):
