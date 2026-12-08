@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from aether.bridge.measurement import (
-    CORPUS_ROOT, ROOT, _host, _record_observation, _repo_sha, _target_digest,
+    CORPUS_ROOT, ROOT, _host, _record_observation, _repo_sha, _target_digest, code_fingerprint,
 )
 from aether.bridge.profiles import get_profile
 from aether.config_loader import load_settings, grounding_settings
@@ -37,7 +37,7 @@ def _marker(output, name):
     return json.loads(match.group(1))
 
 
-def _record_metric_evidence(observations, target_hash, repo_sha, host_class):
+def _record_metric_evidence(observations, target_hash, repo_sha, host_class, code_id):
     from aether.core.evidence import record_evidence
     from aether.core.metrics import (
         load_metric_registry, persist_baseline, summarize_samples,
@@ -46,10 +46,10 @@ def _record_metric_evidence(observations, target_hash, repo_sha, host_class):
     bench = next(item for item in observations if item["profile"] == "bench_cli")
     validation = next(item for item in observations if item["profile"] == "validate_golden")
     bench_input_hash = "sha256:" + hashlib.sha256(
-        f"{repo_sha}:{target_hash}:bench_cli@1".encode("utf-8")
+        f"{code_id}:{target_hash}:bench_cli@1".encode("utf-8")
     ).hexdigest()
     validation_input_hash = "sha256:" + hashlib.sha256(
-        f"{repo_sha}:{target_hash}:validate_golden@1".encode("utf-8")
+        f"{code_id}:{target_hash}:validate_golden@1".encode("utf-8")
     ).hexdigest()
     evidence.append(record_evidence(
         bench["id"], "E2", "reverse-profile@1/bench_cli", bench_input_hash,
@@ -64,9 +64,9 @@ def _record_metric_evidence(observations, target_hash, repo_sha, host_class):
                JOIN metric_samples ms ON ms.observation_id=o.id
                WHERE o.profile='bench_cli' AND o.status='completed'
                  AND o.target_hash=? AND o.repo_sha=? AND json_extract(o.host_json,'$.host_class')=?
-                 AND ms.metric_id='M-03' AND ms.arm='single'
+                 AND ms.metric_id='M-03' AND ms.arm='single' AND json_extract(o.summary_json,'$.code_fingerprint')=?
                ORDER BY o.started_at DESC LIMIT ?""",
-            (target_hash, repo_sha, host_class, metric["min_runs"]),
+            (target_hash, repo_sha, host_class, code_id, metric["min_runs"]),
         ).fetchall()
     if len(rows) >= metric["min_runs"]:
         values = [float(row["value"]) for row in reversed(rows)]
@@ -77,7 +77,7 @@ def _record_metric_evidence(observations, target_hash, repo_sha, host_class):
                 ids[0], "E3", "bench_cli@1", bench_input_hash,
                 observation_ids=ids[1:], metric_id="M-03", cv=stats["cv"],
             ))
-            persist_baseline("M-03", repo_sha, host_class, values)
+            persist_baseline("M-03", code_id, host_class, values)
     return evidence
 
 
@@ -98,6 +98,7 @@ def run_controlled_suite(root=None):
     if not target_hash:
         return {"status": "unavailable", "errors": ["controlled_target_digest_unavailable"]}
 
+    code_id = code_fingerprint(root)
     started_at = datetime.now(timezone.utc)
     started = time.monotonic()
     sandbox = _run_sandbox(root)
@@ -143,7 +144,7 @@ def run_controlled_suite(root=None):
             duration_ms=duration, status="completed" if passed else "failed",
             exit_code=0 if passed else (sandbox.get("exit_code") if isinstance(sandbox, dict) else -1),
             payload_digest=payload_digest,
-            summary=summary if passed else {},
+            summary={**summary, "code_fingerprint": code_id} if passed else {"code_fingerprint": code_id},
             coverage={"examined": passed, "complete": passed},
             limitations=[] if passed else [error or "controlled_execution_failed"],
         )
@@ -165,7 +166,7 @@ def run_controlled_suite(root=None):
     evidence = []
     if error is None:
         try:
-            evidence = _record_metric_evidence(recorded, target_hash, repo_sha, host["host_class"])
+            evidence = _record_metric_evidence(recorded, target_hash, repo_sha, host["host_class"], code_id)
         except (ValueError, RuntimeError):
             evidence = [{"status": "not_eligible", "reason": "evidence_gate_not_met"}]
     return {
