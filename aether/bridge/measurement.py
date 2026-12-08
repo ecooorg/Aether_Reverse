@@ -188,6 +188,7 @@ def _terminate_tree(process):
 
 
 def _run_bounded(argv, cwd, timeout_seconds, max_output_bytes, env):
+    measurement_started = time.monotonic()
     creationflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
     try:
         process = subprocess.Popen(
@@ -202,9 +203,9 @@ def _run_bounded(argv, cwd, timeout_seconds, max_output_bytes, env):
             creationflags=creationflags,
         )
     except FileNotFoundError:
-        return {"status": "unavailable", "error": "node_unavailable", "stdout": b"", "stderr": b"", "exit_code": None}
+        return {"status": "unavailable", "error": "node_unavailable", "stdout": b"", "stderr": b"", "exit_code": None, "duration_ms": max(0, int((time.monotonic() - measurement_started) * 1000))}
     except OSError:
-        return {"status": "unavailable", "error": "process_start_failed", "stdout": b"", "stderr": b"", "exit_code": None}
+        return {"status": "unavailable", "error": "process_start_failed", "stdout": b"", "stderr": b"", "exit_code": None, "duration_ms": max(0, int((time.monotonic() - measurement_started) * 1000))}
 
     buffers = {"stdout": bytearray(), "stderr": bytearray()}
     overflow = threading.Event()
@@ -257,6 +258,7 @@ def _run_bounded(argv, cwd, timeout_seconds, max_output_bytes, env):
         "stdout": bytes(buffers["stdout"]),
         "stderr": bytes(buffers["stderr"]),
         "exit_code": process.returncode,
+        "duration_ms": max(0, int((time.monotonic() - measurement_started) * 1000)),
         "error": "output_limit_exceeded" if overflow.is_set() else None,
     }
 
@@ -596,7 +598,7 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
         reverse_version=version,
         host=_host(node_version),
         started_at=started_at,
-        duration_ms=max(0, int((time.monotonic() - started) * 1000)),
+        duration_ms=result.get("duration_ms", max(0, int((time.monotonic() - started) * 1000))),
         status=status,
         exit_code=result.get("exit_code"),
         payload_digest=payload_digest,
