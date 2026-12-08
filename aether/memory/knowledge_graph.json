@@ -1,1 +1,657 @@
-{"schema_version":1,"nodes":[],"hyperedges":[]}
+{
+  "schema_version": 1,
+  "nodes": [
+    {
+      "id": "module:src/agent-eval.ts",
+      "type": "module",
+      "name": "agent-eval.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-android.ts",
+      "type": "module",
+      "name": "analysis-android.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-binary-parse.ts",
+      "type": "module",
+      "name": "analysis-binary-parse.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-binary.ts",
+      "type": "module",
+      "name": "analysis-binary.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-dependencies.ts",
+      "type": "module",
+      "name": "analysis-dependencies.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-dotnet.ts",
+      "type": "module",
+      "name": "analysis-dotnet.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-javascript.ts",
+      "type": "module",
+      "name": "analysis-javascript.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-source.ts",
+      "type": "module",
+      "name": "analysis-source.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/analysis-wasm.ts",
+      "type": "module",
+      "name": "analysis-wasm.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/behavior-capture.ts",
+      "type": "module",
+      "name": "behavior-capture.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/benchmark-engine.ts",
+      "type": "module",
+      "name": "benchmark-engine.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/benchmark-environment.ts",
+      "type": "module",
+      "name": "benchmark-environment.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/benchmark-gate.ts",
+      "type": "module",
+      "name": "benchmark-gate.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/benchmark-resources.ts",
+      "type": "module",
+      "name": "benchmark-resources.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/benchmark-stats.ts",
+      "type": "module",
+      "name": "benchmark-stats.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/benchmark-suite.ts",
+      "type": "module",
+      "name": "benchmark-suite.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/benchmark-validation.ts",
+      "type": "module",
+      "name": "benchmark-validation.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/cli-main.ts",
+      "type": "module",
+      "name": "cli-main.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/cli-setup.ts",
+      "type": "module",
+      "name": "cli-setup.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/core-types.ts",
+      "type": "module",
+      "name": "core-types.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/core-untrusted.ts",
+      "type": "module",
+      "name": "core-untrusted.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/core-util.ts",
+      "type": "module",
+      "name": "core-util.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/core-version.ts",
+      "type": "module",
+      "name": "core-version.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/evidence-collect.ts",
+      "type": "module",
+      "name": "evidence-collect.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/evidence-engine.ts",
+      "type": "module",
+      "name": "evidence-engine.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/evidence-integrity.ts",
+      "type": "module",
+      "name": "evidence-integrity.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/execution-environment.ts",
+      "type": "module",
+      "name": "execution-environment.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/execution-sandbox.ts",
+      "type": "module",
+      "name": "execution-sandbox.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/index.ts",
+      "type": "module",
+      "name": "index.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-android-behavior.ts",
+      "type": "module",
+      "name": "legacy-android-behavior.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-android-calibration.ts",
+      "type": "module",
+      "name": "legacy-android-calibration.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-android-capture.ts",
+      "type": "module",
+      "name": "legacy-android-capture.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-android-parsers.ts",
+      "type": "module",
+      "name": "legacy-android-parsers.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-android-reference-trials.ts",
+      "type": "module",
+      "name": "legacy-android-reference-trials.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-android-tables.ts",
+      "type": "module",
+      "name": "legacy-android-tables.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-android.ts",
+      "type": "module",
+      "name": "legacy-android.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-calibration.ts",
+      "type": "module",
+      "name": "legacy-calibration.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-compat-tables.ts",
+      "type": "module",
+      "name": "legacy-compat-tables.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-gate.ts",
+      "type": "module",
+      "name": "legacy-gate.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-linux-behavior.ts",
+      "type": "module",
+      "name": "legacy-linux-behavior.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-linux-calibration.ts",
+      "type": "module",
+      "name": "legacy-linux-calibration.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-linux-packages.ts",
+      "type": "module",
+      "name": "legacy-linux-packages.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-linux-reference-trials.ts",
+      "type": "module",
+      "name": "legacy-linux-reference-trials.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-linux-symver.ts",
+      "type": "module",
+      "name": "legacy-linux-symver.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-linux-tables.ts",
+      "type": "module",
+      "name": "legacy-linux-tables.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-linux.ts",
+      "type": "module",
+      "name": "legacy-linux.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-mac-behavior.ts",
+      "type": "module",
+      "name": "legacy-mac-behavior.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-mac-calibration.ts",
+      "type": "module",
+      "name": "legacy-mac-calibration.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-mac-parsers.ts",
+      "type": "module",
+      "name": "legacy-mac-parsers.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-mac-reference-trials.ts",
+      "type": "module",
+      "name": "legacy-mac-reference-trials.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-mac-tables.ts",
+      "type": "module",
+      "name": "legacy-mac-tables.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-mac.ts",
+      "type": "module",
+      "name": "legacy-mac.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-reference-trials.ts",
+      "type": "module",
+      "name": "legacy-reference-trials.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-tables.ts",
+      "type": "module",
+      "name": "legacy-tables.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-types.ts",
+      "type": "module",
+      "name": "legacy-types.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/legacy-windows.ts",
+      "type": "module",
+      "name": "legacy-windows.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-http.ts",
+      "type": "module",
+      "name": "mcp-http.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-prompts.ts",
+      "type": "module",
+      "name": "mcp-prompts.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-resources.ts",
+      "type": "module",
+      "name": "mcp-resources.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-server.ts",
+      "type": "module",
+      "name": "mcp-server.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-tools-optimization.ts",
+      "type": "module",
+      "name": "mcp-tools-optimization.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-tools-process.ts",
+      "type": "module",
+      "name": "mcp-tools-process.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-tools-research.ts",
+      "type": "module",
+      "name": "mcp-tools-research.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/mcp-tools.ts",
+      "type": "module",
+      "name": "mcp-tools.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/newer-generation-inventory.ts",
+      "type": "module",
+      "name": "newer-generation-inventory.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/optimization-adb.ts",
+      "type": "module",
+      "name": "optimization-adb.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/optimization-apk.ts",
+      "type": "module",
+      "name": "optimization-apk.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/optimization-apply.ts",
+      "type": "module",
+      "name": "optimization-apply.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/optimization-decision.ts",
+      "type": "module",
+      "name": "optimization-decision.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/optimization-git.ts",
+      "type": "module",
+      "name": "optimization-git.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/optimization-trial.ts",
+      "type": "module",
+      "name": "optimization-trial.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/optimization-workspace.ts",
+      "type": "module",
+      "name": "optimization-workspace.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/preservation-migration.ts",
+      "type": "module",
+      "name": "preservation-migration.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/process-inspector.ts",
+      "type": "module",
+      "name": "process-inspector.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/process-parse.ts",
+      "type": "module",
+      "name": "process-parse.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/process-safety.ts",
+      "type": "module",
+      "name": "process-safety.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/process-tree.ts",
+      "type": "module",
+      "name": "process-tree.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/process-windows-helper.ts",
+      "type": "module",
+      "name": "process-windows-helper.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/profiling-hotspots.ts",
+      "type": "module",
+      "name": "profiling-hotspots.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/profiling-profiler.ts",
+      "type": "module",
+      "name": "profiling-profiler.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-android-tools.ts",
+      "type": "module",
+      "name": "providers-android-tools.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-bootstrap.ts",
+      "type": "module",
+      "name": "providers-bootstrap.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-detect-tools.ts",
+      "type": "module",
+      "name": "providers-detect-tools.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-discover.ts",
+      "type": "module",
+      "name": "providers-discover.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-frida.ts",
+      "type": "module",
+      "name": "providers-frida.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-gdb.ts",
+      "type": "module",
+      "name": "providers-gdb.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-ghidra.ts",
+      "type": "module",
+      "name": "providers-ghidra.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-native-profile.ts",
+      "type": "module",
+      "name": "providers-native-profile.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-registry.ts",
+      "type": "module",
+      "name": "providers-registry.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-rizin.ts",
+      "type": "module",
+      "name": "providers-rizin.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/providers-runtime.ts",
+      "type": "module",
+      "name": "providers-runtime.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/reports-change.ts",
+      "type": "module",
+      "name": "reports-change.ts",
+      "sti": 0.25,
+      "updated_at": null
+    },
+    {
+      "id": "module:src/unified-compatibility.ts",
+      "type": "module",
+      "name": "unified-compatibility.ts",
+      "sti": 0.25,
+      "updated_at": null
+    }
+  ],
+  "hyperedges": []
+}
