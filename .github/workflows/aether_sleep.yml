@@ -1,6 +1,16 @@
 name: Aether sleep
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'aether/core/**'
+      - 'aether/skills/**'
+      - 'aether/bridge/**'
+      - 'aether/storage/**'
+      - 'aether/config/**'
+      - 'tests/aether/**'
+      - '.github/workflows/aether_sleep.yml'
   schedule:
     - cron: "0 3 * * *"
   workflow_dispatch:
