@@ -472,3 +472,8 @@ GROUND G1-09: authenticated owner `/ledger` returns a bounded (1–100 rows), re
 GROUND G1-10: configuration includes `grounding.enabled: true` with `mode: shadow`; `grounding_settings()` rejects active/unknown modes and returns disabled for legacy configurations missing the section. No runtime activation path is wired by this settings-only increment.
 
 GROUND G1-11: accepted by sleep dispatch 48019937221 and exact-SHA Aether CI 48019704508. The workflow records health, corpus and nested mini-project observations, persists before the final gate, and reads the SQLite ledger afterward. Three completed observations for SHA `09e255fae8a04c086ae043522eba4dc962d81ab4` and runner class `gh-linux-x64-ubuntu26-20261129.15.1` were verified.
+
+
+## GROUND G2-03 — structural indexer (2.0.98)
+
+Implemented; exact-SHA verification pending. The explicit indexer recursively inventories TypeScript modules and test files, records content hashes and exported names, resolves static relative imports (including `index.ts`), and builds test relationships. Node identities include repository-relative paths, avoiding duplicate-basename collisions. Symlinks and generated/dependency directories are skipped. MCP/CLI registry extraction is deterministic. E1 evidence attachment, incremental no-op indexing, nightly integration, measured performance and calibrated confidence are not claimed; those remain G2-04 onward. Indexing is not part of the pulse path. Evolution remains disabled.

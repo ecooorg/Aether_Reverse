@@ -1,3 +1,10 @@
+## 2.0.98 — Implement deterministic GROUND structural indexing (G2-03)
+
+- Add recursive, symlink-safe TypeScript indexing with content hashes, exported names, static relative imports and test relationships.
+- Materialize structural module/test/MCP/CLI nodes and deterministic graph relationships without model calls or command execution.
+- Preserve non-structural graph knowledge; keep indexing explicit and evolution disabled.
+- Add nested-path, duplicate-basename, index.ts resolution, symlink and graph-preservation tests. Exact-SHA CI acceptance is pending.
+
 ## 2.0.97 — GROUND G2-02 graph migration and atomic persistence
 
 - Upgrade v1 graph documents to the v2 envelope in memory; persist v2 only on the first write.

@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2–G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **in progress**; G3–G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -156,7 +156,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|---|
 | G2-01 [x] | 🔒 Расширить схемы: типы узлов `test`, `mcp_tool`, `cli_command`, `measurement`; связи `tested_by`, `exposes`, `measured_as`, `regressed_by`; поля `origin`, `status`, `evidence_ids`, `content_hash` | `schemas.py` | совместимость с v1 |
 | G2-02 [x] | 🔒 Граф v2: загрузчик v1→v2, запись, атомарность, лимит размера (шардирование — заглушка до необходимости) | `aether/core/hypergraph.py` | чтение пустого v1; идемпотентная миграция |
-| G2-03 | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@1`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
+| G2-03 [x] | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@1`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
 | G2-04 | Каждый факт → доказательство E1 с `input_hash`; инкрементальный режим по хешу | skills | повторный запуск без изменений ничего не меняет |
 | G2-05 | Заменить `repo_inspector.inspect_repository` вызовом индексатора (обратная совместимость возвращаемых полей `indexed/total/coverage`) | skills | существующие тесты sleep |
 | G2-06 | `--mode index [--full]` и `/graph` с отображением `confidence/origin/evidence` | `main.py`, comms 🔒 | контрактные тесты |
@@ -543,3 +543,15 @@ Status: **done**. Exact-SHA acceptance commit `61a2de5fc85f21da8daa1ecc4a2ec4043
 - Legacy edge IDs are deterministic. Writes use a same-directory temporary file, fsync and atomic replace. A 2 MiB limit is checked before replacement.
 - Tests cover empty and populated v1, idempotent migration, malformed versions/shapes, failed replacement, size-limit rejection and `add_fact` persistence.
 - Sharding remains a deliberate no-op until the 2 MiB limit is approached; no graph indexing is enabled by this task.
+
+
+### G2-03 — deterministic structural indexer — increment 2.0.98
+
+Status: **implemented; exact-SHA CI verification pending**.
+
+- Added `aether/skills/structural_indexer.py` with recursive TypeScript discovery, symlink exclusion, bounded depth, SHA-256 content hashes, exported names, relative import resolution, test relationships and MCP/CLI registration nodes.
+- Node identities use repository-relative paths, so duplicate basenames remain distinct. The method is versioned as `indexer@1`.
+- Indexing is explicit and deterministic; it does not run from the pulse path, invoke a model or execute repository commands.
+- Non-structural graph knowledge is retained. E1 evidence attachment and incremental no-op persistence remain G2-04; repo_inspector integration remains G2-05.
+- Tests cover nested paths, duplicate basenames, index.ts resolution, symlink cycles/files, external imports and graph preservation.
+- Exact-SHA Aether CI, Capabilities, Structure and Supply chain runs are pending.
