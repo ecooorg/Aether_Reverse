@@ -236,6 +236,13 @@ q_cov_i   = доля покрытия из поля coverage наблюдени�
 
 Допустимые `status`: `completed | failed | timeout | unavailable | rejected | unparsed`. Только `completed` с валидной по схеме профиля структурой может стать доказательством.
 
+### 5.1.1. Pydantic-контракты (реализованы в G1-02)
+
+- `Observation`: идентификаторы `id/run_id`, профиль и команда, фиксированные args, target/target_hash, 40-hex `repo_sha`, версия Reverse, host (OS/arch/Node/host_class/CPU), UTC-время старта, bounded `duration_ms`, status из §5.1, exit code, SHA-256 payload digest, summary, coverage, limitations и artifact_ref.
+- `Evidence`: id, observation_id, alias `class ∈ E0…E4`, method, SHA-256 input_hash, quality ∈ [0,1], optional session_id и created_at.
+- `Profile`: name, command, fixed_args, mode ∈ {read-only, controlled-exec}, target_scope ∈ {none, repository, corpus}, expected_schema, timeout 1…120 s, max_output_bytes 1…1 MiB, schema_version и description.
+- Все три модели запрещают неизвестные поля. Они валидируют контракты, но не выполняют команды и не записывают данные.
+
 ### 5.2. DDL (добавляется в `aether/storage/db.py` с таблицей `schema_version`)
 
 ```sql

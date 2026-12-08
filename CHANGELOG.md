@@ -1,3 +1,9 @@
+## 2.0.64 — G1-02 validated measurement contracts
+
+- Add strict Pydantic v2 models for Observation, Evidence and Profile, including host metadata, explicit evidence class aliases, bounded durations/output limits and hash formats.
+- Add JSON round-trip and negative range/enum tests.
+- Keep the bridge and collection path unimplemented; schema models alone do not create observations or alter the pulse.
+
 ## 2.0.63 — G1-01 versioned measurement-ledger schema
 
 - Add an idempotent SQLite schema migration for measurement runs, observations, metric samples, baselines, evidence, contradictions and the measurement queue.
