@@ -1,3 +1,10 @@
+## 2.0.67 — Add the bounded read-only measurement bridge (G1-04)
+
+- Add a fixed-profile Reverse runner with canonical path confinement, symlink and parent-traversal rejection, bounded process output, timeout/tree termination and a minimal environment allowlist.
+- Validate profile-specific JSON before creating an Observation; retain only a payload digest and numeric/enum summary, then persist the observation in the SQLite ledger.
+- Keep controlled-execution profiles unavailable until the G4 Docker measurement runner exists; do not enable grounding or evolution.
+- Add negative tests for path escapes, symlinks, nested paths, arbitrary arguments, malformed output, output caps and ledger persistence.
+
 ## 2.0.66 — Autonomous execution continuity and checkpoint protocol
 
 - Add a mandatory no-unnecessary-stops execution policy, failure-recovery loop, exact-SHA CI follow-through, evidence-based blocker protocol and durable session-continuity requirements to AGENTS.md.
