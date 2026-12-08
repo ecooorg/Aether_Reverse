@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -22,6 +22,23 @@ function invoke(args) {
     });
     return JSON.parse(output.trim());
 }
+
+function timedNpm(args, label) {
+    const started = performance.now();
+    const result = spawnSync('npm', args, {
+        cwd: root, env: process.env, encoding: 'utf8',
+        maxBuffer: 1024 * 1024, timeout: 120000
+    });
+    const durationMs = performance.now() - started;
+    if (result.error || result.status !== 0) {
+        throw new Error('Sandbox ' + label + ' failed: '
+            + String(result.error || result.stderr || result.status).slice(0, 1000));
+    }
+    return durationMs;
+}
+
+const buildDurationMs = timedNpm(['run', 'build'], 'build');
+const testDurationMs = timedNpm(['test'], 'test suite');
 
 const benchmark = invoke([
     'benchmark', '--command', 'node', '--arg', 'stable-output.mjs',
@@ -85,6 +102,9 @@ if (process.env.AETHER_SEEDED_REGRESSION === 'true') {
     }
 }
 
+console.log('AETHER_GROUND_CI_METRICS_RESULT=' + JSON.stringify({
+    passed: true, buildDurationMs, testDurationMs
+}));
 console.log('AETHER_GROUND_BENCHMARK_RESULT=' + JSON.stringify({
     repetitions: stats.repetitionsCompleted,
     successfulRuns: stats.successfulRuns,
