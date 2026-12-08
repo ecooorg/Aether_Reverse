@@ -106,5 +106,7 @@ jobs:
             echo "No ledger changes to persist."
           else
             git commit -m "chore(aether): persist G4 measurement ledger"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
