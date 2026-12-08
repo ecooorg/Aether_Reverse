@@ -1,3 +1,10 @@
+## 2.0.62 — Close GROUND G0 with exact-SHA acceptance
+
+- Complete G0-04 Docker acceptance: real controlled benchmark and golden validation pass in the network-disabled sandbox with the exact command allowlist, read-only input and bounded writable workspace.
+- Complete G0-05 runner-noise sampling: two Actions runs with ten successful repetitions each; per-run CV 8.55 % and 3.02 %, pooled CV 6.46 %; high-load flags retained as a limitation for G4 calibration.
+- Complete G0-09…G0-12 documentation/process and nested-tooling acceptance. Record exact-SHA green runs for Aether CI, Capabilities, Structure and Supply chain.
+- Keep GROUND runtime, measurement ledger and evolution disabled/not started; next phase is G1.
+
 ## 2.0.61 — Restore gated CLI acceptance and synchronize status
 
 - Update the capability harness to opt into controlled execution explicitly for benchmark/validate acceptance, with a temporary working root and exact Node allowlist.

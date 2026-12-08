@@ -1,7 +1,7 @@
 # Aether Grounding decisions (G0-06)
 
 Date: 2026-12-07  
-Baseline: Reverse / Aether 2.0.45; current increment: 2.0.47  
+Baseline: Reverse / Aether 2.0.45; G0 closure increment: 2.0.62  
 Status: accepted technical decisions for GROUND; implementation remains staged and evolution remains disabled.
 
 ## D-01 — Reverse evidence interoperability (Q-1)
@@ -67,7 +67,7 @@ All paths must be canonicalized and confined to the repository or tests/aether/c
 - doctor, source, dependencies, binary, benchmark, validate, fixtures and compare returned parseable JSON. analyzers returned a JSON array, not the standard Result envelope.
 - The hotspots sample was partial; excluded from the G1 profile list.
 - Three benchmark repetitions per arm produced insufficient_evidence for comparison (the CLI currently requires at least five for its verdict; the GROUND metric registry will use seven). A single timing delta is descriptive only.
-- Initial benchmark/validate/fixtures samples ran in a Docker container with network disabled, read-only workspace, bounded resources and no host secrets. This probe is not the complete G0-04 isolation acceptance.
+- Initial benchmark/validate/fixtures samples ran in a Docker container with network disabled, read-only workspace, bounded resources and no host secrets. The full G0-04 acceptance is now complete: on Aether CI 47971783788 (and repeat 47971220087), the controlled Docker benchmark completed 10/10 runs and `validate` matched exact exit code/stdout/stderr; the sandbox probe also confirmed network denial, read-only `/input`, bounded writable workspace and absence of host secrets. This is Linux Docker evidence, not proof of cross-kernel isolation on macOS/Windows.
 
 ## D-07 — Safe defaults and dependencies
 
@@ -94,3 +94,16 @@ All paths must be canonicalized and confined to the repository or tests/aether/c
 | Docker evolution sandbox | Copies the complete candidate workspace | No flat source glob; retained. |
 
 G0-12 uses a disposable fixture with nested src/ and tests/, a nested index.ts, an internal ../ import, duplicate basenames, and a symlink cycle. Aether CI and Linux Capabilities run the full TypeScript/Biome/Knip/size/format/structure toolchain; Structure independently runs the recursive structure fixture. No nested product source file is added before these checks pass.
+
+
+## G0 closure evidence — 2026-12-08
+
+- Exact accepted SHA: `577c219edb22b38d487f15f60cb55ebf2b0a3c49`.
+- Required green workflows on that SHA: Aether CI 47971783788; Capabilities 47971783810; Structure 47971784010; Supply chain 47971783822.
+- G0-05 zero-run series used the same fixed corpus command (`node stable-output.mjs`), ten successful repetitions per Actions run:
+  - Aether CI 47971220087: mean 29.8618 ms, standard deviation 2.5536 ms, CV 8.55 %.
+  - Aether CI 47971783788: mean 29.0573 ms, standard deviation 0.8765 ms, CV 3.02 %.
+  - Pooled sample: mean 29.4596 ms, standard deviation 1.9034 ms, CV 6.46 %.
+  - Both runs reported `environmentNoiseDetected=true` (runner high-load signal). CV is below the provisional 10 % threshold, but G4 must calibrate each metric independently and must not treat these samples as stable production baselines.
+- Nested-tooling acceptance passed in Aether CI 47971783788; the complete required CI set passed on the same SHA. No nested product source files were added.
+- Scope exclusions remain: `hotspots` is not a G1 profile because it depends on live host-process profiling; generic `fixtures` is excluded because fixtures may specify arbitrary commands. Evidence interoperability remains MCP-only; no CLI export is claimed.

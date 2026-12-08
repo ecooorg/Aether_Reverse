@@ -17,9 +17,19 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Product status 2.0.45
+## Product status 2.0.62
 
 Aether private chat is deployed and owner-verified end to end: GitHub OAuth sign-in, protected message exchange, assistant response, and conversation-history persistence after page reload. Live Gemini direct authentication and the configured model cascade passed Actions smoke run **47848371504**. Reverse Doctor reported healthy runtime, memory/orchestration and 26 registered analysis providers. Autonomous source evolution remains disabled. A networkless Docker candidate sandbox, explicit remote CI dispatch/wait and an idempotent rollback script are implemented and covered by tests; Aether CI 47871161040 passed the Docker sandbox smoke test and 60 Aether/Reverse tests; the real workflow-token child probe 47871433766 passed. The four-workflow exact-SHA acceptance passed on commit `8cb0bb7ee192d02dfb825f7a5d6a626ac5efd3d9` (Aether CI 47872128813, Capabilities 47872135169, Structure 47872141040, Supply chain 47872146525). The manual GitHub rollback workflow's non-evolution refusal path passed under wrapper run 47874202217; the child workflow rejected the SHA and main remained unchanged. A successful GitHub remote revert after a deliberately failing evolution check and a live model-generated evolution trial remain pending, so production autonomous evolution is not claimed.
+
+## Aether GROUND G0 — verified
+
+G0 is **done** on commit `577c219edb22b38d487f15f60cb55ebf2b0a3c49`. The four required Linux workflows passed on that exact SHA: Aether CI **47971783788**, Capabilities **47971783810**, Structure **47971784010**, Supply chain **47971783822**.
+
+- **Docker controlled execution:** the real benchmark and golden validation both passed in the network-disabled Docker sandbox. Benchmark: 10/10 successful repetitions. Validation: exit code 0, exact stdout `GROUND_SANDBOX_OK\n`, empty stderr.
+- **Isolation probes:** the candidate sandbox accepted writes only in its bounded workspace, rejected writes to the read-only input mount, denied network access and did not expose host credentials. The image is credential-free. This is Linux container evidence; containers share the host kernel and this does not establish equivalent hard isolation on macOS/Windows.
+- **Nested tooling:** the temporary nested source/test fixture passed the repository TypeScript, Biome, Knip, size, format and structure gates; no nested product source was added. The real checkout remains backward compatible with the flat layout.
+- **Runner-noise sample:** two Actions runs each completed 10/10 fixed-corpus repetitions. CVs were 8.55 % and 3.02 %; pooled CV was 6.46 %. Both runs set the host high-load flag, so these are provisional observations, not production baselines. G4 must calibrate noise by metric.
+- **Not delivered by G0:** the measurement ledger, structural evidence graph, calibrated metric registry, live codelets/drives and Critic v2. These remain G1–G7 work. `grounding.enabled` and `evolution_enabled` remain false; no model candidate was generated.
 
 **Q is partial (Audit 36 / audit-2.0.5).** Delivered: unified report envelope, knowledge query, newer-gen inventory, MCP+CLI entrypoints. Not delivered: full multi-family KB contradiction checker, full environment registry, Merkle/Ed25519 export-verify, full live-agent harness, single-file binary, full modern-OS oracles. Green matrix: Capabilities **43426001819**.
 

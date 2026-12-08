@@ -355,6 +355,12 @@ Implement `AnalyzerProvider` from `src/providers-registry.ts`, declare concrete 
 
 Providers are independent so that connecting Ghidra, Rizin, Frida, GDB, eBPF, ETW or Instruments does not require rewriting the core. The core must not depend exclusively on any single engine; engines are connected through the common interface. Execution-environment providers (patch M, then extended in N–Q) use the same independence rule. Provider integrations implemented: Ghidra (headless import + postScript functions), Rizin, JADX, Apktool (F); Frida and GDB batch/attach under CONTROLLED_EXECUTION (G); perf/eBPF/ETW/Instruments/Valgrind/simpleperf detect adapters and Linux/macOS hotspots (H). GPU and other unimplemented provider domains remain planned; execution-environment providers are delivered within M–Q as each platform requires them. Android static inventory is in E; device-side profiling remains partial.
 
+## Aether GROUND — delivered G0 foundation (2.0.62)
+
+The GROUND stage is being delivered in phases; only G0 is implemented and accepted. G0 adds controlled-execution command/path gates for Reverse benchmark and validation, recursive source/test discovery across the repository tooling, process and architecture decisions for future evidence profiles, and a deterministic Docker acceptance fixture. The Linux Docker acceptance runs a real 10-repetition benchmark and exact golden validation with an explicit command allowlist, read-only corpus input, bounded writable workspace, no network and no host credentials. Nested tooling is exercised through a temporary nested source/test fixture; no nested product files are required or introduced by G0.
+
+G1–G7 remain planned: measurement ledger and bridge, structural graph, evidence/conflict engine, quality metrics and baselines, scheduler/codelets/drives, Critic v2 and 14-night stabilization. G0 verification does not imply those components exist. `grounding.enabled` and autonomous evolution remain disabled.
+
 ## Size guidance
 
 The compact core is sized for planning, not as a measure of quality: roughly 20,000–30,000 lines of own TypeScript is the preferred target, up to about 50,000 where there is a justified technical need. Third-party engines are excluded from this count. Line count must never be a reason to remove necessary verification, security or evidence. The sensible approach is to build the minimum working core first, then measure its size and operating cost.
