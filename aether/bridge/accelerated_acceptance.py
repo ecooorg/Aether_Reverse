@@ -75,6 +75,8 @@ def _warm_read_only_profile(name, target=None):
         argv.extend(profile.fixed_args)
         if target:
             argv.append(str(ROOT / target))
+        elif name in {"source_inventory", "dependencies"}:
+            argv.append(str(ROOT))
         argv.append("--json")
         result = subprocess.run(
             argv, cwd=ROOT, env=environment, capture_output=True,
