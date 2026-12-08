@@ -14,7 +14,7 @@ from aether.bridge.measurement import (
 from aether.bridge.profiles import get_profile
 from aether.config_loader import load_settings, grounding_settings
 from aether.storage.db import connect
-from aether.storage.schemas import Observation
+from aether.storage.schemas import Observation, Profile
 
 SANDBOX_ENV = {
     "REVERSE_MODE": "CONTROLLED_EXECUTION",
@@ -81,6 +81,20 @@ def _record_metric_evidence(observations, target_hash, repo_sha, host_class, cod
             ))
             persist_baseline("M-03", code_id, host_class, values)
     return evidence
+
+
+def _profile_for_controlled_observation(name):
+    if name == "ci_build":
+        return Profile(name=name, command="npm run build", mode="controlled-exec",
+                       target_scope="repository", expected_schema="ci_build.v1",
+                       timeout_seconds=120, max_output_bytes=8192,
+                       description="Measure the fixed TypeScript build in the Docker sandbox.")
+    if name == "ci_test":
+        return Profile(name=name, command="npm test", mode="controlled-exec",
+                       target_scope="repository", expected_schema="ci_test.v1",
+                       timeout_seconds=120, max_output_bytes=8192,
+                       description="Measure the fixed TypeScript test suite in the Docker sandbox.")
+    return get_profile(name)
 
 
 def run_controlled_suite(root=None):
@@ -153,7 +167,7 @@ def run_controlled_suite(root=None):
     ]
     recorded = []
     for name, command, summary, metric_id, unit, args, observation_target, observation_hash in definitions:
-        profile = get_profile(name)
+        profile = _profile_for_controlled_observation(name)
         passed = error is None
         observation = Observation(
             id="obs_" + uuid.uuid4().hex, run_id=run_id, profile=name, command=command,
