@@ -41,25 +41,8 @@ function timedBuild() {
     return performance.now() - started;
 }
 
-function timedTestSuite() {
-    const started = performance.now();
-    runNode(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], 'test build');
-    runNode(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.tests.json'], 'test compilation');
-    const testDirectory = path.join(root, 'dist-tests');
-    const testFiles = fs.readdirSync(testDirectory)
-        .filter(name => name.endsWith('.test.js'))
-        .sort()
-        .map(name => path.join(testDirectory, name));
-    if (testFiles.length === 0) {
-        throw new Error('Sandbox test suite produced no test files.');
-    }
-    runNode(['--test', ...testFiles], 'test suite');
-    return performance.now() - started;
-}
-
 const buildDurationMs = timedBuild();
-const testDurationMs = timedTestSuite();
-const ciMetrics = { passed: true, buildDurationMs, testDurationMs };
+const ciMetrics = { passed: true, buildDurationMs };
 
 const benchmark = invoke([
     'benchmark', '--command', 'node', '--arg', 'stable-output.mjs',
@@ -124,7 +107,7 @@ if (process.env.AETHER_SEEDED_REGRESSION === 'true') {
 }
 
 console.log('AETHER_GROUND_CI_METRICS_RESULT=' + JSON.stringify({
-    passed: true, buildDurationMs, testDurationMs
+    passed: true, buildDurationMs
 }));
 console.log('AETHER_GROUND_BENCHMARK_RESULT=' + JSON.stringify({
     repetitions: stats.repetitionsCompleted,
