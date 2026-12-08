@@ -90,6 +90,24 @@ jobs:
           if report.get("status") != "completed":
               raise SystemExit("G4 controlled measurement did not complete")
           PY
+      - name: Measure remaining read-only G4 profiles
+        env:
+          PYTHONPATH: .
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          from aether.bridge.measurement import run_profile
+          profiles = (
+              ("binary_header", "tests/aether/corpus/generated/sample.elf"),
+              ("source_inventory", "tests/aether/fixtures/measurement-source"),
+              ("dependencies", None),
+          )
+          for profile, target in profiles:
+              result = run_profile(profile, target=target)
+              if result.get("status") != "completed":
+                  raise SystemExit(f"{profile} measurement failed: {result.get('errors')}")
+              observation = result["observation"]
+              print(f"- {profile}: {observation['duration_ms']} ms; observation {observation['id']}")
+          PY
       - name: Retain measurement report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
