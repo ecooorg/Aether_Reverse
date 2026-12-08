@@ -89,11 +89,12 @@ def _warm_read_only_profile(name, target=None):
 def _run_test_metric():
     from aether.bridge.ci_metrics import record_ci_metric
     started = __import__("time").monotonic()
-    completed = subprocess.run(["npm", "test"], cwd=ROOT, check=False)
+    completed = subprocess.run(["npm", "test"], cwd=ROOT, capture_output=True, text=True, check=False)
     duration_ms = int((__import__("time").monotonic() - started) * 1000)
     result = record_ci_metric("M-02", duration_ms, completed.returncode, ROOT)
     if completed.returncode != 0:
-        raise RuntimeError("npm test failed during M-02 repetition")
+        detail = (completed.stderr or completed.stdout or "")[-2000:]
+        raise RuntimeError("npm test failed during M-02 repetition: " + detail)
     return result
 
 
@@ -122,12 +123,13 @@ def g4_accelerated():
     warmup = _run_sandbox(ROOT, seeded_regression=False)
     if not warmup.get("ok"):
         raise RuntimeError("controlled suite warmup failed")
-    test_warmup = subprocess.run(["npm", "test"], cwd=ROOT, check=False)
+    test_warmup = subprocess.run(["npm", "test"], cwd=ROOT, capture_output=True, text=True, check=False)
     if test_warmup.returncode != 0:
-        raise RuntimeError("npm test warmup failed")
+        detail = (test_warmup.stderr or test_warmup.stdout or "")[-2000:]
+        raise RuntimeError("npm test warmup failed: " + detail)
     for profile, target in (
         ("binary_header", "tests/aether/corpus/generated/sample.elf"),
-        ("source_inventory", "tests/aether/corpus"),
+        ("source_inventory", "tests/aether/fixtures/measurement-source"),
         ("dependencies", None),
     ):
         _warm_read_only_profile(profile, target)
@@ -147,7 +149,7 @@ def g4_accelerated():
     # Seven independent runs for each remaining read-only profile.
     profiles = {
         "M-04": ("binary_header", "tests/aether/corpus/generated/sample.elf"),
-        "M-05": ("source_inventory", "tests/aether/corpus"),
+        "M-05": ("source_inventory", "tests/aether/fixtures/measurement-source"),
         "M-06": ("dependencies", None),
     }
     profile_results = {}
@@ -209,7 +211,7 @@ def g4_accelerated():
     seeded_analysis = seeded_result if isinstance(seeded_result, dict) else None
 
     report = {
-        "status": "passed",
+        "status": "provisional",
         "code_fingerprint": code_id,
         "host_classes": metric_host_classes,
         "controlled_repetitions": len(controlled_runs),
@@ -226,21 +228,24 @@ def g4_accelerated():
         "calendar_soak_waived": False,
     }
     required = {f"M-{index:02d}" for index in range(1, 9)}
+    acceptance_errors = []
     if not required.issubset(report["samples"]):
-        raise RuntimeError("one or more G4 metric series are missing")
+        acceptance_errors.append("missing_metric_series")
     if any(report["samples"].get(metric_id, 0) < registry[metric_id]["min_runs"]
            for metric_id in required):
-        raise RuntimeError("one or more G4 metrics remain below min_runs")
+        acceptance_errors.append("metric_samples_below_min_runs")
     if not all(item.get("status") == "calibrated" for item in calibration.values()):
-        raise RuntimeError("one or more per-metric baselines are noisy or incomplete")
+        acceptance_errors.append("noisy_or_incomplete_baseline")
     if same_code_gate.get("status") != "passed" or any(
         item.get("status") != "stable" for item in same_code_controls.values()
     ):
-        raise RuntimeError("same-code false-positive controls were not stable for all metrics")
+        acceptance_errors.append("same_code_false_positive_control_failed")
     if not seeded_analysis or seeded_analysis.get("status") != "regression":
-        raise RuntimeError("seeded regression positive control was not detected")
-    print(json.dumps(report, indent=2, sort_keys=True))
-    return 0
+        acceptance_errors.append("seeded_positive_control_not_detected")
+    report["acceptance_errors"] = acceptance_errors
+    report["status"] = "passed" if not acceptance_errors else "not_passed"
+    print(json.dumps(report, indent=2, sort_keys=True), flush=True)
+    return 0 if not acceptance_errors else 2
 
 
 def main():
@@ -251,7 +256,15 @@ def main():
     if args.g3_once:
         return g3_once()
     if args.g4:
-        return g4_accelerated()
+        try:
+            return g4_accelerated()
+        except Exception as exc:
+            print(json.dumps({
+                "status": "failed",
+                "fatal_error": f"{type(exc).__name__}: {exc}",
+                "calendar_soak_waived": False,
+            }, sort_keys=True), flush=True)
+            return 2
     parser.error("select --g3-once or --g4")
 
 
