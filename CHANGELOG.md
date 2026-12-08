@@ -1,3 +1,9 @@
+## 2.0.95 — Restore the exact dependency lock and preserve product semver policy
+
+- Restore `package-lock.json` from the last valid dependency graph; update only the root package version, preserving all transitive package versions.
+- Keep product semver in 2.0.x while Q remains partial; record GROUND milestone 2.1.0 separately.
+- Correct the ROADMAP's A–P complete / Q partial status wording.
+
 ## 2.0.94 — Close GROUND G1 milestone 2.1.0
 
 - Close G1-12 after exact-SHA nightly acceptance, post-persistence ledger verification, documentation sync and the owner-authorized T2-07 rollback drill.
