@@ -268,28 +268,77 @@ def test_e1_can_be_persisted_without_observation_and_is_deduplicated(tmp_path, m
     assert second == {"status": "duplicate", "id": first["id"]}
 
 
-def test_e3_requires_replicated_completed_observations_and_registered_metric(tmp_path, monkeypatch):
+def test_e3_requires_metric_minimum_same_host_and_code_fingerprint(tmp_path, monkeypatch):
     import json
     from aether.core.evidence import record_evidence
     from aether.storage import db
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "memory.db")
     with db.connect() as connection:
-        for index in range(3):
+        for index in range(7):
             run = f"run-{index}"
             observation = f"obs-{index}"
-            connection.execute("INSERT INTO measurement_runs(run_id,status) VALUES(?,?)",
-                               (run, "completed"))
             connection.execute(
-                """INSERT INTO observations(id,run_id,status,host_json)
-                   VALUES(?,?,?,?)""",
-                (observation, run, "completed", json.dumps({"host_class": "runner-A"})),
+                "INSERT INTO measurement_runs(run_id,status) VALUES(?,?)",
+                (run, "completed"),
             )
-    result = record_evidence("obs-2", "E3", "bench_cli@1", "sha256:" + "d" * 64,
-                             observation_ids=["obs-0", "obs-1"], metric_id="M-03", cv=.05)
+            connection.execute(
+                """INSERT INTO observations(id,run_id,status,host_json,repo_sha,summary_json)
+                   VALUES(?,?,?,?,?,?)""",
+                (
+                    observation, run, "completed",
+                    json.dumps({"host_class": "runner-A"}),
+                    "a" * 40,
+                    json.dumps({"code_fingerprint": "f" * 40}),
+                ),
+            )
+    with pytest.raises(ValueError, match="metric_min_runs"):
+        record_evidence(
+            "obs-2", "E3", "bench_cli@1", "sha256:" + "d" * 64,
+            observation_ids=["obs-0", "obs-1"], metric_id="M-03", cv=.05,
+        )
+    result = record_evidence(
+        "obs-6", "E3", "bench_cli@1", "sha256:" + "e" * 64,
+        observation_ids=[f"obs-{index}" for index in range(6)],
+        metric_id="M-03", cv=.05,
+    )
     assert result["status"] == "recorded"
     with pytest.raises(ValueError, match="cv_within"):
-        record_evidence("obs-2", "E3", "bench_cli@2", "sha256:" + "e" * 64,
-                        observation_ids=["obs-0", "obs-1"], metric_id="M-03", cv=.5)
+        record_evidence(
+            "obs-6", "E3", "bench_cli@2", "sha256:" + "f" * 64,
+            observation_ids=[f"obs-{index}" for index in range(6)],
+            metric_id="M-03", cv=.5,
+        )
+
+
+def test_e3_rejects_mixed_host_or_code_fingerprint(tmp_path, monkeypatch):
+    import json
+    from aether.core.evidence import record_evidence
+    from aether.storage import db
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "memory.db")
+    with db.connect() as connection:
+        for index in range(7):
+            run = f"run-{index}"
+            observation = f"obs-{index}"
+            connection.execute(
+                "INSERT INTO measurement_runs(run_id,status) VALUES(?,?)",
+                (run, "completed"),
+            )
+            connection.execute(
+                """INSERT INTO observations(id,run_id,status,host_json,repo_sha,summary_json)
+                   VALUES(?,?,?,?,?,?)""",
+                (
+                    observation, run, "completed",
+                    json.dumps({"host_class": "runner-B" if index == 6 else "runner-A"}),
+                    "b" * 40,
+                    json.dumps({"code_fingerprint": ("c" if index == 6 else "f") * 40}),
+                ),
+            )
+    with pytest.raises(ValueError, match="same_host_repo_and_code_fingerprint"):
+        record_evidence(
+            "obs-6", "E3", "bench_cli@3", "sha256:" + "1" * 64,
+            observation_ids=[f"obs-{index}" for index in range(6)],
+            metric_id="M-03", cv=.05,
+        )
 
 
 def test_measurement_contradiction_is_deduplicated_and_queues_nodes(tmp_path, monkeypatch):

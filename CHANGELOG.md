@@ -1,3 +1,12 @@
+## 3.1.4 — complete G2/G3/G4 implementation slices
+
+- Add `--mode index [--full]` and an evidence-aware `/graph` report with confidence, origin, status, content hash and evidence references.
+- Add owner-authorized `/ledger resolve <id> <reason>` for manual contradiction closure.
+- Expand E0–E4 confidence, freshness, aging, deduplication, E0 cap, staleness, contradiction and graph-invariant tests.
+- Require E3 performance evidence to meet the registered metric minimum (M-03: seven observations) on the same host, repository SHA and code fingerprint, with CV inside the registry threshold.
+- Add SQLite schema v2 and idempotent 90-day observation compaction into daily summaries; preserve evidence-linked observations and digests; report the 8 MiB database size guard.
+- Exact-SHA Aether CI, Capabilities, Structure and Supply chain verification pending; scheduled G3 soak remains 0/3 and evolution remains disabled.
+
 ## 3.1.3 — correct transitive dependency versions in lockfile
 
 - Correct the package-lock entries for @inquirer/external-editor and jsesc, preserving their 3.1.0 tarball versions while the root product version advances to 3.1.3.

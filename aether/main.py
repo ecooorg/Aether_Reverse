@@ -7,7 +7,9 @@ from aether.core.loop import pulse
 from aether.core.sleep_engine import sleep_cycle
 from aether.core.experiment import propose_hypothesis
 from aether.core.memory import load_core_memory,archival_memory_search
-from aether.core.hypergraph import load_graph,spreading_activation
+from aether.core.hypergraph import load_graph
+from aether.core.evidence import resolve_contradiction
+from aether.skills.structural_indexer import index_repository
 from aether.storage.db import budget_snapshot,read_measurement_ledger
 from aether.bridge.profiles import get_profile
 from aether.bridge.measurement import run_profile
@@ -34,15 +36,99 @@ def ledger_report(limit=20):
         "observations": observations,
     }
 
+def index_report(include_graph=False):
+    """Refresh the deterministic structural index and return a bounded summary."""
+    indexed = index_repository()
+    report = {
+        "status": "completed",
+        "indexer": indexed["indexer"],
+        "indexed": indexed["nodes"],
+        "modules": indexed["modules"],
+        "tests": indexed["tests"],
+        "total": indexed["modules"] + indexed["tests"],
+        "hyperedges": indexed["hyperedges"],
+        "coverage": indexed["coverage"],
+        "changed": indexed["changed"],
+        "graph_included": bool(include_graph),
+    }
+    if include_graph:
+        report["graph"] = indexed["graph"]
+    return report
+
+
+def graph_report(query="", limit=20):
+    """Return bounded graph facts with confidence, provenance and evidence references."""
+    bounded_limit = max(1, min(int(limit), 100))
+    graph = load_graph()
+    nodes = graph.get("nodes", [])
+    needle = str(query or "").strip().casefold()
+    if needle:
+        selected = [
+            node for node in nodes
+            if any(needle in str(node.get(key, "")).casefold()
+                   for key in ("id", "name", "path", "type"))
+        ]
+    else:
+        selected = list(nodes)
+    selected = sorted(selected, key=lambda item: str(item.get("id", "")))[:bounded_limit]
+    selected_ids = {item.get("id") for item in selected}
+    edges = [
+        edge for edge in graph.get("hyperedges", [])
+        if (set(edge.get("sources", []) + edge.get("targets", [])) & selected_ids)
+        or (needle and needle in str(edge.get("relation", "")).casefold())
+    ]
+    edges = sorted(edges, key=lambda item: str(item.get("id", "")))[:bounded_limit]
+    rendered_nodes = []
+    for node in selected:
+        incident = [
+            edge for edge in graph.get("hyperedges", [])
+            if node.get("id") in edge.get("sources", []) + edge.get("targets", [])
+        ]
+        confidence = node.get("confidence")
+        if confidence is None and incident:
+            confidence = max(float(edge.get("confidence", 0.0)) for edge in incident)
+        rendered_nodes.append({
+            "id": node.get("id"),
+            "type": node.get("type"),
+            "name": node.get("name"),
+            "path": node.get("path"),
+            "confidence": confidence,
+            "origin": node.get("origin", "unknown"),
+            "status": node.get("status", "unknown"),
+            "evidence_ids": list(node.get("evidence_ids", [])),
+            "content_hash": node.get("content_hash"),
+        })
+    rendered_edges = [{
+        "id": edge.get("id"),
+        "sources": list(edge.get("sources", [])),
+        "relation": edge.get("relation"),
+        "targets": list(edge.get("targets", [])),
+        "confidence": float(edge.get("confidence", 0.0)),
+        "origin": edge.get("origin", "unknown"),
+        "status": edge.get("status", "unknown"),
+        "evidence_ids": list(edge.get("evidence_ids", [])),
+    } for edge in edges]
+    return {
+        "status": "completed",
+        "query": str(query or ""),
+        "total_nodes": len(nodes),
+        "total_hyperedges": len(graph.get("hyperedges", [])),
+        "nodes": rendered_nodes,
+        "edges": rendered_edges,
+        "limit": bounded_limit,
+    }
+
+
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
-    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger"],default="status")
+    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index"],default="status")
     parser.add_argument("--issue-number",type=int)
     parser.add_argument("--stimulus",default="")
     parser.add_argument("--sender",default=os.getenv("AETHER_EVENT_SENDER",""))
     parser.add_argument("--actor",default=os.getenv("AETHER_EVENT_ACTOR",""))
     parser.add_argument("--owner",default=os.getenv("GITHUB_REPOSITORY_OWNER",""))
     parser.add_argument("--dry-run",action="store_true")
+    parser.add_argument("--full",action="store_true",help="Include the complete graph snapshot in index output")
     parser.add_argument("--profile",default="")
     parser.add_argument("--target",default="",help="Repository-relative target for the selected read-only profile")
     parser.add_argument("--limit",type=int,default=20)
@@ -52,6 +138,19 @@ def main():
     parser.add_argument("--owner-message",action="store_true",help="Process an authenticated owner message without a public Issue")
     parser.add_argument("--conversation-context-file",default="",help="Private recent conversation context file")
     args=parser.parse_args()
+    if args.mode == "index":
+        if args.issue_number:
+            if not authorized(args.sender, args.owner, args.actor):
+                result = {"status": "rejected", "errors": ["sender.login must equal repository_owner"]}
+            else:
+                result = {"status": "rejected", "errors": ["index_issue_commands_not_enabled"]}
+        else:
+            try:
+                result = index_report(include_graph=args.full)
+            except (OSError, ValueError, RuntimeError):
+                result = {"status": "unavailable", "errors": ["structural_index_failed"]}
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0 if result.get("status") == "completed" else 2
     if args.mode in {"measure","ledger"}:
         if args.issue_number:
             if not authorized(args.sender,args.owner,args.actor):
@@ -143,16 +242,27 @@ def main():
     elif command=="/sleep" or args.mode=="sleep": result=sleep_cycle(args.dry_run)
     elif command=="/experiment" or args.mode=="experiment": result=propose_hypothesis(stimulus,args.dry_run)
     elif command=="/ledger":
-        try:
-            limit = int(stimulus.strip()) if stimulus.strip() else 20
-            result = ledger_report(limit)
-        except (TypeError, ValueError, OSError, RuntimeError):
-            result = {"status":"rejected","errors":["invalid_or_unavailable_ledger_request"]}
+        parts = stimulus.strip().split(maxsplit=2)
+        if parts and parts[0].casefold() == "resolve":
+            if len(parts) != 3:
+                result = {"status": "rejected", "errors": ["resolve_requires_id_and_reason"]}
+            elif not authorized(args.sender, args.owner, args.actor):
+                result = {"status": "rejected", "errors": ["owner_authorization_required"]}
+            else:
+                try:
+                    result = resolve_contradiction(
+                        int(parts[1]), parts[2], owner_authorized=True
+                    )
+                except (TypeError, ValueError, PermissionError):
+                    result = {"status": "rejected", "errors": ["contradiction_resolution_failed"]}
+        else:
+            try:
+                limit = int(stimulus.strip()) if stimulus.strip() else 20
+                result = ledger_report(limit)
+            except (TypeError, ValueError, OSError, RuntimeError):
+                result = {"status":"rejected","errors":["invalid_or_unavailable_ledger_request"]}
     elif command=="/graph":
-        graph=load_graph()
-        terms={w.casefold() for w in stimulus.split() if len(w)>2}
-        seeds=[n["id"] for n in graph["nodes"] if n["id"].casefold() in terms or n["name"].casefold() in terms]
-        result={"graph":spreading_activation(seeds,persist=not args.owner_message)}
+        result=graph_report(stimulus,args.limit)
     else:
         result=pulse(stimulus,bool(args.issue_number) or args.owner_message,args.dry_run,conversation_context,private_message=args.owner_message)
     result["command"]=command
@@ -161,13 +271,13 @@ def main():
             graph=result.get("knowledge_graph",{})
             result["owner_response"]=f"Aether работает. Узлов графа: {graph.get('nodes',0)}; гиперрёбер: {graph.get('hyperedges',0)}."
         elif command=="/graph":
-            result["owner_response"]=f"Активация графа завершена. Найдено активированных узлов: {len(result.get('graph',[]))}."
+            result["owner_response"]=f"Отчёт графа готов. Узлов: {len(result.get('nodes',[]))}; гиперрёбер: {len(result.get('edges',[]))}."
         elif command=="/sleep":
             result["owner_response"]="Цикл консолидации памяти завершён. Подробности доступны в разделе «Активность»."
         elif command=="/experiment":
             result["owner_response"]="Гипотеза подготовлена. Изменения исходного кода не применялись."
         elif command=="/ledger":
-            result["owner_response"]=f"Леджер доступен только для чтения. Наблюдений в отчёте: {result.get('count', 0)}."
+            result["owner_response"]=(f"Противоречие {result.get('id')} закрыто." if result.get("status") == "resolved" else f"Леджер доступен для чтения. Наблюдений в отчёте: {result.get('count', 0)}.")
         else:
             result["owner_response"]="Команда обработана."
     rendered=json.dumps(result,indent=2,ensure_ascii=False)

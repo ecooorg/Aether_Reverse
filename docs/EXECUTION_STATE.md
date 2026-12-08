@@ -118,3 +118,12 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - The 3.1.2 Supply chain run **48154463276** still failed with `ETARGET: No matching version found for jsesc@3.1.1`. The first lockfile fix updated only root fields but preserved the already-corrupted dependency entry.
 - Inspected all lockfile package entries against their resolved tarballs. Two entries were corrupted by the 3.1.1 global replacement: `node_modules/jsesc` and `node_modules/@inquirer/external-editor` had `version=3.1.1` while their resolved tarballs were 3.1.0. 3.1.3 restores both dependency versions to 3.1.0 and changes only root product version fields to 3.1.3.
 - No package was added or upgraded. Exact-SHA Supply chain, Aether CI, Capabilities and Structure checks are pending.
+
+
+## Product 3.1.4 — G2/G3/G4 implementation checkpoint — 2026-12-08
+
+- G2-06 implementation: `--mode index [--full]`, deterministic bounded `/graph` output with confidence/origin/status/evidence references, and owner-authorized `/ledger resolve`. Tests added; exact-SHA verification pending.
+- G3 test coverage added for E0–E4 score formula, freshness/age decay, `(method,input_hash)` deduplication, E0 cap, stale node/edge propagation, graph invariants and owner-only contradiction closure.
+- G4 E3 persistence now requires the metric registry `min_runs` count (M-03=7) on one host, repository SHA and code fingerprint; the CV threshold is unchanged. GR-16 storage schema v2 adds idempotent daily compaction, preserves evidence-linked observation rows/digests, deletes only unreferenced old rows and their metric samples, and reports the 8 MiB database guard.
+- Exact-SHA Aether CI, Capabilities, Structure and Supply chain for 3.1.4 are pending. Prior 3.1.3 exact-SHA results: Aether CI 48154885560 success; Capabilities 48154885605 success; Structure 48154885665 success; Supply chain 48154885850 success.
+- G3 scheduled-night soak remains 0/3; accelerated 7/7 G3/G4 acceptance passed on 3.1.0 run 48153318160, but this does not replace scheduled-night requirements. G4 M-04/M-06 noise and full 21-run baselines remain open. `grounding.engine=shadow`; `grounding.codelets=shadow`; `evolution_enabled=false`.

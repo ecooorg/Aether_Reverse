@@ -2,7 +2,7 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -133,6 +133,27 @@ GROUNDING_SCHEMA_V1 = (
     "CREATE INDEX IF NOT EXISTS idx_measure_queue_status_priority ON measure_queue(status, priority DESC)",
 )
 
+GROUNDING_SCHEMA_V2 = (
+    """CREATE TABLE IF NOT EXISTS daily_observation_summaries (
+        day TEXT NOT NULL,
+        profile TEXT NOT NULL,
+        host_class TEXT NOT NULL,
+        repo_sha TEXT NOT NULL,
+        observation_count INTEGER NOT NULL,
+        completed_count INTEGER NOT NULL,
+        failed_count INTEGER NOT NULL,
+        duration_count INTEGER NOT NULL,
+        duration_sum_ms REAL NOT NULL,
+        duration_min_ms REAL,
+        duration_max_ms REAL,
+        status_counts_json TEXT NOT NULL,
+        first_started_at TEXT,
+        last_started_at TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (day, profile, host_class, repo_sha)
+    )""",
+)
+
 
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
@@ -161,6 +182,22 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version
                    SET version = 1, applied_at = CURRENT_TIMESTAMP
+                   WHERE id = 1"""
+            )
+        if version < 2:
+            for statement in GROUNDING_SCHEMA_V2:
+                db.execute(statement)
+            columns = {
+                row["name"] for row in db.execute("PRAGMA table_info(observations)").fetchall()
+            }
+            if "compacted_at" not in columns:
+                db.execute("ALTER TABLE observations ADD COLUMN compacted_at TEXT")
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_observations_compacted_started ON observations(compacted_at, started_at)"
+            )
+            db.execute(
+                """UPDATE schema_version
+                   SET version = 2, applied_at = CURRENT_TIMESTAMP
                    WHERE id = 1"""
             )
         db.commit()
@@ -340,3 +377,187 @@ def read_measurement_ledger(limit=20):
         ]
     finally:
         connection.close()
+
+ 
+def compact_measurement_ledger(retention_days=90, max_db_bytes=8 * 1024 * 1024, now=None):
+    """Aggregate old observations daily; retain evidence-linked rows and their digests."""
+    if isinstance(retention_days, bool) or not isinstance(retention_days, int) or not 1 <= retention_days <= 3650:
+        raise ValueError("invalid_retention_days")
+    if isinstance(max_db_bytes, bool) or not isinstance(max_db_bytes, int) or max_db_bytes < 1:
+        raise ValueError("invalid_max_db_bytes")
+    current = now or datetime.now(timezone.utc)
+    if not isinstance(current, datetime):
+        raise ValueError("invalid_compaction_time")
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    else:
+        current = current.astimezone(timezone.utc)
+    cutoff = (current - timedelta(days=retention_days)).isoformat()
+    compacted_at = current.isoformat()
+    groups = {}
+    deleted_count = 0
+    preserved_count = 0
+
+    with connect() as db:
+        rows = db.execute(
+            """SELECT id,profile,repo_sha,host_json,started_at,duration_ms,status
+               FROM observations
+               WHERE started_at < ? AND compacted_at IS NULL
+               ORDER BY started_at,id""",
+            (cutoff,),
+        ).fetchall()
+        ids = [row["id"] for row in rows]
+        for row in rows:
+            try:
+                host = json.loads(row["host_json"] or "{}")
+            except (TypeError, ValueError):
+                host = {}
+            day = str(row["started_at"] or "unknown")[:10]
+            key = (
+                day,
+                str(row["profile"] or "unknown"),
+                str(host.get("host_class") or "unknown"),
+                str(row["repo_sha"] or "unknown"),
+            )
+            bucket = groups.setdefault(key, {
+                "observation_count": 0,
+                "completed_count": 0,
+                "failed_count": 0,
+                "duration_count": 0,
+                "duration_sum_ms": 0.0,
+                "duration_min_ms": None,
+                "duration_max_ms": None,
+                "status_counts": {},
+                "timestamps": [],
+            })
+            bucket["observation_count"] += 1
+            status = str(row["status"] or "unknown")
+            bucket["status_counts"][status] = bucket["status_counts"].get(status, 0) + 1
+            if status == "completed":
+                bucket["completed_count"] += 1
+            else:
+                bucket["failed_count"] += 1
+            if isinstance(row["duration_ms"], (int, float)) and row["duration_ms"] >= 0:
+                duration = float(row["duration_ms"])
+                bucket["duration_count"] += 1
+                bucket["duration_sum_ms"] += duration
+                bucket["duration_min_ms"] = (
+                    duration if bucket["duration_min_ms"] is None
+                    else min(bucket["duration_min_ms"], duration)
+                )
+                bucket["duration_max_ms"] = (
+                    duration if bucket["duration_max_ms"] is None
+                    else max(bucket["duration_max_ms"], duration)
+                )
+            if row["started_at"]:
+                bucket["timestamps"].append(row["started_at"])
+
+        for (day, profile, host_class, repo_sha), bucket in groups.items():
+            previous = db.execute(
+                """SELECT * FROM daily_observation_summaries
+                   WHERE day=? AND profile=? AND host_class=? AND repo_sha=?""",
+                (day, profile, host_class, repo_sha),
+            ).fetchone()
+            if previous:
+                old_statuses = json.loads(previous["status_counts_json"] or "{}")
+                for status, count in bucket["status_counts"].items():
+                    old_statuses[status] = old_statuses.get(status, 0) + count
+                bucket["observation_count"] += previous["observation_count"]
+                bucket["completed_count"] += previous["completed_count"]
+                bucket["failed_count"] += previous["failed_count"]
+                bucket["duration_count"] += previous["duration_count"]
+                bucket["duration_sum_ms"] += previous["duration_sum_ms"]
+                if previous["duration_min_ms"] is not None:
+                    bucket["duration_min_ms"] = (
+                        previous["duration_min_ms"] if bucket["duration_min_ms"] is None
+                        else min(bucket["duration_min_ms"], previous["duration_min_ms"])
+                    )
+                if previous["duration_max_ms"] is not None:
+                    bucket["duration_max_ms"] = (
+                        previous["duration_max_ms"] if bucket["duration_max_ms"] is None
+                        else max(bucket["duration_max_ms"], previous["duration_max_ms"])
+                    )
+                bucket["status_counts"] = old_statuses
+                if previous["first_started_at"]:
+                    bucket["timestamps"].append(previous["first_started_at"])
+                if previous["last_started_at"]:
+                    bucket["timestamps"].append(previous["last_started_at"])
+            timestamps = sorted(bucket["timestamps"])
+            db.execute(
+                """INSERT INTO daily_observation_summaries(
+                       day,profile,host_class,repo_sha,observation_count,completed_count,
+                       failed_count,duration_count,duration_sum_ms,duration_min_ms,
+                       duration_max_ms,status_counts_json,first_started_at,last_started_at,updated_at
+                   ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(day,profile,host_class,repo_sha) DO UPDATE SET
+                       observation_count=excluded.observation_count,
+                       completed_count=excluded.completed_count,
+                       failed_count=excluded.failed_count,
+                       duration_count=excluded.duration_count,
+                       duration_sum_ms=excluded.duration_sum_ms,
+                       duration_min_ms=excluded.duration_min_ms,
+                       duration_max_ms=excluded.duration_max_ms,
+                       status_counts_json=excluded.status_counts_json,
+                       first_started_at=excluded.first_started_at,
+                       last_started_at=excluded.last_started_at,
+                       updated_at=excluded.updated_at""",
+                (day,profile,host_class,repo_sha,bucket["observation_count"],
+                 bucket["completed_count"],bucket["failed_count"],bucket["duration_count"],
+                 bucket["duration_sum_ms"],bucket["duration_min_ms"],bucket["duration_max_ms"],
+                 json.dumps(bucket["status_counts"], sort_keys=True),
+                 timestamps[0] if timestamps else None,timestamps[-1] if timestamps else None,
+                 compacted_at),
+            )
+
+        if ids:
+            db.execute(
+                "UPDATE observations SET compacted_at=? WHERE id IN (" +
+                ",".join("?" for _ in ids) + ")",
+                [compacted_at, *ids],
+            )
+        preserved_count = db.execute(
+            """SELECT COUNT(*) FROM observations o
+               WHERE o.started_at < ? AND o.compacted_at IS NOT NULL
+                 AND EXISTS (SELECT 1 FROM evidence e WHERE e.observation_id=o.id)""",
+            (cutoff,),
+        ).fetchone()[0]
+        deletable = db.execute(
+            """SELECT id FROM observations o
+               WHERE o.started_at < ? AND o.compacted_at IS NOT NULL
+                 AND NOT EXISTS (SELECT 1 FROM evidence e WHERE e.observation_id=o.id)""",
+            (cutoff,),
+        ).fetchall()
+        delete_ids = [row["id"] for row in deletable]
+        if delete_ids:
+            marks = ",".join("?" for _ in delete_ids)
+            db.execute(f"DELETE FROM metric_samples WHERE observation_id IN ({marks})", delete_ids)
+            db.execute(f"DELETE FROM observations WHERE id IN ({marks})", delete_ids)
+            deleted_count = len(delete_ids)
+        db.execute(
+            """DELETE FROM measurement_runs
+               WHERE started_at < ?
+                 AND NOT EXISTS (SELECT 1 FROM observations o WHERE o.run_id=measurement_runs.run_id)""",
+            (cutoff,),
+        )
+
+    if DB_PATH.exists():
+        connection = sqlite3.connect(DB_PATH, timeout=15)
+        try:
+            connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            connection.execute("VACUUM")
+        finally:
+            connection.close()
+    size_bytes = DB_PATH.stat().st_size if DB_PATH.exists() else 0
+    status = "size_limit_exceeded" if size_bytes > max_db_bytes else (
+        "compacted" if rows else "current"
+    )
+    return {
+        "status": status,
+        "aggregated_observations": len(rows),
+        "daily_summaries": len(groups),
+        "deleted_observations": deleted_count,
+        "preserved_evidence_observations": preserved_count,
+        "db_size_bytes": size_bytes,
+        "max_db_bytes": max_db_bytes,
+        "retention_days": retention_days,
+    }

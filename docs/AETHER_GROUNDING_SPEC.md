@@ -8,7 +8,7 @@
 | Базовая версия продукта | Reverse / Aether **2.0.45** (Q partial; `evolution_enabled: false`) |
 | Целевые версии | **2.1.x – 2.3.x** (см. `AETHER_GROUNDING_ROADMAP.md`) |
 | Парный документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Статус | G0 done; G1 in progress (G1-01…G1-06 delivered); G2–G7 not started. Всё ниже — требования и проектные решения, а не описание реализованного Grounding runtime |
+| Статус | G0 and G1 done; G2 in progress (G2-06 delivery pending exact-SHA CI); G3 in progress (scheduled-night soak 0/3); G4 in progress (E3 provenance and GR-16 compaction implementation pending exact-SHA CI); G5 in progress (G5-01/G5-10 shadow foundations delivered); G6 in progress; G7 not started. Всё ниже — требования и проектные решения, а не описание реализованного Grounding runtime |
 
 > Нумерация. В репозитории `R-xx` — это идентификаторы находок аудита (например, R-21), а `A–Q` — продуктовые патчи. Чтобы не путать, этот этап называется **GROUND**, требования — **GR-xx**, фазы — **G0–G7**.
 
@@ -319,6 +319,8 @@ CREATE TABLE IF NOT EXISTS measure_queue(
 | Что хранится в БД | Только `summary` (≤ 2 КиБ), дайджест и ссылка на артефакт; полный вывод Reverse — в артефакте Actions (хранение 30 дней) |
 | Ретенция | Сырые строки `observations` — 90 дней; затем свёртка в суточные агрегаты. Наблюдения, на которые ссылается `evidence`, не удаляются (остаются дайджест и сводка) |
 | Конфликты слияния | Состояние коммитится из одного сериализованного job-а (группа `aether-cognitive-lock`); `git_sync` — pull --rebase с повтором, без force-push |
+
+**Реализация GR-16 (3.1.4, exact-SHA CI pending).** Schema v2 adds `daily_observation_summaries` and an idempotent `compact_measurement_ledger()` operation. Rows older than 90 days are aggregated by day/profile/host/repository; non-evidence-linked raw observations and their metric samples are removed, while evidence-linked observations and their digests/summaries are retained. The operation checkpoints/VACUUMs the database and reports whether the 8 MiB guard is met. No evidence-linked observation is deleted.
 
 ---
 

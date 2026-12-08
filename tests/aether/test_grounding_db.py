@@ -1,3 +1,4 @@
+import json
 import sqlite3
 
 import pytest
@@ -40,7 +41,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
             )
         }
 
-    assert version == 1
+    assert version == 2
     assert tuple(memory) == ("preserve this memory", "legacy-test")
     assert {
         "episodes",
@@ -56,6 +57,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
         "evidence",
         "contradictions",
         "measure_queue",
+        "daily_observation_summaries",
     } <= tables
 
 
@@ -73,7 +75,7 @@ def test_grounding_migration_is_idempotent(tmp_path, monkeypatch):
             )
 
     assert len(versions) == 1
-    assert versions[0]["version"] == 1
+    assert versions[0]["version"] == 2
     with storage_db.connect() as connection:
         assert connection.execute(
             "SELECT COUNT(*) AS n FROM measurement_runs WHERE run_id = ?",
@@ -90,3 +92,94 @@ def test_grounding_foreign_keys_reject_orphan_observations(tmp_path, monkeypatch
                 "INSERT INTO observations(id, run_id, status) VALUES(?, ?, ?)",
                 ("orphan-observation", "missing-run", "completed"),
             )
+
+ 
+def test_measurement_ledger_compaction_aggregates_and_preserves_evidence(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "memory.db")
+    old_time = "2026-01-10T12:00:00+00:00"
+    with storage_db.connect() as connection:
+        for index, duration in enumerate((100, 200)):
+            run_id = f"old-run-{index}"
+            observation_id = f"old-observation-{index}"
+            connection.execute(
+                "INSERT INTO measurement_runs(run_id,status,started_at) VALUES(?,?,?)",
+                (run_id, "completed", old_time),
+            )
+            connection.execute(
+                """INSERT INTO observations(
+                       id,run_id,profile,repo_sha,host_json,started_at,duration_ms,status,payload_digest
+                   ) VALUES(?,?,?,?,?,?,?,?,?)""",
+                (
+                    observation_id, run_id, "health", "a" * 40,
+                    json.dumps({"host_class": "linux-x64"}), old_time, duration,
+                    "completed", "sha256:" + str(index) * 64,
+                ),
+            )
+            connection.execute(
+                """INSERT INTO metric_samples(observation_id,metric_id,value,unit,run_index,arm)
+                   VALUES(?,?,?,?,?,?)""",
+                (observation_id, "M-01", duration, "ms", 0, "single"),
+            )
+        connection.execute(
+            """INSERT INTO evidence(id,observation_id,class,method,input_hash,quality,created_at)
+               VALUES(?,?,?,?,?,?,?)""",
+            ("ev-preserve", "old-observation-1", "E1", "indexer@2",
+             "sha256:" + "f" * 64, 1.0, old_time),
+        )
+
+    result = storage_db.compact_measurement_ledger(
+        retention_days=90,
+        max_db_bytes=8 * 1024 * 1024,
+        now=datetime(2026, 12, 8, tzinfo=timezone.utc),
+    )
+    assert result["status"] == "compacted"
+    assert result["aggregated_observations"] == 2
+    assert result["daily_summaries"] == 1
+    assert result["deleted_observations"] == 1
+    assert result["preserved_evidence_observations"] == 1
+
+    with storage_db.connect() as connection:
+        summary = connection.execute(
+            "SELECT * FROM daily_observation_summaries"
+        ).fetchone()
+        observations = connection.execute(
+            "SELECT id,compacted_at FROM observations"
+        ).fetchall()
+        samples = connection.execute(
+            "SELECT observation_id FROM metric_samples"
+        ).fetchall()
+    assert summary["observation_count"] == 2
+    assert summary["completed_count"] == 2
+    assert summary["duration_sum_ms"] == 300
+    assert summary["duration_min_ms"] == 100
+    assert summary["duration_max_ms"] == 200
+    assert json.loads(summary["status_counts_json"]) == {"completed": 2}
+    assert [row["id"] for row in observations] == ["old-observation-1"]
+    assert observations[0]["compacted_at"]
+    assert [row["observation_id"] for row in samples] == ["old-observation-1"]
+
+    repeated = storage_db.compact_measurement_ledger(
+        retention_days=90,
+        max_db_bytes=8 * 1024 * 1024,
+        now=datetime(2026, 12, 8, tzinfo=timezone.utc),
+    )
+    assert repeated["aggregated_observations"] == 0
+    with storage_db.connect() as connection:
+        assert connection.execute(
+            "SELECT observation_count FROM daily_observation_summaries"
+        ).fetchone()[0] == 2
+
+
+def test_measurement_ledger_compaction_reports_size_limit(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "memory.db")
+    result = storage_db.compact_measurement_ledger(
+        retention_days=90,
+        max_db_bytes=1,
+        now=datetime(2026, 12, 8, tzinfo=timezone.utc),
+    )
+    assert result["status"] == "size_limit_exceeded"
+    assert result["db_size_bytes"] > result["max_db_bytes"]

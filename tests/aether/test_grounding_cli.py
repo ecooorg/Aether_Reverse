@@ -151,3 +151,105 @@ def test_controlled_measurement_profile_rejects_user_target(monkeypatch, capsys)
         AssertionError("user target must be rejected before sandbox")))
     assert aether_main.main() == 2
     assert json.loads(capsys.readouterr().out)["errors"] == ["controlled_profile_target_not_allowed"]
+
+
+def test_index_mode_returns_summary_and_full_mode_includes_graph(monkeypatch, capsys):
+    captured = {}
+
+    def fake_index():
+        captured["called"] = True
+        return {
+            "indexer": "indexer@2",
+            "nodes": 3,
+            "modules": 2,
+            "tests": 1,
+            "hyperedges": 4,
+            "coverage": 1.0,
+            "changed": False,
+            "graph": {"schema_version": 2, "nodes": [], "hyperedges": []},
+        }
+
+    monkeypatch.setattr(aether_main, "index_repository", fake_index)
+    monkeypatch.setattr(sys, "argv", ["aether", "--mode", "index"])
+    assert aether_main.main() == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert captured["called"] is True
+    assert summary["total"] == 3
+    assert summary["graph_included"] is False
+    assert "graph" not in summary
+
+    monkeypatch.setattr(sys, "argv", ["aether", "--mode", "index", "--full"])
+    assert aether_main.main() == 0
+    full = json.loads(capsys.readouterr().out)
+    assert full["graph_included"] is True
+    assert full["graph"]["schema_version"] == 2
+
+
+def test_graph_report_exposes_confidence_origin_and_evidence(monkeypatch):
+    graph = {
+        "schema_version": 2,
+        "nodes": [{
+            "id": "module:src/alpha.ts",
+            "type": "module",
+            "name": "alpha.ts",
+            "path": "src/alpha.ts",
+            "origin": "structural",
+            "status": "active",
+            "evidence_ids": ["ev-node"],
+            "content_hash": "sha256:" + "a" * 64,
+        }],
+        "hyperedges": [{
+            "id": "edge-alpha",
+            "sources": ["module:src/alpha.ts"],
+            "relation": "tested_by",
+            "targets": ["test:alpha"],
+            "confidence": 0.82,
+            "origin": "structural",
+            "status": "active",
+            "evidence_ids": ["ev-edge"],
+        }],
+    }
+    monkeypatch.setattr(aether_main, "load_graph", lambda: graph)
+    result = aether_main.graph_report("alpha")
+    assert result["status"] == "completed"
+    assert result["nodes"][0]["confidence"] == 0.82
+    assert result["nodes"][0]["origin"] == "structural"
+    assert result["nodes"][0]["evidence_ids"] == ["ev-node"]
+    assert result["edges"][0]["confidence"] == 0.82
+    assert result["edges"][0]["evidence_ids"] == ["ev-edge"]
+
+
+def test_ledger_contradiction_resolution_requires_owner(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", [
+        "aether", "--owner-message", "--stimulus", "/ledger resolve 7 reviewed"
+    ])
+    monkeypatch.setattr(aether_main, "authorized", lambda *_args: False)
+    monkeypatch.setattr(
+        aether_main, "resolve_contradiction",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("must reject")),
+    )
+    assert aether_main.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "rejected"
+    assert result["errors"] == ["owner_authorization_required"]
+
+
+def test_ledger_contradiction_resolution_uses_owner_authorization(monkeypatch, capsys):
+    captured = {}
+    monkeypatch.setattr(sys, "argv", [
+        "aether", "--owner-message", "--stimulus", "/ledger resolve 7 reviewed"
+    ])
+    monkeypatch.setattr(aether_main, "authorized", lambda *_args: True)
+
+    def fake_resolve(identifier, reason, owner_authorized=False):
+        captured.update(identifier=identifier, reason=reason, owner_authorized=owner_authorized)
+        return {"status": "resolved", "id": identifier}
+
+    monkeypatch.setattr(aether_main, "resolve_contradiction", fake_resolve)
+    assert aether_main.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert captured == {
+        "identifier": 7, "reason": "reviewed", "owner_authorized": True
+    }
+    assert result["status"] == "resolved"
+    assert result["owner_response"] == "Противоречие 7 закрыто."

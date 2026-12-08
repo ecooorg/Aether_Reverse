@@ -113,14 +113,38 @@ def record_evidence(observation_id, evidence_class, method, input_hash, quality=
             if not source or source["status"] != "completed":
                 raise ValueError("evidence_requires_completed_observation")
         if evidence_class == "E3":
+            required = int(metric["min_runs"])
             ids = sorted(set(observation_ids or []) | ({observation_id} if observation_id else set()))
-            if len(ids) < 3:
-                raise ValueError("E3_requires_three_completed_same_host_observations")
+            if len(ids) < required:
+                raise ValueError("E3_requires_metric_min_runs_same_host_code_fingerprint")
             marks = ",".join("?" for _ in ids)
-            rows = db.execute(f"SELECT id,status,host_json FROM observations WHERE id IN ({marks})", ids).fetchall()
-            hosts = {json.loads(row["host_json"]).get("host_class") for row in rows}
-            if len(rows) != len(ids) or any(row["status"] != "completed" for row in rows) or len(hosts) != 1:
-                raise ValueError("E3_requires_three_completed_same_host_observations")
+            rows = db.execute(
+                f"SELECT id,status,host_json,repo_sha,summary_json FROM observations WHERE id IN ({marks})",
+                ids,
+            ).fetchall()
+            hosts = set()
+            repo_shas = set()
+            fingerprints = set()
+            for row in rows:
+                try:
+                    host = json.loads(row["host_json"] or "{}")
+                    summary = json.loads(row["summary_json"] or "{}")
+                except (TypeError, ValueError):
+                    host, summary = {}, {}
+                hosts.add(host.get("host_class"))
+                repo_shas.add(row["repo_sha"])
+                fingerprints.add(summary.get("code_fingerprint"))
+            if (
+                len(rows) != len(ids)
+                or any(row["status"] != "completed" for row in rows)
+                or len(hosts) != 1
+                or None in hosts
+                or len(repo_shas) != 1
+                or None in repo_shas
+                or len(fingerprints) != 1
+                or None in fingerprints
+            ):
+                raise ValueError("E3_requires_same_host_repo_and_code_fingerprint")
         duplicate = db.execute("SELECT id FROM evidence WHERE method=? AND input_hash=? LIMIT 1",
                                (method, input_hash)).fetchone()
         if duplicate:
