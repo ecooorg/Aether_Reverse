@@ -1,3 +1,9 @@
+## Audit 64 — 2026-12-08 — TRACE T0 navigation and path-policy checkpoint
+
+Exact-SHA Structure, Capabilities and Supply chain checks passed for the TRACE navigation update. T0-01 is complete. T0-06 is recorded as delivered early with G1-12/T2-07; the shared path-policy corpus and Critic/shell parity checks are backed by the exact-SHA CI runs and isolated remote rollback drill. T0 remains in progress; no launch gate or calendar soak was waived, and evolution remains disabled.
+
+**Verification:** commit `06b473aaae187c2b9a6bd5be231ef7956bff2fb0`; Structure **48129577918**, Capabilities **48129577973**, Supply chain **48129577905** — all success.
+
 ## Audit 63 — 2026-12-08 — TRACE navigation and T0 initiation
 
 Connected the TRACE concept, specification and phase roadmap from the architecture and project roadmap. Started T0-01; the link/structure acceptance remains pending until the exact-SHA GitHub Actions checks complete. No runtime behavior, test duration, acceptance threshold or evolution permission changed.

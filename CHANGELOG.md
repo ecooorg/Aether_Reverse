@@ -1,3 +1,9 @@
+## Documentation maintenance — TRACE T0-01/T0-06 acceptance checkpoint (2026-12-08)
+
+- Marked TRACE navigation (T0-01) accepted after exact-SHA Structure, Capabilities and Supply chain checks passed.
+- Recorded the shared path-policy corpus/parity work (T0-06) as delivered early under G1-12/T2-07, with prior CI and rollback evidence.
+- Updated the roadmap and execution checkpoint. No runtime behavior, seven-day/14-night calendar gate, threshold or evolution permission changed.
+
 ## Documentation maintenance — TRACE navigation and T0 initiation (2026-12-08)
 
 - Added direct TRACE concept/specification/roadmap navigation from the architecture and project roadmap.
