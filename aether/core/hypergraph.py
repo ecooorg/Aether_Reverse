@@ -126,7 +126,7 @@ def add_fact(sources, relation, targets, strength, confidence, evidence_count=1)
         "relation": relation,
         "targets": list(targets),
         "strength": max(0, min(1, strength)),
-        "confidence": max(0, min(1, confidence)),
+        "confidence": max(0, min(0.30, confidence)),
         "evidence_count": max(0, int(evidence_count)),
         "origin": "hypothesis",
         "status": "active",
@@ -140,7 +140,12 @@ def add_fact(sources, relation, targets, strength, confidence, evidence_count=1)
             and old["targets"] == edge["targets"]
         )
         if same and old["confidence"] > 0.75 and abs(old["strength"] - edge["strength"]) > 0.5:
-            return {"conflict": True, "existing": old, "proposed": edge}
+            from aether.core.evidence import record_contradiction
+            contradiction_id = record_contradiction(old, edge, "high_confidence_strength_delta")
+            return {"conflict": True, "contradiction_id": contradiction_id,
+                    "existing": old, "proposed": edge}
+        if same and old["confidence"] > 0.75:
+            return {"conflict": False, "preserved": True, "edge": old}
     graph["hyperedges"] = [
         old for old in graph["hyperedges"]
         if not (
@@ -154,7 +159,7 @@ def add_fact(sources, relation, targets, strength, confidence, evidence_count=1)
     return {"conflict": False, "edge": saved["hyperedges"][-1]}
 
 
-def spreading_activation(seed_ids, depth=2, decay=0.65, persist=True):
+def spreading_activation(seed_ids, depth=2, decay=0.65, persist=True, include_hypotheses=False):
     graph = load_graph()
     nodes = {node["id"]: node for node in graph["nodes"]}
     activation = {key: 1.0 for key in seed_ids}
@@ -162,6 +167,8 @@ def spreading_activation(seed_ids, depth=2, decay=0.65, persist=True):
     for _ in range(max(0, min(depth, 4))):
         next_frontier = set()
         for edge in graph["hyperedges"]:
+            if edge.get("origin") == "hypothesis" and not include_hypotheses:
+                continue
             group = set(edge["sources"] + edge["targets"])
             touched = frontier & group
             if touched:

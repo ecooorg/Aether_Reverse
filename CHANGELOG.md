@@ -1,3 +1,10 @@
+## 2.0.101 — GROUND G3/G4 evidence and measurement foundations
+
+- Add shadow-only E0–E4 evidence scoring, deterministic confidence aggregation, freshness/coverage decay and the E0 confidence ceiling.
+- Add stale-node remeasurement queueing, contradiction records, coherence scoring, invariant checks and hypothesis-edge activation safeguards.
+- Add M-01…M-08 registry, robust statistics, A/B interleaving checks, regression detection, quality gate and baseline/sample persistence.
+- Add regression tests; exact-SHA acceptance pending. G2-04, Docker runner, scheduled calibration and real-run acceptance remain open; evolution stays disabled.
+
 ## 2.0.100 — Accept GROUND structural indexer (G2-03)
 
 - Record exact-SHA acceptance for Aether CI, Capabilities, Structure and Supply chain.

@@ -1,6 +1,6 @@
 # Architecture
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.100). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.101). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## Purpose and design principles
 
@@ -389,3 +389,12 @@ GROUND G1-11 is accepted: nightly read-only shadow observations include health p
 ## Aether GROUND structural indexer (implementation 2.0.98)
 
 The explicit `index_repository` operation in `aether/skills/structural_indexer.py` builds a deterministic graph snapshot from recursive TypeScript source and test files. Module and test nodes use repository-relative identities and SHA-256 content hashes; statically resolvable relative imports and test-to-module relationships become structural edges. MCP/CLI registry names are extracted deterministically. Symlinks and generated/dependency directories are excluded. E1 evidence persistence and incremental no-op behaviour remain G2-04; integration into the legacy repository inspector remains G2-05. Exact-SHA acceptance is pending.
+
+
+## Aether GROUND evidence engine and measurement foundation (2.0.101)
+
+**Implemented, shadow-only; acceptance pending.** The evidence engine scores E0–E4 with deterministic noisy-OR aggregation, deduplicates by method/input hash, reduces freshness for changed inputs and age, applies coverage, and caps hypothesis-only confidence at 0.30. It records contradictions and remeasurement queue entries, exposes a shadow graph proposal/coherence score, checks graph invariants, and excludes hypothesis-origin edges from spreading activation by default.
+
+The measurement foundation defines M-01…M-08 and deterministic robust summaries (median, MAD, approximate 95% median interval and CV), validates interleaved baseline/candidate arms, detects directional regressions and persists metric samples/baselines. The quality gate is informational and fail-closed; it is not connected to evolution.
+
+**Remaining limitations:** G2-04 E1 indexer attachment and incremental indexing are still open; G3 CI invariant wiring and seven-day shadow acceptance are open; G4 controlled Docker execution, scheduled workflow, real-run noise calibration, seeded regression and retention are not yet delivered. Do not infer measured performance or phase completion from unit tests.

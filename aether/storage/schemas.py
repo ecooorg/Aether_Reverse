@@ -115,7 +115,7 @@ class Evidence(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     id: str = Field(min_length=1, max_length=128)
-    observation_id: str = Field(min_length=1, max_length=128)
+    observation_id: str | None = Field(default=None, min_length=1, max_length=128)
     evidence_class: Literal["E0", "E1", "E2", "E3", "E4"] = Field(alias="class")
     method: str = Field(min_length=1, max_length=128)
     input_hash: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")

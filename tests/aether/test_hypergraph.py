@@ -132,3 +132,30 @@ def test_add_fact_persists_v2_edge_with_conservative_provenance(tmp_path, monkey
     assert result["edge"]["status"] == "active"
     assert result["edge"]["id"].startswith("edge_")
     assert json.loads(path.read_text(encoding="utf-8"))["schema_version"] == 2
+
+
+def test_hypothesis_edges_are_excluded_from_spreading_activation_by_default(tmp_path, monkeypatch):
+    path = tmp_path / "knowledge_graph.json"
+    monkeypatch.setattr(hypergraph, "GRAPH", path)
+    hypergraph.save_graph({
+        "schema_version": 2,
+        "nodes": [
+            {"id": "concept:a", "type": "concept", "name": "a"},
+            {"id": "concept:b", "type": "concept", "name": "b"},
+        ],
+        "hyperedges": [{
+            "sources": ["concept:a"], "relation": "related_to", "targets": ["concept:b"],
+            "strength": 1, "confidence": .3, "origin": "hypothesis", "status": "active",
+            "evidence_ids": [],
+        }],
+    })
+    assert [x["id"] for x in hypergraph.spreading_activation(["concept:a"], persist=False)] == ["concept:a"]
+    expanded = hypergraph.spreading_activation(["concept:a"], persist=False, include_hypotheses=True)
+    assert {x["id"] for x in expanded} == {"concept:a", "concept:b"}
+
+
+def test_add_fact_caps_hypothesis_confidence(tmp_path, monkeypatch):
+    path = tmp_path / "knowledge_graph.json"
+    monkeypatch.setattr(hypergraph, "GRAPH", path)
+    result = hypergraph.add_fact(["concept:a"], "related_to", ["concept:b"], .8, .99)
+    assert result["edge"]["confidence"] == .3

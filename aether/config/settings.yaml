@@ -31,6 +31,7 @@ security:
 grounding:
   enabled: true
   mode: shadow
+  engine: shadow
   max_observations_per_sleep: 3
 reverse:
   node_command: node

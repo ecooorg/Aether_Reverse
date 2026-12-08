@@ -239,7 +239,7 @@ q_cov_i   = доля покрытия из поля coverage наблюдени�
 ### 5.1.1. Pydantic-контракты (реализованы в G1-02)
 
 - `Observation`: идентификаторы `id/run_id`, профиль и команда, фиксированные args, target/target_hash, 40-hex `repo_sha`, версия Reverse, host (OS/arch/Node/host_class/CPU), UTC-время старта, bounded `duration_ms`, status из §5.1, exit code, SHA-256 payload digest, summary, coverage, limitations и artifact_ref.
-- `Evidence`: id, observation_id, alias `class ∈ E0…E4`, method, SHA-256 input_hash, quality ∈ [0,1], optional session_id и created_at.
+- `Evidence`: id, optional observation_id (nullable for structural E1), alias `class ∈ E0…E4`, method, SHA-256 input_hash, quality ∈ [0,1], optional session_id и created_at. E2–E4 require a completed Observation; E3 additionally requires ≥3 completed same-host observations and an in-threshold registered metric; E4 requires a session identifier and independent hash-chain verification.
 - `Profile`: name, command, fixed_args, mode ∈ {read-only, controlled-exec}, target_scope ∈ {none, repository, corpus}, expected_schema, timeout 1…120 s, max_output_bytes 1…1 MiB, schema_version и description.
 - Все три модели запрещают неизвестные поля. Они валидируют контракты, но не выполняют команды и не записывают данные.
 

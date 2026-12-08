@@ -477,3 +477,12 @@ GROUND G1-11: accepted by sleep dispatch 48019937221 and exact-SHA Aether CI 480
 ## GROUND G2-03 — structural indexer (2.0.98)
 
 Done. Exact-SHA commit `04aaedb607775065cfac96cbd656fef1d8355758` passed Aether CI 48040207907, Capabilities 48040207798, Structure 48040207826 and Supply chain 48040207871. The explicit indexer recursively inventories TypeScript modules and test files, records content hashes and exported names, resolves static relative imports (including `index.ts`), and builds test relationships. Node identities include repository-relative paths, avoiding duplicate-basename collisions. Symlinks and generated/dependency directories are skipped. MCP/CLI registry extraction is deterministic. E1 evidence attachment, incremental no-op indexing, nightly integration, measured performance and calibrated confidence are not claimed; those remain G2-04 onward. Indexing is not part of the pulse path. Evolution remains disabled.
+
+
+## Aether GROUND G3/G4 foundations — 2.0.101
+
+Implemented in shadow-only mode; exact-SHA acceptance pending. G3 adds deterministic E0–E4 confidence scoring, (`method,input_hash`) deduplication, freshness/coverage decay, the E0 ≤0.30 ceiling, evidence persistence, stale-node queueing, contradiction recording and owner-authorized resolution, coherence scoring, shadow graph evaluation, graph invariant checks and default exclusion of hypothesis edges from spreading activation.
+
+G4 adds the M-01…M-08 registry, deterministic median/MAD/95% interval/CV summaries, interleaved A/B validation, directional regression detection, an informational fail-closed quality gate, metric-sample persistence and SHA/host-scoped baselines.
+
+Not yet proven or enabled: G2-04 indexer-to-E1 attachment, G3 CI invariant wiring and seven-day shadow reports, Docker-controlled profile execution in the production measurement bridge, scheduled measurement workflow, zero-run calibration, real seeded regression, retention and automatic E3 creation. No evolution candidate is generated or applied; `evolution_enabled=false`.
