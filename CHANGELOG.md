@@ -1,3 +1,10 @@
+## 2.0.83 — Add safe shadow-only GROUND settings
+
+- Add a `grounding` settings block enabled only in shadow mode.
+- Add a fail-closed settings accessor; legacy configurations without the block remain disabled.
+- Add tests for shadow-only enablement, legacy compatibility and active-mode rejection.
+- No runtime behaviour is activated by this configuration-only increment.
+
 ## 2.0.82 — Add owner read-only measurement ledger command
 
 - Add authenticated `/ledger [limit]` owner command with a bounded 1–100 row report.
