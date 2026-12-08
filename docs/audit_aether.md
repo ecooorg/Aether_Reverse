@@ -2,7 +2,7 @@
 
 ## Итог
 
-- Production version **2.0.97**; GROUND G1 milestone **2.1.0** complete; G2 is in progress; G2-01 schema contracts are accepted on exact SHA `b05af8d8a954c626eb9905cee63b78e87697edb2` (Aether CI 48034577954, Capabilities 48034577921, Structure 48034577946, Supply chain 48034577890). G2-01 is done; G2-02 implementation is awaiting exact-SHA CI; G2-03…G2-09 and G3–G7 remain open.
+- Production version **2.0.97**; GROUND G1 milestone **2.1.0** complete; G2 is in progress; G2-01 schema contracts are accepted on exact SHA `b05af8d8a954c626eb9905cee63b78e87697edb2` (Aether CI 48034577954, Capabilities 48034577921, Structure 48034577946, Supply chain 48034577890). G2-01 and G2-02 are done. G2-02 exact SHA `61a2de5fc85f21da8daa1ecc4a2ec4043a3fb086`: Aether CI 48036479335, Capabilities 48036479324, Structure 48036479082, Supply chain 48036479305 all passed. G2-03…G2-09 and G3–G7 remain open.
 - TRACE T0–T8 не начаты, кроме T2-07, который по явному разрешению владельца перенесён в G1-12 и выполнен досрочно.
 - `grounding.enabled: true` действует только в `mode: shadow`; `evolution_enabled: false`. Ни одного live evolution candidate не создавали.
 - Все первоначальные findings аудита исправлены и проверены тестами, exact-SHA CI, post-persistence ledger и изолированным реальным rollback-дриллом.
@@ -40,7 +40,7 @@ README указывает на ROADMAP; AGENTS §5 согласован с neste
 
 ## Следующие этапы
 
-1. Verify G2-02 on exact SHA; then G2-03 structural indexer.
+1. G2-03 structural indexer: deterministic recursive TS import/export and MCP/CLI registration graph.
 2. G3–G7 по зависимостям; G4 калибрует шум каждой метрики на повторных сериях, G7 требует KPI и минимум 14 ночей.
 3. TRACE T0 после G6 (параллельно G7); T4-01…03 можно выполнить раньше, если их зависимости остаются выполненными.
 4. T3 shadow — 14 суток; T8 soak — 28 суток. Календарные ворота нельзя заменить кодом или единичным CI.
