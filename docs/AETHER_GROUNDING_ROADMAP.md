@@ -12,7 +12,7 @@
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
-**Текущий инкремент G0.** G0-01 выполнен в 2.0.46; G0-02, G0-03, G0-06 и G0-08 — в 2.0.47; G0-07 и G0-09–G0-11 реализованы в 2.0.48; Biome fixture corrections выпущены в 2.0.49–2.0.53; nested probe работает внутри реального checkout; 2.0.54 исправляет генерацию исходных файлов; 2.0.55 ограничивает временный Knip project только nested fixture; 2.0.56 переносит в него intentional Knip ignores; 2.0.57 восстанавливает mental_simulation API; 2.0.58 добавляет controlled-execution CLI gates и Docker acceptance для benchmark/validate; 2.0.59 подключает gate helpers в CLI; 2.0.60 нормализует TypeScript-форматирование и синхронизирует Biome schema. 2.0.61 исправляет CLI acceptance harness: benchmark/validate проходят только с явным CONTROLLED_EXECUTION, allowlist и временным корнем. G0 закрыта на SHA `577c219edb22b38d487f15f60cb55ebf2b0a3c49`: Aether CI 47971783788, Capabilities 47971783810, Structure 47971784010 и Supply chain 47971783822 — все четыре зелёные. G0-04 подтверждена реальными benchmark/validate в Docker; G0-05: две серии по 10/10 успешных прогонов, CV 8,55 % и 3,02 %, объединённый CV 6,46 % (high-load flag=true в обоих запусках; калибровка отдельных метрик остаётся задачей G4). Nested-fixture/tooling probe зелёный. G0-01…G0-12 закрыты; G1-01 (идемпотентная миграция SQLite ledger schema) реализована в 2.0.63 и проверена; G1-02 (Pydantic Observation/Evidence/Profile contracts) реализована в 2.0.64; G1-03…G1-12 открыты. `grounding.enabled` и `evolution_enabled` остаются `false`. До завершения G4 генерация эволюционного кандидата запрещена. `evolution_enabled` остаётся `false`.
+**Текущий инкремент G0.** G0-01 выполнен в 2.0.46; G0-02, G0-03, G0-06 и G0-08 — в 2.0.47; G0-07 и G0-09–G0-11 реализованы в 2.0.48; Biome fixture corrections выпущены в 2.0.49–2.0.53; nested probe работает внутри реального checkout; 2.0.54 исправляет генерацию исходных файлов; 2.0.55 ограничивает временный Knip project только nested fixture; 2.0.56 переносит в него intentional Knip ignores; 2.0.57 восстанавливает mental_simulation API; 2.0.58 добавляет controlled-execution CLI gates и Docker acceptance для benchmark/validate; 2.0.59 подключает gate helpers в CLI; 2.0.60 нормализует TypeScript-форматирование и синхронизирует Biome schema. 2.0.61 исправляет CLI acceptance harness: benchmark/validate проходят только с явным CONTROLLED_EXECUTION, allowlist и временным корнем. G0 закрыта на SHA `577c219edb22b38d487f15f60cb55ebf2b0a3c49`: Aether CI 47971783788, Capabilities 47971783810, Structure 47971784010 и Supply chain 47971783822 — все четыре зелёные. G0-04 подтверждена реальными benchmark/validate в Docker; G0-05: две серии по 10/10 успешных прогонов, CV 8,55 % и 3,02 %, объединённый CV 6,46 % (high-load flag=true в обоих запусках; калибровка отдельных метрик остаётся задачей G4). Nested-fixture/tooling probe зелёный. G0-01…G0-12 закрыты; G1-01 (идемпотентная миграция SQLite ledger schema) реализована в 2.0.63 и проверена; G1-02 (Pydantic Observation/Evidence/Profile contracts) реализована и проверена в 2.0.64; G1-03 (fixed allowlisted profile registry) реализована в 2.0.65; G1-04…G1-12 открыты. `grounding.enabled` и `evolution_enabled` остаются `false`. До завершения G4 генерация эволюционного кандидата запрещена. `evolution_enabled` остаётся `false`.
 
 ---
 
@@ -435,7 +435,18 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 
 ### G1-02 — Контракты Observation, Evidence и Profile — инкремент 2.0.64
-Статус: in progress до exact-SHA Actions
+Статус: done
+Коммит: `01236bb651ddb461f8eb05624c75bb88a52d68b6`
+Запуски: Aether CI 47973746039; Capabilities 47973745960; Structure 47973746000; Supply chain 47973745971 — все зелёные.
 Изменения: строгие Pydantic-модели v2, диапазоны/форматы hash, status и evidence class enums, bounded args/limits, host metadata.
 Тесты: JSON round-trip и отрицательные случаи для duration, repo_sha, quality, evidence class, timeout и mode.
-Ограничения: bridge/profile registry/collection ещё не реализованы; модели не создают записи в ledger автоматически.
+Ограничения: модели не создают записи в ledger автоматически.
+
+
+### G1-03 — Реестр фиксированных профилей — инкремент 2.0.65
+Статус: in progress до exact-SHA Actions
+Коммит: ожидает проверки
+Профили: health, analyzers, source_inventory, dependencies, binary_header, compare_runs, bench_cli, validate_golden.
+Безопасность: только bench_cli и validate_golden требуют controlled-exec; hotspots, generic fixtures, process inspection, workspace mutation и произвольные команды исключены.
+Тесты: соответствие G0 golden inventory, границы профилей, исключённые поверхности, defensive copies.
+Следующая задача: G1-04 — measurement bridge с canonical path confinement, schema validation и fail-closed статусов.

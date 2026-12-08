@@ -1,3 +1,9 @@
+## 2.0.65 — G1-03 fixed measurement profile registry
+
+- Add the eight reviewed G1 profiles: health, analyzers, source_inventory, dependencies, binary_header, compare_runs, bench_cli and validate_golden.
+- Mark only bench_cli and validate_golden as controlled-execution profiles; keep all commands and targets constrained by fixed profile metadata.
+- Exclude hotspots, generic fixtures, process inspection, workspace mutation and arbitrary MCP/CLI surfaces.
+
 ## 2.0.64 — G1-02 validated measurement contracts
 
 - Add strict Pydantic v2 models for Observation, Evidence and Profile, including host metadata, explicit evidence class aliases, bounded durations/output limits and hash formats.
