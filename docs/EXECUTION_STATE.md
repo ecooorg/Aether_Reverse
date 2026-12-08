@@ -111,3 +111,10 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - The 3.1.1 Supply chain run **48154028850** failed at npm audit/signature setup with `ETARGET: No matching version found for jsesc@3.1.1`. Root cause: the package-lock semver replacement changed a transitive dependency entry whose actual version was 3.1.0.
 - 3.1.2 changes only the root `package-lock.json` version fields plus the product version surfaces; all dependency package versions are preserved. No application dependency or lockfile integrity data is intentionally changed.
 - The 3.1.1 Capabilities and Aether CI results remain under verification; no claim of G5-10 acceptance until the exact-SHA 3.1.2 workflows pass.
+
+
+## Product 3.1.3 dependency-lock correction — 2026-12-08
+
+- The 3.1.2 Supply chain run **48154463276** still failed with `ETARGET: No matching version found for jsesc@3.1.1`. The first lockfile fix updated only root fields but preserved the already-corrupted dependency entry.
+- Inspected all lockfile package entries against their resolved tarballs. Two entries were corrupted by the 3.1.1 global replacement: `node_modules/jsesc` and `node_modules/@inquirer/external-editor` had `version=3.1.1` while their resolved tarballs were 3.1.0. 3.1.3 restores both dependency versions to 3.1.0 and changes only root product version fields to 3.1.3.
+- No package was added or upgraded. Exact-SHA Supply chain, Aether CI, Capabilities and Structure checks are pending.

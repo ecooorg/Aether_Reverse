@@ -1,3 +1,9 @@
+## 3.1.3 — correct transitive dependency versions in lockfile
+
+- Correct the package-lock entries for @inquirer/external-editor and jsesc, preserving their 3.1.0 tarball versions while the root product version advances to 3.1.3.
+- Keep root package, lockfile root, server manifest and core version synchronized at 3.1.3.
+- Fix forward the repeated 3.1.2 Supply chain ETARGET failure; exact-SHA verification is pending.
+
 ## 3.1.2 — preserve dependency lock versions during product semver bump
 
 - Correct the 3.1.1 package-lock update: only the root package and root package entry may follow product semver; dependency package versions remain unchanged.
