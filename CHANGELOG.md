@@ -1,3 +1,10 @@
+## 2.0.97 — GROUND G2-02 graph migration and atomic persistence
+
+- Upgrade v1 graph documents to the v2 envelope in memory; persist v2 only on the first write.
+- Normalize legacy nodes and hyperedges with conservative hypothesis provenance and deterministic edge IDs.
+- Atomically replace the graph file, fsync the write, and reject documents larger than 2 MiB before touching the existing file.
+- Add regression coverage for empty v1, populated v1, idempotence, malformed versions, failed atomic replacement, size rejection and add_fact persistence.
+
 ## 2.0.96 — GROUND G2-01 graph contracts
 
 - Extend graph node contracts with `test`, `mcp_tool`, `cli_command` and `measurement` types and bounded provenance/status fields.

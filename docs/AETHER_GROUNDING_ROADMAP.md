@@ -532,3 +532,14 @@ Status: **done**. Exact-SHA nightly dispatch `48019937221` completed successfull
 ### G1-12 — documentation and version closure
 
 Status: **in progress**. T2-07 was pulled forward by explicit owner authorization. Critic and rollback use the same settings allowlist; nested and rejected paths have parity tests. The isolated `reverse-evolution-test` workflow-run drill successfully reverted a deliberately failing one-file evolution commit (rollback run `48019109786`, revert commit `4ddffbfdcd02a15bb35c47ab84893c7c51d5c8c8`). Production `evolution_enabled` remains false.
+
+
+### G2-02 — graph v1→v2 migration and atomic persistence — increment 2.0.97
+
+Status: **implemented; exact-SHA CI verification pending**.
+
+- `load_graph` reads legacy v1 and returns a v2-normalized in-memory representation without changing the file.
+- The first successful `save_graph` persists schema v2. Legacy nodes/edges receive conservative `origin=hypothesis`, active status and empty evidence references; module paths are derived only from their stable `module:<path>` IDs.
+- Legacy edge IDs are deterministic. Writes use a same-directory temporary file, fsync and atomic replace. A 2 MiB limit is checked before replacement.
+- Tests cover empty and populated v1, idempotent migration, malformed versions/shapes, failed replacement, size-limit rejection and `add_fact` persistence.
+- Sharding remains a deliberate no-op until the 2 MiB limit is approached; no graph indexing is enabled by this task.
