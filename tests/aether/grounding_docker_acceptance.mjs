@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -23,22 +24,42 @@ function invoke(args) {
     return JSON.parse(output.trim());
 }
 
-function timedNpm(args, label) {
-    const started = performance.now();
-    const result = spawnSync('npm', args, {
+function runNode(args, label) {
+    const result = spawnSync(process.execPath, args, {
         cwd: root, env: process.env, encoding: 'utf8',
         maxBuffer: 1024 * 1024, timeout: 120000
     });
-    const durationMs = performance.now() - started;
     if (result.error || result.status !== 0) {
         throw new Error('Sandbox ' + label + ' failed: '
             + String(result.error || result.stderr || result.status).slice(0, 1000));
     }
-    return durationMs;
 }
 
-const buildDurationMs = timedNpm(['run', 'build'], 'build');
-const testDurationMs = timedNpm(['test'], 'test suite');
+function timedBuild() {
+    const started = performance.now();
+    runNode(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], 'build');
+    return performance.now() - started;
+}
+
+function timedTestSuite() {
+    const started = performance.now();
+    runNode(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], 'test build');
+    runNode(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.tests.json'], 'test compilation');
+    const testDirectory = path.join(root, 'dist-tests');
+    const testFiles = fs.readdirSync(testDirectory)
+        .filter(name => name.endsWith('.test.js'))
+        .sort()
+        .map(name => path.join(testDirectory, name));
+    if (testFiles.length === 0) {
+        throw new Error('Sandbox test suite produced no test files.');
+    }
+    runNode(['--test', ...testFiles], 'test suite');
+    return performance.now() - started;
+}
+
+const buildDurationMs = timedBuild();
+const testDurationMs = timedTestSuite();
+const ciMetrics = { passed: true, buildDurationMs, testDurationMs };
 
 const benchmark = invoke([
     'benchmark', '--command', 'node', '--arg', 'stable-output.mjs',
