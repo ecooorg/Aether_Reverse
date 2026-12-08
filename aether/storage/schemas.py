@@ -33,7 +33,7 @@ class Node(BaseModel):
     type: Literal[
         "module", "function", "prompt", "pattern", "bug", "metric", "concept",
         "test", "mcp_tool", "cli_command", "measurement",
-    ]
+    ] = "concept"
     name: str
     sti: float = Field(default=0, ge=0, le=1)
     path: str | None = Field(default=None, max_length=1024)
@@ -56,7 +56,7 @@ class Hyperedge(BaseModel):
     relation: Literal[
         "depends_on", "calls", "imports", "implements", "breaks_when",
         "optimized_by", "related_to", "tested_by", "exposes", "measured_as",
-        "bottlenecks", "regressed_by",
+        "bottlenecks", "regressed_by", "focuses_on", "prefers",
     ]
     targets: list[str] = Field(min_length=1, max_length=1024)
     strength: float = Field(default=0, ge=0, le=1)

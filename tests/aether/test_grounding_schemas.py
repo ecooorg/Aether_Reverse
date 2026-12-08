@@ -217,3 +217,20 @@ def test_graph_v2_legacy_hyperedges_keep_conservative_provenance_defaults():
     assert legacy.origin == "hypothesis"
     assert legacy.status == "active"
     assert legacy.evidence_ids == []
+
+
+def test_graph_v2_schema_retains_legacy_node_and_relation_vocabulary():
+    from aether.storage.schemas import Hyperedge, Node
+
+    legacy_node = Node.model_validate({"id": "owner", "name": "Owner", "sti": 0})
+    assert legacy_node.type == "concept"
+
+    for relation in ("focuses_on", "prefers"):
+        edge = Hyperedge.model_validate({
+            "sources": ["owner"],
+            "relation": relation,
+            "targets": ["goal"],
+            "strength": 0.8,
+            "confidence": 0.9,
+        })
+        assert edge.relation == relation
