@@ -113,6 +113,9 @@ def run_controlled_suite(root=None):
             raise ValueError("controlled_sandbox_failed:" + str(sandbox.get("exit_code")))
         benchmark = _marker(output, "AETHER_GROUND_BENCHMARK_RESULT")
         validation = _marker(output, "AETHER_GROUND_VALIDATE_RESULT")
+        ci_metrics = _marker(output, "AETHER_GROUND_CI_METRICS_RESULT")
+        if ci_metrics.get("passed") is not True:
+            raise ValueError("sandbox_ci_metrics_incomplete")
         if seeded_requested:
             seeded_result = _marker(output, "AETHER_GROUND_SEEDED_REGRESSION_RESULT")
             if len(seeded_result.get("baseline", [])) != 20 or len(seeded_result.get("candidate", [])) != 20:
@@ -138,17 +141,23 @@ def run_controlled_suite(root=None):
     duration = max(0, int((time.monotonic() - started) * 1000))
     definitions = [
         ("bench_cli", "benchmark", benchmark or {}, "M-03", "ms",
-         ["benchmark", "--command", "node", "--arg", "stable-output.mjs", "--repeat", "10"]),
+         ["benchmark", "--command", "node", "--arg", "stable-output.mjs", "--repeat", "10"],
+         target, target_hash),
         ("validate_golden", "validate", validation or {}, "M-07", "ratio",
-         ["validate", "--command", "node", "--arg", "stable-output.mjs", "--repeat", "1"]),
+         ["validate", "--command", "node", "--arg", "stable-output.mjs", "--repeat", "1"],
+         target, target_hash),
+        ("ci_build", "build", {"durationMs": ci_metrics.get("buildDurationMs"), "passed": True},
+         "M-01", "ms", ["npm", "run", "build"], "src", _target_digest(root / "src")),
+        ("ci_test", "test", {"durationMs": ci_metrics.get("testDurationMs"), "passed": True},
+         "M-02", "ms", ["npm", "test"], "tests", _target_digest(root / "tests")),
     ]
     recorded = []
-    for name, command, summary, metric_id, unit, args in definitions:
+    for name, command, summary, metric_id, unit, args, observation_target, observation_hash in definitions:
         profile = get_profile(name)
         passed = error is None
         observation = Observation(
             id="obs_" + uuid.uuid4().hex, run_id=run_id, profile=name, command=command,
-            args=args, target=target, target_hash=target_hash, repo_sha=repo_sha,
+            args=args, target=observation_target, target_hash=observation_hash, repo_sha=repo_sha,
             reverse_version=version, host=host, started_at=started_at,
             duration_ms=duration, status="completed" if passed else "failed",
             exit_code=0 if passed else (sandbox.get("exit_code") if isinstance(sandbox, dict) else -1),
@@ -160,7 +169,12 @@ def run_controlled_suite(root=None):
         try:
             _record_observation(observation)
             if passed:
-                value = summary.get("medianDurationMs") if metric_id == "M-03" else (1.0 if summary.get("passed") else 0.0)
+                if metric_id == "M-03":
+                    value = summary.get("medianDurationMs")
+                elif metric_id in {"M-01", "M-02"}:
+                    value = summary.get("durationMs")
+                else:
+                    value = 1.0 if summary.get("passed") else 0.0
                 if isinstance(value, (int, float)) and not isinstance(value, bool):
                     from aether.core.metrics import persist_metric_samples
                     persist_metric_samples(observation.id, metric_id, [float(value)], unit, "single")
