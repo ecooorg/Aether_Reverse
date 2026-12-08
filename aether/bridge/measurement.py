@@ -431,6 +431,12 @@ def _stable_payload_digest(profile, payload):
     if profile.name != "source_inventory":
         return None
     normalized = json.loads(json.dumps(payload))
+    if isinstance(normalized, dict):
+        for key in ("id", "generatedAt"):
+            normalized.pop(key, None)
+        host = normalized.get("host")
+        if isinstance(host, dict):
+            host.pop("hostname", None)
     evidence = normalized.get("evidence") if isinstance(normalized, dict) else None
     if isinstance(evidence, list):
         for item in evidence:
