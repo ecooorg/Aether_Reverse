@@ -4,6 +4,9 @@ from aether.bridge.profiles import get_profile
 
 def _payload(observed_at, evidence_id, mtime, artifact_path):
     return {
+        "id": evidence_id,
+        "generatedAt": observed_at,
+        "host": {"hostname": evidence_id, "platform": "linux", "arch": "x64"},
         "schemaVersion": "1.0",
         "operation": "source_inventory",
         "status": "completed",
