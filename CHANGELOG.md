@@ -1,3 +1,10 @@
+## 2.0.78 — Apply canonical TypeScript formatting to G1-07 corpus
+
+- Format four nested mini-project TypeScript fixtures with the repository's TypeScript printer (four-space indentation).
+- Refresh the mini-project tree SHA-256 to match the canonical source files.
+- Fix forward the two prior recursive format-gate failures without weakening the gate or skipping fixture files.
+- Exact-SHA acceptance is pending.
+
 ## 2.0.77 — Fix G1-07 nested fixture formatting
 
 - Apply repository TypeScript formatting to the four nested mini-project fixtures identified by the recursive format gate.
