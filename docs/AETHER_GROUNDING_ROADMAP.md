@@ -462,7 +462,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 ## G3/G4 implementation checkpoint — 2.0.104 (2026-12-08)
 
-Status: **implementation increment delivered; exact-SHA CI acceptance pending**. G2-04 (E1 attachment and incremental indexing) remains an upstream dependency and is not claimed complete. G3/G4 therefore remain in progress.
+Status: **implementation increment delivered; exact-SHA CI acceptance passed**: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. G2-04 (E1 attachment and incremental indexing) remains an upstream dependency and is not claimed complete. G3/G4 therefore remain in progress.
 
 ### G3 — Evidence & Contradiction Engine
 
@@ -597,4 +597,4 @@ Aether CI on 2.0.101 reported 135 passing / 4 failing. The old cognitive-pipelin
 
 - Added a fixed Docker-only runner for `bench_cli` and `validate_golden`; arbitrary command/target input is rejected. It persists two Observations plus M-03/M-07 samples and E2 evidence. After seven same-SHA, same-host runs with CV within the registry threshold, it may emit E3 M-03 evidence and persist a host-scoped baseline.
 - Added weekly/manual `.github/workflows/aether_measure.yml`, report artifact retention (30 days) and SQLite ledger persistence.
-- Exact-SHA acceptance pending. M-01/M-02/M-04/M-05/M-06/M-08, baseline comparison, seeded regression and zero-run calibration remain open.
+- Exact-SHA acceptance passed: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. M-01/M-02/M-04/M-05/M-06/M-08, baseline comparison, seeded regression and zero-run calibration remain open.

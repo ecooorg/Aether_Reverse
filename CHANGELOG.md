@@ -2,7 +2,7 @@
 
 - Serialize the runner host class from the validated host mapping; keep Observation host schema validation intact.
 - Synchronize the main Roadmap and package metadata to 2.0.104 after Capabilities caught a stale status version.
-- No sandbox restrictions were relaxed; exact-SHA re-acceptance pending.
+- No sandbox restrictions were relaxed. Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success.
 
 ## 2.0.103 — Controlled G4 benchmark and golden-validation runner
 

@@ -403,3 +403,8 @@ The measurement foundation defines M-01…M-08 and deterministic robust summarie
 ### GROUND G3/G4 fix-forward (2.0.102)
 
 The initial 2.0.101 Aether CI run had 135 passing and four failing tests. Legacy cognitive-pipeline fixtures were updated to identify externally measured provenance explicitly; high-confidence contradiction testing now starts from a measured edge rather than allowing an LLM-style hypothesis to create one. Missing pytest imports were added. The implementation's E0 ceiling and default hypothesis exclusion remain intact. Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.
+
+
+## G4 controlled Docker runner (2.0.104)
+
+Fixed `bench_cli` and `validate_golden` profiles execute only the reviewed corpus harness through the existing networkless, credential-free Docker sandbox. The runner persists provenance-bound Observations and M-03/M-07 samples; E2 evidence is deduplicated using repository SHA + corpus hash + profile version. E3 M-03 evidence and a per-SHA/per-host baseline are admitted only after seven completed same-host observations meet the registered CV ceiling. Weekly/manual workflow added; it has not yet been manually dispatched, so no real run or E3 calibration is claimed. Exact-SHA acceptance: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success..
