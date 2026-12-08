@@ -1,3 +1,10 @@
+## 2.0.66 — Autonomous execution continuity and checkpoint protocol
+
+- Add a mandatory no-unnecessary-stops execution policy, failure-recovery loop, exact-SHA CI follow-through, evidence-based blocker protocol and durable session-continuity requirements to AGENTS.md.
+- Add docs/EXECUTION_STATE.md as the persistent handoff checkpoint, distinct from the project-status source of truth in docs/ROADMAP.md.
+- Reconcile README and Roadmap GROUND status with the phase roadmap: G0 done, G1 in progress (G1-01–G1-03 delivered), G2–G7 not started.
+- Documentation/process maintenance only; no product runtime behavior changed and Aether grounding/evolution remain disabled.
+
 ## 2.0.65 — G1-03 fixed measurement profile registry
 
 - Add the eight reviewed G1 profiles: health, analyzers, source_inventory, dependencies, binary_header, compare_runs, bench_cli and validate_golden.

@@ -6,7 +6,7 @@ This repository contains two cooperating systems.
 
 **Aether** is an optional Python 3.12 cognitive subsystem that works with Reverse. It keeps persistent memory and a truth-valued knowledge graph, talks to its owner through a private chat and GitHub Issues, consolidates memory nightly, and contains a guarded pipeline for autonomous source evolution that is **currently disabled**.
 
-> **State as of version 2.0.65.** Reverse product patches A–P are done and Q is partial; the residuals are listed in [CAPABILITIES.md](docs/CAPABILITIES.md). Aether is deployed (private chat verified end to end, Gemini model cascade verified by a live smoke run, Docker validation sandbox, remote CI gates and a remote rollback workflow). Autonomous evolution stays off until a deliberate failure-and-rollback drill and a model-generated candidate trial pass. GROUND phase G0 is **done**; G1 is in progress (versioned measurement ledger schema, validated Observation/Evidence/Profile contracts and fixed allowlisted profile registry landed); G2–G7 remain not started. TRACE is specified but not implemented; see [Roadmap and stages](#roadmap-and-stages). Read CAPABILITIES.md before relying on any result.
+> **State as of version 2.0.66.** Reverse product patches A–P are done and Q is partial; the residuals are listed in [CAPABILITIES.md](docs/CAPABILITIES.md). Aether is deployed (private chat verified end to end, Gemini model cascade verified by a live smoke run, Docker validation sandbox, remote CI gates and a remote rollback workflow). Autonomous evolution stays off until a deliberate failure-and-rollback drill and a model-generated candidate trial pass. GROUND phase G0 is **done**; G1 is **in progress** (G1-01 through G1-03 delivered; G1-04 onward remains open); G2–G7 remain not started. TRACE is specified but not implemented; see [Roadmap and stages](#roadmap-and-stages). Read CAPABILITIES.md before relying on any result.
 
 ## Contents
 
@@ -150,10 +150,10 @@ Status always lives in [docs/ROADMAP.md](docs/ROADMAP.md) (*Status at a glance*)
 | Reverse patches M, N, O, P | Legacy Windows, Linux, Classic Mac / early macOS, Android | done |
 | Reverse patch Q | Unified compatibility report, newer-generation inventory, knowledge query | partial; residuals in CAPABILITIES.md |
 | Aether integration (2.0.x) | Memory, graph, chat, evolution safeguards | delivered; evolution disabled |
-| **GROUND** (G0–G7) | Real measurements through Reverse, observation ledger, graph built from verifiable evidence, real drives and a Critic that reads data | G0 **done**; G1–G7 **not started**. See [spec](docs/AETHER_GROUNDING_SPEC.md) and [roadmap](docs/AETHER_GROUNDING_ROADMAP.md) |
+| **GROUND** (G0–G7) | Real measurements through Reverse, observation ledger, graph built from verifiable evidence, real drives and a Critic that reads data | G0 **done**; G1 **in progress**; G2–G7 **not started**. See [spec](docs/AETHER_GROUNDING_SPEC.md) and [roadmap](docs/AETHER_GROUNDING_ROADMAP.md) |
 | **TRACE** (T0–T8) | Calibrated retrodiction of Aether's own history, evolution safety envelope, controlled launch of autonomous evolution, staged widening, optional legacy-analysis posteriors | **planned**, specified in [spec](docs/AETHER_TRACE_SPEC.md) and [roadmap](docs/AETHER_TRACE_ROADMAP.md); concept in [TRACE.md](docs/TRACE.md) |
 
-Done: **P** (closed at 1.5.22). Partial: **Patch Q** (unified compatibility report and newer-generation inventory; residuals remain in CAPABILITIES.md). GROUND G0 is in progress; G1–G7 and TRACE remain planned until their documented acceptance gates pass.\n\nThe headline goal of TRACE is measurable: when Aether explains where a state or a regression of its own came from, its stated probabilities match observed frequencies on seeded histories, and it says "undetermined" when the traces do not decide. The stage documents define the scorecard.
+Done: **P** (closed at 1.5.22). Partial: **Patch Q** (unified compatibility report and newer-generation inventory; residuals remain in CAPABILITIES.md). GROUND G0 is done; G1 is in progress; G2–G7 and TRACE remain planned until their documented acceptance gates pass.\n\nThe headline goal of TRACE is measurable: when Aether explains where a state or a regression of its own came from, its stated probabilities match observed frequencies on seeded histories, and it says "undetermined" when the traces do not decide. The stage documents define the scorecard.
 
 ## How changes are delivered
 
@@ -179,7 +179,7 @@ docs/               Documentation
 .github/workflows/  CI, Aether runtime and deployment workflows
 ```
 
-Nested directories are permitted by policy; the tooling is being verified against nested fixtures in GROUND G0-10. Do not add nested product files until G0-10 is marked done in the roadmap.
+Nested directories are permitted by policy; GROUND G0-10 and the nested-tooling acceptance are done. Follow the current tooling and path constraints in AGENTS.md before adding nested product files.
 
 ## Documentation
 

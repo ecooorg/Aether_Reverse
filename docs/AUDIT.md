@@ -1,3 +1,11 @@
+## Audit 62 — 2026-12-08 — Autonomous execution continuity and durable checkpoint (2.0.66)
+
+Added a mandatory repository-wide execution protocol for authorized multi-step work: no unnecessary stops, a repeatable implement/check/diagnose/fix/recheck loop, exact-SHA CI observation, evidence-based blocker handling, concise non-terminal progress reports and durable session handoff through `docs/EXECUTION_STATE.md`. The protocol preserves the existing direct-to-main fast-forward delivery model, roadmap as the single source of project status, security/owner-approval boundaries and the disabled-by-default Aether grounding/evolution posture.
+
+Reconciled current GROUND status statements in README and ROADMAP with the phase roadmap and the delivered G1-01 through G1-03 scope. This is documentation/process maintenance only; no product runtime behavior or capability is claimed.
+
+**Verification:** Required Actions checks for the resulting exact commit SHA are pending until the documentation commit is pushed.
+
 ## Audit 61 — 2026-12-07 — Encrypted KV conversation storage (2.0.38)
 
 Private conversation messages and assistant replies are now AES-GCM encrypted before being written to Cloudflare KV and decrypted only inside the authenticated Worker. The same server-side SESSION_ENCRYPTION_KEY protects the OAuth session cookie, private workflow dispatch payload and KV records. Added static security-contract coverage for encrypted KV reads/writes.
