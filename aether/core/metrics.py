@@ -187,10 +187,10 @@ def calibrate_metric_baseline(metric_id, code_id, host_class):
                WHERE ms.metric_id=? AND ms.arm='single' AND o.status='completed'
                  AND json_extract(o.host_json,'$.host_class')=?
                  AND json_extract(o.summary_json,'$.code_fingerprint')=?
-               ORDER BY o.started_at, o.rowid, ms.run_index LIMIT ?""",
+               ORDER BY o.started_at DESC, o.rowid DESC, ms.run_index DESC LIMIT ?""",
             (metric_id, host_class, code_id, metric["min_runs"]),
         ).fetchall()
-    values = [float(row["value"]) for row in rows]
+    values = [float(row["value"]) for row in reversed(rows)]
     if len(values) < metric["min_runs"]:
         return {"status": "insufficient_data", "count": len(values),
                 "required": metric["min_runs"], "metric_id": metric_id}
