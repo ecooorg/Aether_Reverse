@@ -1,3 +1,8 @@
+## 2.0.90 — Add exact-SHA nightly sleep acceptance
+
+- Add a one-time, commit-message-gated Aether CI step that dispatches `aether_sleep.yml`, waits for the workflow run on the exact commit SHA and requires success.
+- Keep the scheduled workflow opt-in for ordinary pushes; no routine push triggers a sleep run.
+
 ## 2.0.89 — Make remote rollback commits self-contained
 
 - Configure the standard GitHub Actions bot identity immediately before `git revert`; Actions checkout does not guarantee a committer identity.
