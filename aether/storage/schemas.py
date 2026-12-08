@@ -17,6 +17,7 @@ class ConsciousHypothesis(BaseModel):
     target_component: str
     intervention: str
     expected_effect: str
+    metric_id: str | None = Field(default=None, pattern=r"^M-\d{2}$")
     risk_factors: list[str] = Field(default_factory=list)
 
 

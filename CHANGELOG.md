@@ -1,3 +1,10 @@
+## 2.0.106 — Critic v2 shadow foundation
+
+- Add an explicit registered `metric_id` to experiment hypotheses.
+- Add shadow Critic v2 checks for fresh non-noisy baselines, structural graph risk, structured prior failures, score components and evidence references.
+- Keep the legacy Critic authoritative by default (`grounding.critic_mode: shadow`); source evolution remains disabled.
+- Exact-SHA verification pending.
+
 ## Documentation maintenance — TRACE T0-01/T0-06 acceptance checkpoint (2026-12-08)
 
 - Marked TRACE navigation (T0-01) accepted after exact-SHA Structure, Capabilities and Supply chain checks passed.

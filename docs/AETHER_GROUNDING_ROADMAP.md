@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (shadow, 1/7 daily reports; accelerated 7/7 graph checks passed); G4: **PROVISIONALLY_ACCEPTED** (accelerated acceptance 48108610623 passed: all eight baselines calibrated, same-code controls passed and seeded 20+20 positive control detected regression; daily M-01…M-08 profiles active; seven-day soak and long-term baselines remain open); G5–G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (shadow, 1/7 daily reports; accelerated 7/7 graph checks passed); G4: **PROVISIONALLY_ACCEPTED** (accelerated acceptance 48108610623 passed: all eight baselines calibrated, same-code controls passed and seeded 20+20 positive control detected regression; daily M-01…M-08 profiles active; seven-day soak and long-term baselines remain open); G5: **not started**; G6: **in progress** (Critic v2 shadow implementation); G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 

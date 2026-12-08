@@ -32,6 +32,7 @@ grounding:
   enabled: true
   mode: shadow
   engine: shadow
+  critic_mode: shadow
   max_observations_per_sleep: 3
 reverse:
   node_command: node

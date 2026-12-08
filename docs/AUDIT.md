@@ -1,3 +1,9 @@
+## Audit 65 — 2026-12-08 — Critic v2 shadow implementation (2.0.106)
+
+Added a metrics-linked hypothesis contract and a shadow-only Critic v2. The evaluator requires a registered metric, a fresh (≤14-day), non-noisy baseline for the current source fingerprint and runner class, a structural graph node, and structured matching of prior failures. It scores path safety, baseline availability, graph risk and prior outcomes separately, records components and evidence references in the existing evolution log, and fails closed if logging is unavailable. The experiment planner reports Critic v2 alongside the legacy critic; the shipped default is `grounding.critic_mode: shadow`, so the legacy critic remains authoritative. `evolution_enabled` remains false and no candidate was generated, applied or published.
+
+**Verification:** exact-SHA Aether CI, Capabilities, Structure and Supply chain pending.
+
 ## Audit 64 — 2026-12-08 — TRACE T0 navigation and path-policy checkpoint
 
 Exact-SHA Structure, Capabilities and Supply chain checks passed for the TRACE navigation update. T0-01 is complete. T0-06 is recorded as delivered early with G1-12/T2-07; the shared path-policy corpus and Critic/shell parity checks are backed by the exact-SHA CI runs and isolated remote rollback drill. T0 remains in progress; no launch gate or calendar soak was waived, and evolution remains disabled.
