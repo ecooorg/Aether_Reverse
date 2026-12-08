@@ -486,3 +486,8 @@ Implemented in shadow-only mode; exact-SHA acceptance pending. G3 adds determini
 G4 adds the M-01…M-08 registry, deterministic median/MAD/95% interval/CV summaries, interleaved A/B validation, directional regression detection, an informational fail-closed quality gate, metric-sample persistence and SHA/host-scoped baselines.
 
 Not yet proven or enabled: G2-04 indexer-to-E1 attachment, G3 CI invariant wiring and seven-day shadow reports, Docker-controlled profile execution in the production measurement bridge, scheduled measurement workflow, zero-run calibration, real seeded regression, retention and automatic E3 creation. No evolution candidate is generated or applied; `evolution_enabled=false`.
+
+
+### G3/G4 fix-forward 2.0.102
+
+The first Aether CI run on 2.0.101 reported 135 passing and four failures. Legacy cognitive-pipeline fixtures were updated to identify externally measured provenance explicitly; high-confidence contradiction testing now starts from a measured edge rather than allowing an LLM-style hypothesis to create one. Missing pytest imports were added. The implementation's E0 ceiling and default hypothesis exclusion remain intact. Exact-SHA re-acceptance is pending.

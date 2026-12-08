@@ -1,3 +1,5 @@
+import pytest
+
 """Deterministic evidence scoring and contradiction ledger (shadow-only)."""
 import hashlib
 import json

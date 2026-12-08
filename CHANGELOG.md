@@ -1,3 +1,10 @@
+## 2.0.102 — Fix G3/G4 test-contract regressions
+
+- Update legacy graph fixtures to mark externally verified edges as measured; keep hypothesis confidence capped at 0.30 and excluded from activation by default.
+- Test high-confidence contradictions from an existing measured edge instead of allowing a hypothesis API to manufacture trust.
+- Add missing pytest imports in the new Evidence and Metrics test modules.
+- No safety invariant was relaxed; exact-SHA CI re-acceptance pending.
+
 ## 2.0.101 — GROUND G3/G4 evidence and measurement foundations
 
 - Add shadow-only E0–E4 evidence scoring, deterministic confidence aggregation, freshness/coverage decay and the E0 confidence ceiling.

@@ -9,7 +9,8 @@ def test_hypergraph_spreading_activation_propagates_truth_weight(tmp_path,monkey
         "schema_version":1,
         "nodes":[{"id":"owner","name":"Owner","sti":0.0},{"id":"goal","name":"Goal","sti":0.0}],
         "hyperedges":[{"sources":["owner"],"relation":"focuses_on","targets":["goal"],
-                       "strength":0.8,"confidence":0.9,"evidence_count":2}]
+                       "strength":0.8,"confidence":0.9,"evidence_count":2,
+                       "origin":"measured","status":"active","evidence_ids":["ev-fixture"]}]
     }),encoding="utf-8")
     monkeypatch.setattr(hypergraph,"GRAPH",graph_path)
     activated=hypergraph.spreading_activation(["owner"],depth=1,decay=0.65)
@@ -21,11 +22,17 @@ def test_hypergraph_spreading_activation_propagates_truth_weight(tmp_path,monkey
 
 def test_hypergraph_detects_high_confidence_contradiction(tmp_path,monkeypatch):
     graph_path=tmp_path/"graph.json"
-    graph_path.write_text(json.dumps({"schema_version":1,"nodes":[],"hyperedges":[]}),encoding="utf-8")
+    graph_path.write_text(json.dumps({"schema_version":2,"nodes":[],"hyperedges":[{
+        "sources":["owner"],"relation":"prefers","targets":["concise"],
+        "strength":0.95,"confidence":0.95,"evidence_count":1,
+        "origin":"measured","status":"active","evidence_ids":["ev-fixture"]
+    }]}),encoding="utf-8")
     monkeypatch.setattr(hypergraph,"GRAPH",graph_path)
-    hypergraph.add_fact(["owner"],"prefers",["concise"],0.95,0.95)
+    monkeypatch.setattr(db,"DB_PATH",tmp_path/"contradictions.db")
     conflict=hypergraph.add_fact(["owner"],"prefers",["concise"],0.05,0.95)
     assert conflict["conflict"] is True
+    with db.connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM contradictions WHERE status='open'").fetchone()[0] == 1
 
 
 def test_archival_memory_recall_retrieves_previous_episode(tmp_path,monkeypatch):

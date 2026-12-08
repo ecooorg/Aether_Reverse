@@ -1,6 +1,6 @@
 # Architecture
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.101). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.102). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## Purpose and design principles
 
@@ -398,3 +398,8 @@ The explicit `index_repository` operation in `aether/skills/structural_indexer.p
 The measurement foundation defines M-01…M-08 and deterministic robust summaries (median, MAD, approximate 95% median interval and CV), validates interleaved baseline/candidate arms, detects directional regressions and persists metric samples/baselines. The quality gate is informational and fail-closed; it is not connected to evolution.
 
 **Remaining limitations:** G2-04 E1 indexer attachment and incremental indexing are still open; G3 CI invariant wiring and seven-day shadow acceptance are open; G4 controlled Docker execution, scheduled workflow, real-run noise calibration, seeded regression and retention are not yet delivered. Do not infer measured performance or phase completion from unit tests.
+
+
+### GROUND G3/G4 fix-forward (2.0.102)
+
+The initial 2.0.101 Aether CI run had 135 passing and four failing tests. Legacy cognitive-pipeline fixtures were updated to identify externally measured provenance explicitly; high-confidence contradiction testing now starts from a measured edge rather than allowing an LLM-style hypothesis to create one. Missing pytest imports were added. The implementation's E0 ceiling and default hypothesis exclusion remain intact. Exact-SHA re-acceptance is pending.

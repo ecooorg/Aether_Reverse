@@ -1,3 +1,5 @@
+import pytest
+
 """Deterministic statistics and regression decisions for GROUND G4."""
 import math
 import statistics
