@@ -1,3 +1,9 @@
+## 2.0.85 — Enforce three-observation nightly acceptance
+
+- Require health, corpus and nested mini-project runs to each produce a completed observation with an ID.
+- Keep the three measurement attempts independent; evaluate the aggregate acceptance after all attempts.
+- A sleep run with fewer than three persisted observation records now fails visibly.
+
 ## 2.0.84 — Integrate shadow measurements into nightly sleep
 
 - Add a repository-relative `--target` argument for fixed read-only measurement profiles.

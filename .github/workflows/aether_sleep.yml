@@ -74,13 +74,19 @@ jobs:
           print("### GROUND shadow measurements")
           print("| Target | Status | Observation | Duration (ms) |")
           print("|---|---|---|---:|")
+          completed = 0
           for name, filename in reports:
               try:
                   data = json.loads(Path(filename).read_text(encoding="utf-8"))
               except (OSError, ValueError):
                   data = {"status": "unavailable"}
               observation = data.get("observation", {})
+              if data.get("status") == "completed" and observation.get("id"):
+                  completed += 1
               print(f"| {name} | {data.get('status', 'unavailable')} | {observation.get('id', '—')} | {observation.get('duration_ms', '—')} |")
+          print(f"\nCompleted observations: {completed}/3")
+          if completed < 3:
+              raise SystemExit("GROUND sleep acceptance requires three persisted observations")
           PY
           cat /tmp/aether-measure-health.json
           cat /tmp/aether-measure-corpus.json
