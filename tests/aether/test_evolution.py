@@ -443,6 +443,8 @@ def test_remote_rollback_script_accepts_nested_allowlisted_path(tmp_path):
     _git(["commit", "-m", "evo(reverse): nested rollback test"], cwd=repo)
     evolution_sha = _git(["rev-parse", "HEAD"], cwd=repo)
     _git(["push", "origin", "main"], cwd=repo)
+    _git(["config", "--unset", "user.name"], cwd=repo)
+    _git(["config", "--unset", "user.email"], cwd=repo)
 
     script = Path(__file__).resolve().parents[2] / "scripts" / "aether-rollback-evolution.sh"
     result = subprocess.run(

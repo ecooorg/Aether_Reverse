@@ -1,3 +1,8 @@
+## 2.0.89 — Make remote rollback commits self-contained
+
+- Configure the standard GitHub Actions bot identity immediately before `git revert`; Actions checkout does not guarantee a committer identity.
+- Extend the nested-path rollback integration test to remove local `user.name` and `user.email` before invoking the script.
+
 ## 2.0.88 — Fix rollback parity test fixtures
 
 - Write the temporary rollback policy as valid multiline YAML so the integration tests exercise the real settings parser contract.
