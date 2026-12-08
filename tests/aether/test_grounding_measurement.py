@@ -133,6 +133,7 @@ def test_run_profile_records_valid_observation_without_persisting_raw_output(mon
             "stdout": payload,
             "stderr": b"",
             "exit_code": 0,
+            "duration_ms": 42,
             "error": None,
         }
 
@@ -147,6 +148,7 @@ def test_run_profile_records_valid_observation_without_persisting_raw_output(mon
     assert result["status"] == "completed"
     observation = result["observation"]
     assert observation["repo_sha"] == "a" * 40
+    assert observation["duration_ms"] == 42
     assert observation["target"] == "src/nested"
     assert all(not value.startswith("/") for value in observation["args"])
     assert observation["target_hash"] == "sha256:" + hashlib.sha256(
