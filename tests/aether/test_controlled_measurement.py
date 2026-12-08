@@ -29,11 +29,12 @@ def test_controlled_suite_uses_fixed_sandbox_and_records_two_observations(tmp_pa
     output = (
         'AETHER_GROUND_BENCHMARK_RESULT={"repetitions":10,"successfulRuns":10,"medianDurationMs":12.5}\n'
         'AETHER_GROUND_VALIDATE_RESULT={"passed":true,"checks":3}\n'
+        'AETHER_GROUND_CI_METRICS_RESULT={"passed":true,"buildDurationMs":120.0,"testDurationMs":450.0}\n'
     )
     monkeypatch.setattr(controlled, "_run_sandbox", lambda root: {"ok": True, "stdout": output, "exit_code": 0})
     result = controlled.run_controlled_suite(tmp_path)
     assert result["status"] == "completed"
-    assert {item["profile"] for item in result["observations"]} == {"bench_cli", "validate_golden"}
+    assert {item["profile"] for item in result["observations"]} == {"bench_cli", "validate_golden", "ci_build", "ci_test"}
     with db.connect() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == 2
-        assert connection.execute("SELECT COUNT(*) FROM metric_samples").fetchone()[0] == 2
+        assert connection.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == 4
+        assert connection.execute("SELECT COUNT(*) FROM metric_samples").fetchone()[0] == 4
