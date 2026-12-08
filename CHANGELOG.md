@@ -1,3 +1,9 @@
+## 2.0.104 — Fix controlled G4 runner acceptance
+
+- Serialize the runner host class from the validated host mapping; keep Observation host schema validation intact.
+- Synchronize the main Roadmap and package metadata to 2.0.104 after Capabilities caught a stale status version.
+- No sandbox restrictions were relaxed; exact-SHA re-acceptance pending.
+
 ## 2.0.103 — Controlled G4 benchmark and golden-validation runner
 
 - Route fixed `bench_cli` and `validate_golden` profiles through the credential-free, networkless Docker sandbox.

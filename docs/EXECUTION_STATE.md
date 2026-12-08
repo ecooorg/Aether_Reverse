@@ -19,8 +19,8 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 
 ## Current state
 
-- Product version: **2.0.102** (GROUND G1 milestone **2.1.0** complete).
-- GROUND: G0/G1 done; G2 in progress (G2-01…G2-03 done; G2-04 pending); G3/G4 in progress with the 2.0.102 shadow evidence and measurement foundations; initial Aether CI exposed three compatibility/test-fixture issues, corrected in fix-forward; G5–G7 not started.
+- Product version: **2.0.104** (GROUND G1 milestone **2.1.0** complete).
+- GROUND: G0/G1 done; G2 in progress (G2-01…G2-03 done; G2-04 pending); G3/G4 in progress with the 2.0.104 evidence engine and controlled measurement runner; exact-SHA acceptance pending; initial Aether CI exposed three compatibility/test-fixture issues, corrected in fix-forward; G5–G7 not started.
 - TRACE: T0–T8 not started except T2-07, delivered early inside G1-12 by owner authorization.
 - G7 requires at least 14 consecutive nights; T3 shadow requires 14 days; T8 soak requires 28 days. Code completion cannot waive these calendar gates.
 
@@ -51,7 +51,7 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 - New node and hyperedge contracts accept legacy v1 data with conservative `origin=hypothesis` defaults; negative enum/hash/range tests pass.
 - Graph migration and runtime indexing are not part of G2-01.
 
-## Latest fix-forward\n\n- 2.0.101 Aether CI: 135 passed / 4 failed. Failures were legacy tests assuming hypothesis edges participate in activation or can create high-confidence facts, plus two new test modules missing the pytest import. The tests are aligned to the G3 trust contract and the import defects are fixed in 2.0.102. Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.\n\n## Next work
+## Latest fix-forward\n\n- 2.0.103 Aether CI: 142 passed / 1 failed (controlled-runner test returned host class via attribute instead of mapping key); fixed in 2.0.104. Capabilities also found Roadmap still advertising 2.0.102; synchronized to 2.0.104. No safety gate was relaxed. Exact-SHA verification pending.\n\n\n- 2.0.101 Aether CI: 135 passed / 4 failed. Failures were legacy tests assuming hypothesis edges participate in activation or can create high-confidence facts, plus two new test modules missing the pytest import. The tests are aligned to the G3 trust contract and the import defects are fixed in 2.0.102. Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.\n\n## Next work
 
 1. Close G2-04: attach deterministic E1 evidence to structural nodes/edges and implement incremental no-op indexing; test repeated indexing produces no graph diff.
 2. Wire G3 evidence admission into the indexer, CI invariant checks and daily shadow reports; accumulate the required seven-day shadow evidence without activating the engine.

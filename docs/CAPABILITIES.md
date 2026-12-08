@@ -491,3 +491,8 @@ Not yet proven or enabled: G2-04 indexer-to-E1 attachment, G3 CI invariant wirin
 ### G3/G4 fix-forward 2.0.102
 
 The first Aether CI run on 2.0.101 reported 135 passing and four failures. Legacy cognitive-pipeline fixtures were updated to identify externally measured provenance explicitly; high-confidence contradiction testing now starts from a measured edge rather than allowing an LLM-style hypothesis to create one. Missing pytest imports were added. The implementation's E0 ceiling and default hypothesis exclusion remain intact. Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.
+
+
+### G4 controlled measurement runner — 2.0.104
+
+Added `aether/bridge/controlled.py` and routed the fixed `bench_cli`/ `validate_golden` profiles through the existing credential-free, networkless Docker sandbox. The runner accepts no arbitrary target or argv, records two provenance-bound Observations, stores M-03 and M-07 samples, deduplicates E2 evidence by repository/target/profile hash, and only creates E3 M-03 evidence plus a SHA/host baseline after seven same-host observations meet the registered CV ceiling. Added weekly/manual `.github/workflows/aether_measure.yml` with 30-day artifact retention and SQLite ledger persistence. The runner's exact-SHA CI acceptance is pending; no real scheduled measurement run or E3 calibration is claimed.

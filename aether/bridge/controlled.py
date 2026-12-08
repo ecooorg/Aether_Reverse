@@ -170,7 +170,7 @@ def run_controlled_suite(root=None):
             evidence = [{"status": "not_eligible", "reason": "evidence_gate_not_met"}]
     return {
         "status": "completed" if error is None else "failed",
-        "run_id": run_id, "repo_sha": repo_sha, "host_class": host.host_class,
+        "run_id": run_id, "repo_sha": repo_sha, "host_class": host["host_class"],
         "observations": recorded, "evidence": evidence,
         "benchmark": benchmark, "validation": validation,
         "errors": [] if error is None else [error],
