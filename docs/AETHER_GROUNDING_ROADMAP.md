@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (shadow, 1/7 daily reports); G4: **in progress** (daily metrics pipeline, first run recorded); G5–G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (shadow, 1/7 daily reports); G4: **in progress** (daily metrics pipeline; seeded +32.3% regression detected; calibration pending); G5–G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -17,6 +17,8 @@
 **Delivery checkpoint — 2026-12-08 (code SHA `174b0dd577bd4bccae1fbfe818a7f1432529a1c0`; state commit `36d67ea4844f78c02c92d1185ea7c887e117eff1`).** Structural indexing is now provenance-backed: `indexer@2` attaches E1 to structural nodes and hyperedges, rotates evidence on content changes, and is a no-op on an unchanged second pass. `repo_inspector.inspect_repository` delegates to the indexer while retaining the external-root compatibility path. The nightly sleep cycle indexes the real graph, evaluates it in shadow mode without writing proposed confidence back, checks I-1…I-7, compares confidence deltas and publishes a summary. Successful nightly run **48087436701** recorded 162/162 structural nodes with E1, 390 E1-backed edges, zero invariant findings, zero confidence discrepancies >0.2, and 5/5 scheduled read-only observations. This is day 1 of the seven-day shadow soak; G3 remains open until the full period is observed and the owner is notified before any shadow→active change.
 
 The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-02 test-suite time on the CI runner, M-03 benchmark, M-07 golden validation, and nightly M-04/M-05/M-06/M-08 read-only profile samples. Baselines are host- and code-fingerprint-scoped and calibrate only after each metric's registered minimum; quality-gate output is currently `insufficient_data`, as expected for the first run. Successful measurement run **48087436811** persisted the ledger; seeded 20+20 regression is wired for a tagged/manual run but is not yet accepted. G3/G4 phases remain **in progress**; source evolution remains disabled.
+
+**G4 seeded positive-control — 2026-12-08.** Real runner workflow **48088689459** (commit `05480dd9a57d014851efe990018f81afc4ebe3b0`, artifact **16180466575**) executed 20 interleaved baseline + 20 candidate repetitions. M-03 baseline median **23.93 ms** (CV **3.74%**); candidate median **31.65 ms** (CV **5.06%**), a **32.3% increase**. The detector returned `regression`, `noisy=false`; the +25% seeded scenario was detected. The quality gate correctly remains `insufficient_data` for M-01…M-08 because multi-run baselines are not calibrated yet; `evolution_blocking=true`. The positive-control criterion is met; false-positive-rate validation and the seven-run baselines remain open.
 
 ---
 
@@ -214,7 +216,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G4-05 | Детектор регрессий; E3 M-03 только после 7 повторов на том же host/code fingerprint | core 🔒 | seeded 20+20 harness добавлен; реальный запуск pending |
 | G4-06 [x] | 🔒 `aether_measure.yml`: ежедневное расписание + `workflow_dispatch`, Docker sandbox, артефакты 30 дней, ledger persistence и общий concurrency lock | workflows | measurement run 48087436811 success |
 | G4-07 | Серия повторных zero-change запусков; CV/noise calibration по каждому metric/host; пороги не ослаблять без отчёта | config 🔒 | первая серия записана; требуется ≥7 повторов |
-| G4-08 | Seeded regression (20 baseline + 20 candidate, interleaved, +25% workload); manual/tagged workflow | workflows | harness wired; real runner result pending |
+| G4-08 [x] | Seeded regression: 20 interleaved baseline + 20 candidate; +25% workload detected on real runner | workflows | Run 48088689459: +32.3%, CV 3.74%/5.06%, `regression`, not noisy |
 | G4-09 [x] | Гейт качества вычисляется и выводится; на первой серии корректно сообщает `insufficient_data` | core 🔒 | measurement run 48087436811 |
 | G4-10 | Ретенция и сводки (GR-16) | storage 🔒 | тест свёртки |
 | G4-11 | Документация, версия 2.2.0 | docs | чеклист §1.2 |

@@ -1,3 +1,9 @@
+## 2.0.104 — G4 seeded regression real-run result (2026-12-08)
+
+- Real controlled runner **48088689459** executed 20 interleaved baseline + 20 candidate repetitions.
+- M-03 median: **23.93 ms → 31.65 ms (+32.3%)**; CV 3.74% / 5.06%; detector returned `regression`, `noisy=false`.
+- Artifact **16180466575**. Quality gate remains `insufficient_data` for all metrics and keeps evolution blocked pending repeated baselines and false-positive validation.
+
 ## 2.0.104 — G2/G3/G4 integration follow-up (2026-12-08)
 
 - Attach E1 provenance to structural-indexer nodes and hyperedges; add content-hash rotation and deterministic no-op indexing.
