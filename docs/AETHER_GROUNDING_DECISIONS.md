@@ -71,8 +71,8 @@ All paths must be canonicalized and confined to the repository or tests/aether/c
 
 ## D-07 — Safe defaults and dependencies
 
-- grounding.enabled remains false until the relevant phase is delivered and verified.
-- evolution_enabled remains false throughout GROUND and is not enabled by completion of this roadmap.
+- `grounding.enabled: true` is accepted only with `mode: shadow`; the measurement bridge fails closed unless both conditions hold. Legacy configurations without the block remain disabled.
+- `evolution_enabled: false` throughout GROUND; GROUND completion alone never enables evolution.
 - No new npm runtime dependency. No new Python dependency is required for JSON schema checks; tests use the standard library.
 - New measurement work must not add LLM calls to the pulse; LLM is limited to explanations/hypotheses under existing budgets.
 

@@ -1,3 +1,11 @@
+## 2.0.93 — Synchronize GROUND and TRACE execution records
+
+- Close the G1-11 acceptance record with exact-SHA sleep, four-workflow and post-persistence ledger evidence.
+- Record the owner-authorized T2-07 pull-forward and successful real rollback drill.
+- Correct the D-07 shadow default, nested-tooling guidance, README status pointer and the stale architecture/capability summaries.
+- Replace the duplicated execution checkpoint and remove any claim of advance authorization for live evolution.
+- Record D-1, D-4, provisional D-5 and D-6's fresh point-of-gate instruction requirement.
+
 ## 2.0.92 — Verify the persisted GROUND ledger in nightly acceptance
 
 - Remove the stray shell terminator that caused the post-persistence acceptance step to fail after all three observations had completed.

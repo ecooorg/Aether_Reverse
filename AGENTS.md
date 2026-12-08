@@ -72,7 +72,7 @@ docs/           Documentation
 ```
 
 - **Nested directories are allowed** anywhere (`src/`, `tests/`, `aether/`, test corpora). The earlier flat-`src/` rule is withdrawn.
-- **Tooling still assumes the old layout until the stage task that updates it is closed.** `tsconfig.json` (`include: src/*.ts`), `knip.json`, `biome.json`, `tests/check-structure.mjs` (depth rule and flat-import rule), `aether/skills/repo_inspector.py` and the path matching in `aether/core/critic.py` were written for a flat `src/`. Do not add a nested product file until the GROUND task that makes the tooling nested-aware (G0-10 in `docs/AETHER_GROUNDING_ROADMAP.md`) is marked **done** in the roadmap. Nested test fixtures created temporarily by that task are the exception.
+- Nested source and test paths are supported by the G0 tooling work. Keep TypeScript, Biome, Knip, size, format, structure, repo-inspector and Critic matching recursive; preserve segment-aware `**` semantics and do not reintroduce flat-only globs or depth restrictions. The rollback script must read `security.allowed_evolution_paths` and `max_changed_files` from `aether/config/settings.yaml` through `scripts/aether-evolution-path-policy.sh`; update the shared parity corpus whenever that policy changes.
 - New top-level folders need the owner's approval unless a stage specification names them.
 - Source files under `src/` are named `<area>-<name>.ts` and imported as `./area-name.js`; nested folders, once enabled, keep the same naming inside the folder.
 - Run `node tests/check-structure.mjs` (and `--built` after a build). It checks Markdown links, the TypeScript import graph and package targets. Every Markdown link you add must resolve, so add linked documents in the same change.
