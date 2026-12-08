@@ -59,6 +59,13 @@ def _record_metric_evidence(observations, target_hash, repo_sha, host_class, cod
     evidence.append(record_evidence(
         validation["id"], "E2", "reverse-profile@1/validate_golden", validation_input_hash,
     ))
+    ci_build = next(item for item in observations if item["profile"] == "ci_build")
+    ci_build_input_hash = "sha256:" + hashlib.sha256(
+        f"{code_id}:{ci_build['target_hash']}:ci_build@1".encode("utf-8")
+    ).hexdigest()
+    evidence.append(record_evidence(
+        ci_build["id"], "E2", "reverse-profile@1/ci_build", ci_build_input_hash,
+    ))
     metric = load_metric_registry()["M-03"]
     with connect() as db:
         rows = db.execute(
