@@ -1059,7 +1059,7 @@
       "type": "module",
       "name": "core-version.ts",
       "path": "src/core-version.ts",
-      "content_hash": "sha256:fb412bbaa831531ade4b54d123b3dae435943c002d9ca282374c10d9bc6df166",
+      "content_hash": "sha256:eb8030f0fea23178fde8adb100640d29799b49cc8fcdfcdf1dcb26ef7663aa96",
       "origin": "structural",
       "status": "active",
       "sti": 0.0,
@@ -1068,7 +1068,7 @@
         "VERSION"
       ],
       "evidence_ids": [
-        "ev_fe18c3f5eaa61e5fbdd249a2"
+        "ev_37ae371b263a6cf79056c2e5"
       ],
       "first_seen": null,
       "last_verified": null,
@@ -8982,7 +8982,7 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_debec3e76d416d5410bdf19c"
+        "ev_0b4564c98ed3b7c344618b4d"
       ],
       "origin": "structural",
       "status": "active",
