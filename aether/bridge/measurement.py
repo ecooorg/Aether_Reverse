@@ -61,7 +61,7 @@ def code_fingerprint(root=None):
     digest = hashlib.sha1()
     selected = ["src", "aether", "tests/aether", "tests/reverse/grounding-corpus", ".github/docker"]
     explicit = ["package.json", "package-lock.json", "tsconfig.json", "tsconfig.tests.json"]
-    excluded = {".git", "node_modules", "dist", "dist-tests", "__pycache__", "generated"}
+    excluded = {".git", "node_modules", "dist", "dist-tests", "__pycache__", "generated", "memory", "state"}
     files = []
     for relative in explicit:
         path = root / relative
