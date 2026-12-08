@@ -2,7 +2,6 @@
 import hashlib
 from pathlib import Path
 
-from aether.core.evidence import record_evidence
 from aether.core.hypergraph import load_graph, save_graph
 from aether.skills.structural_indexer import (
     INDEXER_VERSION, _attach_e1, _walk_ts, index_repository,
