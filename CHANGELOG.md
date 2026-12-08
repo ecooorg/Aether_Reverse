@@ -5,6 +5,8 @@
 - Added an accelerated G3/G4 runner and isolated workflow ledger. G3 passed 7/7 independent real-graph shadow evaluations with zero invariant findings in run **48101695721**.
 - The same G4 run completed 14 controlled-suite repetitions and detected the seeded 20+20 M-03 regression. Seven metrics calibrated; M-04 remained noisy and correctly blocked the gate. Inspection found that measured duration included setup and the separate Node-version probe; the timer is now scoped to the bounded analyzer process and awaits exact-SHA rerun.
 - Aether CI before the final timer correction: **151 Python tests** and **193 Node tests** passed; Capabilities, Structure, Supply chain and nightly sleep workflows passed on SHA `93bb4c951c9b7eb3ac0bf98aed8e5639ab6ca88b`.
+- Accelerated exact-SHA run **48108610623** passed: G3 7/7 (162/162 E1-backed structural nodes, 390 evidence-backed edges, coherence 1.0, zero invariant findings); G4 all eight baselines calibrated, all eight same-code controls stable, and seeded M-03 20+20 detected a +30.2% regression without noise. Artifact **16189332646**. Exact-SHA Aether CI **48108610626** passed **153 Python + 193 Node tests**; Capabilities **48108610755**, Structure **48108610573**, Supply chain **48108610532**, measurement **48108610641**, sleep **48108610656** all passed.
+- Accelerated acceptance remains provisional: seven-day calendar soak, long-term baselines and separate evolution/launch authorization are still required.
 - Calendar soak is not waived, all noise thresholds are unchanged, and `evolution_enabled` remains false.
 
 ## 2.0.104 — G4 seeded regression real-run result (2026-12-08)
