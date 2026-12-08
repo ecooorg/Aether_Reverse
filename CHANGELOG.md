@@ -1,3 +1,10 @@
+## 2.0.108 — Noise-aware M-04/M-06 calibration
+
+- Bump the metrics registry to `metrics@2`.
+- Increase `min_runs` to 21 only for M-04 and M-06 after the 20-sample no-change run exposed a noisy 7-sample window.
+- Keep `max_cv=0.10`, all noise thresholds and seeded regression controls unchanged.
+- Add a test for the latest 21-sample calibration window. G4 accelerated rerun pending.
+
 ## 2.0.107 — Accelerated G3/G5 readiness and G4 controls
 
 - Replace the blocking seven-day G3/G5 shadow gate with three consecutive scheduled-night reports spanning at least 48 hours; keep the seven-day monitor running non-blocking.

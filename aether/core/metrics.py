@@ -7,7 +7,7 @@ from aether.storage.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 METRICS_PATH = ROOT / "aether" / "config" / "metrics.yaml"
-REGISTRY_VERSION = "metrics@1"
+REGISTRY_VERSION = "metrics@2"
 
 
 def load_metric_registry(path=None):

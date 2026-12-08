@@ -1,3 +1,9 @@
+## Audit 67 — 2026-12-08 — M-04/M-06 calibration window increase
+
+The 20-sample G4 no-change run `48134790322` exposed M-04 and M-06 as noisy under the default 7-sample calibration window (CV 0.1769; `max_cv=0.10`). No threshold was relaxed. Increased only these two registry `min_runs` values to 21 and bumped the registry to `metrics@2`; the existing accelerated harness already collects 27 real observations for these profiles, so the latest 21 form the calibration window. Added a regression test proving the latest-window behavior and unchanged CV threshold. G4 rerun is pending; evolution remains disabled.
+
+**Verification:** pending on the 2.0.108 exact SHA.
+
 ## Audit 66 — 2026-12-08 — Minimum calendar gates and 20-run G4 negative control
 
 Implemented the accepted acceleration design. G3 limited shadow→active readiness is measured by three consecutive scheduled-night reports spanning at least 48 hours; push/manual runs are explicitly excluded. The seven-day long-term monitor continues in the background but no longer blocks this limited transition. G5 shadow comparisons use the same 48-hour/three-night minimum plus at least seven independent deterministic comparisons before a separate active switch. G4 same-code no-change controls now require 20 real observations split into disjoint 10+10 arms; the seeded positive control remains 20+20. No noise/CV threshold is relaxed. G7's 14 consecutive nights, TRACE T3's 14 days and ELG-6's 14-day shadow period are unchanged. G3 readiness is read-only and does not switch modes automatically.

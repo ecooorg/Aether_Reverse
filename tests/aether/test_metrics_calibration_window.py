@@ -42,3 +42,48 @@ def test_baseline_calibration_uses_latest_predeclared_window(tmp_path, monkeypat
     assert result["status"] == "calibrated"
     assert result["n"] == 7
     assert result["median"] == 100
+
+def test_noisy_profiles_use_twenty_one_latest_samples_without_relaxing_cv(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "memory.db")
+    code_id = "b" * 40
+    host = "gh-linux-x64-test"
+    stable = [100, 101, 99] * 7
+    with db.connect() as connection:
+        for index in range(27):
+            observation_id = f"obs-noisy-{index}"
+            connection.execute(
+                "INSERT INTO measurement_runs(run_id,status) VALUES(?, 'completed')",
+                (f"run-noisy-{index}",),
+            )
+            connection.execute(
+                """INSERT INTO observations(
+                    id,run_id,status,host_json,summary_json,started_at
+                ) VALUES(?,?,'completed',?,?,?)""",
+                (
+                    observation_id, f"run-noisy-{index}",
+                    json.dumps({"host_class": host}),
+                    json.dumps({"code_fingerprint": code_id}),
+                    f"2026-12-08T01:{index:02d}:00+00:00",
+                ),
+            )
+            value = [50, 500, 80, 600, 100, 700][index] if index < 6 else stable[index - 6]
+            for metric_id in ("M-04", "M-06"):
+                connection.execute(
+                    """INSERT INTO metric_samples(
+                        observation_id,metric_id,value,unit,run_index,arm
+                    ) VALUES(?,?,?,'ms',0,'single')""",
+                    (observation_id, metric_id, float(value)),
+                )
+
+    from aether.core.metrics import load_metric_registry
+    registry = load_metric_registry()
+    assert registry["M-04"]["min_runs"] == 21
+    assert registry["M-06"]["min_runs"] == 21
+    assert registry["M-04"]["max_cv"] == 0.10
+    assert registry["M-06"]["max_cv"] == 0.10
+
+    for metric_id in ("M-04", "M-06"):
+        result = calibrate_metric_baseline(metric_id, code_id, host)
+        assert result["status"] == "calibrated"
+        assert result["n"] == 21
+        assert result["median"] == 100
