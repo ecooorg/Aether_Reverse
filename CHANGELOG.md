@@ -1,3 +1,10 @@
+## 2.0.80 — Match TypeScript printer statement spacing in G1-07 fixtures
+
+- Remove blank lines between top-level statements in the three remaining nested TypeScript fixtures, matching the canonical TypeScript printer output.
+- Keep four-space block indentation and single-quoted string literals; refresh the mini-project SHA-256 digest.
+- Fix forward the third recursive format-gate result without weakening the gate.
+- Exact-SHA acceptance is pending.
+
 ## 2.0.79 — Match the canonical TypeScript printer in G1-07 fixtures
 
 - Apply the repository printer's four-space indentation and single-quote style to the three remaining nested TypeScript fixtures.

@@ -33,9 +33,10 @@ Continue the owner's authorized GROUND and TRACE roadmaps through their full acc
 - G1-06 measure/ledger CLI passed on `26043fc90a28340b7d70f3c9d1ebca1979a52514`: Aether CI 47987275668, Capabilities 47987275617, Structure 47987275637, Supply chain 47987275591, dispatch probe 47987457973.
 - G1-06 docs/version sync passed on `e89f39def5f3d5093a2302250c8aa13fa696bcb2`: Aether CI 47987697700, Capabilities 47987697670, Structure 47987697727, Supply chain 47987697618, dispatch probe 47987894680.
 - G1-07 corpus v0 was added on `bc326492345222fab988198b3ff4fd4fc6ee6c24`; its 173 Aether tests passed, but Aether CI 47988329218 and Capabilities 47988329300 failed the recursive TypeScript format gate on four fixture files. Structure 47988329317 and Supply chain 47988329297 passed.
-- First fix-forward `4abdcb2ec670c07c07b62519c1aa711f894534be` used two-space indentation; Aether CI 47988736617 and Capabilities 47988736596 failed the same gate. Structure 47988736826 and Supply chain 47988736589 passed.
-- Second fix-forward `c7c85dfe21a9d7807001c98e80c98f5c07544387` used four-space indentation but three files still differed on single-quote style; Aether CI 47989029207 and Capabilities 47989029213 failed the format gate. Structure 47989029196 and Supply chain 47989029336 passed.
-- Version 2.0.79 applies the TypeScript printer's four-space indentation and single-quote style, and refreshes the mini-project digest; exact-SHA verification is pending. No tests or gates were weakened.
+- First fix-forward `4abdcb2ec670c07c07b62519c1aa711f894534be` used two-space indentation; Aether CI 47988736617 and Capabilities 47988736596 failed. Structure 47988736826 and Supply chain 47988736589 passed.
+- Second fix-forward `c7c85dfe21a9d7807001c98e80c98f5c07544387` used four-space indentation but three files still differed on quote style; Aether CI 47989029207 and Capabilities 47989029213 failed. Structure 47989029196 and Supply chain 47989029336 passed.
+- Third fix-forward `53220b6877c0c70c3787f35cb51793297a3d6cb9` used four spaces and single quotes but retained blank lines that the TypeScript printer removes; Aether CI 47989343052 and Capabilities 47989343029 failed. Structure 47989343058 and Supply chain 47989343062 passed.
+- Version 2.0.80 matches four-space block indentation, single quotes and no blank lines between top-level statements; mini-project digest is refreshed. Exact-SHA verification is pending. No tests or gates were weakened.
 
 ## Current task
 
@@ -61,6 +62,6 @@ Verify G1-07 fix-forward on its exact SHA. The binary generator must reproduce t
 ## Latest commit and next action
 
 - Last fully verified SHA: `e89f39def5f3d5093a2302250c8aa13fa696bcb2` (version 2.0.75).
-- G1-07 versions 2.0.76–2.0.78 failed only the recursive TypeScript format gate; version 2.0.79 applies the printer's canonical four-space/single-quote format and updates the digest.
-- Check Aether CI, Capabilities, Structure and Supply chain on the exact 2.0.79 SHA.
+- G1-07 versions 2.0.76–2.0.79 failed only the recursive TypeScript format gate; version 2.0.80 matches the printer's four-space indentation, single quotes and statement spacing.
+- Check Aether CI, Capabilities, Structure and Supply chain on the exact 2.0.80 SHA.
 - Next action after G1-07 acceptance: implement G1-08 untrusted-output boundary.
