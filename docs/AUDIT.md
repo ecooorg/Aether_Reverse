@@ -1,3 +1,9 @@
+## Audit 66 — 2026-12-08 — Minimum calendar gates and 20-run G4 negative control
+
+Implemented the accepted acceleration design. G3 limited shadow→active readiness is measured by three consecutive scheduled-night reports spanning at least 48 hours; push/manual runs are explicitly excluded. The seven-day long-term monitor continues in the background but no longer blocks this limited transition. G5 shadow comparisons use the same 48-hour/three-night minimum plus at least seven independent deterministic comparisons before a separate active switch. G4 same-code no-change controls now require 20 real observations split into disjoint 10+10 arms; the seeded positive control remains 20+20. No noise/CV threshold is relaxed. G7's 14 consecutive nights, TRACE T3's 14 days and ELG-6's 14-day shadow period are unchanged. G3 readiness is read-only and does not switch modes automatically.
+
+**Verification:** exact-SHA checks pending for the 2.0.107 implementation.
+
 ## Audit 65 — 2026-12-08 — Critic v2 shadow implementation (2.0.106)
 
 Added a metrics-linked hypothesis contract and a shadow-only Critic v2. The evaluator requires a registered metric, a fresh (≤14-day), non-noisy baseline for the current source fingerprint and runner class, a structural graph node, and structured matching of prior failures. It scores path safety, baseline availability, graph risk and prior outcomes separately, records components and evidence references in the existing evolution log, and fails closed if logging is unavailable. The experiment planner reports Critic v2 alongside the legacy critic; the shipped default is `grounding.critic_mode: shadow`, so the legacy critic remains authoritative. `evolution_enabled` remains false and no candidate was generated, applied or published.

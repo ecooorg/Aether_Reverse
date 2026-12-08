@@ -16,7 +16,7 @@ from aether.core.sleep_engine import _g3_shadow_report
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS = 14
+RUNS = 20
 
 
 def g3_once():
@@ -102,11 +102,11 @@ def _run_test_metric():
 
 
 def _same_code_arms(values):
-    """Use the trailing 14 samples as two consecutive 7-run no-change arms."""
-    if len(values) < 14:
+    """Use 20 real no-change observations as two disjoint 10-run arms."""
+    if len(values) < 20:
         return None
-    window = values[-14:]
-    return window[:7], window[7:]
+    window = values[-20:]
+    return window[:10], window[10:]
 
 
 def _samples(metric_id, code_id, host_class):
@@ -148,10 +148,10 @@ def g4_accelerated():
         for _ in range(warmup_counts[profile]):
             _warm_read_only_profile(profile, target)
 
-    # M-03 gets 14 independent full controlled-suite observations so a 7+7
-    # no-change negative control can be evaluated without fabricating samples.
+    # M-03 gets 20 independent full controlled-suite observations so a 10+10
+    # no-change control covers the registered 20 zero-run requirement.
     controlled_runs = []
-    for index in range(14):
+    for index in range(20):
         result = _run_controlled()
         controlled_runs.append({
             "run": index + 1,
@@ -160,7 +160,7 @@ def g4_accelerated():
             "benchmark": result.get("benchmark"),
             "quality_gate": (result.get("quality_gate") or {}).get("status"),
         })
-    # Seven independent runs for each remaining read-only profile.
+    # Twenty-seven measured runs for each high-noise read-only profile (20 + 7 reserve).
     profiles = {
         "M-04": ("binary_header", "tests/aether/corpus/generated/sample.elf"),
         "M-05": ("source_inventory", "tests/aether/fixtures/measurement-source"),
@@ -173,7 +173,7 @@ def g4_accelerated():
         for _ in range(repetitions):
             result = _run_profile(profile, target)
             profile_results[metric_id].append(result["observation"]["id"])
-    # Seven complete test-suite measurements on this runner.
+    # Twenty complete test-suite measurements on this runner.
     test_observations = [_run_test_metric()["id"] for _ in range(RUNS)]
 
     # The source-inventory profile above also creates M-08 digest consistency
@@ -204,7 +204,7 @@ def g4_accelerated():
             continue
         calibration[metric_id] = calibrate_metric_baseline(metric_id, code_id, host)
 
-    # Negative controls: same-code samples split into disjoint 7+7 arms
+    # Negative controls: 20 same-code observations split into disjoint 10+10 arms
     # for every registry metric; no versions or measurements are fabricated.
     registry = load_metric_registry()
     same_code_controls = {}
@@ -240,7 +240,7 @@ def g4_accelerated():
         "calibration": calibration,
         "samples": {key: len(_samples(key, code_id, host))
                     for key, host in metric_host_classes.items() if host},
-        "same_code_control_window": "latest_14_samples_split_7_plus_7",
+        "same_code_control_window": "latest_20_samples_split_10_plus_10",
         "same_code_negative_controls": same_code_controls,
         "same_code_quality_gate": same_code_gate,
         "seeded_positive_control": seeded_result,

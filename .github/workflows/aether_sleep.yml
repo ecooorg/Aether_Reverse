@@ -89,6 +89,12 @@ jobs:
           print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
           print(f"- Confidence discrepancies >0.2: {shadow.get('confidence_discrepancies', 0)}")
           print(f"- Max confidence delta: {shadow.get('max_confidence_delta', 0.0):.3f}")
+          soak = report.get("g3_soak") or {}
+          print("### G3 calendar readiness")
+          print(f"- Scheduled nights: {soak.get('distinct_nights', 0)}/3")
+          print(f"- Consecutive nights: {soak.get('consecutive_nights', False)}")
+          print(f"- Span: {soak.get('span_hours', 0.0):.1f}/48 hours")
+          print(f"- 48-hour gate eligible: **{soak.get('eligible', False)}**")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f"confidence_discrepancies={shadow.get('confidence_discrepancies', 0)}\n")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:

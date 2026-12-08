@@ -1,3 +1,10 @@
+## 2.0.107 — Accelerated G3/G5 readiness and G4 controls
+
+- Replace the blocking seven-day G3/G5 shadow gate with three consecutive scheduled-night reports spanning at least 48 hours; keep the seven-day monitor running non-blocking.
+- Exclude push/manual runs from calendar soak accounting and expose a read-only G3 readiness summary.
+- Expand G4 same-code no-change evidence to 20 real observations split 10+10; preserve the 20+20 seeded positive control and all noise/CV thresholds.
+- Preserve G7 14 nights, TRACE T3 14 days and ELG-6 14 days. Exact-SHA verification pending.
+
 ## 2.0.106 — Critic v2 shadow foundation
 
 - Add an explicit registered `metric_id` to experiment hypotheses.

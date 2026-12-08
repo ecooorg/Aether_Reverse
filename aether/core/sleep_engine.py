@@ -1,4 +1,6 @@
 import json
+import os
+from datetime import datetime, timezone
 
 from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections
 from aether.skills.repo_inspector import inspect_repository
@@ -56,6 +58,78 @@ def _g3_shadow_report():
     }
 
 
+
+def _g3_soak_status():
+    """Read only scheduled-night reports; push-triggered runs never count as soak."""
+    with connect() as db:
+        rows = db.execute(
+            """SELECT content, created_at FROM reflections
+               WHERE outcome='g3_shadow_report'
+               ORDER BY id DESC LIMIT 30"""
+        ).fetchall()
+
+    by_night = {}
+    for row in rows:
+        content = row["content"] or ""
+        prefix = "G3 shadow report: "
+        if not content.startswith(prefix):
+            continue
+        try:
+            report = json.loads(content[len(prefix):])
+            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        else:
+            created = created.astimezone(timezone.utc)
+        if report.get("trigger") != "schedule":
+            continue
+        invariants = report.get("invariants") or {}
+        valid = (
+            invariants.get("valid") is True
+            and report.get("confidence_discrepancies", 999) == 0
+            and report.get("structural_nodes", 0) > 0
+            and report.get("e1_backed_structural_nodes") == report.get("structural_nodes")
+        )
+        night = created.date().isoformat()
+        if night not in by_night:
+            by_night[night] = {
+                "created_at": created,
+                "valid": valid,
+            }
+
+    selected = sorted(by_night.values(), key=lambda item: item["created_at"])[-3:]
+    span_hours = (
+        (selected[-1]["created_at"] - selected[0]["created_at"]).total_seconds() / 3600
+        if len(selected) >= 2 else 0.0
+    )
+    selected_dates = [item["created_at"].date() for item in selected]
+    consecutive_nights = (
+        len(selected_dates) == 3
+        and (selected_dates[1] - selected_dates[0]).days == 1
+        and (selected_dates[2] - selected_dates[1]).days == 1
+    )
+    eligible = (
+        consecutive_nights
+        and span_hours >= 48.0
+        and all(item["valid"] for item in selected)
+    )
+    return {
+        "eligible": eligible,
+        "required_hours": 48,
+        "required_nightly_reports": 3,
+        "distinct_nights": len(by_night),
+        "selected_nights": [
+            item["created_at"].date().isoformat() for item in selected
+        ],
+        "span_hours": round(span_hours, 2),
+        "consecutive_nights": consecutive_nights,
+        "all_reports_valid": bool(selected) and all(item["valid"] for item in selected),
+        "long_term_seven_day_monitoring": "continues_non_blocking",
+    }
+
+
 def sleep_cycle(dry_run=False, experiment=False):
     reset_pulse_budget()
     with connect() as db:
@@ -73,6 +147,7 @@ def sleep_cycle(dry_run=False, experiment=False):
     shadow_report = None
     if not dry_run:
         shadow_report = _g3_shadow_report()
+        shadow_report['trigger'] = os.getenv('GITHUB_EVENT_NAME', 'manual')
         reflect(
             "G3 shadow report: " + json.dumps(shadow_report, sort_keys=True, ensure_ascii=False),
             "g3_shadow_report",
@@ -104,8 +179,10 @@ def sleep_cycle(dry_run=False, experiment=False):
             from aether.core.experiment import propose_hypothesis
             nightly_experiment = propose_hypothesis(goal, reset_budget=False)
         checkpoint()
+    soak_status = _g3_soak_status()
     return {
         "status": "dry_run" if dry_run else "completed",
+        "g3_soak": soak_status,
         "episodes": episodes,
         "reflections": reflections,
         "inspection": inspection,
