@@ -4,15 +4,19 @@
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
 | Версия документа | 1.1 (учтены прямая поставка ассистентами в `main` и разрешение вложенных каталогов; см. §17) |
-| Дата | 2026-12-07 |
+| Дата | 2026-12-08 |
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **in progress**; G3: **in progress** (shadow implementation); G4: **in progress** (statistics foundation); G5–G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (shadow, 1/7 daily reports); G4: **in progress** (daily metrics pipeline, first run recorded); G5–G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
 **Статус GROUND на 2026-12-08 (G1 закрыта; product version 2.0.104).** G0-01 выполнен в 2.0.46; G0-02, G0-03, G0-06 и G0-08 — в 2.0.47; G0-07 и G0-09–G0-11 реализованы в 2.0.48; Biome fixture corrections выпущены в 2.0.49–2.0.53; nested probe работает внутри реального checkout; 2.0.54 исправляет генерацию исходных файлов; 2.0.55 ограничивает временный Knip project только nested fixture; 2.0.56 переносит в него intentional Knip ignores; 2.0.57 восстанавливает mental_simulation API; 2.0.58 добавляет controlled-execution CLI gates и Docker acceptance для benchmark/validate; 2.0.59 подключает gate helpers в CLI; 2.0.60 нормализует TypeScript-форматирование и синхронизирует Biome schema. 2.0.61 исправляет CLI acceptance harness: benchmark/validate проходят только с явным CONTROLLED_EXECUTION, allowlist и временным корнем. G0 закрыта на SHA `577c219edb22b38d487f15f60cb55ebf2b0a3c49`: Aether CI 47971783788, Capabilities 47971783810, Structure 47971784010 и Supply chain 47971783822 — все четыре зелёные. G0-04 подтверждена реальными benchmark/validate в Docker; G0-05: две серии по 10/10 успешных прогонов, CV 8,55 % и 3,02 %, объединённый CV 6,46 % (high-load flag=true в обоих запусках; калибровка отдельных метрик остаётся задачей G4). Nested-fixture/tooling probe зелёный. G0-01…G0-12 закрыты; G1-01 (идемпотентная миграция SQLite ledger schema) реализована в 2.0.63 и проверена; G1-02 (Pydantic Observation/Evidence/Profile contracts) реализована и проверена в 2.0.64; G1-03 (fixed allowlisted profile registry) реализована в 2.0.65; G1-04 реализована и проверена на SHA `64024be30a77bc9c5ceb659a807ccdb7cf036f5c` (Aether CI 47985186944, Capabilities 47985187116, Structure 47985186935, Supply chain 47985187012; workflow dispatch probe 47985358650); G1-05 реализована и проверена на SHA `83084b369ecf88e55057dc021cd1c76c7d52a7fd` (Aether CI 47986031919, Capabilities 47986031953, Structure 47986031894, Supply chain 47986031983; workflow dispatch probe 47986201817); G1-06 CLI (measure/ledger) реализована и проверена на SHA `26043fc90a28340b7d70f3c9d1ebca1979a52514` (Aether CI 47987275668, Capabilities 47987275617, Structure 47987275637, Supply chain 47987275591; workflow dispatch probe 47987457973). Первичный сбой из-за отсутствующего импорта `json` исправлен в 2.0.74. G1-07 corpus v0 добавлена в 2.0.76; первичный Aether CI прошёл 173 теста, но format gate выявил четыре TypeScript fixture-файла. 2.0.77 форматировала их в два пробела, но canonical TypeScript printer использует четыре; 2.0.78 применяла четыре пробела, но три файла всё ещё отличались quote style; TypeScript printer использует одинарные кавычки. 2.0.79 применяла single quotes и четыре пробела, но printer также удаляет пустые строки между top-level statements. 2.0.80 удаляет эти строки и обновляет digest. Exact-SHA verification pending. G1-08 реализована в 2.0.81: raw Reverse CLI output помещается в явный `<untrusted_data>` блок; вне блока передаются только enum `status` и числовой `exit_code`. Injection regression test добавлен. G1-09 реализована в 2.0.82: добавлена owner-команда `/ledger`, использующая bounded read-only ledger report; CLI и чат используют единый контракт. G1-10 реализована в 2.0.83: конфигурация `grounding.enabled: true` допускается только с `mode: shadow`; отсутствующая секция в legacy settings возвращает disabled. G1-11 реализована в 2.0.84: sleep workflow запускает `health`, `source_inventory` для `tests/aether/corpus` и вложенного `mini-project`, а сводка записывается в GitHub Actions job summary. Добавлен обязательный acceptance gate: все три JSON-ответа должны содержать `status=completed` и `observation.id`; иначе sleep job красный. G1-11 принята: sleep dispatch 48019937221 и Aether CI 48019704508 прошли на SHA `09e255fae8a04c086ae043522eba4dc962d81ab4`; Capabilities 48019704437, Structure 48019704400 и Supply chain 48019704471 также зелёные. Read-only ledger после persistence подтвердил три записи для этого SHA (`obs_742dd051eaa942e29fb2807073a4d75a`, `obs_dbcc9e5d4f6d4546aa37eebd40cefd97`, `obs_bbbe26d8a08d45b79dd4332356edee62`) с `host_class=gh-linux-x64-ubuntu26-20261129.15.1`. `grounding.enabled=true` только в shadow; `evolution_enabled=false`. G1-12 закрыта в 2.1.0; G2-01 и G2-02 закрыты; следующий этап — G2-03.
+
+**Delivery checkpoint — 2026-12-08 (code SHA `174b0dd577bd4bccae1fbfe818a7f1432529a1c0`; state commit `36d67ea4844f78c02c92d1185ea7c887e117eff1`).** Structural indexing is now provenance-backed: `indexer@2` attaches E1 to structural nodes and hyperedges, rotates evidence on content changes, and is a no-op on an unchanged second pass. `repo_inspector.inspect_repository` delegates to the indexer while retaining the external-root compatibility path. The nightly sleep cycle indexes the real graph, evaluates it in shadow mode without writing proposed confidence back, checks I-1…I-7, compares confidence deltas and publishes a summary. Successful nightly run **48087436701** recorded 162/162 structural nodes with E1, 390 E1-backed edges, zero invariant findings, zero confidence discrepancies >0.2, and 5/5 scheduled read-only observations. This is day 1 of the seven-day shadow soak; G3 remains open until the full period is observed and the owner is notified before any shadow→active change.
+
+The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-02 test-suite time on the CI runner, M-03 benchmark, M-07 golden validation, and nightly M-04/M-05/M-06/M-08 read-only profile samples. Baselines are host- and code-fingerprint-scoped and calibrate only after each metric's registered minimum; quality-gate output is currently `insufficient_data`, as expected for the first run. Successful measurement run **48087436811** persisted the ledger; seeded 20+20 regression is wired for a tagged/manual run but is not yet accepted. G3/G4 phases remain **in progress**; source evolution remains disabled.
 
 ---
 
@@ -156,12 +160,12 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|---|
 | G2-01 [x] | 🔒 Расширить схемы: типы узлов `test`, `mcp_tool`, `cli_command`, `measurement`; связи `tested_by`, `exposes`, `measured_as`, `regressed_by`; поля `origin`, `status`, `evidence_ids`, `content_hash` | `schemas.py` | совместимость с v1 |
 | G2-02 [x] | 🔒 Граф v2: загрузчик v1→v2, запись, атомарность, лимит размера (шардирование — заглушка до необходимости) | `aether/core/hypergraph.py` | чтение пустого v1; идемпотентная миграция |
-| G2-03 [x] | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@1`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
-| G2-04 | Каждый факт → доказательство E1 с `input_hash`; инкрементальный режим по хешу | skills | повторный запуск без изменений ничего не меняет |
-| G2-05 | Заменить `repo_inspector.inspect_repository` вызовом индексатора (обратная совместимость возвращаемых полей `indexed/total/coverage`) | skills | существующие тесты sleep |
+| G2-03 [x] | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@2`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
+| G2-04 [x] | Каждый структурный факт → E1 с `input_hash`; E1 обновляется при смене content hash, неизменённый проход — no-op | `aether/skills/structural_indexer.py` | `test_structural_e1.py`; Aether CI 48087436775 |
+| G2-05 [x] | `repo_inspector.inspect_repository` делегирует индексатору; поля `indexed/total/coverage` и внешний source-root API сохранены | `aether/skills/repo_inspector.py` | Aether CI 48087436775 |
 | G2-06 | `--mode index [--full]` и `/graph` с отображением `confidence/origin/evidence` | `main.py`, comms 🔒 | контрактные тесты |
-| G2-07 | Инварианты I-1…I-7 как property-тесты и как проверка в CI на реальном графе | `tests/aether/` 🔒 | GR-05 |
-| G2-08 | Шаг `index` в `aether_sleep.yml` перед консолидацией | workflows 🔒 | зелёный запуск |
+| G2-07 [x] | Инварианты I-1…I-7 проверяются тестами и в nightly shadow report на реальном графе | `aether/core/evidence.py`, sleep workflow | Aether sleep 48087436701: 0 findings |
+| G2-08 [x] | Ночной цикл обновляет структурный граф до консолидации и публикует отчёт | `.github/workflows/aether_sleep.yml` | Aether sleep 48087436701 success |
 | G2-09 | Документация, версия 2.1.1 | docs | чеклист §1.2 |
 
 **Выход фазы.**
@@ -184,7 +188,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G3-02 | 🔒 Потолок 0.30 для рёбер только с E0; добавление гипотез LLM только как `origin=hypothesis` | core, `memory.py`/`loop.py` | тест GR-06 |
 | G3-03 | 🔒 Устаревание: смена `content_hash` → `status=stale`, постановка в `measure_queue` | core | тест GR-07 |
 | G3-04 | 🔒 Противоречия: запись, снижение `coherence`, приоритет 1.0, ручное закрытие через `/ledger` | core, comms | тест GR-08 |
-| G3-05 | Режим `shadow`: расчёт без записи в граф, сравнение с прежними значениями, отчёт расхождений | core | сравнительный тест |
+| G3-05 [x] | Shadow-оценка без записи в граф; сравнение прежней/предлагаемой уверенности и отчёт дельт | `aether/core/sleep_engine.py` | Aether sleep 48087436701: 0 delta >0.2 |
 | G3-06 | Переключение `grounding.engine`: `shadow` → `active` при выполнении критериев: ≥ 7 дней отчётов `shadow`, 0 нарушений инвариантов I-1…I-7, нет необъяснённых расхождений уверенности > 0.2. Отдельный коммит с записью в журнале; владелец уведомляется отчётом и может вернуть флаг | config 🔒 | — |
 | G3-07 | Исключить гипотезы из `spreading_activation` по умолчанию (I-3) | `hypergraph.py` 🔒 | property-тест |
 | G3-08 | Документация, версия 2.1.2 | docs | чеклист §1.2 |
@@ -205,13 +209,13 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|---|
 | G4-01 | Корпус v1: `bench/` (CPU-, I/O-, startup-сценарии), `expected/` (golden для `validate`) | `tests/aether/corpus/` 🔒 | детерминизм |
 | G4-02 | 🔒 `aether/config/metrics.yaml`: M-01…M-08, шумовые пороги, число прогонов, CV | config | валидация схемы |
-| G4-03 | Профили `bench_cli`, `validate_golden`, `external_build`; выполнение только в песочнице (fail-closed вне неё) | `aether/bridge/` | GR-03, фейковый раннер |
-| G4-04 | Чередуемые прогоны, расчёт медианы/MAD/ДИ, `baselines`, статус `noisy` | bridge/core 🔒 | синтетический шум |
-| G4-05 | Детектор регрессий и E3-доказательства (≥ 3 прогона) | core 🔒 | GR-10 на синтетике |
-| G4-06 | 🔒 `aether_measure.yml`: расписание раз в неделю + `workflow_dispatch`, сборка корпуса и образа песочницы, артефакт сырых выводов (30 дней), коммит состояния через `git_sync`, `concurrency: aether-cognitive-lock` | workflows | запуск вручную, затем по расписанию |
-| G4-07 | Серия «нулевых» запусков в Actions для калибровки порогов; корректировка `metrics.yaml` | config 🔒 | отчёт шума |
-| G4-08 | Seeded regression (ручной режим workflow): +25 % к сценарию корпуса должно быть обнаружено | workflows | GR-10 на реальном раннере |
-| G4-09 | Гейт качества §7.2: вычисление и вывод (ничего не блокирует) | core 🔒 | три исхода: пройден / не пройден / мало данных |
+| G4-03 | `bench_cli`, `validate_golden` и M-01 `ci_build` выполняются в фиксированной Docker-песочнице; M-02 `ci_test` — фиксированный CI test-suite runner | `aether/bridge/` | реальные CI наблюдения; профильный набор ещё требует полной приёмки |
+| G4-04 | Медиана/MAD/ДИ, CV, host/code-fingerprint-scoped `baselines`, статус `noisy`; калибровка после `min_runs` | bridge/core 🔒 | тест 7-run calibration; реальные серии накапливаются |
+| G4-05 | Детектор регрессий; E3 M-03 только после 7 повторов на том же host/code fingerprint | core 🔒 | seeded 20+20 harness добавлен; реальный запуск pending |
+| G4-06 [x] | 🔒 `aether_measure.yml`: ежедневное расписание + `workflow_dispatch`, Docker sandbox, артефакты 30 дней, ledger persistence и общий concurrency lock | workflows | measurement run 48087436811 success |
+| G4-07 | Серия повторных zero-change запусков; CV/noise calibration по каждому metric/host; пороги не ослаблять без отчёта | config 🔒 | первая серия записана; требуется ≥7 повторов |
+| G4-08 | Seeded regression (20 baseline + 20 candidate, interleaved, +25% workload); manual/tagged workflow | workflows | harness wired; real runner result pending |
+| G4-09 [x] | Гейт качества вычисляется и выводится; на первой серии корректно сообщает `insufficient_data` | core 🔒 | measurement run 48087436811 |
 | G4-10 | Ретенция и сводки (GR-16) | storage 🔒 | тест свёртки |
 | G4-11 | Документация, версия 2.2.0 | docs | чеклист §1.2 |
 

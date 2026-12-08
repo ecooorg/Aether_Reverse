@@ -2,6 +2,12 @@
 
 Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.104). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
+## GROUND evidence and measurement implementation (2.0.104)
+
+The structural indexer (`indexer@2`) recursively indexes TypeScript source and tests, attaches E1 evidence to nodes and structural hyperedges, and rotates provenance when content hashes change. The nightly sleep cycle refreshes this graph before consolidation, evaluates evidence and confidence in shadow mode, checks I-1…I-7, and publishes confidence deltas without persisting proposed values. G3 remains shadow-only until seven daily reports meet the invariants and discrepancy threshold.
+
+G4 uses a metric registry M-01…M-08. Fixed build/benchmark/validation commands run in the credential-free, networkless Docker sandbox; the full test-suite timing is collected by a fixed CI runner step. Read-only binary-header, source-inventory and dependency profiles feed M-04/M-05/M-06; repeated source-inventory digests feed M-08. Baselines are host- and source-fingerprint-scoped, and quality-gate output distinguishes pass, regression and insufficient data. The first exact-SHA run is recorded in `docs/EXECUTION_STATE.md`; no evolution is enabled.
+
 ## Purpose and design principles
 
 Reverse is a compact, standalone analysis core that serves an AI research agent for software optimization. It gives the agent verifiable facts about third-party programs, libraries and running processes, so the agent can find the causes of excessive resource use, propose optimizations, and prove — by measurement — that a change helped and did not break behavior. It works with programs whose source is available and with closed binaries; for closed programs, the changes that can be made are limited to those technically possible without source.

@@ -1,3 +1,10 @@
+## 2.0.104 — G2/G3/G4 integration follow-up (2026-12-08)
+
+- Attach E1 provenance to structural-indexer nodes and hyperedges; add content-hash rotation and deterministic no-op indexing.
+- Connect structural indexing and shadow evidence evaluation to the nightly graph cycle; publish I-1…I-7 and confidence-delta summaries.
+- Extend G4 to daily M-01…M-08 measurement collection, host/source-fingerprint baseline calibration, and a real 20+20 interleaved seeded-regression harness.
+- Exact-SHA checkpoint `174b0dd577bd4bccae1fbfe818a7f1432529a1c0`: Aether CI 48087436775, sleep 48087436701, measurement 48087436811 — all success. First shadow report: 162/162 structural E1 nodes, 390 evidence-backed edges, zero invariant findings and zero confidence discrepancies >0.2. G3/G4 remain open pending multi-day evidence and the real seeded run.
+
 ## 2.0.104 — Fix controlled G4 runner acceptance
 
 - Serialize the runner host class from the validated host mapping; keep Observation host schema validation intact.
