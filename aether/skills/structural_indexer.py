@@ -11,12 +11,12 @@ from aether.core.hypergraph import load_graph, save_graph
 INDEXER_VERSION = "indexer@2"
 SKIP_DIRS = {".git", "node_modules", "dist", "dist-tests", "__pycache__"}
 MAX_DEPTH = 32
-IMPORT_RE = re.compile(r"""\\b(?:import|export)\\s+(?:type\\s+)?(?:[^'";]*?\\s+from\\s*)?['"]([^'"]+)['"]""")
-DYNAMIC_IMPORT_RE = re.compile(r"""\\bimport\\(\\s*['"]([^'"]+)['"]\\s*\\)""")
-EXPORT_RE = re.compile(r"""\\bexport\\s+(?:default\\s+)?(?:async\\s+)?(?:function|class|const|let|var|interface|type|enum)\\s+([A-Za-z_$][\\w$]*)""")
-EXPORT_LIST_RE = re.compile(r"""\\bexport\\s*\\{([^}]+)\\}""")
-MCP_NAME_RE = re.compile(r"""\\bname\\s*:\\s*['"]([a-zA-Z0-9_.-]+)['"]""")
-CLI_CASE_RE = re.compile(r"""\\bcase\\s+['"]([a-z][a-z0-9-]*)['"]\\s*:""")
+IMPORT_RE = re.compile(r"""\b(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\s*)?['"]([^'"]+)['"]""")
+DYNAMIC_IMPORT_RE = re.compile(r"""\bimport\(\s*['"]([^'"]+)['"]\s*\)""")
+EXPORT_RE = re.compile(r"""\bexport\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)""")
+EXPORT_LIST_RE = re.compile(r"""\bexport\s*\{([^}]+)\}""")
+MCP_NAME_RE = re.compile(r"""\bname\s*:\s*['"]([a-zA-Z0-9_.-]+)['"]""")
+CLI_CASE_RE = re.compile(r"""\bcase\s+['"]([a-z][a-z0-9-]*)['"]\s*:""")
 
 
 def _walk_ts(root):
@@ -63,7 +63,7 @@ def _exports(text):
     for group in EXPORT_LIST_RE.findall(text):
         for item in group.split(","):
             name = item.strip().split(" as ")[0].strip()
-            if re.fullmatch(r"[A-Za-z_$][\\w$]*", name):
+            if re.fullmatch(r"[A-Za-z_$][\w$]*", name):
                 names.add(name)
     return sorted(names)
 
