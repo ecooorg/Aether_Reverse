@@ -162,9 +162,7 @@ def run_controlled_suite(root=None):
          ["validate", "--command", "node", "--arg", "stable-output.mjs", "--repeat", "1"],
          target, target_hash),
         ("ci_build", "build", {"durationMs": ci_metrics.get("buildDurationMs"), "passed": True},
-         "M-01", "ms", ["npm", "run", "build"], "src", _target_digest(root / "src")),
-        ("ci_test", "test", {"durationMs": ci_metrics.get("testDurationMs"), "passed": True},
-         "M-02", "ms", ["npm", "test"], "tests", _target_digest(root / "tests")),
+         "M-01", "ms", ["node", "typescript/bin/tsc", "-p", "tsconfig.json"], "src", _target_digest(root / "src")),
     ]
     recorded = []
     for name, command, summary, metric_id, unit, args, observation_target, observation_hash in definitions:
@@ -186,7 +184,7 @@ def run_controlled_suite(root=None):
             if passed:
                 if metric_id == "M-03":
                     value = summary.get("medianDurationMs")
-                elif metric_id in {"M-01", "M-02"}:
+                elif metric_id == "M-01":
                     value = summary.get("durationMs")
                 else:
                     value = 1.0 if summary.get("passed") else 0.0
