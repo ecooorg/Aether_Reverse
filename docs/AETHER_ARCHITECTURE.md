@@ -51,3 +51,8 @@ The planner now pre-registers an M-05 duration prediction before a measurement r
 ### G5-12 hierarchical goals (3.1.7, pending verification)
 
 Goal records persist the Owner/System/Development/Research hierarchy. Research Goals remain proposals even after owner acceptance; execution authority is always a separate permission boundary. The goal registry cannot modify safety gates, budgets, allowlists or source-evolution permissions.
+
+
+### G6-09 structured Reflexion (3.1.8, pending verification)
+
+The Critic can consult structured, evidence-backed Reflexion lessons. Reuse is scoped to a component/metric, bounded by cause uncertainty and expiry, and blocked by open contradictions. Reflexion is advisory memory, not execution authority.

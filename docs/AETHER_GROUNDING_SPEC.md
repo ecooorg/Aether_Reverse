@@ -664,3 +664,6 @@ grounding:
 
 
 **G5-12 goal registry (schema v4, 3.1.7; exact-SHA CI pending).** `goal_records` stores typed Owner/System/Development/Research goals, parent links, evidence references, expected value, uncertainty, budget, safe method, stop condition and status. Research Goals are proposal-only; even owner approval does not set `execution_authorized`.
+
+
+**G6-09 Reflexion contract (3.1.8, exact-SHA CI pending).** Reflexion records are stored as `reflexion@1` entries in the reflection ledger. They include prediction, observed result, cause hypothesis, cause uncertainty, lesson, applicability, E1+ evidence references, outcome and expiry. Critic reuse requires matching target and metric, active/unexpired status, evidence and uncertainty ≤0.5; open contradictions block approval.

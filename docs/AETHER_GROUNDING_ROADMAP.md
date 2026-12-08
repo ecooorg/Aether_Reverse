@@ -3,12 +3,12 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Версия документа | 1.4 (G5-11 accepted; G5-12 hierarchical goal records implemented; см. §17) |
+| Версия документа | 1.5 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA gate hardened; см. §17) |
 | Дата | 2026-12-08 |
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance and M-04/M-06 baselines remain open); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 implemented in 3.1.7 pending exact-SHA CI); G6: **in progress**; G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance and M-04/M-06 baselines remain open); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 code/tests implemented in 3.1.7; exact-SHA acceptance gate being hardened); G6: **in progress** (G6-09 structured Reflexion implemented in 3.1.8, exact-SHA pending); G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -282,7 +282,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G6-06 | Ночной отчёт: что измерено, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | снимок отчёта |
 | G6-07 | Гейт §7.2 показывается в отчётах (не блокирует) | core | три исхода |
 | G6-08 | Документация, версия 2.3.0 | docs | чеклист §1.2 |
-| G6-09 | Структурированная Reflexion: прогноз → результат → причина с неопределённостью → урок → область применимости; Critic проверяет релевантность и противоречия урока | memory/critic/sleep | тесты на неудачах, ложных выводах и повторном применении урока |
+| G6-09 | Структурированная Reflexion `reflexion@1`: прогноз → результат → причина с uncertainty → lesson → applicability; Critic учитывает только релевантные, неистёкшие E1+ lessons с uncertainty ≤0.5 и блокирует при open contradiction | `aether/core/reflexion.py`, `critic.py` | implementation 3.1.8; exact-SHA CI pending |
 | G6-09 | Структурированная Reflexion: прогноз → результат → причина с неопределённостью → урок → область применимости; Critic проверяет релевантность и противоречия урока | memory/critic/sleep | тесты на неудачах, ложных выводах и повторном применении урока |
 
 **Выход фазы.**
@@ -656,3 +656,6 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 
 
 **Product 3.1.7 checkpoint — G5-12.** Added persistent hierarchical goal records. Owner/System goals require owner authorization; Development Goals require an Owner/System parent; Research Goals require a higher-level parent and remain `proposed`. Owner approval may change a Research Goal to `accepted`, but `execution_authorized` remains false. Ranking is deterministic and hierarchy-first. Exact-SHA CI pending.
+
+
+**Product 3.1.8 checkpoint — G6-09 and acceptance reliability.** Structured Reflexion stores forecast, observed result, cause hypothesis, uncertainty, lesson, applicability, evidence references and expiry. Critic reuses only exact-target/metric, evidence-backed, low-uncertainty, unexpired failure lessons; open contradictions hard-block approval. The exact-SHA remote dispatch test now uses a temporary immutable branch to avoid races with nightly state commits. Exact-SHA verification pending.

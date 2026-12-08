@@ -1,7 +1,9 @@
 import fnmatch
 import json
+from datetime import datetime, timezone
 
 from aether.storage.db import connect
+from aether.core.reflexion import retrieve_lessons
 from aether.core.metrics import load_metric_registry
 
 
@@ -215,15 +217,40 @@ def _matching_prior_failures(hypothesis, reflections):
             continue
         if not isinstance(record, dict):
             continue
+        try:
+            expires = datetime.fromisoformat(
+                str(record.get("expires_at", "")).replace("Z", "+00:00")
+            )
+            uncertainty = float(record.get("cause_uncertainty", 1.0))
+        except (TypeError, ValueError):
+            continue
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        applicability = record.get("applicability") or {}
+        if not isinstance(applicability, dict):
+            continue
+        applicable_target = applicability.get("target_component", target)
+        applicable_metric = applicability.get("metric_id", metric_id)
         if (
-            record.get("target_component") == target
+            record.get("schema") == "reflexion@1"
+            and record.get("status") == "active"
+            and expires > datetime.now(timezone.utc)
+            and 0.0 <= uncertainty <= 0.5
+            and bool(record.get("evidence_ids"))
+            and record.get("target_component") == target
             and record.get("metric_id") == metric_id
+            and applicable_target in {target, "*"}
+            and applicable_metric in {metric_id, "*"}
             and record.get("outcome") in failure_outcomes
         ):
             failures.append({
                 "target_component": target,
                 "metric_id": metric_id,
                 "outcome": record["outcome"],
+                "cause_hypothesis": record.get("cause_hypothesis"),
+                "cause_uncertainty": uncertainty,
+                "lesson": record.get("lesson"),
+                "evidence_ids": list(record.get("evidence_ids", [])),
             })
     return failures
 
@@ -269,6 +296,11 @@ def critic_v2(hypothesis, settings, reflections=None):
     else:
         graph_unavailable = False
 
+    if reflections is None:
+        try:
+            reflections = retrieve_lessons(hypothesis.target_component, metric_id)
+        except Exception:
+            reflections = []
     prior_failures = _matching_prior_failures(hypothesis, reflections)
     components = {
         "path_safety": 1.0 if allowed else 0.0,
@@ -293,6 +325,8 @@ def critic_v2(hypothesis, settings, reflections=None):
         hard_reasons.append("no_baseline")
     if graph_unavailable or not graph["node_present"]:
         hard_reasons.append("graph_unavailable" if graph_unavailable else "no_graph_node")
+    if int(graph.get("open_contradictions", 0)) > 0:
+        hard_reasons.append("open_contradiction")
     if prior_failures:
         hard_reasons.append("matching_prior_failure")
     if not hypothesis.expected_effect.strip():

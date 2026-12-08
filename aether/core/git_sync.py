@@ -97,8 +97,8 @@ def _gh(args,token,timeout=30):
         return SimpleNamespace(returncode=127,stdout="",stderr=str(exc))
 
 
-def _list_dispatch_runs(workflow,repo,token):
-    result=_gh(["run","list","--repo",repo,"--workflow",workflow,"--branch","main",
+def _list_dispatch_runs(workflow,repo,token,branch="main"):
+    result=_gh(["run","list","--repo",repo,"--workflow",workflow,"--branch",branch,
                 "--event","workflow_dispatch","--json",
                 "databaseId,headSha,status,conclusion,createdAt","--limit","50"],token)
     if result.returncode!=0:
@@ -157,7 +157,7 @@ def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
     return {"verified":True,"run_id":rollback_run.get("databaseId"),"rollback_commit":revert.get("sha")}
 
 
-def dispatch_required_checks(commit_sha,settings=None):
+def dispatch_required_checks(commit_sha,settings=None,ref="main"):
     """Dispatch every required remote gate explicitly; GITHUB_TOKEN push events are not relied upon."""
     repo=os.environ.get("GITHUB_REPOSITORY","")
     token=os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
@@ -165,7 +165,7 @@ def dispatch_required_checks(commit_sha,settings=None):
         return {"ok":False,"reason":"GITHUB_REPOSITORY and GH_TOKEN are required to dispatch remote checks"}
     dispatched=[]
     for workflow,ubuntu_input in _REQUIRED_WORKFLOWS:
-        args=["api","--method","POST",f"repos/{repo}/actions/workflows/{workflow}/dispatches","-f","ref=main"]
+        args=["api","--method","POST",f"repos/{repo}/actions/workflows/{workflow}/dispatches","-f",f"ref={ref}"]
         if ubuntu_input:
             args.extend(["-f","inputs[os]=ubuntu-latest"])
         result=_gh(args,token)
@@ -183,7 +183,7 @@ def dispatch_required_checks(commit_sha,settings=None):
         for workflow,_ in _REQUIRED_WORKFLOWS:
             if workflow in completed: continue
             try:
-                matches=[r for r in _list_dispatch_runs(workflow,repo,token) if r.get("headSha")==commit_sha]
+                matches=[r for r in _list_dispatch_runs(workflow,repo,token,branch=ref) if r.get("headSha")==commit_sha]
             except Exception as exc:
                 all_done=False
                 last_error=str(exc)
@@ -199,7 +199,7 @@ def dispatch_required_checks(commit_sha,settings=None):
         if all_done and len(completed)==len(_REQUIRED_WORKFLOWS):
             failures={name:data for name,data in completed.items() if data.get("conclusion")!="success"}
             if not failures:
-                return {"ok":True,"commit":commit_sha,"checks":completed}
+                return {"ok":True,"commit":commit_sha,"ref":ref,"checks":completed}
             rollback=_dispatch_rollback(commit_sha,repo,token)
             return {"ok":False,"reason":"One or more remote required checks failed","checks":completed,
                     "failures":failures,"rollback":rollback}

@@ -202,3 +202,6 @@ Research Goal может быть создан без внешнего запр�
 
 
 **G5-12 implementation (3.1.7, exact-SHA CI pending).** Goal records persist the hierarchy Owner > System > Development > Research. Owner/System goal creation requires owner authorization; Development Goals must descend from Owner/System; Research Goals must descend from a higher-level goal and are created as proposals. Owner approval changes proposal status to `accepted` but never grants execution authority. Every goal requires rationale, expected value, uncertainty, budget, safe method and stop condition. Ranking is deterministic and hierarchy-first; score only breaks ties within a level.
+
+
+**G6-09 structured Reflexion (3.1.8, exact-SHA CI pending).** `reflexion@1` records prediction, observed result, cause hypothesis and uncertainty, lesson, applicability, evidence IDs, outcome and expiry. Records require existing E1+ evidence. Critic retrieves only active, unexpired lessons for the exact component/metric with cause uncertainty ≤0.5; mismatched applicability, missing evidence or high uncertainty is ignored. Any open graph contradiction is a hard Critic rejection. A lesson informs review; it does not itself execute a plan or alter source.

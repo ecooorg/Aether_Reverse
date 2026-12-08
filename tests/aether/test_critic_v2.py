@@ -49,6 +49,7 @@ def install_safe_context(monkeypatch):
         },
     )
     monkeypatch.setattr(critic, "_record_critic_decision", lambda candidate, result: None)
+    monkeypatch.setattr(critic, "retrieve_lessons", lambda *_args, **_kwargs: [])
 
 
 def test_critic_v2_requires_registered_metric(monkeypatch):
@@ -113,9 +114,16 @@ def test_critic_v2_matches_prior_failures_by_structured_keys_only(monkeypatch):
 
     structured = [{
         "content": json.dumps({
+            "schema": "reflexion@1",
+            "status": "active",
             "target_component": "src/analysis-demo.ts",
             "metric_id": "M-03",
             "outcome": "regression",
+            "cause_uncertainty": 0.2,
+            "evidence_ids": ["ev-failure"],
+            "cause_hypothesis": "cache invalidation changed",
+            "lesson": "re-check cache invalidation before proposing a similar edit",
+            "expires_at": "2099-01-01T00:00:00+00:00",
         })
     }]
     result = critic.critic_v2(hypothesis(), SETTINGS, structured)
@@ -138,3 +146,50 @@ def test_critic_v2_returns_evidence_refs_and_logs_components(monkeypatch):
         "path_safety", "fresh_baseline", "graph_safety", "prior_outcomes"
     }
     assert captured["components"] == result["components"]
+
+
+def test_critic_v2_loads_relevant_structured_reflexion(monkeypatch):
+    install_safe_context(monkeypatch)
+    lesson = {
+        "schema": "reflexion@1",
+        "status": "active",
+        "target_component": "src/analysis-demo.ts",
+        "metric_id": "M-03",
+        "outcome": "rolled_back",
+        "cause_uncertainty": 0.1,
+        "evidence_ids": ["ev-rollback"],
+        "cause_hypothesis": "the cache invalidation path was incomplete",
+        "lesson": "verify invalidation across dependent modules",
+        "expires_at": "2099-01-01T00:00:00+00:00",
+    }
+    monkeypatch.setattr(
+        critic, "retrieve_lessons",
+        lambda target, metric: [{"content": json.dumps(lesson), "outcome": "reflexion_lesson"}],
+    )
+    result = critic.critic_v2(hypothesis(), SETTINGS)
+    assert result["approved"] is False
+    assert result["reason"] == "matching_prior_failure"
+    assert result["matching_prior_failures"][0]["evidence_ids"] == ["ev-rollback"]
+
+
+def test_critic_v2_ignores_unsubstantiated_or_uncertain_lessons(monkeypatch):
+    install_safe_context(monkeypatch)
+    lessons = []
+    for uncertainty, evidence_ids in ((0.1, []), (0.9, ["ev-weak"])):
+        lessons.append({
+            "content": json.dumps({
+                "schema": "reflexion@1",
+                "status": "active",
+                "target_component": "src/analysis-demo.ts",
+                "metric_id": "M-03",
+                "outcome": "regression",
+                "cause_uncertainty": uncertainty,
+                "evidence_ids": evidence_ids,
+                "cause_hypothesis": "possible cause",
+                "lesson": "investigate before repeating",
+                "expires_at": "2099-01-01T00:00:00+00:00",
+            }),
+        })
+    result = critic.critic_v2(hypothesis(), SETTINGS, lessons)
+    assert result["approved"] is True
+    assert result["matching_prior_failures"] == []

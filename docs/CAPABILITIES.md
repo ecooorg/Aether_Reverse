@@ -535,7 +535,7 @@ The accelerated workflow runs seven independent G3 real-graph shadow evaluations
 A typed MotivationSignal contract accepts only measured/derived signals backed by E1–E4 evidence references. Stale, noisy, future-dated, malformed, hypothesis-only and E0-only inputs fail closed. A provisional deterministic motivation@1 score accounts for knowledge gap, information gain, prediction error, novelty, goal relevance, actionability, evidence quality, resource cost and risk. Ranking is deterministic and shadow-only; it does not change the live pulse attention winner selection, execute research or authorize source mutation. allowlist_mastery is represented separately from reverse_mastery. Exact-SHA Aether CI, Capabilities and Supply chain verification are pending; 3.1.3 restores the locked dependency version after the 3.1.1 ETARGET failure.
 
 
-## GROUND G2/G3/G4 delivery — product 3.1.7 (verification pending)
+## GROUND G2/G3/G4 delivery — product 3.1.8 (verification pending)
 
 `aether --mode index` refreshes the structural graph and `--full` includes its full snapshot. `/graph` reports bounded node/edge details including confidence, origin, status and evidence IDs. `/ledger resolve <id> <reason>` requires authenticated owner authorization. Evidence tests cover E0–E4 weights, freshness/age decay, deduplication, E0 cap, stale propagation, graph invariants and contradiction resolution. E3 requires the registry's full `min_runs` count on a single host/repository/code fingerprint. SQLite schema v2 supports 90-day daily compaction; observations linked to evidence are retained with their digest and summary, and compaction reports the 8 MiB size guard. Exact-SHA verification pending.
 
@@ -553,3 +553,8 @@ The planner records an M-05 duration forecast before measurement execution. Nois
 ## G5-12 hierarchical goals — 3.1.7 (verification pending)
 
 Persistent `goal_records` support Owner, System, Development and Research goals. Owner/System creation requires owner authorization; Development requires an Owner/System parent; Research requires a higher-level parent and is proposal-only. Owner approval can accept a proposal but never sets `execution_authorized`. Each record requires rationale, expected value, uncertainty, budget, safe method and stop condition. Ranking is deterministic and hierarchy-first.
+
+
+## G6-09 structured Reflexion and exact-SHA gate — 3.1.8 (verification pending)
+
+`reflexion@1` stores prediction, observed result, cause hypothesis and uncertainty, lesson, applicability, E1+ evidence IDs, outcome and expiry. Critic uses only active, unexpired lessons matching the exact component/metric, with evidence and uncertainty ≤0.5; open graph contradictions hard-block approval. Remote acceptance now creates a temporary immutable branch at the tested SHA, dispatches required workflows against that ref, then deletes it, avoiding races with nightly state commits.

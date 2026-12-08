@@ -1,3 +1,10 @@
+## 3.1.8 — structured Reflexion and race-free exact-SHA acceptance
+
+- Add `reflexion@1` records containing prediction, observed result, cause hypothesis/uncertainty, lesson, applicability, E1+ evidence references, outcome and expiry.
+- Critic reuses only active, unexpired, exact-target/metric, evidence-backed lessons with uncertainty ≤0.5; open graph contradictions hard-block approval.
+- Harden remote acceptance: dispatch required workflows on a temporary immutable branch at the exact commit SHA, then delete the branch. Parent workflow identifies the remote run by its unique run name, not a racy `headSha` lookup on `main`.
+- Add tests for Reflexion storage/retrieval, evidence quality, uncertainty, applicability, Critic integration, immutable-ref dispatch and exact-SHA filtering. Exact-SHA CI pending.
+
 ## 3.1.7 — hierarchical goal registry
 
 - Add schema v4 `goal_records` and typed Owner/System/Development/Research goal APIs.

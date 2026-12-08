@@ -94,23 +94,18 @@ jobs:
         env:
           PYTHONPATH: .
         run: pytest -q tests/aether tests/reverse
-      # Triggered only by the dedicated test(aether): dispatch acceptance gate commit; validates the exact current main SHA.
+      # Triggered only by the dedicated dispatch acceptance gate commit; validates the exact pushed SHA on a temporary immutable ref.
       - name: Run one-time exact-SHA remote dispatch acceptance
         if: github.event_name == 'push' && contains(github.event.head_commit.message, 'dispatch acceptance gate')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
-          if [ "$current_main" != "$GITHUB_SHA" ]; then
-            echo "Skipping stale acceptance run; main advanced after this workflow started."
-            exit 0
-          fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_remote_dispatch_test.yml/dispatches" \
             -f ref=main -f inputs[commit_sha]="$GITHUB_SHA"
           for attempt in $(seq 1 600); do
             run="$(gh run list --workflow aether_remote_dispatch_test.yml --branch main --event workflow_dispatch \
-              --json databaseId,headSha,status,conclusion --limit 20 \
-              | jq -c --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha)][0] // empty')"
+              --json databaseId,displayTitle,status,conclusion --limit 20 \
+              | jq -c --arg title "Aether remote dispatch acceptance $GITHUB_SHA" '[.[] | select(.displayTitle == $title)][0] // empty')"
             if [ -n "$run" ]; then
               status="$(jq -r '.status' <<< "$run")"
               conclusion="$(jq -r '.conclusion // empty' <<< "$run")"

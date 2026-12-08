@@ -150,3 +150,11 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - Owner/System goal creation requires explicit owner authorization. Development goals require an Owner/System parent. Research goals require a higher-level parent and are created as `proposed`; owner approval changes status to `accepted` but leaves `execution_authorized=false`.
 - Goal ranking is deterministic: Owner > System > Development > Research; within a level, expected value adjusted by uncertainty and budget breaks ties. No goal record itself authorizes action.
 - Tests added for hierarchy, parent validation, owner approval, proposal-only semantics and constraints. Exact-SHA Aether CI, Capabilities, Structure and Supply chain pending.
+
+
+## Product 3.1.8 — G6-09 and exact-SHA acceptance hardening — 2026-12-08
+
+- 3.1.7 Aether unit suite completed: 198 passed. Its remote exact-SHA acceptance wrapper timed out because the main branch could advance between the dispatch and run-list lookup; this is a CI orchestration race, not a unit-test failure. The wrapper did not claim exact-SHA acceptance.
+- 3.1.8 creates a temporary `aether-acceptance-<sha>` ref at the exact candidate commit, dispatches the four required workflows against that immutable ref, queries by branch and exact `headSha`, then removes the ref. The parent workflow locates the remote acceptance run by its unique run-name containing the input SHA.
+- Structured Reflexion `reflexion@1` records forecast, observed result, cause hypothesis/uncertainty, lesson, applicability, evidence refs, outcome and expiry. E1+ evidence is required. Critic retrieves only active, unexpired, matching component/metric lessons with uncertainty ≤0.5; open graph contradictions are hard rejections.
+- Tests added for Reflexion persistence/retrieval, evidence class, expiry/scope/uncertainty filters, Critic integration and immutable-ref dispatch. Exact-SHA CI pending.
