@@ -22,6 +22,19 @@ def _g3_shadow_report():
         if node.get("type") == "module" and node.get("status") == "active"
     ][:5]
     activation = spreading_activation(seeds, persist=False) if seeds else []
+    previous_confidence = {
+        edge.get("id"): float(edge.get("confidence", 0))
+        for edge in graph.get("hyperedges", []) if edge.get("id")
+    }
+    confidence_deltas = [
+        {"edge_id": item.get("edge_id"),
+         "previous": previous_confidence[item["edge_id"]],
+         "proposed": float(item.get("confidence", 0)),
+         "delta": abs(float(item.get("confidence", 0)) - previous_confidence[item["edge_id"]])}
+        for item in evaluated.get("edges", [])
+        if item.get("edge_id") in previous_confidence
+    ]
+    unexplained_discrepancies = [item for item in confidence_deltas if item["delta"] > 0.2]
     structural_nodes = [
         node for node in graph.get("nodes", [])
         if node.get("origin") == "structural"
@@ -34,6 +47,8 @@ def _g3_shadow_report():
         "e1_backed_structural_nodes": sum(bool(node.get("evidence_ids")) for node in structural_nodes),
         "evidence_backed_edges": sum(bool(e.get("evidence_ids")) for e in graph.get("hyperedges", [])),
         "evaluated_edges": len(evaluated.get("edges", [])),
+        "confidence_discrepancies": len(unexplained_discrepancies),
+        "max_confidence_delta": max((item["delta"] for item in confidence_deltas), default=0.0),
         "coherence": evaluated.get("coherence"),
         "invariants": invariants,
         "activation_count": len(activation),
