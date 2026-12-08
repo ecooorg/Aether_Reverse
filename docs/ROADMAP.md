@@ -24,7 +24,7 @@ State as of **2.0.67** (Aether GROUND phase G0 done; evolution remains disabled;
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.66** (Aether GROUND G0 done; Q **partial**; Aether Gemini cascade, explicit web research and owner-verified authenticated persistent private chat) |
+| What is the product version? | **2.0.68** (Aether GROUND G0 done; Q **partial**; Aether Gemini cascade, explicit web research and owner-verified authenticated persistent private chat) |
 | What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled by default until a controlled end-to-end trial succeeds. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–Q complete**; Aether GROUND G0 is **done** and G1 is in progress under `docs/AETHER_GROUNDING_ROADMAP.md`; G2–G7 are not started. Evolution remains disabled. |
 | What has not started? | No Reverse product patch A–Q remains open. Aether G1 is in progress; G0 is done; G2–G7 are not started. |

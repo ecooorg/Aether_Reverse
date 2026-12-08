@@ -1,7 +1,5 @@
 import hashlib
 import json
-import os
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -41,7 +39,7 @@ def test_target_paths_allow_nested_files_and_reject_parent_traversal(tmp_path):
     with pytest.raises(measurement.MeasurementInputError, match="parent_traversal"):
         measurement._safe_target(root, "src/../package.json", "repository")
 
-    with pytest.raises(measurement.MeasurementInputError, match="outside_repository"):
+    with pytest.raises(measurement.MeasurementInputError, match="parent_traversal"):
         measurement._safe_target(root, "../outside", "repository")
 
 
@@ -148,6 +146,8 @@ def test_run_profile_records_valid_observation_without_persisting_raw_output(mon
     assert result["status"] == "completed"
     observation = result["observation"]
     assert observation["repo_sha"] == "a" * 40
+    assert observation["target"] == "src/nested"
+    assert all(not value.startswith("/") for value in observation["args"])
     assert observation["target_hash"] == "sha256:" + hashlib.sha256(
         b"file.ts\0export const value = 1;\n"
     ).hexdigest()
@@ -192,3 +192,79 @@ def test_run_profile_rejects_extra_args_before_spawning(monkeypatch, tmp_path):
     monkeypatch.setattr(measurement.subprocess, "Popen", lambda *a, **k: pytest.fail("must not spawn"))
     result = measurement.run_profile("source_inventory", "src/nested", args=["--anything"], root=root)
     assert result["status"] == "rejected"
+
+
+def test_output_limit_is_shared_by_stdout_and_stderr(monkeypatch):
+    class Pipe:
+        def __init__(self, payload):
+            self.payload = payload
+        def read(self, size):
+            if not self.payload:
+                return b""
+            chunk, self.payload = self.payload[:size], self.payload[size:]
+            return chunk
+        def close(self):
+            pass
+    class Process:
+        pid = 124
+        def __init__(self, *args, **kwargs):
+            self.stdout = Pipe(b"a" * 8)
+            self.stderr = Pipe(b"b" * 8)
+            self.returncode = None
+        def poll(self):
+            return self.returncode
+        def wait(self, timeout=None):
+            self.returncode = -9
+            return self.returncode
+        def kill(self):
+            self.returncode = -9
+    process = Process()
+    monkeypatch.setattr(measurement.subprocess, "Popen", lambda *a, **k: process)
+    monkeypatch.setattr(measurement, "_terminate_tree", lambda proc: proc.kill())
+    result = measurement._run_bounded(["node"], Path.cwd(), 1, 10, {})
+    assert result["status"] == "unparsed"
+    assert len(result["stdout"]) + len(result["stderr"]) <= 11
+
+
+def test_timeout_is_reported_and_process_tree_is_terminated(monkeypatch):
+    class Pipe:
+        def read(self, size):
+            return b""
+        def close(self):
+            pass
+    class Process:
+        pid = 125
+        stdout = Pipe()
+        stderr = Pipe()
+        returncode = None
+        killed = False
+        waits = 0
+        def poll(self):
+            return self.returncode
+        def wait(self, timeout=None):
+            self.waits += 1
+            if self.waits == 1:
+                raise subprocess.TimeoutExpired("node", timeout)
+            self.returncode = -9
+            return self.returncode
+        def kill(self):
+            self.killed = True
+            self.returncode = -9
+    process = Process()
+    monkeypatch.setattr(measurement.subprocess, "Popen", lambda *a, **k: process)
+    monkeypatch.setattr(measurement, "_terminate_tree", lambda proc: proc.kill())
+    result = measurement._run_bounded(["node"], Path.cwd(), 0.01, 100, {})
+    assert result["status"] == "timeout"
+    assert process.killed
+
+
+def test_missing_node_is_recorded_as_unavailable_observation(monkeypatch, tmp_path):
+    root = _repo(tmp_path)
+    monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "memory.db")
+    monkeypatch.setenv("GITHUB_SHA", "c" * 40)
+    monkeypatch.setattr(measurement.shutil, "which", lambda command: None)
+    result = measurement.run_profile("source_inventory", "src/nested", root=root)
+    assert result["status"] == "unavailable"
+    assert result["observation"]["status"] == "unavailable"
+    with storage_db.connect() as db:
+        assert db.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == 1

@@ -170,6 +170,8 @@ def _run_bounded(argv, cwd, timeout_seconds, max_output_bytes, env):
 
     buffers = {"stdout": bytearray(), "stderr": bytearray()}
     overflow = threading.Event()
+    output_lock = threading.Lock()
+    total_output = [0]
 
     def drain(name, pipe):
         try:
@@ -177,10 +179,13 @@ def _run_bounded(argv, cwd, timeout_seconds, max_output_bytes, env):
                 chunk = pipe.read(16_384)
                 if not chunk:
                     break
-                remaining = max_output_bytes + 1 - len(buffers[name])
-                if remaining > 0:
-                    buffers[name].extend(chunk[:remaining])
-                if len(chunk) > remaining or len(buffers[name]) > max_output_bytes:
+                with output_lock:
+                    remaining = max_output_bytes + 1 - total_output[0]
+                    accepted = chunk[:remaining] if remaining > 0 else b""
+                    buffers[name].extend(accepted)
+                    total_output[0] += len(accepted)
+                    exceeded = len(chunk) > len(accepted) or total_output[0] > max_output_bytes
+                if exceeded:
                     overflow.set()
                     _terminate_tree(process)
                     break
@@ -382,8 +387,6 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
 
     node_command = os.getenv("REVERSE_NODE", settings["reverse"].get("node_command", "node"))
     node = shutil.which(node_command)
-    if not node:
-        return {"status": "unavailable", "errors": ["node_unavailable"]}
 
     version = "unknown"
     try:
@@ -396,6 +399,24 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
         repo_sha = _repo_sha(root)
     except (OSError, subprocess.SubprocessError, RuntimeError):
         return {"status": "unavailable", "errors": ["repository_sha_unavailable"]}
+
+    if not node:
+        observation = Observation(
+            id=observation_id, run_id=run_id, profile=profile.name, command=profile.command,
+            args=[], target=",".join(path.relative_to(root).as_posix() for path in resolved_targets) if resolved_targets else None,
+            target_hash=_target_digest(resolved_targets[0]) if len(resolved_targets) == 1 else None,
+            repo_sha=repo_sha, reverse_version=version, host=_host("unavailable"),
+            started_at=started_at, duration_ms=max(0, int((time.monotonic() - started) * 1000)),
+            status="unavailable", exit_code=None,
+            payload_digest="sha256:" + hashlib.sha256(b"").hexdigest(), summary={},
+            coverage={"examined": False, "complete": False}, limitations=["node_unavailable"],
+        )
+        try:
+            _record_observation(observation)
+        except Exception:
+            return {"status": "unavailable", "errors": ["ledger_write_failed"]}
+        return {"status": "unavailable", "observation": observation.model_dump(mode="json"),
+                "errors": ["node_unavailable"]}
 
     with tempfile.TemporaryDirectory(prefix="aether-measure-") as home:
         env = {key: os.environ[key] for key in SAFE_ENV_KEYS if os.environ.get(key)}
@@ -454,8 +475,8 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
         run_id=run_id,
         profile=profile.name,
         command=profile.command,
-        args=argv[2:],
-        target=",".join(str(item) for item in resolved_targets) if resolved_targets else None,
+        args=profile.fixed_args + [item.relative_to(root).as_posix() for item in resolved_targets] + ["--json"],
+        target=",".join(item.relative_to(root).as_posix() for item in resolved_targets) if resolved_targets else None,
         target_hash=_target_digest(resolved_targets[0]) if len(resolved_targets) == 1 else None,
         repo_sha=repo_sha,
         reverse_version=version,

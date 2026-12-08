@@ -4,11 +4,11 @@
 
 ## Overall status
 
-**Status: COMPLETE**
+**Status: IN_PROGRESS**
 
 ## Authorized objective
 
-Adopt the autonomous execution and no-unnecessary-stops regulation supplied by the repository owner. Integrate it into `AGENTS.md`, establish this durable checkpoint, and reconcile the affected project documentation without changing product runtime behavior.
+Continue the owner's authorized GROUND and TRACE roadmaps to their full acceptance criteria, including permitted Gemini use and staged evolution launch only after all mandatory gates.
 
 ## Governing instructions and scope
 
@@ -33,15 +33,15 @@ Adopt the autonomous execution and no-unnecessary-stops regulation supplied by t
 
 ## Current task
 
-The mandatory execution protocol, durable checkpoint and reconciled documentation/version metadata are committed to `main`; all required acceptance workflows passed for the implementation commit.
+GROUND G1-04 measurement bridge and regression tests are committed. Initial CI exposed a roadmap version-dashboard mismatch; fix-forward correction and additional bounded-output/path-privacy tests are prepared. Exact-SHA verification is pending.
 
 ## Remaining tasks
 
-None for this authorized documentation/process-maintenance objective. A future multi-step task must replace this completed checkpoint with its own objective and ordered remaining work.
+1. Commit the G1-04 fix-forward correction and verify Aether CI, Capabilities, Structure and Supply chain on the exact SHA.\n2. Close G1-04 in the GROUND roadmap only after the tests and run IDs pass.\n3. Continue G1-05 through G1-12 in dependency order, keeping grounding in shadow and evolution disabled.\n4. Complete G2–G7, record KPI and 14-night soak evidence, and accept GROUND.\n5. Execute TRACE T0–T8 in order; use Gemini only within documented stages and budgets. Generate model candidates only after G4; enable live evolution only after ELG-1…ELG-9 and the owner's already-recorded launch authorization.\n6. Keep this checkpoint current after every significant milestone; overall status remains IN_PROGRESS until both stages meet acceptance criteria.
 
 ## Latest commit and verification evidence
 
-- Verified implementation commit SHA: `0747ec2d5ff07f7307adaa41d2074444256d92e6`.
+- Previous governance commit: `8f30e9ba3ed99b1eda0f9324a214dbaf9c582582`.\n- G1-04 initial implementation SHA: `339f0975c65efcde5eed9acb50c147b75157c32d` (Capabilities failed on stale version dashboard; fix-forward underway).\n- Structure run `47984533532`: success. Supply chain run `47984533698`: success. Capabilities run `47984533544`: failed only the Roadmap product-version consistency assertion. Aether CI run `47984533504`: in progress at last inspection.
 - Verified checkpoint-only commit SHA: `051ebfd848b4cc4a10ae23ec1eb7e0f90dc9d8c6` (this file's prior metadata update; no product/runtime behavior changed).
 - Structure: run `47983012769` — success.
 - Capabilities: run `47983012669` — success (Linux / Node 22 push job; full OS matrix was not requested or run).
@@ -60,4 +60,4 @@ None for this authorized documentation/process-maintenance objective. A future m
 
 ## Precise next action
 
-No further action for this completed request. On the next session, inspect the current Git HEAD and read this checkpoint before starting new work.
+Commit the G1-04 fix-forward files as a fast-forward from the inspected `main` SHA, then inspect all required workflow results and logs.

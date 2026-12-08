@@ -1,3 +1,9 @@
+## 2.0.68 — Harden G1-04 measurement bounds and fix verification drift
+
+- Correct the roadmap product-version dashboard so the capability consistency gate reads the same version as every package carrier.
+- Enforce a single combined stdout/stderr output cap, persist repository-relative target paths only, and record a missing Node runtime as an unavailable Observation.
+- Correct the path-traversal test expectation and add cross-stream output-cap, timeout and missing-runtime regression tests.
+
 ## 2.0.67 — Add the bounded read-only measurement bridge (G1-04)
 
 - Add a fixed-profile Reverse runner with canonical path confinement, symlink and parent-traversal rejection, bounded process output, timeout/tree termination and a minimal environment allowlist.
