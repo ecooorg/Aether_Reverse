@@ -1,3 +1,10 @@
+## 2.0.70 — Verify GROUND G1-04 measurement bridge
+
+- Close G1-04 after exact-SHA Aether CI, Capabilities, Structure and Supply chain all passed.
+- Record the bounded read-only bridge, path confinement, process/output limits, profile schema validation, digests and SQLite Observation persistence.
+- Document that controlled-execution profiles remain unavailable until G4 and that collection is not yet wired into CLI, pulse or sleep.
+- Synchronize README, architecture, capabilities, GROUND specification/roadmap, version index and execution checkpoint.
+
 ## 2.0.69 — Finish G1-04 output-cap and verification corrections
 
 - Enforce the exact 1 MiB combined stdout/stderr limit without retaining an extra sentinel byte.
