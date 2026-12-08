@@ -514,6 +514,10 @@ Experiment hypotheses now require a registered metric ID. Critic v2 checks for a
 
 The 20-observation same-code no-change control is split into two disjoint 10-sample arms; the seeded positive control remains 20+20. The first 20-sample run (48134790322) showed M-04/M-06 still noisy when calibrated on the default 7-sample window. Their per-metric `min_runs` is therefore raised to 21 (`metrics@2`), using the latest 21 real observations. `max_cv=0.10`, noise thresholds and regression thresholds remain unchanged. Exact-SHA rerun pending. To keep the 20-run negative control valid without weakening live candidate evaluation, `control_min_runs=10` applies only to same-code 10+10 controls; the baseline still requires 21 observations and real candidate comparisons still require 21 per arm.
 
+### G5-01 budgeted measurement planner — 2.0.110
+
+Implemented `aether/core/planner.py` and `python -m aether.main --mode measure --plan`. The planner ranks active structural source modules using the specified weighted score (staleness, confidence gap, STI, graph centrality and cost efficiency), applies deterministic node-id tie-breaking, respects run/time budgets, skips queued/running nodes, persists `planned_json` and queue entries, and executes only read-only `source_inventory` profiles. `--dry-run` previews without persistence or execution. Exact-SHA verification pending.
+
 ### G4 20-run acceptance result — 2.0.109
 
 Accelerated run `48138960773` passed with 20 controlled repetitions, all eight baselines calibrated, 20 same-code no-change observations split 10+10, and a seeded 20+20 positive control that detected regression. M-04/M-06 use 21-sample baseline calibration and 10-per-arm only for same-code negative control; real candidate comparisons retain 21 per arm. `max_cv=0.10` and all noise/regression thresholds are unchanged. G4 remains PROVISIONALLY_ACCEPTED while long-term baselines continue.

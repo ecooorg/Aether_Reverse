@@ -12,6 +12,7 @@ from aether.storage.db import budget_snapshot,read_measurement_ledger
 from aether.bridge.profiles import get_profile
 from aether.bridge.measurement import run_profile
 from aether.bridge.controlled import run_controlled_suite
+from aether.core.planner import plan_measurements
 
 
 def status_report(query=""):
@@ -45,6 +46,9 @@ def main():
     parser.add_argument("--profile",default="")
     parser.add_argument("--target",default="",help="Repository-relative target for the selected read-only profile")
     parser.add_argument("--limit",type=int,default=20)
+    parser.add_argument("--plan",action="store_true",help="Build and execute a bounded read-only measurement plan")
+    parser.add_argument("--budget-runs",type=int,default=5)
+    parser.add_argument("--budget-seconds",type=int,default=1200)
     parser.add_argument("--owner-message",action="store_true",help="Process an authenticated owner message without a public Issue")
     parser.add_argument("--conversation-context-file",default="",help="Private recent conversation context file")
     args=parser.parse_args()
@@ -55,7 +59,19 @@ def main():
             else:
                 result={"status":"rejected","errors":["measure_ledger_issue_commands_not_enabled"]}
         elif args.mode=="measure":
-            if not args.profile:
+            if args.plan:
+                if args.profile or args.target:
+                    result={"status":"rejected","errors":["plan_does_not_accept_profile_or_target"]}
+                else:
+                    try:
+                        result=plan_measurements(
+                            budget_runs=args.budget_runs,
+                            budget_seconds=args.budget_seconds,
+                            dry_run=args.dry_run,
+                        )
+                    except (OSError,ValueError,RuntimeError):
+                        result={"status":"unavailable","errors":["measurement_plan_failed"]}
+            elif not args.profile:
                 result={"status":"rejected","errors":["profile_required"]}
             else:
                 try:
@@ -81,7 +97,7 @@ def main():
             except (OSError,ValueError,RuntimeError):
                 result={"status":"unavailable","errors":["ledger_read_failed"]}
         print(json.dumps(result,indent=2,ensure_ascii=False))
-        return 0 if result.get("status") in {"completed","dry_run"} else 2
+        return 0 if result.get("status") in {"completed","partial","planned","dry_run"} else 2
     if args.issue_number and not authorized(args.sender,args.owner,args.actor):
         print(json.dumps({"status":"rejected","reason":"sender.login must equal repository_owner"}))
         return 2

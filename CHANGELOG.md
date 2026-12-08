@@ -1,3 +1,10 @@
+## 2.0.110 — G5-01 budgeted measurement planner
+
+- Add deterministic graph-driven measurement planning with weighted priority and stable tie-breaks.
+- Persist `planned_json` and queue entries under run/time budgets.
+- Add `python -m aether.main --mode measure --plan`; execute only read-only source inventory profiles, with preview-only `--dry-run`.
+- No source mutation or evolution enablement.
+
 ## 2.0.109 — Separate G4 negative-control sample floor
 
 - Add `control_min_runs` to the metrics registry, defaulting to `min_runs`.
