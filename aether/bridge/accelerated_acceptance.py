@@ -98,6 +98,14 @@ def _run_test_metric():
     return result
 
 
+def _same_code_arms(values):
+    """Use the trailing 14 samples as two consecutive 7-run no-change arms."""
+    if len(values) < 14:
+        return None
+    window = values[-14:]
+    return window[:7], window[7:]
+
+
 def _samples(metric_id, code_id, host_class):
     with connect() as db:
         rows = db.execute(
@@ -155,7 +163,7 @@ def g4_accelerated():
     profile_results = {}
     for metric_id, (profile, target) in profiles.items():
         profile_results[metric_id] = []
-        repetitions = RUNS + 1 if metric_id == "M-05" else RUNS
+        repetitions = RUNS + 1 if metric_id == "M-05" else RUNS + 7 if metric_id == "M-06" else RUNS
         for _ in range(repetitions):
             result = _run_profile(profile, target)
             profile_results[metric_id].append(result["observation"]["id"])
@@ -196,9 +204,10 @@ def g4_accelerated():
     same_code_controls = {}
     for metric_id, host in metric_host_classes.items():
         values = _samples(metric_id, code_id, host) if host else []
-        if len(values) >= 14:
+        arms = _same_code_arms(values)
+        if arms:
             same_code_controls[metric_id] = analyze_metric(
-                registry[metric_id], values[:7], values[7:14]
+                registry[metric_id], arms[0], arms[1]
             )
     same_code_gate = quality_gate(list(same_code_controls.values())) if len(same_code_controls) == 8 else {
         "status": "insufficient_data", "evolution_blocking": True
@@ -221,6 +230,7 @@ def g4_accelerated():
         "calibration": calibration,
         "samples": {key: len(_samples(key, code_id, host))
                     for key, host in metric_host_classes.items() if host},
+        "same_code_control_window": "latest_14_samples_split_7_plus_7",
         "same_code_negative_controls": same_code_controls,
         "same_code_quality_gate": same_code_gate,
         "seeded_positive_control": seeded_result,
