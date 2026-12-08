@@ -31,6 +31,9 @@ def g3_once():
     )
     report = {
         "status": "passed" if complete else "failed",
+        "acceptance_state": "PROVISIONALLY_ACCEPTED" if complete else "NOT_ACCEPTED",
+        "full_acceptance_state": "PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES",
+        "evolution_authorized": False,
         "indexer": indexed.get("indexer"),
         "index_changed": indexed.get("changed"),
         "indexed_nodes": indexed.get("indexed"),
@@ -224,6 +227,9 @@ def g4_accelerated():
 
     report = {
         "status": "provisional",
+        "acceptance_state": "PROVISIONALLY_ACCEPTED",
+        "full_acceptance_state": "PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES",
+        "evolution_authorized": False,
         "code_fingerprint": code_id,
         "host_classes": metric_host_classes,
         "controlled_repetitions": len(controlled_runs),
@@ -275,6 +281,9 @@ def main():
         except Exception as exc:
             print(json.dumps({
                 "status": "failed",
+                "acceptance_state": "NOT_ACCEPTED",
+                "full_acceptance_state": "PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES",
+                "evolution_authorized": False,
                 "fatal_error": f"{type(exc).__name__}: {exc}",
                 "calendar_soak_waived": False,
             }, sort_keys=True), flush=True)
