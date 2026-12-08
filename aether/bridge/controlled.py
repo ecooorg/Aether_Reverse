@@ -104,7 +104,7 @@ def run_controlled_suite(root=None):
     started_at = datetime.now(timezone.utc)
     started = time.monotonic()
     seeded_requested = os.getenv("AETHER_SEEDED_REGRESSION", "").strip().lower() == "true"
-    sandbox = _run_sandbox(root, seeded_regression=seeded_requested)
+    sandbox = _run_sandbox(root, seeded_regression=True) if seeded_requested else _run_sandbox(root)
     output = sandbox.get("stdout", "") if isinstance(sandbox, dict) else ""
     benchmark = validation = seeded_result = None
     error = None
