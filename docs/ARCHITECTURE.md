@@ -1,8 +1,8 @@
 # Architecture
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.104). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.105). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
-## GROUND evidence and measurement implementation (2.0.104)
+## GROUND evidence and measurement implementation (2.0.105)
 
 The structural indexer (`indexer@2`) recursively indexes TypeScript source and tests, attaches E1 evidence to nodes and structural hyperedges, and rotates provenance when content hashes change. The nightly sleep cycle refreshes this graph before consolidation, evaluates evidence and confidence in shadow mode, checks I-1…I-7, and publishes confidence deltas without persisting proposed values. G3 remains shadow-only until seven daily reports meet the invariants and discrepancy threshold.
 
@@ -414,3 +414,8 @@ The initial 2.0.101 Aether CI run had 135 passing and four failing tests. Legacy
 ## G4 controlled Docker runner (2.0.104)
 
 Fixed `bench_cli` and `validate_golden` profiles execute only the reviewed corpus harness through the existing networkless, credential-free Docker sandbox. The runner persists provenance-bound Observations and M-03/M-07 samples; E2 evidence is deduplicated using repository SHA + corpus hash + profile version. E3 M-03 evidence and a per-SHA/per-host baseline are admitted only after seven completed same-host observations meet the registered CV ceiling. Weekly/manual workflow added; it has not yet been manually dispatched, so no real run or E3 calibration is claimed. Exact-SHA acceptance: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success..
+
+
+## G4 measurement correctness (2.0.105)
+
+Measurement observations now take `duration_ms` from the bounded subprocess runner itself. The measured interval covers process launch, execution, output draining and completion, but excludes target validation, repository fingerprinting, and the separate Node-version probe. Source-inventory digest stability is evaluated over canonical semantic JSON with per-run identifiers, timestamps, hostnames and evidence artifact paths removed. Content, findings, coverage and stable evidence attributes remain part of the digest. Accelerated evidence is stored in an isolated workflow ledger and cannot overwrite production state.

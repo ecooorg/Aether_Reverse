@@ -1,3 +1,12 @@
+## 2.0.105 — G4 measurement correctness and accelerated diagnostics (2026-12-08)
+
+- Added a fixed source-inventory fixture and normalized M-08 semantic digest so per-run UUIDs, timestamps, hostnames and evidence artifact paths do not masquerade as semantic drift. Tests assert that volatile metadata is ignored while changed findings still alter the digest.
+- Changed baseline calibration to use the latest predeclared minimum-size sample window, allowing new measurements to replace an earlier noisy window without changing the registered CV threshold.
+- Added an accelerated G3/G4 runner and isolated workflow ledger. G3 passed 7/7 independent real-graph shadow evaluations with zero invariant findings in run **48101695721**.
+- The same G4 run completed 14 controlled-suite repetitions and detected the seeded 20+20 M-03 regression. Seven metrics calibrated; M-04 remained noisy and correctly blocked the gate. Inspection found that measured duration included setup and the separate Node-version probe; the timer is now scoped to the bounded analyzer process and awaits exact-SHA rerun.
+- Aether CI before the final timer correction: **151 Python tests** and **193 Node tests** passed; Capabilities, Structure, Supply chain and nightly sleep workflows passed on SHA `93bb4c951c9b7eb3ac0bf98aed8e5639ab6ca88b`.
+- Calendar soak is not waived, all noise thresholds are unchanged, and `evolution_enabled` remains false.
+
 ## 2.0.104 — G4 seeded regression real-run result (2026-12-08)
 
 - Real controlled runner **48088689459** executed 20 interleaved baseline + 20 candidate repetitions.
