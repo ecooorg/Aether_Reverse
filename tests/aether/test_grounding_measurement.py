@@ -277,3 +277,27 @@ def test_run_profile_fails_closed_when_grounding_is_not_shadow_enabled(monkeypat
     monkeypatch.setattr(measurement.subprocess, "Popen", lambda *a, **k: pytest.fail("must not spawn"))
     result = measurement.run_profile("health", root=root)
     assert result == {"status": "unavailable", "errors": ["grounding_disabled_or_not_shadow"]}
+
+
+def test_host_uses_github_runner_environment_and_image_version(monkeypatch):
+    monkeypatch.delenv("GITHUB_RUNNER_OS", raising=False)
+    monkeypatch.delenv("AETHER_HOST_CLASS", raising=False)
+    monkeypatch.setenv("RUNNER_OS", "Linux")
+    monkeypatch.setenv("RUNNER_ARCH", "X64")
+    monkeypatch.setenv("ImageOS", "ubuntu24")
+    monkeypatch.setenv("ImageVersion", "20261201.1.0")
+    host = measurement._host("v22.0.0")
+    assert host["host_class"] == "gh-linux-x64-ubuntu24-20261201.1.0"
+    assert host["runner_os"] == "linux"
+    assert host["runner_arch"] == "x64"
+    assert host["image_os"] == "ubuntu24"
+    assert host["image_version"] == "20261201.1.0"
+
+
+def test_host_class_override_is_preserved_and_local_fallback_is_explicit(monkeypatch):
+    for key in ("RUNNER_OS", "RUNNER_ARCH", "ImageOS", "ImageVersion", "AETHER_HOST_CLASS"):
+        monkeypatch.delenv(key, raising=False)
+    assert measurement._host("unknown")["host_class"] == "local"
+    monkeypatch.setenv("RUNNER_OS", "Linux")
+    monkeypatch.setenv("AETHER_HOST_CLASS", "reviewed-runner")
+    assert measurement._host("unknown")["host_class"] == "reviewed-runner"

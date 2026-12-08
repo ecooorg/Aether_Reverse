@@ -28,6 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Build Reverse CLI
+        id: build-reverse
         run: npm ci --ignore-scripts && npm run build
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -35,6 +36,7 @@ jobs:
           cache: pip
           cache-dependency-path: aether/requirements.txt
       - name: Install Aether dependencies
+        id: install-aether
         run: pip install -r aether/requirements.txt
       - name: Build credential-free Aether evolution sandbox image
         run: |
@@ -46,6 +48,7 @@ jobs:
             echo "Autonomous evolution is disabled; sandbox image build skipped."
           fi
       - name: Consolidate memory and inspect Reverse
+        id: sleep
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
@@ -57,6 +60,8 @@ jobs:
           MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
         run: python -m aether.main --mode sleep
       - name: Record shadow measurement observations
+        id: measurements
+        if: always() && steps.install-aether.outcome == 'success'
         run: |
           set +e
           python -m aether.main --mode measure --profile health > /tmp/aether-measure-health.json
@@ -65,6 +70,7 @@ jobs:
           set -e
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json
+          import os
           from pathlib import Path
           reports = [
               ("health", "/tmp/aether-measure-health.json"),
@@ -85,13 +91,15 @@ jobs:
                   completed += 1
               print(f"| {name} | {data.get('status', 'unavailable')} | {observation.get('id', '—')} | {observation.get('duration_ms', '—')} |")
           print(f"\nCompleted observations: {completed}/3")
-          if completed < 3:
-              raise SystemExit("GROUND sleep acceptance requires three persisted observations")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"completed={completed}\n")
           PY
-          cat /tmp/aether-measure-health.json
-          cat /tmp/aether-measure-corpus.json
-          cat /tmp/aether-measure-mini-project.json
+          for report in /tmp/aether-measure-health.json /tmp/aether-measure-corpus.json /tmp/aether-measure-mini-project.json; do
+            if [ -f "$report" ]; then cat "$report"; fi
+          done
       - name: Persist Aether state and archival memory only
+        id: persist
+        if: always() && steps.install-aether.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -102,8 +110,8 @@ jobs:
             git rebase origin/main
             git push origin HEAD:main
           fi
-
       - name: Publish morning report to the Aether Direct Channel when present
+        if: always() && steps.install-aether.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -111,4 +119,24 @@ jobs:
           if [ -n "$issue" ]; then
             python -m aether.main --mode status > /tmp/aether-status.json
             gh issue comment "$issue" --body-file /tmp/aether-status.json
+          fi
+      - name: Enforce nightly acceptance after state persistence
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
+          INSTALL_OUTCOME: ${{ steps.install-aether.outcome }}
+          SLEEP_OUTCOME: ${{ steps.sleep.outcome }}
+          MEASUREMENT_OUTCOME: ${{ steps.measurements.outcome }}
+          PERSIST_OUTCOME: ${{ steps.persist.outcome }}
+          COMPLETED_OBSERVATIONS: ${{ steps.measurements.outputs.completed }}
+        run: |
+          printf 'Build: %s\nInstall: %s\nSleep: %s\nMeasurements: %s (%s/3)\nPersist: %s\n' \
+            "$BUILD_OUTCOME" "$INSTALL_OUTCOME" "$SLEEP_OUTCOME" "$MEASUREMENT_OUTCOME" \
+            "${COMPLETED_OBSERVATIONS:-0}" "$PERSIST_OUTCOME"
+          test "$BUILD_OUTCOME" = success
+          test "$INSTALL_OUTCOME" = success
+          test "$SLEEP_OUTCOME" = success
+          test "$MEASUREMENT_OUTCOME" = success
+          test "$COMPLETED_OBSERVATIONS" = 3
+          test "$PERSIST_OUTCOME" = success
           fi

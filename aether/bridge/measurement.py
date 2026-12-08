@@ -281,17 +281,27 @@ def _summary(profile, payload):
 
 
 def _host(node_version):
-    runner_os = os.getenv("GITHUB_RUNNER_OS", "").strip().lower()
-    runner = os.getenv("GITHUB_JOB", "").strip()
-    host_class = os.getenv("AETHER_HOST_CLASS") or (
-        f"gh-{runner_os}-{runner}" if runner_os and runner else
-        f"gh-{runner_os}" if runner_os else "local"
-    )
+    runner_os = os.getenv("RUNNER_OS", "").strip().lower()
+    runner_arch = os.getenv("RUNNER_ARCH", "").strip().lower()
+    image_os = os.getenv("ImageOS", "").strip().lower()
+    image_version = os.getenv("ImageVersion", "").strip().lower()
+
+    def stable_token(value):
+        return "".join(char if char.isalnum() or char in ".-_" else "-" for char in value)
+
+    explicit_class = os.getenv("AETHER_HOST_CLASS", "").strip()
+    host_parts = ["gh", runner_os, runner_arch, image_os, image_version]
+    detected_class = "-".join(stable_token(part) for part in host_parts if part)
+    host_class = explicit_class or (detected_class if runner_os else "local")
     return {
         "os": platform.system().lower()[:64] or "unknown",
         "arch": platform.machine().lower()[:64] or "unknown",
         "node": node_version[:64],
         "host_class": host_class[:128],
+        "runner_os": runner_os or None,
+        "runner_arch": runner_arch or None,
+        "image_os": image_os or None,
+        "image_version": image_version or None,
         "cpus": os.cpu_count(),
     }
 
