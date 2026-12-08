@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from aether.core.evidence import record_evidence
-from aether.core.hypergraph import load_graph, save_graph
+from aether.core.hypergraph import load_graph, save_graph, _normalize_graph
 
 INDEXER_VERSION = "indexer@2"
 SKIP_DIRS = {".git", "node_modules", "dist", "dist-tests", "__pycache__"}
@@ -192,13 +192,13 @@ def index_repository(root=None, source_root=None, graph=None):
     }
     merged_edges.update({(tuple(item["sources"]), item["relation"], tuple(item["targets"])): item
                          for item in edges.values()})
-    result = {
+    result = _normalize_graph({
         "schema_version": 2,
         "nodes": sorted(merged_nodes.values(), key=lambda item: item["id"]),
         "hyperedges": sorted(merged_edges.values(),
                              key=lambda item: (tuple(item["sources"]), item["relation"], tuple(item["targets"]))),
-    }
-    changed = result != current
+    })
+    changed = result != _normalize_graph(current)
     if graph is None and changed:
         save_graph(result)
     return {
