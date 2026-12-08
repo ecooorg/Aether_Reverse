@@ -2,7 +2,7 @@ name: Aether measurement
 
 on:
   schedule:
-    - cron: "0 4 * * 1"
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -34,6 +34,24 @@ jobs:
           cache-dependency-path: aether/requirements.txt
       - name: Install Aether dependencies
         run: pip install -r aether/requirements.txt
+      - name: Measure real build and test-suite durations
+        env:
+          PYTHONPATH: .
+        run: |
+          set +e
+          started=$(date +%s%3N)
+          npm run build
+          build_rc=$?
+          build_ms=$(( $(date +%s%3N) - started ))
+          python -m aether.bridge.ci_metrics --metric M-01 --duration-ms "$build_ms" --exit-code "$build_rc"
+          started=$(date +%s%3N)
+          npm test
+          test_rc=$?
+          test_ms=$(( $(date +%s%3N) - started ))
+          python -m aether.bridge.ci_metrics --metric M-02 --duration-ms "$test_ms" --exit-code "$test_rc"
+          if [ "$build_rc" -ne 0 ] || [ "$test_rc" -ne 0 ]; then
+            exit 1
+          fi
       - name: Build credential-free measurement sandbox
         run: |
           tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
