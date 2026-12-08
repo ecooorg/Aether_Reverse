@@ -1,4 +1,5 @@
 name: Aether measurement
+# A tagged [seeded-regression] push runs the 20+20 positive-control experiment.
 
 on:
   push:
