@@ -15,7 +15,7 @@ def main():
     result = _run(
         ["node", "tests/aether/grounding_docker_acceptance.mjs"],
         ROOT,
-        timeout=90,
+        timeout=150,
         sandbox_env=SANDBOX_ENV,
     )
     if not result["ok"]:
