@@ -6,6 +6,12 @@ Autonomous source mutation remains disabled (`evolution_enabled: false`). Propos
 
 The isolated Docker sandbox and exact-SHA dispatch/wait gates have passed live GitHub Actions acceptance. The actual rollback workflow has also been dispatched and verified to reject a non-evolution commit without changing main; the revert script passes local bare-remote integration tests, including concurrent updates and conflicts. A successful GitHub remote revert after a deliberately failed evolution check and a real model-generated candidate trial remain outstanding. Therefore production source mutation remains disabled.
 
+## Motivation is not evolution authorization
+
+The approved R&A 3.0 design is specified in [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md). Aether may eventually generate and rank long-term Research Goals from evidence gaps, information value, prediction error and expected growth. Those goals are proposals; any bounded read-only research action requires its own policy and budget.
+
+**No motivation score, Research Goal, reflection, model output or perceived need can authorize source mutation.** The motivation subsystem cannot change `evolution_enabled`, protected paths, allowlists, Critic thresholds, autonomy levels, ELG criteria, rollback policy or resource budgets. Source evolution remains a separate TRACE process, with every launch gate and fresh explicit owner authorization required. This documentation decision does not change the current disabled posture.
+
 ## Required gates before enabling evolution
 
 - Candidate is limited to one allowlisted source file.
