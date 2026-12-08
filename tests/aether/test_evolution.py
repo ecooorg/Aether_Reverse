@@ -223,12 +223,13 @@ def _seed_repo(tmp_path, source_relative="src/analysis-demo.ts"):
     settings=repo/"aether"/"config"/"settings.yaml"
     settings.parent.mkdir(parents=True)
     settings.write_text(
-        "security:\\n"
-        "  allowed_evolution_paths:\\n"
-        "    - src/**/analysis-*.ts\\n"
-        "    - src/**/benchmark-*.ts\\n"
-        "    - src/**/providers-*.ts\\n"
-        "  max_changed_files: 1\\n",
+        """security:
+  allowed_evolution_paths:
+    - src/**/analysis-*.ts
+    - src/**/benchmark-*.ts
+    - src/**/providers-*.ts
+  max_changed_files: 1
+""",
         encoding="utf-8",
     )
     relative=source.relative_to(repo).as_posix()

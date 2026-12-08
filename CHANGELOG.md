@@ -1,3 +1,8 @@
+## 2.0.88 — Fix rollback parity test fixtures
+
+- Write the temporary rollback policy as valid multiline YAML so the integration tests exercise the real settings parser contract.
+- Preserve the fail-closed rollback behavior for missing or malformed policy configuration.
+
 ## 2.0.87 — Unify evolution rollback path policy
 
 - Make `aether/config/settings.yaml` the single source for the evolution path allowlist and `max_changed_files`.
