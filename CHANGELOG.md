@@ -1,3 +1,9 @@
+## 2.0.61 — Restore gated CLI acceptance and synchronize status
+
+- Update the capability harness to opt into controlled execution explicitly for benchmark/validate acceptance, with a temporary working root and exact Node allowlist.
+- Synchronize README and roadmap status language with the actual Q-partial / GROUND-in-progress state.
+- Keep all GROUND phase gates pending until their exact-SHA verification is green.
+
 ## 2.0.60 — Normalize TypeScript formatting and Biome schema
 
 - Normalize the controlled-execution gate, CLI and validation source files to the repository TypeScript printer output.

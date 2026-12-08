@@ -158,9 +158,16 @@ async function killAndWait(c: ChildProcess) {
         return;
     await new Promise<void>(res => { c.once('exit', () => res()); c.kill('SIGKILL'); });
 }
-function runCli(args: string[], input?: string) {
-    const r = spawnSync(NODE, [CLI, ...args], { encoding: 'utf8', env: process.env, input, timeout: 120000 });
+function runCli(args: string[], input?: string, extraEnv: Record<string, string> = {}) {
+    const r = spawnSync(NODE, [CLI, ...args], { encoding: 'utf8', env: { ...process.env, ...extraEnv }, input, timeout: 120000 });
     return { code: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+}
+function runControlledCli(args: string[]) {
+    return runCli([...args, '--cwd', WORK], undefined, {
+        REVERSE_MODE: 'CONTROLLED_EXECUTION',
+        REVERSE_COMMAND_ALLOWLIST: NODE,
+        REVERSE_CWD_ROOT: WORK
+    });
 }
 function startMcp(args: string[] = [MCP], extraEnv: Record<string, string> = {}) {
     const child = spawn(NODE, args, { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...extraEnv } });
@@ -1817,7 +1824,7 @@ check('CLI', 'profile <pid> --duration --interval', async () => {
 });
 check('CLI', 'benchmark -> compare workflow through files', async () => {
     const slowMs = WIN ? 1500 : 250; // must dominate the start-up noise of a Windows process
-    const mk = (ms: number) => runCli([
+    const mk = (ms: number) => runControlledCli([
         'benchmark',
         '--command',
         NODE,
@@ -1839,13 +1846,13 @@ check('CLI', 'benchmark -> compare workflow through files', async () => {
 check('CLI', 'validate --expected works for argument-less commands', async () => {
     const exp = path.join(cliDir, 'exp.json');
     await writeFile(exp, j({ exitCode: 0, stdout: '' }));
-    const v = JSON.parse(runCli(['validate', '--command', NODE, '--expected', exp]).stdout);
+    const v = JSON.parse(runControlledCli(['validate', '--command', NODE, '--expected', exp]).stdout);
     assert.equal(v.findings[0].passed, true);
 });
 check('CLI', 'validate passes --arg to the command', async () => {
     const exp = path.join(cliDir, 'exp2.json');
     await writeFile(exp, j({ exitCode: 0, stdout: 'x' }));
-    const v = JSON.parse(runCli([
+    const v = JSON.parse(runControlledCli([
         'validate',
         '--command',
         NODE,
