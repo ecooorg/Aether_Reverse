@@ -99,7 +99,7 @@ jobs:
               print(f"- Controlled suite repetitions: {report.get('controlled_repetitions')}")
               print(f"- Metric samples: {report.get('samples')}")
               print(f"- Seeded positive control: {(report.get('seeded_analysis') or {}).get('status')}")
-              print(f"- Same-code negative control: {(report.get('same_code_negative_control') or {}).get('status')}")
+              print(f"- Same-code no-change gate: {(report.get('same_code_quality_gate') or {}).get('status')}")
               print("- Calendar soak waived: **no**")
           PY
       - name: Upload accelerated evidence
