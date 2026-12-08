@@ -38,6 +38,9 @@ jobs:
       - name: Install Aether dependencies
         id: install-aether
         run: pip install -r aether/requirements.txt
+      - name: Generate deterministic binary header fixtures
+        if: steps.install-aether.outcome == 'success'
+        run: python tests/aether/corpus/build_corpus.py
       - name: Build credential-free Aether evolution sandbox image
         run: |
           if grep -Eq '^  evolution_enabled:[[:space:]]*true$' aether/config/settings.yaml; then
@@ -85,6 +88,8 @@ jobs:
           python -m aether.main --mode measure --profile health > /tmp/aether-measure-health.json
           python -m aether.main --mode measure --profile source_inventory --target tests/aether/corpus > /tmp/aether-measure-corpus.json
           python -m aether.main --mode measure --profile source_inventory --target tests/aether/corpus/mini-project > /tmp/aether-measure-mini-project.json
+          python -m aether.main --mode measure --profile dependencies > /tmp/aether-measure-dependencies.json
+          python -m aether.main --mode measure --profile binary_header --target tests/aether/corpus/generated/sample.elf > /tmp/aether-measure-binary.json
           set -e
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json
@@ -94,6 +99,8 @@ jobs:
               ("health", "/tmp/aether-measure-health.json"),
               ("corpus", "/tmp/aether-measure-corpus.json"),
               ("mini-project", "/tmp/aether-measure-mini-project.json"),
+              ("dependencies", "/tmp/aether-measure-dependencies.json"),
+              ("binary-header", "/tmp/aether-measure-binary.json"),
           ]
           print("### GROUND shadow measurements")
           print("| Target | Status | Observation | Duration (ms) |")
@@ -108,11 +115,11 @@ jobs:
               if data.get("status") == "completed" and observation.get("id"):
                   completed += 1
               print(f"| {name} | {data.get('status', 'unavailable')} | {observation.get('id', '—')} | {observation.get('duration_ms', '—')} |")
-          print(f"\nCompleted observations: {completed}/3")
+          print(f"\nCompleted observations: {completed}/5")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"completed={completed}\n")
           PY
-          for report in /tmp/aether-measure-health.json /tmp/aether-measure-corpus.json /tmp/aether-measure-mini-project.json; do
+          for report in /tmp/aether-measure-health.json /tmp/aether-measure-corpus.json /tmp/aether-measure-mini-project.json /tmp/aether-measure-dependencies.json /tmp/aether-measure-binary.json; do
             if [ -f "$report" ]; then cat "$report"; fi
           done
       - name: Persist Aether state and archival memory only
