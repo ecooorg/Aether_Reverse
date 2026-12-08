@@ -120,6 +120,49 @@ jobs:
             python -m aether.main --mode status > /tmp/aether-status.json
             gh issue comment "$issue" --body-file /tmp/aether-status.json
           fi
+      - name: Verify the read-only ledger after persistence
+        id: ledger
+        if: always() && steps.install-aether.outcome == 'success'
+        run: |
+          python -m aether.main --mode ledger --limit 100 > /tmp/aether-ledger.json
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          import os
+          from pathlib import Path
+          report = json.loads(Path("/tmp/aether-ledger.json").read_text(encoding="utf-8"))
+          current_sha = os.environ["GITHUB_SHA"]
+          observations = [
+              item for item in report.get("observations", [])
+              if item.get("repo_sha") == current_sha and item.get("status") == "completed"
+          ]
+          ids = {item.get("id") for item in observations if item.get("id")}
+          profiles = [item.get("profile") for item in observations]
+          targets = {(item.get("profile"), item.get("target")) for item in observations}
+          host_classes = {
+              item.get("host", {}).get("host_class")
+              for item in observations
+              if item.get("host", {}).get("host_class")
+          }
+          required_targets = {
+              ("health", None),
+              ("source_inventory", "tests/aether/corpus"),
+              ("source_inventory", "tests/aether/corpus/mini-project"),
+          }
+          assert report.get("status") == "completed", "ledger report is unavailable"
+          assert len(ids) >= 3, f"expected three persisted observation IDs, found {len(ids)}"
+          assert required_targets.issubset(targets), f"missing expected ledger targets: {required_targets - targets}"
+          assert len(host_classes) == 1, f"expected one stable runner class, found {host_classes}"
+          host_class = next(iter(host_classes))
+          assert host_class.startswith("gh-linux-x64-"), f"unexpected GitHub runner class: {host_class}"
+          print("### Persisted ledger verification")
+          print(f"- Observations for this SHA: {len(ids)}")
+          print(f"- Runner class: {host_class}")
+          print("- Required profiles/targets: health, corpus inventory, nested mini-project inventory")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"count={len(ids)}\n")
+              output.write(f"host_class={host_class}\n")
+          PY
+          cat /tmp/aether-ledger.json
       - name: Enforce nightly acceptance after state persistence
         if: always()
         env:
@@ -128,15 +171,21 @@ jobs:
           SLEEP_OUTCOME: ${{ steps.sleep.outcome }}
           MEASUREMENT_OUTCOME: ${{ steps.measurements.outcome }}
           PERSIST_OUTCOME: ${{ steps.persist.outcome }}
+          LEDGER_OUTCOME: ${{ steps.ledger.outcome }}
+          LEDGER_COUNT: ${{ steps.ledger.outputs.count }}
+          HOST_CLASS: ${{ steps.ledger.outputs.host_class }}
           COMPLETED_OBSERVATIONS: ${{ steps.measurements.outputs.completed }}
         run: |
-          printf 'Build: %s\nInstall: %s\nSleep: %s\nMeasurements: %s (%s/3)\nPersist: %s\n' \
+          printf 'Build: %s\nInstall: %s\nSleep: %s\nMeasurements: %s (%s/3)\nPersist: %s\nLedger: %s (%s)\nHost: %s\n' \
             "$BUILD_OUTCOME" "$INSTALL_OUTCOME" "$SLEEP_OUTCOME" "$MEASUREMENT_OUTCOME" \
-            "${COMPLETED_OBSERVATIONS:-0}" "$PERSIST_OUTCOME"
+            "${COMPLETED_OBSERVATIONS:-0}" "$PERSIST_OUTCOME" "$LEDGER_OUTCOME" \
+            "${LEDGER_COUNT:-0}" "${HOST_CLASS:-missing}"
           test "$BUILD_OUTCOME" = success
           test "$INSTALL_OUTCOME" = success
           test "$SLEEP_OUTCOME" = success
           test "$MEASUREMENT_OUTCOME" = success
           test "$COMPLETED_OBSERVATIONS" = 3
           test "$PERSIST_OUTCOME" = success
-          fi
+          test "$LEDGER_OUTCOME" = success
+          test "${LEDGER_COUNT:-0}" -ge 3
+          [[ "$HOST_CLASS" == gh-linux-x64-* ]]

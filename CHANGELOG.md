@@ -1,3 +1,9 @@
+## 2.0.92 — Verify the persisted GROUND ledger in nightly acceptance
+
+- Remove the stray shell terminator that caused the post-persistence acceptance step to fail after all three observations had completed.
+- Read the bounded ledger after state persistence and require the three expected profiles/targets, unique observation IDs and a stable GitHub runner class.
+- Keep persistence ahead of the final acceptance gate so an incomplete measurement run still preserves evidence.
+
 ## 2.0.91 — Verify remote rollback by exact commit ancestry
 
 - Check the locally created revert commit for the exact target marker, then verify that commit is an ancestor of fetched remote `main`.
