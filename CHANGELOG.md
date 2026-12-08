@@ -1,3 +1,10 @@
+## 2.0.81 — Quarantine Reverse CLI output in Gemini prompts
+
+- Add a bounded prompt-context serializer that exposes only allowlisted status and numeric exit-code metadata as trusted text.
+- Wrap raw Reverse CLI output in an explicit `<untrusted_data>` block and cap it at 6,000 characters.
+- Add a prompt-injection regression test for findings and stderr content.
+- G1-08 delivered; G1 remains in progress.
+
 ## 2.0.80 — Match TypeScript printer statement spacing in G1-07 fixtures
 
 - Remove blank lines between top-level statements in the three remaining nested TypeScript fixtures, matching the canonical TypeScript printer output.

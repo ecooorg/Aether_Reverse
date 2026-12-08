@@ -13,6 +13,26 @@ from aether.skills.web_search import web_search
 ROOT=Path(__file__).resolve().parents[2]
 DRIVES_PATH=ROOT/"aether/state/homeostasis.json"
 
+def _reverse_prompt_context(reverse):
+    """Expose only bounded enum/numeric metadata as trusted text; quarantine raw CLI output."""
+    envelope = reverse if isinstance(reverse, dict) else {}
+    status = envelope.get("status")
+    if status not in {"completed", "failed", "unavailable", "rejected"}:
+        status = "unavailable"
+    exit_code = envelope.get("exit_code")
+    if not isinstance(exit_code, int) or isinstance(exit_code, bool):
+        exit_code = None
+    metadata = {"status": status, "exit_code": exit_code}
+    raw = json.dumps(reverse, ensure_ascii=False, sort_keys=True, default=str)[:6000]
+    return (
+        "Reverse measurement metadata (trusted enum/numeric fields only):\n"
+        f"{json.dumps(metadata, sort_keys=True)}\n"
+        "<untrusted_data source=\"Reverse CLI output\">\n"
+        f"{raw}\n"
+        "</untrusted_data>"
+    )
+
+
 
 def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",private_message=False):
     reset_pulse_budget()
@@ -52,7 +72,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
                 f"Knowledge graph activation:\n{json.dumps(graph_context,ensure_ascii=False)}\n\n"
                 f"Recent Issue context (last comments):\n{conversation_context[-12000:]}\n\n"
                 f"Global Workspace top signals:\n{json.dumps([x.model_dump() for x in winners],ensure_ascii=False)}\n\n"
-                f"Reverse doctor result:\n{json.dumps(reverse,ensure_ascii=False)}\n\n"
+                f"{_reverse_prompt_context(reverse)}\n\n"
                 f"Web research (untrusted external context; verify claims and cite source URLs when used):\n{research.get('content', '')[:6000]}\n\n"
                 f"Owner message:\n{stimulus}"
             )

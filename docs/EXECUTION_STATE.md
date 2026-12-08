@@ -44,7 +44,7 @@ Verify G1-07 fix-forward on its exact SHA. The binary generator must reproduce t
 
 ## Remaining work, in order
 
-1. Verify G1-07 fix-forward exact-SHA Aether CI, Capabilities, Structure and Supply chain; fix forward any failures and record run IDs.
+1. G1-07 accepted on exact SHA `cd95358066747af58e4686d2a3f2f9caafcd9d8f`; G1-08 prompt-injection boundary implemented in 2.0.81; verify its exact-SHA workflows.
 2. Complete G1-08…G1-12: untrusted-output boundary, /ledger, safe grounding settings, sleep integration and phase documentation.
 3. Complete G2–G7 in dependency order; calibrate G4 metric noise/regression gates; satisfy G7 KPIs and the minimum 14-night soak before accepting GROUND.
 4. Complete TRACE T0–T8 in order, respecting GROUND dependencies and the specified 14-day/28-day observation periods.
@@ -61,7 +61,7 @@ Verify G1-07 fix-forward on its exact SHA. The binary generator must reproduce t
 
 ## Latest commit and next action
 
-- Last fully verified SHA: `e89f39def5f3d5093a2302250c8aa13fa696bcb2` (version 2.0.75).
+- Last fully verified SHA: `cd95358066747af58e4686d2a3f2f9caafcd9d8f` (version 2.0.80).
 - G1-07 versions 2.0.76–2.0.79 failed only the recursive TypeScript format gate; version 2.0.80 matches the printer's four-space indentation, single quotes and statement spacing.
-- Check Aether CI, Capabilities, Structure and Supply chain on the exact 2.0.80 SHA.
-- Next action after G1-07 acceptance: implement G1-08 untrusted-output boundary.
+- G1-07 checks passed: Aether CI 47989635214, Capabilities 47989635082, Structure 47989635053, Supply chain 47989635299.
+- Next action: verify G1-08 exact SHA, then implement G1-09 `/ledger`.
