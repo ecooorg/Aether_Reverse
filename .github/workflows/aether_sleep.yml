@@ -84,7 +84,11 @@ jobs:
           print("### G3 graph shadow evaluation")
           print(f"- Indexer: `{(report.get('inspection') or {}).get('indexer')}`")
           print(f"- Graph: {shadow.get('nodes', 0)} nodes / {shadow.get('hyperedges', 0)} hyperedges")
-          print(f"- E1-backed edges: {shadow.get('evidence_backed_edges', 0)}")
+          print(f"- Structural nodes with E1: {shadow.get('e1_backed_structural_nodes', 0)}/{shadow.get('structural_nodes', 0)}")
+          print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
+          with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f"invariants_valid={str(invariants.get('valid') is True).lower()}\\n")
+              output.write(f"structural_e1_complete={str(shadow.get('e1_backed_structural_nodes', 0) == shadow.get('structural_nodes', 0) and shadow.get('structural_nodes', 0) > 0).lower()}\\n")
           print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
           print(f"- Activation (shadow only): {shadow.get('activation_count', 0)} nodes")
           if not invariants.get("valid"):
@@ -210,6 +214,8 @@ jobs:
           LEDGER_COUNT: ${{ steps.ledger.outputs.count }}
           HOST_CLASS: ${{ steps.ledger.outputs.host_class }}
           COMPLETED_OBSERVATIONS: ${{ steps.measurements.outputs.completed }}
+          G3_INVARIANTS_VALID: ${{ steps.sleep.outputs.invariants_valid }}
+          STRUCTURAL_E1_COMPLETE: ${{ steps.sleep.outputs.structural_e1_complete }}
         run: |
           printf 'Build: %s\nInstall: %s\nSleep: %s\nMeasurements: %s (%s/5)\nPersist: %s\nLedger: %s (%s)\nHost: %s\n' \
             "$BUILD_OUTCOME" "$INSTALL_OUTCOME" "$SLEEP_OUTCOME" "$MEASUREMENT_OUTCOME" \
@@ -218,6 +224,8 @@ jobs:
           test "$BUILD_OUTCOME" = success
           test "$INSTALL_OUTCOME" = success
           test "$SLEEP_OUTCOME" = success
+          test "$G3_INVARIANTS_VALID" = true
+          test "$STRUCTURAL_E1_COMPLETE" = true
           test "$MEASUREMENT_OUTCOME" = success
           test "$COMPLETED_OBSERVATIONS" = 5
           test "$PERSIST_OUTCOME" = success
