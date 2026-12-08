@@ -1,3 +1,10 @@
+## 2.1.0 — Close GROUND G1
+
+- Close G1-12 after exact-SHA nightly acceptance, post-persistence ledger verification, documentation sync and the owner-authorized T2-07 rollback drill.
+- Record all required run IDs and observation IDs in the ROADMAP status dashboard and GROUND phase journal.
+- Add a regression test proving measurement and ledger handlers are not called from the pulse path.
+- Start G2-01 as the next task; production autonomous evolution remains disabled.
+
 ## 2.0.93 — Synchronize GROUND and TRACE execution records
 
 - Close the G1-11 acceptance record with exact-SHA sleep, four-workflow and post-persistence ledger evidence.
