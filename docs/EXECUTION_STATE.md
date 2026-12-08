@@ -37,14 +37,12 @@ The mandatory execution protocol, durable checkpoint and reconciled documentatio
 
 ## Remaining tasks
 
-1. The initial documentation commit is on main; a package-lock dependency-version correction is being applied as a follow-up fast-forward.
-2. Inspect Actions triggered by that exact commit; wait for all required workflows and retrieve logs for any failure.
-3. Fix forward or revert if any required check fails; do not stack unrelated work on a red `main`.
-4. Update this checkpoint with the exact resulting SHA, run IDs, conclusions and next action. Set `COMPLETE` only after all acceptance criteria and required exact-SHA checks pass.
+None for this authorized documentation/process-maintenance objective. A future multi-step task must replace this completed checkpoint with its own objective and ordered remaining work.
 
 ## Latest commit and verification evidence
 
 - Verified implementation commit SHA: `0747ec2d5ff07f7307adaa41d2074444256d92e6`.
+- Verified checkpoint-only commit SHA: `051ebfd848b4cc4a10ae23ec1eb7e0f90dc9d8c6` (this file's prior metadata update; no product/runtime behavior changed).
 - Structure: run `47983012769` — success.
 - Capabilities: run `47983012669` — success (Linux / Node 22 push job; full OS matrix was not requested or run).
 - Supply chain: run `47983012662` — success.
@@ -53,6 +51,7 @@ The mandatory execution protocol, durable checkpoint and reconciled documentatio
 - Aether evolution rollback workflows were skipped as expected; no evolution commit was involved.
 - Local checks: not available through the connected GitHub repository interface; no local execution is claimed.
 - The initial lockfile edit's unrelated `node-releases` version change was detected in the commit diff and restored in follow-up commit `0747ec2`; root package version carriers remain at `2.0.66`.
+- Checkpoint-only commit verification: Structure `47983330246`, Capabilities `47983330245` and Supply chain `47983330311` — all success.
 
 ## Known failures and blockers
 
