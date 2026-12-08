@@ -19,8 +19,8 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 
 ## Current state
 
-- Product version: **2.0.98** (GROUND G1 milestone **2.1.0** complete).
-- GROUND: G0 and G1 (G1-01…G1-12) done; G2 in progress (G2-01 and G2-02 done; G2-03 implemented, exact-SHA verification pending); G3–G7 not started.
+- Product version: **2.0.99** (GROUND G1 milestone **2.1.0** complete).
+- GROUND: G0 and G1 (G1-01…G1-12) done; G2 in progress (G2-01 and G2-02 done; G2-03 implementation present; exact-SHA verification pending after documentation fix); G3–G7 not started.
 - TRACE: T0–T8 not started except T2-07, delivered early inside G1-12 by owner authorization.
 - G7 requires at least 14 consecutive nights; T3 shadow requires 14 days; T8 soak requires 28 days. Code completion cannot waive these calendar gates.
 

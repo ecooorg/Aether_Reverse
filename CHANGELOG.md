@@ -1,3 +1,9 @@
+## 2.0.99 — Fix GROUND version consistency and pending acceptance status
+
+- Correct the main Roadmap product-version answer to match package metadata.
+- Keep G2-03 unaccepted until all four exact-SHA workflows pass.
+- No runtime or indexing behaviour changed.
+
 ## 2.0.98 — Implement deterministic GROUND structural indexing (G2-03)
 
 - Add recursive, symlink-safe TypeScript indexing with content hashes, exported names, static relative imports and test relationships.

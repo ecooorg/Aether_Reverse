@@ -1,6 +1,6 @@
 # Architecture
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.97). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (2.0.99). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## Purpose and design principles
 
@@ -384,3 +384,8 @@ The current implementation routes free-text owner messages through Gemini when G
 
 
 GROUND G1-11 is accepted: nightly read-only shadow observations include health plus source inventories for the corpus and nested mini-project. The sleep workflow persists state before its final gate, then reads the bounded SQLite ledger and requires three completed observations for the exact SHA with a stable Actions runner class. Dispatch run 48019937221 succeeded on SHA `09e255fae8a04c086ae043522eba4dc962d81ab4`; ledger verification confirmed all three observations. This is measurement collection only; it does not write facts to the knowledge graph or alter pulse behaviour.
+
+
+## Aether GROUND structural indexer (implementation 2.0.98)
+
+The explicit `index_repository` operation in `aether/skills/structural_indexer.py` builds a deterministic graph snapshot from recursive TypeScript source and test files. Module and test nodes use repository-relative identities and SHA-256 content hashes; statically resolvable relative imports and test-to-module relationships become structural edges. MCP/CLI registry names are extracted deterministically. Symlinks and generated/dependency directories are excluded. E1 evidence persistence and incremental no-op behaviour remain G2-04; integration into the legacy repository inspector remains G2-05. Exact-SHA acceptance is pending.
