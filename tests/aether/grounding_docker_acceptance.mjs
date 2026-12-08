@@ -48,6 +48,43 @@ if (!validationPassed) {
     throw new Error('Controlled Docker validation failed: ' + JSON.stringify(validation));
 }
 
+let seededRegression = null;
+if (process.env.AETHER_SEEDED_REGRESSION === 'true') {
+    const arms = [];
+    const runOnce = (script, label) => {
+        const result = invoke([
+            'benchmark', '--command', 'node', '--arg', script,
+            '--cwd', cwd, '--timeout', '5000', '--repeat', '1', '--label', label
+        ]);
+        const finding = result.findings?.[0];
+        if (result.status !== 'completed' || !finding
+            || finding.repetitionsCompleted !== 1 || finding.successfulRuns !== 1) {
+            throw new Error('Seeded regression repetition failed: ' + JSON.stringify(result));
+        }
+        return finding.medianDurationMs;
+    };
+    for (let index = 0; index < 20; index += 1) {
+        arms.push({ arm: 'baseline', value: runOnce('stable-output.mjs', 'G4-seeded-baseline-' + index) });
+        arms.push({ arm: 'candidate', value: runOnce('seeded-slow-output.mjs', 'G4-seeded-candidate-' + index) });
+    }
+    const baseline = arms.filter(item => item.arm === 'baseline').map(item => item.value);
+    const candidate = arms.filter(item => item.arm === 'candidate').map(item => item.value);
+    const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    const baselineMedian = median(baseline);
+    const candidateMedian = median(candidate);
+    const relativeIncreasePct = baselineMedian > 0
+        ? ((candidateMedian - baselineMedian) / baselineMedian) * 100 : null;
+    seededRegression = {
+        baseline, candidate, interleaved: true,
+        baselineMedianMs: baselineMedian, candidateMedianMs: candidateMedian,
+        relativeIncreasePct,
+        detected: relativeIncreasePct !== null && relativeIncreasePct >= 10
+    };
+    if (!seededRegression.detected) {
+        throw new Error('Seeded +25% regression was not detected: ' + JSON.stringify(seededRegression));
+    }
+}
+
 console.log('AETHER_GROUND_BENCHMARK_RESULT=' + JSON.stringify({
     repetitions: stats.repetitionsCompleted,
     successfulRuns: stats.successfulRuns,
@@ -62,3 +99,7 @@ console.log('AETHER_GROUND_VALIDATE_RESULT=' + JSON.stringify({
     passed: validationPassed,
     checks: validation.findings[0].checks
 }));
+
+if (seededRegression) {
+    console.log('AETHER_GROUND_SEEDED_REGRESSION_RESULT=' + JSON.stringify(seededRegression));
+}
