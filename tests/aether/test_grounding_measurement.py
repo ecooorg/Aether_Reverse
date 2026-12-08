@@ -113,6 +113,7 @@ def test_output_limit_terminates_process_tree_and_caps_both_streams(monkeypatch)
     assert result["status"] == "unparsed"
     assert len(result["stdout"]) <= 10
     assert result["error"] == "output_limit_exceeded"
+    assert isinstance(result["duration_ms"], int) and result["duration_ms"] >= 0
     assert process.killed
 
 
