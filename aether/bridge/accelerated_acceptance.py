@@ -135,12 +135,15 @@ def g4_accelerated():
     if test_warmup.returncode != 0:
         detail = (test_warmup.stderr or test_warmup.stdout or "")[-2000:]
         raise RuntimeError("npm test warmup failed: " + detail)
+    warmup_counts = {}
     for profile, target in (
         ("binary_header", "tests/aether/corpus/generated/sample.elf"),
         ("source_inventory", "tests/aether/fixtures/measurement-source"),
         ("dependencies", None),
     ):
-        _warm_read_only_profile(profile, target)
+        warmup_counts[profile] = 5
+        for _ in range(warmup_counts[profile]):
+            _warm_read_only_profile(profile, target)
 
     # M-03 gets 14 independent full controlled-suite observations so a 7+7
     # no-change negative control can be evaluated without fabricating samples.
@@ -163,7 +166,7 @@ def g4_accelerated():
     profile_results = {}
     for metric_id, (profile, target) in profiles.items():
         profile_results[metric_id] = []
-        repetitions = RUNS + 1 if metric_id == "M-05" else RUNS + 7 if metric_id == "M-06" else RUNS
+        repetitions = RUNS + 7 if metric_id in {"M-04", "M-05", "M-06"} else RUNS
         for _ in range(repetitions):
             result = _run_profile(profile, target)
             profile_results[metric_id].append(result["observation"]["id"])
@@ -226,6 +229,7 @@ def g4_accelerated():
         "controlled_repetitions": len(controlled_runs),
         "controlled_runs": controlled_runs,
         "profile_repetitions": {key: len(value) for key, value in profile_results.items()},
+        "read_only_warmups_per_profile": warmup_counts,
         "M-02_repetitions": len(test_observations),
         "calibration": calibration,
         "samples": {key: len(_samples(key, code_id, host))
