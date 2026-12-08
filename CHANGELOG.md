@@ -3,6 +3,7 @@
 - Record the owner's approval of functional self-motivation and long-term Research Goals as a cross-stage design inside GROUND G5–G7 and TRACE T0–T8.
 - Add `docs/AETHER_MOTIVATION.md` with the nine-source synthesis, driver/goal model, Reflexion cycle, Goodhart protections, shadow-to-active progression and acceptance criteria.
 - Align GROUND/TRACE roadmaps and specifications: G5-10…G5-12 motivation signals/prediction/goals, G6-09 Reflexion, G7-09 shadow soak, and TRACE T0–T8 integration; retain the previous opinion as a superseded historical note.
+- Clarify the planned/non-implemented status in `docs/AETHER_ARCHITECTURE.md` and explicitly separate motivation from source-evolution authorization in `docs/AETHER_EVOLUTION.md`.
 - R&A 3.0 is a strategic/documentation baseline, not product semver. Product remains 2.0.110; no runtime behavior, safety gate or evolution permission changed. `evolution_enabled` remains false.
 
 ## 2.0.110 — G5-01 budgeted measurement planner
