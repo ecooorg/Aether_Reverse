@@ -112,13 +112,15 @@ export async function validateBehavior(spec: RunSpec, expected: {
 export async function runValidationFixtures(dir: string) {
     const abs = path.resolve(dir);
     const directoryGate = checkPathWithinRoot(abs, process.env, 'Fixture directory');
-    if (directoryGate) throw new Error(directoryGate);
+    if (directoryGate)
+        throw new Error(directoryGate);
     const names = (await readdir(abs)).filter(n => n.endsWith('.json')).sort();
     const results: unknown[] = [];
     for (const name of names) {
         const raw = JSON.parse(await readFile(path.join(abs, name), 'utf8'));
         const commandGate = checkCommandGate({ command: raw.command, cwd: raw.cwd });
-        if (commandGate) throw new Error('Fixture ' + name + ': ' + commandGate);
+        if (commandGate)
+            throw new Error('Fixture ' + name + ': ' + commandGate);
         const r = await validateBehavior({ command: raw.command, args: raw.args ?? [], cwd: raw.cwd }, raw.expected ?? {}, raw.repetitions
             ?? 1, { normalize: raw.normalize });
         results.push({ fixture: name, passed: r.findings[0].passed, id: r.id });
