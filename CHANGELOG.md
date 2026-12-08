@@ -1,3 +1,10 @@
+## 2.0.75 — Verify GROUND G1-06 measure and ledger CLI
+
+- Close G1-06 after exact-SHA Aether CI, Capabilities, Structure and Supply chain passed.
+- Confirm `--dry-run` does not execute a profile and the ledger report uses a read-only SQLite connection without migration or raw output.
+- Record the fix-forward for the missing JSON import and the final run IDs.
+- Synchronize GROUND, README, Architecture, Capabilities, Roadmap and the execution checkpoint.
+
 ## 2.0.74 — Fix G1-06 read-only ledger JSON decoding
 
 - Import the standard-library JSON decoder used by the read-only ledger query.

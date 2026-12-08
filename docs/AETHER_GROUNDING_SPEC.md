@@ -8,7 +8,7 @@
 | Базовая версия продукта | Reverse / Aether **2.0.45** (Q partial; `evolution_enabled: false`) |
 | Целевые версии | **2.1.x – 2.3.x** (см. `AETHER_GROUNDING_ROADMAP.md`) |
 | Парный документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Статус | G0 done; G1 in progress (G1-01…G1-05 delivered); G2–G7 not started. Всё ниже — требования и проектные решения, а не описание реализованного Grounding runtime |
+| Статус | G0 done; G1 in progress (G1-01…G1-06 delivered); G2–G7 not started. Всё ниже — требования и проектные решения, а не описание реализованного Grounding runtime |
 
 > Нумерация. В репозитории `R-xx` — это идентификаторы находок аудита (например, R-21), а `A–Q` — продуктовые патчи. Чтобы не путать, этот этап называется **GROUND**, требования — **GR-xx**, фазы — **G0–G7**.
 
