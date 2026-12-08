@@ -414,6 +414,7 @@ def _persist_g4_profile_metrics(observation):
                    WHERE profile='source_inventory' AND target_hash=?
                      AND status='completed' AND id<>?
                      AND json_extract(host_json,'$.host_class')=?
+                     AND json_extract(summary_json,'$.code_fingerprint')=?
                    ORDER BY started_at DESC, rowid DESC LIMIT 1""",
                 (observation.target_hash, observation.id,
                  observation.host.host_class, code_fingerprint()),
