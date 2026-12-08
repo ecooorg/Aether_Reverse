@@ -13,6 +13,14 @@ Aether is an optional Python 3.12 cognitive subsystem. Reverse remains a standal
 6. Spreading activation propagates over two hops; high-confidence contradictions are surfaced, not silently overwritten.
 7. The Critic simulates path and historical risks before any proposed change.
 
+## Intrinsic motivation and Research Goals (approved, planned)
+
+The R&A 3.0 design in [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md) extends the existing cognitive cycle; it does not replace Codelets, Global Workspace, Homeostasis, Hypergraph, Memory, Sleep Engine or Critic. Planned work is assigned to GROUND G5–G7 and TRACE T0–T8.
+
+The design retains the existing drives and adds evidence-grounded signals (knowledge gaps, information gain, noise-aware prediction error, novelty, goal relevance, actionability, cost and risk), an integral Growth assessment, a hierarchy of Owner/System/Development/Research Goals, and structured Reflexion lessons. Implementation and calibration are not claimed here; G5–G7 deliver the first shadow implementation.
+
+Research Goals are proposals by default. They do not authorize execution, alter the protected ring, or grant source-mutation permissions. The design explicitly permits `no_action` when no useful safe task exists. This is a functional autonomy objective, not a claim of subjective consciousness.
+
 ## Boundaries
 
 All of `.github/workflows/`, `aether/core/`, `aether/llm/`, `aether/storage/`, `aether/comms/`, configuration and Aether tests are protected. Evolution is disabled by default. The current sleep cycle consolidates memory and indexes Reverse; it does not edit source code.
