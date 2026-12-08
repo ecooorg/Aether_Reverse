@@ -29,8 +29,9 @@ def test_measure_mode_runs_only_the_selected_fixed_profile(monkeypatch, capsys):
     captured = {}
     monkeypatch.setattr(sys, "argv", ["aether", "--mode", "measure", "--profile", "health"])
 
-    def fake_run(profile):
+    def fake_run(profile, target=None):
         captured["profile"] = profile
+        captured["target"] = target
         return {"status": "completed", "observation": {"id": "obs-test"}, "errors": []}
 
     monkeypatch.setattr(aether_main, "run_profile", fake_run)
@@ -115,3 +116,15 @@ def test_ledger_report_clamps_limit_and_returns_read_only_contract(monkeypatch):
     assert result["limit"] == 100
     assert result["count"] == 1
     assert result["observations"][0]["id"] == "obs-1"
+
+
+def test_measure_mode_passes_explicit_repository_target(monkeypatch, capsys):
+    captured = {}
+    monkeypatch.setattr(sys, "argv", ["aether", "--mode", "measure", "--profile", "source_inventory", "--target", "tests/aether/corpus"])
+    def fake_run(profile, target=None):
+        captured.update(profile=profile, target=target)
+        return {"status": "completed", "observation": {"id": "obs-corpus"}}
+    monkeypatch.setattr(aether_main, "run_profile", fake_run)
+    assert aether_main.main() == 0
+    assert captured == {"profile": "source_inventory", "target": "tests/aether/corpus"}
+    assert json.loads(capsys.readouterr().out)["observation"]["id"] == "obs-corpus"

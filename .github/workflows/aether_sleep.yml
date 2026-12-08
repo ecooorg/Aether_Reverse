@@ -56,6 +56,35 @@ jobs:
           MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
           MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
         run: python -m aether.main --mode sleep
+      - name: Record shadow measurement observations
+        run: |
+          set +e
+          python -m aether.main --mode measure --profile health > /tmp/aether-measure-health.json
+          python -m aether.main --mode measure --profile source_inventory --target tests/aether/corpus > /tmp/aether-measure-corpus.json
+          python -m aether.main --mode measure --profile source_inventory --target tests/aether/corpus/mini-project > /tmp/aether-measure-mini-project.json
+          set -e
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          reports = [
+              ("health", "/tmp/aether-measure-health.json"),
+              ("corpus", "/tmp/aether-measure-corpus.json"),
+              ("mini-project", "/tmp/aether-measure-mini-project.json"),
+          ]
+          print("### GROUND shadow measurements")
+          print("| Target | Status | Observation | Duration (ms) |")
+          print("|---|---|---|---:|")
+          for name, filename in reports:
+              try:
+                  data = json.loads(Path(filename).read_text(encoding="utf-8"))
+              except (OSError, ValueError):
+                  data = {"status": "unavailable"}
+              observation = data.get("observation", {})
+              print(f"| {name} | {data.get('status', 'unavailable')} | {observation.get('id', '—')} | {observation.get('duration_ms', '—')} |")
+          PY
+          cat /tmp/aether-measure-health.json
+          cat /tmp/aether-measure-corpus.json
+          cat /tmp/aether-measure-mini-project.json
       - name: Persist Aether state and archival memory only
         run: |
           git config user.name "github-actions[bot]"

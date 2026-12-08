@@ -269,3 +269,11 @@ def test_missing_node_is_recorded_as_unavailable_observation(monkeypatch, tmp_pa
     assert result["observation"]["status"] == "unavailable"
     with storage_db.connect() as db:
         assert db.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == 1
+
+
+def test_run_profile_fails_closed_when_grounding_is_not_shadow_enabled(monkeypatch, tmp_path):
+    root = _repo(tmp_path)
+    monkeypatch.setattr(measurement, "load_settings", lambda: {"runtime": {}, "security": {}})
+    monkeypatch.setattr(measurement.subprocess, "Popen", lambda *a, **k: pytest.fail("must not spawn"))
+    result = measurement.run_profile("health", root=root)
+    assert result == {"status": "unavailable", "errors": ["grounding_disabled_or_not_shadow"]}

@@ -42,6 +42,7 @@ def main():
     parser.add_argument("--owner",default=os.getenv("GITHUB_REPOSITORY_OWNER",""))
     parser.add_argument("--dry-run",action="store_true")
     parser.add_argument("--profile",default="")
+    parser.add_argument("--target",default="",help="Repository-relative target for the selected read-only profile")
     parser.add_argument("--limit",type=int,default=20)
     parser.add_argument("--owner-message",action="store_true",help="Process an authenticated owner message without a public Issue")
     parser.add_argument("--conversation-context-file",default="",help="Private recent conversation context file")
@@ -67,7 +68,7 @@ def main():
                             "target_scope":profile.target_scope,"timeout_seconds":profile.timeout_seconds,
                             "max_output_bytes":profile.max_output_bytes}}
                     else:
-                        result=run_profile(args.profile)
+                        result=run_profile(args.profile,target=args.target or None)
         else:
             try:
                 result=ledger_report(args.limit)

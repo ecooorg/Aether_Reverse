@@ -1,3 +1,11 @@
+## 2.0.84 — Integrate shadow measurements into nightly sleep
+
+- Add a repository-relative `--target` argument for fixed read-only measurement profiles.
+- Enforce the GROUND shadow-only setting at the measurement bridge boundary; legacy configurations fail closed.
+- Extend `aether_sleep.yml` to collect health, corpus and nested mini-project observations and publish a bounded job summary.
+- Add target-forwarding and disabled-grounding regression tests.
+- The dedicated sleep-workflow dispatch and observation count remain pending acceptance.
+
 ## 2.0.83 — Add safe shadow-only GROUND settings
 
 - Add a `grounding` settings block enabled only in shadow mode.

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from aether.bridge.profiles import get_profile
-from aether.config_loader import load_settings
+from aether.config_loader import load_settings, grounding_settings
 from aether.storage.db import connect
 from aether.storage.schemas import Observation
 
@@ -350,6 +350,9 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
     observation_id = "obs_" + uuid.uuid4().hex
     root = Path(root or ROOT).resolve()
     settings = load_settings()
+    grounding = grounding_settings(settings)
+    if not grounding["enabled"] or grounding["mode"] != "shadow":
+        return {"status": "unavailable", "errors": ["grounding_disabled_or_not_shadow"]}
     empty_result = {"status": "rejected", "errors": []}
     if args:
         return {**empty_result, "errors": ["extra_arguments_rejected"]}
