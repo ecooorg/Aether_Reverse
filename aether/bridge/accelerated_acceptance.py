@@ -157,13 +157,8 @@ def g4_accelerated():
     # Positive control: 20+20 seeded, interleaved slowdown must be detected.
     seeded = _run_controlled(seeded=True)
     seeded_result = seeded.get("seeded_regression") or {}
-    seeded_analysis = seeded_result.get("analysis") if isinstance(seeded_result, dict) else None
-    if not seeded_analysis:
-        # The runner reports measured arms; independently apply the registered detector.
-        baseline = seeded_result.get("baseline", []) if isinstance(seeded_result, dict) else []
-        candidate = seeded_result.get("candidate", []) if isinstance(seeded_result, dict) else []
-        if len(baseline) == 20 and len(candidate) == 20:
-            seeded_analysis = analyze_metric(registry["M-03"], baseline, candidate)
+    # controlled.py persists the 20+20 arms and returns the registered detector result.
+    seeded_analysis = seeded_result if isinstance(seeded_result, dict) else None
 
     report = {
         "status": "passed",
