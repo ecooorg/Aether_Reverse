@@ -37,14 +37,14 @@ export function checkCommandGate(spec: {
         return 'cwd is outside REVERSE_CWD_ROOT.';
     return null;
 }
-
 /** Confine a file or directory to the explicitly configured controlled-execution root. */
 export function checkPathWithinRoot(candidate: string, env: GateEnv = process.env, label = 'Path'): string | null {
-    if (!env.REVERSE_CWD_ROOT) return label + ' access needs REVERSE_CWD_ROOT.';
-    if (!candidate || !inside(env.REVERSE_CWD_ROOT, candidate)) return label + ' is outside REVERSE_CWD_ROOT.';
+    if (!env.REVERSE_CWD_ROOT)
+        return label + ' access needs REVERSE_CWD_ROOT.';
+    if (!candidate || !inside(env.REVERSE_CWD_ROOT, candidate))
+        return label + ' is outside REVERSE_CWD_ROOT.';
     return null;
 }
-
 /** Expected-output files are data inputs and must be inside the same controlled corpus root. */
 export function checkExpectedFileGate(expected: string, env: GateEnv = process.env): string | null {
     return checkPathWithinRoot(expected, env, 'Expected file');
