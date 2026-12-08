@@ -1,3 +1,10 @@
+## 2.0.77 — Fix G1-07 nested fixture formatting
+
+- Apply repository TypeScript formatting to the four nested mini-project fixtures identified by the recursive format gate.
+- Refresh the reviewed mini-project SHA-256 digest after formatting.
+- Keep generated ELF/PE/Mach-O files ignored and verify no binary fixtures enter Git.
+- Fix forward the initial CI result (173 tests passed; recursive format gate failed); exact-SHA acceptance is pending.
+
 ## 2.0.76 — Add deterministic GROUND measurement corpus v0 (G1-07)
 
 - Add nested mini-project source fixtures with `../` imports, `index.ts` barrels and duplicate basenames.

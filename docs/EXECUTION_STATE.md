@@ -30,18 +30,18 @@ Continue the owner's authorized GROUND and TRACE roadmaps through their full acc
 
 - G1-04 measurement bridge passed on `64024be30a77bc9c5ceb659a807ccdb7cf036f5c`: Aether CI 47985186944, Capabilities 47985187116, Structure 47985186935, Supply chain 47985187012, dispatch probe 47985358650.
 - G1-05 legacy adapter compatibility passed on `83084b369ecf88e55057dc021cd1c76c7d52a7fd`: Aether CI 47986031919, Capabilities 47986031953, Structure 47986031894, Supply chain 47986031983, dispatch probe 47986201817.
-- G1-05 docs/version sync passed on `15bbee623d69489b4f7ca3bd89ccf191127ce1e8`: Aether CI 47986454201, Capabilities 47986454141, Structure 47986454347, Supply chain 47986454542, dispatch probe 47986622935.
-- G1-06 CLI passed on `26043fc90a28340b7d70f3c9d1ebca1979a52514`: Aether CI 47987275668, Capabilities 47987275617, Structure 47987275637, Supply chain 47987275591, dispatch probe 47987457973.
+- G1-06 measure/ledger CLI passed on `26043fc90a28340b7d70f3c9d1ebca1979a52514`: Aether CI 47987275668, Capabilities 47987275617, Structure 47987275637, Supply chain 47987275591, dispatch probe 47987457973.
 - G1-06 docs/version sync passed on `e89f39def5f3d5093a2302250c8aa13fa696bcb2`: Aether CI 47987697700, Capabilities 47987697670, Structure 47987697727, Supply chain 47987697618, dispatch probe 47987894680.
-- G1-07 corpus v0 is committed as version 2.0.76: nested mini-project, fixed bench scripts, deterministic ELF/PE/Mach-O header generator, expected SHA-256 manifests and Git-ignore protection for generated binaries. Exact-SHA verification is pending.
+- G1-07 corpus v0 was added in `bc326492345222fab988198b3ff4fd4fc6ee6c24`: nested mini-project, fixed bench scripts, generated ELF/PE/Mach-O headers and committed digest manifests. Aether tests passed (173), but Aether CI 47988329218 and Capabilities 47988329300 failed the recursive format gate on four TypeScript fixture files. Structure 47988329317 and Supply chain 47988329297 passed. No dispatch probe was run after the failed CI gate.
+- Fix-forward 2.0.77 formats the four files and refreshes the mini-project digest; exact-SHA verification is pending.
 
 ## Current task
 
-Verify G1-07 on its exact commit SHA. The binary generator must reproduce the committed manifest, mini-project digest must be stable, and generated binary files must remain untracked/ignored.
+Verify G1-07 fix-forward on its exact SHA. The binary generator must reproduce the committed manifest, the mini-project digest must be stable, and generated binaries must remain ignored/untracked.
 
 ## Remaining work, in order
 
-1. Verify G1-07 exact-SHA Aether CI, Capabilities, Structure and Supply chain; fix forward any failures and record run IDs.
+1. Verify G1-07 fix-forward exact-SHA Aether CI, Capabilities, Structure and Supply chain; fix forward any failures and record run IDs.
 2. Complete G1-08…G1-12: untrusted-output boundary, /ledger, safe grounding settings, sleep integration and phase documentation.
 3. Complete G2–G7 in dependency order; calibrate G4 metric noise/regression gates; satisfy G7 KPIs and the minimum 14-night soak before accepting GROUND.
 4. Complete TRACE T0–T8 in order, respecting GROUND dependencies and the specified 14-day/28-day observation periods.
@@ -59,5 +59,6 @@ Verify G1-07 on its exact commit SHA. The binary generator must reproduce the co
 ## Latest commit and next action
 
 - Last fully verified SHA: `e89f39def5f3d5093a2302250c8aa13fa696bcb2` (version 2.0.75).
-- G1-07 implementation is committed as version 2.0.76; check its four required workflows on the exact resulting SHA.
+- G1-07 initial SHA `bc326492345222fab988198b3ff4fd4fc6ee6c24`: Aether tests passed (173); recursive format gate failed on four fixture files.
+- G1-07 fix-forward is committed as version 2.0.77; check its four required workflows on the exact resulting SHA.
 - Next action after G1-07 acceptance: implement G1-08 untrusted-output boundary.

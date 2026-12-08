@@ -1,1 +1,3 @@
-export interface ProjectConfig { mode: string; }
+export interface ProjectConfig {
+  mode: string;
+}
