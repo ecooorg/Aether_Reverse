@@ -31,7 +31,7 @@ function runNode(args, label) {
     });
     if (result.error || result.status !== 0) {
         throw new Error('Sandbox ' + label + ' failed: '
-            + String(result.error || result.stderr || result.status).slice(0, 1000));
+            + String([result.error, result.stderr, result.stdout, result.status].filter(Boolean).join('\\n')).slice(0, 4000));
     }
 }
 
