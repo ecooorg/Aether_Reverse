@@ -1,3 +1,9 @@
+## 2.0.91 — Verify remote rollback by exact commit ancestry
+
+- Check the locally created revert commit for the exact target marker, then verify that commit is an ancestor of fetched remote `main`.
+- Make idempotency detection use Git's fixed-string message search.
+- Assert the remote-verification success message in the rollback integration test.
+
 ## 2.0.90 — Add exact-SHA nightly sleep acceptance
 
 - Add a one-time, commit-message-gated Aether CI step that dispatches `aether_sleep.yml`, waits for the workflow run on the exact commit SHA and requires success.
