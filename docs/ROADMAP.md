@@ -28,7 +28,7 @@ State as of **2.0.96** (Aether GROUND G0/G1 done; G2 in progress (G2-01 schema c
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **2.0.95** (Aether GROUND G0 done; Q **partial**; Aether Gemini cascade, explicit web research and owner-verified authenticated persistent private chat) |
+| What is the product version? | **2.0.96** (Aether GROUND G0/G1 done; G2 in progress with graph-v2 schema contracts; Q **partial**; Aether Gemini cascade, explicit web research and owner-verified authenticated persistent private chat) |
 | What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled by default until a controlled end-to-end trial succeeds. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–P complete; Q partial**; Aether GROUND G0 and G1 (G1-01…G1-12) are **done** under `docs/AETHER_GROUNDING_ROADMAP.md`; T2-07 was owner-authorized and delivered early inside G1-12; G2–G7 and all other TRACE phases remain not started. Evolution remains disabled. |
 | What has not started? | Product patch Q remains partial; Aether G0/G1 are done; G2–G7 are not started. TRACE T0–T8 are not started except T2-07 delivered early. |
