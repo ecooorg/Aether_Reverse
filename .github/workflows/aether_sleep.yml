@@ -86,6 +86,10 @@ jobs:
           print(f"- Graph: {shadow.get('nodes', 0)} nodes / {shadow.get('hyperedges', 0)} hyperedges")
           print(f"- Structural nodes with E1: {shadow.get('e1_backed_structural_nodes', 0)}/{shadow.get('structural_nodes', 0)}")
           print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
+          print(f"- Confidence discrepancies >0.2: {shadow.get('confidence_discrepancies', 0)}")
+          print(f"- Max confidence delta: {shadow.get('max_confidence_delta', 0.0):.3f}")
+          with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f"confidence_discrepancies={shadow.get('confidence_discrepancies', 0)}\n")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f"invariants_valid={str(invariants.get('valid') is True).lower()}\n")
               output.write(f"structural_e1_complete={str(shadow.get('e1_backed_structural_nodes', 0) == shadow.get('structural_nodes', 0) and shadow.get('structural_nodes', 0) > 0).lower()}\n")
@@ -216,6 +220,7 @@ jobs:
           COMPLETED_OBSERVATIONS: ${{ steps.measurements.outputs.completed }}
           G3_INVARIANTS_VALID: ${{ steps.sleep.outputs.invariants_valid }}
           STRUCTURAL_E1_COMPLETE: ${{ steps.sleep.outputs.structural_e1_complete }}
+          CONFIDENCE_DISCREPANCIES: ${{ steps.sleep.outputs.confidence_discrepancies }}
         run: |
           printf 'Build: %s\nInstall: %s\nSleep: %s\nMeasurements: %s (%s/5)\nPersist: %s\nLedger: %s (%s)\nHost: %s\n' \
             "$BUILD_OUTCOME" "$INSTALL_OUTCOME" "$SLEEP_OUTCOME" "$MEASUREMENT_OUTCOME" \
@@ -226,6 +231,7 @@ jobs:
           test "$SLEEP_OUTCOME" = success
           test "$G3_INVARIANTS_VALID" = true
           test "$STRUCTURAL_E1_COMPLETE" = true
+          test "${CONFIDENCE_DISCREPANCIES:-999}" = 0
           test "$MEASUREMENT_OUTCOME" = success
           test "$COMPLETED_OBSERVATIONS" = 5
           test "$PERSIST_OUTCOME" = success
