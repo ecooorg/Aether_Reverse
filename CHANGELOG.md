@@ -1,3 +1,9 @@
+## 2.0.74 — Fix G1-06 read-only ledger JSON decoding
+
+- Import the standard-library JSON decoder used by the read-only ledger query.
+- Assert decoded host, summary and limitations values in the ledger regression test.
+- Fix forward the one Aether CI failure (99 passed, 1 failed); keep the ledger connection read-only and do not weaken tests.
+
 ## 2.0.73 — Add Aether measurement and ledger CLI modes (G1-06)
 
 - Add `--mode measure --profile` using the fixed measurement profile registry; `--dry-run` reports the reviewed profile without executing it.

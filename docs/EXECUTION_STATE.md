@@ -1,6 +1,6 @@
 # Execution state
 
-> Durable handoff checkpoint for the current multi-step execution. `docs/ROADMAP.md` remains the single source of truth for project and phase status.
+> Durable handoff checkpoint for the current multi-step execution. `docs/ROADMAP.md` remains the single source of project and phase status.
 
 ## Overall status
 
@@ -32,15 +32,16 @@ Continue the owner's authorized GROUND and TRACE roadmaps through their full acc
 - G1-04 bounded read-only measurement bridge passed on `64024be30a77bc9c5ceb659a807ccdb7cf036f5c`: Aether CI 47985186944, Capabilities 47985187116, Structure 47985186935, Supply chain 47985187012, dispatch probe 47985358650.
 - G1-05 legacy adapter compatibility passed on `83084b369ecf88e55057dc021cd1c76c7d52a7fd`: Aether CI 47986031919, Capabilities 47986031953, Structure 47986031894, Supply chain 47986031983, dispatch probe 47986201817.
 - G1-05 documentation/version sync passed on `15bbee623d69489b4f7ca3bd89ccf191127ce1e8`: Aether CI 47986454201, Capabilities 47986454141, Structure 47986454347, Supply chain 47986454542, dispatch probe 47986622935.
-- G1-06 implementation adds `--mode measure --profile`, non-executing `--dry-run`, and `--mode ledger --limit N` backed by a read-only SQLite query. Exact-SHA checks are pending.
+- G1-06 implementation adds `--mode measure --profile`, non-executing `--dry-run`, and `--mode ledger --limit N` backed by a read-only SQLite query.
+- Initial G1-06 SHA `9967aa6fd1bea32f3f65b48176936415502229fa`: Capabilities 47986929348, Structure 47986929256 and Supply chain 47986929285 passed; Aether CI 47986929338 failed one ledger test because `db.py` used `json.loads` without importing `json` (99 passed, 1 failed). Fix-forward 2.0.74 adds the import and decoded-field assertions; verification is pending.
 
 ## Current task
 
-Verify G1-06 on its exact commit SHA. The measurement dry-run must not invoke Reverse or write an Observation; the ledger report must not migrate or mutate the database and must omit raw output.
+Verify the G1-06 fix-forward commit on its exact SHA. The measurement dry-run must not invoke Reverse or write an Observation; the ledger report must not migrate or mutate the database and must omit raw output.
 
 ## Remaining work, in order
 
-1. Verify G1-06 exact-SHA Aether CI, Capabilities, Structure and Supply chain; fix forward any failures and record run IDs.
+1. Verify G1-06 fix-forward exact-SHA Aether CI, Capabilities, Structure and Supply chain; fix forward any failures and record run IDs.
 2. Complete G1-07…G1-12: deterministic corpus, untrusted-output boundary, /ledger, safe grounding settings, sleep integration and phase documentation.
 3. Complete G2–G7 in dependency order; calibrate G4 metric noise/regression gates; satisfy G7 KPIs and the minimum 14-night soak before accepting GROUND.
 4. Complete TRACE T0–T8 in order, respecting GROUND dependencies and the specified 14-day/28-day observation periods.
@@ -58,5 +59,6 @@ Verify G1-06 on its exact commit SHA. The measurement dry-run must not invoke Re
 ## Latest commit and next action
 
 - Last fully verified SHA: `15bbee623d69489b4f7ca3bd89ccf191127ce1e8` (version 2.0.72).
-- G1-06 implementation is committed as version 2.0.73; check its four required workflows on the exact resulting SHA.
+- G1-06 initial implementation SHA: `9967aa6fd1bea32f3f65b48176936415502229fa`; one Aether test failed and was fixed forward.
+- G1-06 fix-forward is committed as version 2.0.74; check its four required workflows on the exact resulting SHA.
 - Next action after G1-06 acceptance: implement G1-07 deterministic corpus v0.

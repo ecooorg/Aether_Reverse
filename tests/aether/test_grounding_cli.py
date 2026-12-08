@@ -90,6 +90,9 @@ def test_read_measurement_ledger_uses_read_only_connection_and_clamps_limit(tmp_
     rows = storage_db.read_measurement_ledger(0)
     assert len(rows) == 1
     assert rows[0]["id"] == "obs-2"
+    assert rows[0]["host"] == {}
+    assert rows[0]["summary"] == {}
+    assert rows[0]["limitations"] == []
     with sqlite3.connect(database) as check:
         tables = {row[0] for row in check.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert "schema_version" not in tables
