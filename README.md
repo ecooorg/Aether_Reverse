@@ -198,6 +198,7 @@ Nested directories are permitted by policy; GROUND G0-10 and the nested-tooling 
 | TRACE concept | [docs/TRACE.md](docs/TRACE.md) |
 | GROUND stage (Russian) | [Specification](docs/AETHER_GROUNDING_SPEC.md), [Roadmap](docs/AETHER_GROUNDING_ROADMAP.md) |
 | TRACE stage (Russian) | [Specification](docs/AETHER_TRACE_SPEC.md), [Roadmap](docs/AETHER_TRACE_ROADMAP.md) |
+| Motivation and Research Goals (Russian) | [Approved specification](docs/AETHER_MOTIVATION.md) |
 
 New contributors and assistants: read [AGENTS.md](AGENTS.md), then *Status at a glance* in the roadmap.
 
