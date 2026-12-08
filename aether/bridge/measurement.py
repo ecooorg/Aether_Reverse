@@ -347,6 +347,44 @@ def _record_observation(observation):
         )
 
 
+
+def _persist_g4_profile_metrics(observation):
+    """Persist registry metrics and E2 provenance for approved read-only profiles."""
+    metric_by_profile = {
+        "binary_header": ("M-04", "ms"),
+        "source_inventory": ("M-05", "ms"),
+        "dependencies": ("M-06", "ms"),
+    }
+    from aether.core.evidence import record_evidence
+    input_hash = "sha256:" + hashlib.sha256(
+        f"{observation.repo_sha}:{observation.target_hash}:{observation.profile}@1".encode("utf-8")
+    ).hexdigest()
+    record_evidence(
+        observation.id, "E2", f"reverse-profile@1/{observation.profile}", input_hash,
+    )
+    metric = metric_by_profile.get(observation.profile)
+    if metric:
+        from aether.core.metrics import persist_metric_samples
+        metric_id, unit = metric
+        persist_metric_samples(
+            observation.id, metric_id, [float(observation.duration_ms)], unit, "single",
+        )
+    if observation.profile == "source_inventory" and observation.target_hash:
+        with connect() as db:
+            previous = db.execute(
+                """SELECT payload_digest FROM observations
+                   WHERE profile='source_inventory' AND target_hash=? AND repo_sha=?
+                     AND status='completed' AND id<>?
+                     AND json_extract(host_json,'$.host_class')=?
+                   ORDER BY started_at DESC, rowid DESC LIMIT 1""",
+                (observation.target_hash, observation.repo_sha, observation.id,
+                 observation.host.host_class),
+            ).fetchone()
+        if previous:
+            from aether.core.metrics import persist_metric_samples
+            stable = 1.0 if previous["payload_digest"] == observation.payload_digest else 0.0
+            persist_metric_samples(observation.id, "M-08", [stable], "ratio", "single")
+
 def run_profile(profile_name, target=None, targets=None, args=None, root=None):
     """Run one fixed profile and persist a bounded Observation; arbitrary argv is rejected."""
     started_at = _utc_now()
@@ -507,6 +545,8 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
     )
     try:
         _record_observation(observation)
+        if observation.status == "completed":
+            _persist_g4_profile_metrics(observation)
     except Exception:
         return {"status": "unavailable", "errors": ["ledger_write_failed"]}
     return {
