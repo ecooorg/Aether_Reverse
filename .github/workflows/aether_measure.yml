@@ -1,6 +1,14 @@
 name: Aether measurement
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'aether/bridge/**'
+      - 'aether/core/**'
+      - 'aether/config/metrics.yaml'
+      - 'tests/aether/**'
+      - '.github/workflows/aether_measure.yml'
   schedule:
     - cron: "0 4 * * *"
   workflow_dispatch:
