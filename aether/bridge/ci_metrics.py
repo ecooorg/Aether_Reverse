@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from aether.bridge.measurement import ROOT, _host, _record_observation, _repo_sha, _target_digest
+from aether.bridge.measurement import ROOT, _host, _record_observation, _repo_sha, _target_digest, code_fingerprint
 from aether.core.evidence import record_evidence
 from aether.core.metrics import persist_metric_samples
 from aether.storage.schemas import Observation
@@ -41,7 +41,7 @@ def record_ci_metric(metric_id, duration_ms, exit_code, root=None):
         host=_host("v22"), started_at=started_at, duration_ms=duration_ms,
         status=status, exit_code=exit_code,
         payload_digest="sha256:" + hashlib.sha256(payload.encode("utf-8")).hexdigest(),
-        summary={"metric_id": metric_id, "duration_ms": duration_ms},
+        summary={"metric_id": metric_id, "duration_ms": duration_ms, "code_fingerprint": code_fingerprint(root)},
         coverage={"examined": True, "complete": exit_code == 0},
         limitations=[] if exit_code == 0 else ["ci_command_failed"],
     )
