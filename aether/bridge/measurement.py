@@ -54,6 +54,44 @@ def _repo_sha(root):
     return value
 
 
+
+def code_fingerprint(root=None):
+    """Stable source-tree identity, excluding nightly state and ledger commits."""
+    root = Path(root or ROOT).resolve()
+    digest = hashlib.sha1()
+    selected = ["src", "aether", "tests/aether", "tests/reverse/grounding-corpus", ".github/docker"]
+    explicit = ["package.json", "package-lock.json", "tsconfig.json", "tsconfig.tests.json"]
+    excluded = {".git", "node_modules", "dist", "dist-tests", "__pycache__", "generated"}
+    files = []
+    for relative in explicit:
+        path = root / relative
+        if path.is_file() and not path.is_symlink():
+            files.append(path)
+    for relative in selected:
+        base = root / relative
+        if not base.is_dir() or base.is_symlink():
+            continue
+        for current, directories, names in os.walk(base, followlinks=False):
+            current_path = Path(current)
+            directories[:] = sorted(
+                name for name in directories if name not in excluded
+                and not (current_path / name).is_symlink()
+            )
+            for name in sorted(names):
+                path = current_path / name
+                if path.is_file() and not path.is_symlink() and path.name not in {
+                    "memory.db", "memory.db-wal", "memory.db-shm"
+                }:
+                    files.append(path)
+    for path in sorted(set(files), key=lambda item: item.relative_to(root).as_posix()):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
+        digest.update(bytes([0]))
+        with path.open("rb") as stream:
+            while chunk := stream.read(65_536):
+                digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _safe_target(root, raw_path, scope, require_file=None):
     if not isinstance(raw_path, (str, os.PathLike)):
         raise MeasurementInputError("target_required")
@@ -357,7 +395,7 @@ def _persist_g4_profile_metrics(observation):
     }
     from aether.core.evidence import record_evidence
     input_hash = "sha256:" + hashlib.sha256(
-        f"{observation.repo_sha}:{observation.target_hash}:{observation.profile}@1".encode("utf-8")
+        f"{code_fingerprint()}:{observation.target_hash}:{observation.profile}@1".encode("utf-8")
     ).hexdigest()
     record_evidence(
         observation.id, "E2", f"reverse-profile@1/{observation.profile}", input_hash,
@@ -378,7 +416,7 @@ def _persist_g4_profile_metrics(observation):
                      AND json_extract(host_json,'$.host_class')=?
                    ORDER BY started_at DESC, rowid DESC LIMIT 1""",
                 (observation.target_hash, observation.repo_sha, observation.id,
-                 observation.host.host_class),
+                 observation.host.host_class, code_fingerprint()),
             ).fetchone()
         if previous:
             from aether.core.metrics import persist_metric_samples
@@ -533,7 +571,8 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
         status=status,
         exit_code=result.get("exit_code"),
         payload_digest=payload_digest,
-        summary=_summary(profile, payload) if payload is not None else {},
+        summary={**(_summary(profile, payload) if payload is not None else {}),
+                 "code_fingerprint": code_fingerprint()},
         coverage={
             "examined": bool(payload is not None),
             "complete": bool(payload is not None and (
