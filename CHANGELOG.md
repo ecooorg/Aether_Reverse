@@ -1,3 +1,9 @@
+## 2.0.96 — GROUND G2-01 graph contracts
+
+- Extend graph node contracts with `test`, `mcp_tool`, `cli_command` and `measurement` types and bounded provenance/status fields.
+- Add the graph hyperedge relation contract, including `tested_by`, `exposes`, `measured_as` and `regressed_by`.
+- Preserve validation of legacy v1 nodes with conservative provenance defaults; no graph migration or runtime indexing is enabled in this increment.
+
 ## 2.0.95 — Restore the exact dependency lock and preserve product semver policy
 
 - Restore `package-lock.json` from the last valid dependency graph; update only the root package version, preserving all transitive package versions.

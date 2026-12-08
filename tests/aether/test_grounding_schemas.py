@@ -104,3 +104,99 @@ def test_profile_is_a_bounded_static_allowlist_entry():
     invalid["mode"] = "arbitrary-command"
     with pytest.raises(ValidationError):
         Profile.model_validate(invalid)
+
+
+def test_graph_v2_node_types_and_provenance_fields_are_backward_compatible():
+    from aether.storage.schemas import Node
+
+    legacy = Node.model_validate({
+        "id": "module:src/legacy.ts",
+        "type": "module",
+        "name": "legacy.ts",
+        "sti": 0.25,
+        "updated_at": "2026-12-08T03:00:00Z",
+    })
+    assert legacy.origin == "hypothesis"
+    assert legacy.status == "active"
+    assert legacy.evidence_ids == []
+    assert legacy.content_hash is None
+
+    node = Node.model_validate({
+        "id": "test:tests/aether/test_grounding_schemas.py",
+        "type": "test",
+        "name": "test_grounding_schemas.py",
+        "path": "tests/aether/test_grounding_schemas.py",
+        "content_hash": "sha256:" + "a" * 64,
+        "origin": "structural",
+        "status": "active",
+        "evidence_ids": ["ev_0123456789abcdef"],
+    })
+    assert node.type == "test"
+    assert node.origin == "structural"
+    assert node.evidence_ids == ["ev_0123456789abcdef"]
+
+    for node_type in ("test", "mcp_tool", "cli_command", "measurement"):
+        typed = Node.model_validate({
+            "id": f"{node_type}:example",
+            "type": node_type,
+            "name": "example",
+        })
+        assert typed.type == node_type
+
+    for invalid in (
+        {"type": "unknown"},
+        {"content_hash": "not-a-digest"},
+        {"origin": "unverified"},
+        {"status": "deleted"},
+    ):
+        payload = {
+            "id": "measurement:health",
+            "type": "measurement",
+            "name": "health",
+            **invalid,
+        }
+        with pytest.raises(ValidationError):
+            Node.model_validate(payload)
+
+
+def test_graph_v2_hyperedge_relations_and_provenance_are_bounded():
+    from aether.storage.schemas import Hyperedge
+
+    edge = Hyperedge.model_validate({
+        "id": "edge_0123456789abcdef",
+        "sources": ["module:src/cli-main.ts"],
+        "relation": "exposes",
+        "targets": ["cli_command:measure"],
+        "strength": 1.0,
+        "confidence": 0.8,
+        "evidence_count": 1,
+        "evidence_ids": ["ev_0123456789abcdef"],
+        "origin": "structural",
+        "status": "active",
+    })
+    assert edge.relation == "exposes"
+    assert edge.model_dump()["evidence_ids"] == ["ev_0123456789abcdef"]
+
+    for relation in ("tested_by", "exposes", "measured_as", "regressed_by"):
+        related = Hyperedge.model_validate({
+            "sources": ["module:src/a.ts"],
+            "relation": relation,
+            "targets": ["measurement:health"],
+        })
+        assert related.relation == relation
+
+    for invalid in (
+        {"relation": "unknown"},
+        {"strength": 1.01},
+        {"confidence": -0.01},
+        {"origin": "invented"},
+        {"status": "deleted"},
+    ):
+        payload = {
+            "sources": ["module:src/a.ts"],
+            "relation": "tested_by",
+            "targets": ["test:tests/a.test.ts"],
+            **invalid,
+        }
+        with pytest.raises(ValidationError):
+            Hyperedge.model_validate(payload)

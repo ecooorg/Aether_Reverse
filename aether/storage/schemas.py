@@ -27,11 +27,46 @@ class TruthValue(BaseModel):
 
 
 class Node(BaseModel):
+    """Backward-compatible graph node envelope; v1 nodes remain valid."""
+
     id: str
-    type: Literal["module", "function", "prompt", "pattern", "bug", "metric", "concept"]
+    type: Literal[
+        "module", "function", "prompt", "pattern", "bug", "metric", "concept",
+        "test", "mcp_tool", "cli_command", "measurement",
+    ]
     name: str
     sti: float = Field(default=0, ge=0, le=1)
+    path: str | None = Field(default=None, max_length=1024)
+    content_hash: str | None = Field(
+        default=None, pattern=r"^sha256:[0-9a-f]{64}$"
+    )
+    origin: Literal["structural", "measured", "hypothesis"] = "hypothesis"
+    status: Literal["active", "stale", "contradicted"] = "active"
+    evidence_ids: list[str] = Field(default_factory=list, max_length=1024)
+    first_seen: datetime | None = None
+    last_verified: datetime | None = None
+    updated_at: datetime | None = None
 
+
+class Hyperedge(BaseModel):
+    """Graph-v2 edge contract with conservative defaults for legacy data."""
+
+    id: str | None = Field(default=None, min_length=1, max_length=128)
+    sources: list[str] = Field(min_length=1, max_length=1024)
+    relation: Literal[
+        "depends_on", "calls", "imports", "implements", "breaks_when",
+        "optimized_by", "related_to", "tested_by", "exposes", "measured_as",
+        "bottlenecks", "regressed_by",
+    ]
+    targets: list[str] = Field(min_length=1, max_length=1024)
+    strength: float = Field(default=0, ge=0, le=1)
+    confidence: float = Field(default=0, ge=0, le=1)
+    evidence_count: int = Field(default=0, ge=0)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=1024)
+    origin: Literal["structural", "measured", "hypothesis"] = "hypothesis"
+    status: Literal["active", "stale", "contradicted"] = "active"
+    stale_since: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class ObservationHost(BaseModel):

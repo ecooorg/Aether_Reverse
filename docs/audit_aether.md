@@ -2,7 +2,7 @@
 
 ## Итог
 
-- Production version **2.0.95**; GROUND G1 milestone **2.1.0** complete. GROUND G0 и G1 (G1-01…G1-12) закрыты; следующий этап G2. G2–G7 ещё не начаты.
+- Production version **2.0.96**; GROUND G1 milestone **2.1.0** complete; G2 is in progress (G2-01 schema contracts implemented, exact-SHA CI pending). G2-02…G2-09 and G3–G7 remain open.
 - TRACE T0–T8 не начаты, кроме T2-07, который по явному разрешению владельца перенесён в G1-12 и выполнен досрочно.
 - `grounding.enabled: true` действует только в `mode: shadow`; `evolution_enabled: false`. Ни одного live evolution candidate не создавали.
 - Все первоначальные findings аудита исправлены и проверены тестами, exact-SHA CI, post-persistence ledger и изолированным реальным rollback-дриллом.
@@ -40,7 +40,7 @@ README указывает на ROADMAP; AGENTS §5 согласован с neste
 
 ## Следующие этапы
 
-1. G2: граф v2 и структурный индексатор по `docs/AETHER_GROUNDING_ROADMAP.md`.
+1. G2-02: backward-compatible graph-v2 loader/writer with atomic persistence and size bounds; then G2-03 structural indexer.
 2. G3–G7 по зависимостям; G4 калибрует шум каждой метрики на повторных сериях, G7 требует KPI и минимум 14 ночей.
 3. TRACE T0 после G6 (параллельно G7); T4-01…03 можно выполнить раньше, если их зависимости остаются выполненными.
 4. T3 shadow — 14 суток; T8 soak — 28 суток. Календарные ворота нельзя заменить кодом или единичным CI.
