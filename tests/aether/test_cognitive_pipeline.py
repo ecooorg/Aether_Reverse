@@ -46,7 +46,7 @@ def test_sleep_cycle_consolidates_without_model_key(tmp_path,monkeypatch):
     monkeypatch.setattr(db,"DB_PATH",tmp_path/"sleep.db")
     monkeypatch.setattr(sleep_engine,"inspect_repository",lambda:{"indexed":4,"total":4,"coverage":1.0})
     monkeypatch.setattr(sleep_engine,"has_api_key",lambda:False)
-    monkeypatch.setattr(sleep_engine,"spreading_activation",lambda seeds:[])
+    monkeypatch.setattr(sleep_engine,"spreading_activation",lambda seeds, **kwargs:[])
     result=sleep_engine.sleep_cycle()
     assert result["status"]=="completed"
     assert result["inspection"]["coverage"]==1.0
