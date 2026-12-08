@@ -24,10 +24,12 @@ SANDBOX_ENV = {
 }
 
 
-def _run_sandbox(root):
+def _run_sandbox(root, seeded_regression=False):
     from aether.core.evolution import _run
+    environment = dict(SANDBOX_ENV)
+    environment["AETHER_SEEDED_REGRESSION"] = "true" if seeded_regression else "false"
     return _run(["node", "tests/aether/grounding_docker_acceptance.mjs"],
-                root, timeout=90, sandbox_env=SANDBOX_ENV)
+                root, timeout=180, sandbox_env=environment)
 
 
 def _marker(output, name):
@@ -101,15 +103,22 @@ def run_controlled_suite(root=None):
     code_id = code_fingerprint(root)
     started_at = datetime.now(timezone.utc)
     started = time.monotonic()
-    sandbox = _run_sandbox(root)
+    seeded_requested = os.getenv("AETHER_SEEDED_REGRESSION", "").strip().lower() == "true"
+    sandbox = _run_sandbox(root, seeded_regression=seeded_requested)
     output = sandbox.get("stdout", "") if isinstance(sandbox, dict) else ""
-    benchmark = validation = None
+    benchmark = validation = seeded_result = None
     error = None
     try:
         if not sandbox.get("ok"):
             raise ValueError("controlled_sandbox_failed:" + str(sandbox.get("exit_code")))
         benchmark = _marker(output, "AETHER_GROUND_BENCHMARK_RESULT")
         validation = _marker(output, "AETHER_GROUND_VALIDATE_RESULT")
+        if seeded_requested:
+            seeded_result = _marker(output, "AETHER_GROUND_SEEDED_REGRESSION_RESULT")
+            if len(seeded_result.get("baseline", [])) != 20 or len(seeded_result.get("candidate", [])) != 20:
+                raise ValueError("seeded_regression_requires_twenty_samples_per_arm")
+            if seeded_result.get("interleaved") is not True or seeded_result.get("detected") is not True:
+                raise ValueError("seeded_regression_not_detected")
         if benchmark.get("repetitions") != 10 or benchmark.get("successfulRuns") != 10:
             raise ValueError("controlled_benchmark_incomplete")
         if validation.get("passed") is not True:
@@ -164,15 +173,44 @@ def run_controlled_suite(root=None):
                    ("completed" if error is None else "failed",
                     datetime.now(timezone.utc).isoformat(), run_id))
     evidence = []
+    seeded_analysis = None
     if error is None:
         try:
             evidence = _record_metric_evidence(recorded, target_hash, repo_sha, host["host_class"], code_id)
+            if seeded_result:
+                from aether.core.metrics import analyze_metric, interleaved_arms, load_metric_registry, persist_metric_samples
+                bench_observation = next(item for item in recorded if item["profile"] == "bench_cli")
+                baseline_values = seeded_result["baseline"]
+                candidate_values = seeded_result["candidate"]
+                interleaved = []
+                for baseline_value, candidate_value in zip(baseline_values, candidate_values):
+                    interleaved.extend([
+                        {"arm": "baseline", "value": baseline_value},
+                        {"arm": "candidate", "value": candidate_value},
+                    ])
+                baseline_arm, candidate_arm = interleaved_arms(interleaved)
+                persist_metric_samples(bench_observation["id"], "M-03", baseline_arm, "ms", "baseline")
+                persist_metric_samples(bench_observation["id"], "M-03", candidate_arm, "ms", "candidate")
+                seeded_analysis = analyze_metric(load_metric_registry()["M-03"], baseline_arm, candidate_arm)
+                if seeded_analysis["status"] != "regression":
+                    raise ValueError("seeded_regression_detector_did_not_flag_regression")
         except (ValueError, RuntimeError):
             evidence = [{"status": "not_eligible", "reason": "evidence_gate_not_met"}]
+            if seeded_result:
+                error = "seeded_regression_detector_did_not_flag_regression"
+    quality_gate = None
+    if error is None:
+        try:
+            from aether.core.metrics import evaluate_quality_gate
+            quality_gate = evaluate_quality_gate(code_id, host["host_class"])
+        except (ValueError, RuntimeError):
+            quality_gate = {"status": "unavailable", "evolution_blocking": True}
     return {
         "status": "completed" if error is None else "failed",
         "run_id": run_id, "repo_sha": repo_sha, "host_class": host["host_class"],
         "observations": recorded, "evidence": evidence,
         "benchmark": benchmark, "validation": validation,
+        "seeded_regression": seeded_analysis,
+        "quality_gate": quality_gate,
         "errors": [] if error is None else [error],
     }
