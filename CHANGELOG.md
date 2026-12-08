@@ -1,3 +1,10 @@
+## 2.0.71 — Preserve the legacy Aether Reverse adapter contract (G1-05)
+
+- Keep the legacy `run_reverse` command allowlist narrow and unchanged (`doctor`, `analyzers`, `--help`).
+- Add contract tests for the existing default call/response shape and bounded timeout.
+- Verify the eight measurement profiles remain a separate registry and do not expand the legacy raw-command surface; `optimize` remains rejected.
+- Synchronize the Roadmap version index and project documentation.
+
 ## 2.0.70 — Verify GROUND G1-04 measurement bridge
 
 - Close G1-04 after exact-SHA Aether CI, Capabilities, Structure and Supply chain all passed.
