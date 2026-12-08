@@ -512,7 +512,7 @@ Experiment hypotheses now require a registered metric ID. Critic v2 checks for a
 
 ### G4 calibration-window correction — 2.0.108
 
-The 20-observation same-code no-change control is split into two disjoint 10-sample arms; the seeded positive control remains 20+20. The first 20-sample run (48134790322) showed M-04/M-06 still noisy when calibrated on the default 7-sample window. Their per-metric `min_runs` is therefore raised to 21 (`metrics@2`), using the latest 21 real observations. `max_cv=0.10`, noise thresholds and regression thresholds remain unchanged. Exact-SHA rerun pending.
+The 20-observation same-code no-change control is split into two disjoint 10-sample arms; the seeded positive control remains 20+20. The first 20-sample run (48134790322) showed M-04/M-06 still noisy when calibrated on the default 7-sample window. Their per-metric `min_runs` is therefore raised to 21 (`metrics@2`), using the latest 21 real observations. `max_cv=0.10`, noise thresholds and regression thresholds remain unchanged. Exact-SHA rerun pending. To keep the 20-run negative control valid without weakening live candidate evaluation, `control_min_runs=10` applies only to same-code 10+10 controls; the baseline still requires 21 observations and real candidate comparisons still require 21 per arm.
 
 ### G4 accelerated acceptance and measurement semantics — 2.0.105
 

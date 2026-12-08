@@ -81,6 +81,8 @@ def test_noisy_profiles_use_twenty_one_latest_samples_without_relaxing_cv(tmp_pa
     assert registry["M-06"]["min_runs"] == 21
     assert registry["M-04"]["max_cv"] == 0.10
     assert registry["M-06"]["max_cv"] == 0.10
+    assert registry["M-04"]["control_min_runs"] == 10
+    assert registry["M-06"]["control_min_runs"] == 10
 
     for metric_id in ("M-04", "M-06"):
         result = calibrate_metric_baseline(metric_id, code_id, host)

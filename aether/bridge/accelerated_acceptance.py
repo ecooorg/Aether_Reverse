@@ -108,6 +108,13 @@ def _same_code_arms(values):
     window = values[-20:]
     return window[:10], window[10:]
 
+def _same_code_analysis(metric, baseline, candidate):
+    """Use the explicit no-change control sample floor, not the live candidate floor."""
+    control_metric = dict(metric)
+    control_metric["min_runs"] = metric.get("control_min_runs", metric["min_runs"])
+    return analyze_metric(control_metric, baseline, candidate)
+
+
 
 def _samples(metric_id, code_id, host_class):
     with connect() as db:
@@ -212,7 +219,7 @@ def g4_accelerated():
         values = _samples(metric_id, code_id, host) if host else []
         arms = _same_code_arms(values)
         if arms:
-            same_code_controls[metric_id] = analyze_metric(
+            same_code_controls[metric_id] = _same_code_analysis(
                 registry[metric_id], arms[0], arms[1]
             )
     same_code_gate = quality_gate(list(same_code_controls.values())) if len(same_code_controls) == 8 else {

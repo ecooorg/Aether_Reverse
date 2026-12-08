@@ -1,3 +1,9 @@
+## Audit 68 — 2026-12-08 — Separate same-code control sample floor
+
+The 2.0.108 G4 rerun `48137050522` calibrated M-04/M-06 successfully with 21-sample baselines, but the 10+10 same-code negative control returned `insufficient_data` because the general `min_runs=21` also governed each control arm. Added `control_min_runs=10` to M-04/M-06 in `metrics@3`; only the same-code negative-control analysis uses this floor. Baseline calibration and live candidate comparisons remain at 21 samples per arm. Added validation and tests to ensure the lower control floor cannot weaken live candidate evaluation. `max_cv=0.10` and all noise/regression thresholds remain unchanged.
+
+**Verification:** pending on the 2.0.109 exact SHA.
+
 ## Audit 67 — 2026-12-08 — M-04/M-06 calibration window increase
 
 The 20-sample G4 no-change run `48134790322` exposed M-04 and M-06 as noisy under the default 7-sample calibration window (CV 0.1769; `max_cv=0.10`). No threshold was relaxed. Increased only these two registry `min_runs` values to 21 and bumped the registry to `metrics@2`; the existing accelerated harness already collects 27 real observations for these profiles, so the latest 21 form the calibration window. Added a regression test proving the latest-window behavior and unchanged CV threshold. G4 rerun is pending; evolution remains disabled.
