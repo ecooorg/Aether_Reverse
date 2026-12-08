@@ -97,18 +97,33 @@ jobs:
           PYTHONPATH: .
         run: |
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
           from aether.bridge.measurement import run_profile
           profiles = (
               ("binary_header", "tests/aether/corpus/generated/sample.elf"),
               ("source_inventory", "tests/aether/fixtures/measurement-source"),
               ("dependencies", None),
           )
+          recorded = []
           for profile, target in profiles:
               result = run_profile(profile, target=target)
               if result.get("status") != "completed":
                   raise SystemExit(f"{profile} measurement failed: {result.get('errors')}")
               observation = result["observation"]
+              recorded.append({
+                  "profile": profile,
+                  "id": observation["id"],
+                  "duration_ms": observation["duration_ms"],
+                  "target_hash": observation.get("target_hash"),
+                  "payload_digest": observation.get("payload_digest"),
+                  "summary": observation.get("summary"),
+              })
               print(f"- {profile}: {observation['duration_ms']} ms; observation {observation['id']}")
+          report_path = Path("/tmp/aether-g4-report.json")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          report["read_only_profiles"] = recorded
+          report_path.write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
           PY
       - name: Retain measurement report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
