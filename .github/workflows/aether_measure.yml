@@ -8,6 +8,8 @@ on:
       - 'aether/core/**'
       - 'aether/config/metrics.yaml'
       - 'tests/aether/**'
+      - 'tests/reverse/grounding-corpus/seeded-slow-output.mjs'
+      - 'tests/aether/grounding_docker_acceptance.mjs'
       - '.github/workflows/aether_measure.yml'
   schedule:
     - cron: "0 4 * * *"
@@ -74,7 +76,7 @@ jobs:
       - name: Run fixed G4 benchmark and golden validation profiles
         env:
           PYTHONPATH: .
-          AETHER_SEEDED_REGRESSION: ${{ inputs.seeded_regression || false }}
+          AETHER_SEEDED_REGRESSION: ${{ inputs.seeded_regression || contains(github.event.head_commit.message, '[seeded-regression]') }}
         run: |
           python -m aether.main --mode measure --profile bench_cli > /tmp/aether-g4-report.json
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -85,6 +87,10 @@ jobs:
           print(f"- Status: **{report.get('status')}**")
           print(f"- Run: `{report.get('run_id', 'missing')}`")
           print(f"- Host class: `{report.get('host_class', 'missing')}`")
+          gate = (report.get("quality_gate") or {}).get("gate", {})
+          print(f"- Quality gate: {gate.get('status', 'not available')}")
+          if report.get("seeded_regression"):
+              print(f"- Seeded 20+20: {report['seeded_regression'].get('status')}")
           for observation in report.get("observations", []):
               print(f"- {observation.get('profile')}: {observation.get('status')} ({observation.get('duration_ms')} ms)")
           if report.get("status") != "completed":
