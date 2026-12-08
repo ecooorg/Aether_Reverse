@@ -154,7 +154,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 | ID | Задача | Зона | Тесты |
 |---|---|---|---|
-| G2-01 | 🔒 Расширить схемы: типы узлов `test`, `mcp_tool`, `cli_command`, `measurement`; связи `tested_by`, `exposes`, `measured_as`, `regressed_by`; поля `origin`, `status`, `evidence_ids`, `content_hash` | `schemas.py` | совместимость с v1 |
+| G2-01 [x] | 🔒 Расширить схемы: типы узлов `test`, `mcp_tool`, `cli_command`, `measurement`; связи `tested_by`, `exposes`, `measured_as`, `regressed_by`; поля `origin`, `status`, `evidence_ids`, `content_hash` | `schemas.py` | совместимость с v1 |
 | G2-02 | 🔒 Граф v2: загрузчик v1→v2, запись, атомарность, лимит размера (шардирование — заглушка до необходимости) | `aether/core/hypergraph.py` | чтение пустого v1; идемпотентная миграция |
 | G2-03 | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@1`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
 | G2-04 | Каждый факт → доказательство E1 с `input_hash`; инкрементальный режим по хешу | skills | повторный запуск без изменений ничего не меняет |

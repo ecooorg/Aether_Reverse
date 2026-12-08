@@ -2,7 +2,7 @@
 
 ## Итог
 
-- Production version **2.0.96**; GROUND G1 milestone **2.1.0** complete; G2 is in progress (G2-01 schema contracts implemented, exact-SHA CI pending). G2-02…G2-09 and G3–G7 remain open.
+- Production version **2.0.96**; GROUND G1 milestone **2.1.0** complete; G2 is in progress; G2-01 schema contracts are accepted on exact SHA `b05af8d8a954c626eb9905cee63b78e87697edb2` (Aether CI 48034577954, Capabilities 48034577921, Structure 48034577946, Supply chain 48034577890). G2-02…G2-09 and G3–G7 remain open.
 - TRACE T0–T8 не начаты, кроме T2-07, который по явному разрешению владельца перенесён в G1-12 и выполнен досрочно.
 - `grounding.enabled: true` действует только в `mode: shadow`; `evolution_enabled: false`. Ни одного live evolution candidate не создавали.
 - Все первоначальные findings аудита исправлены и проверены тестами, exact-SHA CI, post-persistence ledger и изолированным реальным rollback-дриллом.

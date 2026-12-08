@@ -20,7 +20,7 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 ## Current state
 
 - Product version: **2.0.96** (GROUND G1 milestone **2.1.0** complete).
-- GROUND: G0 and G1 (G1-01…G1-12) done; G2 in progress (G2-01 schema contracts implemented; verification pending); G3–G7 not started.
+- GROUND: G0 and G1 (G1-01…G1-12) done; G2 in progress (G2-01 schema contracts done and verified); G3–G7 not started.
 - TRACE: T0–T8 not started except T2-07, delivered early inside G1-12 by owner authorization.
 - G7 requires at least 14 consecutive nights; T3 shadow requires 14 days; T8 soak requires 28 days. Code completion cannot waive these calendar gates.
 
@@ -37,9 +37,16 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 - **G1-12 documentation closure:** exact-SHA commit `2934db92c9e56fbe1a47d8473758d47e5ac018b2`; Aether CI **48020818082**, Capabilities **48020818099**, Structure **48020818113**, Supply chain **48020818108** passed.
 - Graph remains 93 nodes and 0 hyperedges; persistence commit `db65f5bc47b38f5c42dd14b786c08ccf85fab3a0` changed only `aether/memory/memory.db`. Pulse-path regression test confirms measurement and ledger handlers are not called from `--mode pulse`.
 
+## G2-01 acceptance
+
+- Exact SHA: `b05af8d8a954c626eb9905cee63b78e87697edb2`.
+- Aether CI **48034577954**, Capabilities **48034577921**, Structure **48034577946**, Supply chain **48034577890** — all success.
+- New node and hyperedge contracts accept legacy v1 data with conservative `origin=hypothesis` defaults; negative enum/hash/range tests pass.
+- Graph migration and runtime indexing are not part of G2-01.
+
 ## Next work
 
-1. Verify G2-01 on exact commit SHA; then start G2-02: backward-compatible graph-v2 load/write, atomic persistence and size bounds.
+1. Start G2-02: backward-compatible graph-v2 load/write, atomic persistence and size bounds.
 2. Continue G2–G7 in roadmap dependency order; G4 must calibrate per-metric noise on repeated observations and G7 must satisfy its KPIs plus the 14-night soak.
 3. Start TRACE T0 after G6 and in parallel with G7 as specified; T4-01…03 may be done earlier where their dependencies permit. Keep T1/T2/T3 behind their gates.
 4. Keep T7 deferred. Do not generate or apply a live evolution candidate before all gates and a fresh D-6 instruction.
