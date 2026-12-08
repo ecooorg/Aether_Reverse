@@ -8,7 +8,7 @@ from pathlib import Path
 
 from aether.bridge.measurement import code_fingerprint
 from aether.core.metrics import (
-    analyze_metric, calibrate_metric_baseline, load_metric_registry,
+    analyze_metric, calibrate_metric_baseline, load_metric_registry, quality_gate,
 )
 from aether.storage.db import connect
 from aether.skills.repo_inspector import inspect_repository
@@ -16,7 +16,7 @@ from aether.core.sleep_engine import _g3_shadow_report
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS = 7
+RUNS = 14
 
 
 def g3_once():
@@ -113,7 +113,8 @@ def g4_accelerated():
     profile_results = {}
     for metric_id, (profile, target) in profiles.items():
         profile_results[metric_id] = []
-        for _ in range(RUNS):
+        repetitions = RUNS + 1 if metric_id == "M-05" else RUNS
+        for _ in range(repetitions):
             result = _run_profile(profile, target)
             profile_results[metric_id].append(result["observation"]["id"])
     # Seven complete test-suite measurements on this runner.
@@ -147,12 +148,19 @@ def g4_accelerated():
             continue
         calibration[metric_id] = calibrate_metric_baseline(metric_id, code_id, host)
 
-    # Negative control: same-code M-03 samples split into disjoint 7+7 arms.
-    m03 = _samples("M-03", code_id, host_class)
+    # Negative controls: same-code samples split into disjoint 7+7 arms
+    # for every registry metric; no versions or measurements are fabricated.
     registry = load_metric_registry()
-    negative = None
-    if len(m03) >= 14:
-        negative = analyze_metric(registry["M-03"], m03[:7], m03[7:14])
+    same_code_controls = {}
+    for metric_id, host in metric_host_classes.items():
+        values = _samples(metric_id, code_id, host) if host else []
+        if len(values) >= 14:
+            same_code_controls[metric_id] = analyze_metric(
+                registry[metric_id], values[:7], values[7:14]
+            )
+    same_code_gate = quality_gate(list(same_code_controls.values())) if len(same_code_controls) == 8 else {
+        "status": "insufficient_data", "evolution_blocking": True
+    }
 
     # Positive control: 20+20 seeded, interleaved slowdown must be detected.
     seeded = _run_controlled(seeded=True)
@@ -171,7 +179,8 @@ def g4_accelerated():
         "calibration": calibration,
         "samples": {key: len(_samples(key, code_id, host))
                     for key, host in metric_host_classes.items() if host},
-        "same_code_negative_control": negative,
+        "same_code_negative_controls": same_code_controls,
+        "same_code_quality_gate": same_code_gate,
         "seeded_positive_control": seeded_result,
         "seeded_analysis": seeded_analysis,
         "calendar_soak_waived": False,
@@ -184,8 +193,10 @@ def g4_accelerated():
         raise RuntimeError("one or more G4 metrics remain below min_runs")
     if not all(item.get("status") == "calibrated" for item in calibration.values()):
         raise RuntimeError("one or more per-metric baselines are noisy or incomplete")
-    if not negative or negative.get("status") != "stable":
-        raise RuntimeError("same-code false-positive control was not stable")
+    if same_code_gate.get("status") != "passed" or any(
+        item.get("status") != "stable" for item in same_code_controls.values()
+    ):
+        raise RuntimeError("same-code false-positive controls were not stable for all metrics")
     if not seeded_analysis or seeded_analysis.get("status") != "regression":
         raise RuntimeError("seeded regression positive control was not detected")
     print(json.dumps(report, indent=2, sort_keys=True))
