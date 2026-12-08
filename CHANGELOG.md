@@ -1,3 +1,10 @@
+## 2.0.79 — Match the canonical TypeScript printer in G1-07 fixtures
+
+- Apply the repository printer's four-space indentation and single-quote style to the three remaining nested TypeScript fixtures.
+- Refresh the mini-project SHA-256 digest.
+- Fix forward the second format-gate result; no checks or fixture files are excluded.
+- Exact-SHA acceptance is pending.
+
 ## 2.0.78 — Apply canonical TypeScript formatting to G1-07 corpus
 
 - Format four nested mini-project TypeScript fixtures with the repository's TypeScript printer (four-space indentation).
