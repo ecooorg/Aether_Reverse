@@ -2,6 +2,8 @@
 
 The design behind each item is described in [ARCHITECTURE.md](ARCHITECTURE.md). Rules for assistants are in [AGENTS.md](../AGENTS.md); the reasons behind accepted tasks are in [AUDIT.md](AUDIT.md).
 
+Aether stage references: [GROUND specification](AETHER_GROUNDING_SPEC.md) and [roadmap](AETHER_GROUNDING_ROADMAP.md); [TRACE concept](TRACE.md), [specification](AETHER_TRACE_SPEC.md) and [roadmap](AETHER_TRACE_ROADMAP.md).
+
 ## How to read this file
 
 This file is the single source of truth for **what is done, what is not done and what to do next**. Read it in this order:

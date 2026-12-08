@@ -30,7 +30,7 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 
 - Product version: **2.0.105** (GROUND G1 milestone **2.1.0** complete).
 - GROUND: G0/G1 done; G2 in progress (G2-04 accepted); G3 real-graph shadow report day 1/7 plus accelerated 7/7 passed; G4 accelerated acceptance `PROVISIONALLY_ACCEPTED`, daily M-01…M-08 sampling active; seven-day soak and long-term baselines remain open. Exact SHA `174b0dd577bd4bccae1fbfe818a7f1432529a1c0`: Aether CI 48087436775, sleep 48087436701, measurement 48087436811 — all success. Graph report: 162/162 structural nodes E1, 390 evidence-backed edges, 0 invariant findings, 0 confidence discrepancies >0.2, 5/5 nightly observations. First quality-gate result is `insufficient_data` across M-01…M-08; it sets `evolution_blocking=true`. Seeded positive control passed, but multi-run baselines and false-positive validation remain pending. State ledger commit after first measurement: `36d67ea4844f78c02c92d1185ea7c887e117eff1`; after seeded run: `0029df474614c7417f91fff7b1cf7c25de58cb5f`. G5–G7 not started.
-- TRACE: T0–T8 not started except T2-07, delivered early inside G1-12 by owner authorization.
+- TRACE: T0 is in progress (T0-01 adds direct navigation from Architecture and Roadmap to the TRACE concept/specification/roadmap; exact-SHA Actions verification is pending). T1–T8 remain not started except T2-07, delivered early inside G1-12 by owner authorization.
 - G7 requires at least 14 consecutive nights; T3 shadow requires 14 days; T8 soak requires 28 days. Code completion cannot waive these calendar gates.
 
 ## Verified evidence

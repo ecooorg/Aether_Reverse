@@ -1,3 +1,8 @@
+## Documentation maintenance — TRACE navigation and T0 initiation (2026-12-08)
+
+- Added direct TRACE concept/specification/roadmap navigation from the architecture and project roadmap.
+- Started TRACE T0-01; exact-SHA link/structure checks are pending. No runtime behavior or safety gate changed.
+
 ## 2.0.105 — G4 measurement correctness and accelerated diagnostics (2026-12-08)
 
 - Added a fixed source-inventory fixture and normalized M-08 semantic digest so per-run UUIDs, timestamps, hostnames and evidence artifact paths do not masquerade as semantic drift. Tests assert that volatile metadata is ignored while changed findings still alter the digest.

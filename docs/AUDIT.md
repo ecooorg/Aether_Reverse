@@ -1,3 +1,9 @@
+## Audit 63 — 2026-12-08 — TRACE navigation and T0 initiation
+
+Connected the TRACE concept, specification and phase roadmap from the architecture and project roadmap. Started T0-01; the link/structure acceptance remains pending until the exact-SHA GitHub Actions checks complete. No runtime behavior, test duration, acceptance threshold or evolution permission changed.
+
+**Verification:** pending on the documentation commit SHA.
+
 ## Audit 62 — 2026-12-08 — Autonomous execution continuity and durable checkpoint (2.0.66)
 
 Added a mandatory repository-wide execution protocol for authorized multi-step work: no unnecessary stops, a repeatable implement/check/diagnose/fix/recheck loop, exact-SHA CI observation, evidence-based blocker handling, concise non-terminal progress reports and durable session handoff through `docs/EXECUTION_STATE.md`. The protocol preserves the existing direct-to-main fast-forward delivery model, roadmap as the single source of project status, security/owner-approval boundaries and the disabled-by-default Aether grounding/evolution posture.
