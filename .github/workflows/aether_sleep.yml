@@ -58,7 +58,25 @@ jobs:
           JINA_READER_BASE_URL: ${{ vars.JINA_READER_BASE_URL || 'https://r.jina.ai' }}
           MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
           MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
-        run: python -m aether.main --mode sleep
+        run: python -m aether.main --mode sleep | tee /tmp/aether-sleep-report.json
+      - name: Publish G3 shadow graph and invariant summary
+        if: always() && steps.sleep.outcome == 'success'
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/aether-sleep-report.json").read_text(encoding="utf-8"))
+          shadow = report.get("g3_shadow") or {}
+          invariants = shadow.get("invariants") or {}
+          print("### G3 graph shadow evaluation")
+          print(f"- Indexer: `{(report.get('inspection') or {}).get('indexer')}`")
+          print(f"- Graph: {shadow.get('nodes', 0)} nodes / {shadow.get('hyperedges', 0)} hyperedges")
+          print(f"- E1-backed edges: {shadow.get('evidence_backed_edges', 0)}")
+          print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
+          print(f"- Activation (shadow only): {shadow.get('activation_count', 0)} nodes")
+          if not invariants.get("valid"):
+              print("Invariant findings: " + ", ".join(invariants.get("errors", [])))
+          PY
       - name: Record shadow measurement observations
         id: measurements
         if: always() && steps.install-aether.outcome == 'success'
