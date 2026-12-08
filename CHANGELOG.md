@@ -1,3 +1,11 @@
+## 2.0.94 — Close GROUND G1 milestone 2.1.0
+
+- Close G1-12 after exact-SHA nightly acceptance, post-persistence ledger verification, documentation sync and the owner-authorized T2-07 rollback drill.
+- Record required run IDs and observation IDs in the ROADMAP status dashboard and GROUND phase journal.
+- Add a regression test proving measurement and ledger handlers are not called from the pulse path.
+- Preserve the repository's product-version invariant: package semver stays in 2.0.x while product patch Q is partial; GROUND milestone 2.1.0 is a phase milestone.
+- Start G2-01 as the next task; production autonomous evolution remains disabled.
+
 ## 2.1.0 — Close GROUND G1
 
 - Close G1-12 after exact-SHA nightly acceptance, post-persistence ledger verification, documentation sync and the owner-authorized T2-07 rollback drill.

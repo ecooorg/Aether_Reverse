@@ -2,7 +2,7 @@
 
 ## Итог
 
-- Production version **2.1.0**. GROUND G0 и G1 (G1-01…G1-12) закрыты; следующий этап G2. G2–G7 ещё не начаты.
+- Production version **2.0.94**; GROUND G1 milestone **2.1.0** complete. GROUND G0 и G1 (G1-01…G1-12) закрыты; следующий этап G2. G2–G7 ещё не начаты.
 - TRACE T0–T8 не начаты, кроме T2-07, который по явному разрешению владельца перенесён в G1-12 и выполнен досрочно.
 - `grounding.enabled: true` действует только в `mode: shadow`; `evolution_enabled: false`. Ни одного live evolution candidate не создавали.
 - Все первоначальные findings аудита исправлены и проверены тестами, exact-SHA CI, post-persistence ledger и изолированным реальным rollback-дриллом.
