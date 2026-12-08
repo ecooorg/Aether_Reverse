@@ -410,7 +410,8 @@ def _persist_g4_profile_metrics(observation):
     if observation.profile == "source_inventory" and observation.target_hash:
         with connect() as db:
             previous = db.execute(
-                """SELECT payload_digest FROM observations
+                """SELECT json_extract(summary_json,'$.stable_payload_digest') AS stable_digest
+                   FROM observations
                    WHERE profile='source_inventory' AND target_hash=?
                      AND status='completed' AND id<>?
                      AND json_extract(host_json,'$.host_class')=?
@@ -421,8 +422,29 @@ def _persist_g4_profile_metrics(observation):
             ).fetchone()
         if previous:
             from aether.core.metrics import persist_metric_samples
-            stable = 1.0 if previous["payload_digest"] == observation.payload_digest else 0.0
+            current_digest = observation.summary.get("stable_payload_digest")
+            stable = 1.0 if previous["stable_digest"] == current_digest else 0.0
             persist_metric_samples(observation.id, "M-08", [stable], "ratio", "single")
+
+def _stable_payload_digest(profile, payload):
+    """Hash semantic output while excluding per-run evidence bookkeeping."""
+    if profile.name != "source_inventory":
+        return None
+    normalized = json.loads(json.dumps(payload))
+    evidence = normalized.get("evidence") if isinstance(normalized, dict) else None
+    if isinstance(evidence, list):
+        for item in evidence:
+            if not isinstance(item, dict):
+                continue
+            for key in ("id", "observedAt", "artifactPath"):
+                item.pop(key, None)
+            details = item.get("details")
+            if isinstance(details, dict):
+                details.pop("mtime", None)
+                details.pop("artifactPath", None)
+    encoded = json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
 
 def run_profile(profile_name, target=None, targets=None, args=None, root=None):
     """Run one fixed profile and persist a bounded Observation; arbitrary argv is rejected."""
@@ -573,6 +595,8 @@ def run_profile(profile_name, target=None, targets=None, args=None, root=None):
         exit_code=result.get("exit_code"),
         payload_digest=payload_digest,
         summary={**(_summary(profile, payload) if payload is not None else {}),
+                 **({"stable_payload_digest": _stable_payload_digest(profile, payload)}
+                    if payload is not None and profile.name == "source_inventory" else {}),
                  "code_fingerprint": code_fingerprint()},
         coverage={
             "examined": bool(payload is not None),
