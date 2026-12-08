@@ -22,10 +22,16 @@ def _g3_shadow_report():
         if node.get("type") == "module" and node.get("status") == "active"
     ][:5]
     activation = spreading_activation(seeds, persist=False) if seeds else []
+    structural_nodes = [
+        node for node in graph.get("nodes", [])
+        if node.get("origin") == "structural"
+    ]
     return {
         "mode": "shadow",
         "nodes": len(graph.get("nodes", [])),
         "hyperedges": len(graph.get("hyperedges", [])),
+        "structural_nodes": len(structural_nodes),
+        "e1_backed_structural_nodes": sum(bool(node.get("evidence_ids")) for node in structural_nodes),
         "evidence_backed_edges": sum(bool(e.get("evidence_ids")) for e in graph.get("hyperedges", [])),
         "evaluated_edges": len(evaluated.get("edges", [])),
         "coherence": evaluated.get("coherence"),
