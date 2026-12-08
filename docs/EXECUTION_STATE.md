@@ -127,3 +127,10 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - G4 E3 persistence now requires the metric registry `min_runs` count (M-03=7) on one host, repository SHA and code fingerprint; the CV threshold is unchanged. GR-16 storage schema v2 adds idempotent daily compaction, preserves evidence-linked observation rows/digests, deletes only unreferenced old rows and their metric samples, and reports the 8 MiB database guard.
 - Exact-SHA Aether CI, Capabilities, Structure and Supply chain for 3.1.4 are pending. Prior 3.1.3 exact-SHA results: Aether CI 48154885560 success; Capabilities 48154885605 success; Structure 48154885665 success; Supply chain 48154885850 success.
 - G3 scheduled-night soak remains 0/3; accelerated 7/7 G3/G4 acceptance passed on 3.1.0 run 48153318160, but this does not replace scheduled-night requirements. G4 M-04/M-06 noise and full 21-run baselines remain open. `grounding.engine=shadow`; `grounding.codelets=shadow`; `evolution_enabled=false`.
+
+
+## Product 3.1.5 command-routing fix-forward — 2026-12-08
+
+- 3.1.4 Aether CI run 48156640948: 187 tests passed; two new `/ledger resolve` tests failed because `args.mode` defaults to `status` and the first mode branch shadowed explicit slash commands. The feature was not reached; this is dispatch precedence, not an authorization bypass.
+- 3.1.5 changes routing so explicit `/status`, `/sleep`, `/experiment`, `/ledger` and `/graph` commands take precedence; plain text still falls back to the selected/default mode. The owner authorization check remains mandatory before `resolve_contradiction(..., owner_authorized=True)`.
+- 3.1.4 Structure 48156640873 and Supply chain 48156640959 passed; Aether measurement 48156640890 passed. Capabilities and accelerated G3/G4 results are still being checked. 3.1.5 exact-SHA workflows pending.

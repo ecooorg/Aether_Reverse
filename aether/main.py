@@ -238,9 +238,9 @@ def main():
         with connect() as db:
             db.execute("INSERT INTO issue_conversations(issue_number,role,content) VALUES(?,?,?)",
                        (args.issue_number,"owner",args.stimulus or stimulus))
-    if command=="/status" or args.mode=="status": result=status_report(stimulus)
-    elif command=="/sleep" or args.mode=="sleep": result=sleep_cycle(args.dry_run)
-    elif command=="/experiment" or args.mode=="experiment": result=propose_hypothesis(stimulus,args.dry_run)
+    if command=="/status" or (args.mode=="status" and command=="/message"): result=status_report(stimulus)
+    elif command=="/sleep" or (args.mode=="sleep" and command=="/message"): result=sleep_cycle(args.dry_run)
+    elif command=="/experiment" or (args.mode=="experiment" and command=="/message"): result=propose_hypothesis(stimulus,args.dry_run)
     elif command=="/ledger":
         parts = stimulus.strip().split(maxsplit=2)
         if parts and parts[0].casefold() == "resolve":

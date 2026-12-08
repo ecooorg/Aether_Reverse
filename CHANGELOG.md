@@ -1,3 +1,8 @@
+## 3.1.5 — explicit owner-command precedence fix
+
+- Fix command dispatch so explicit slash commands take precedence over the default `--mode status`; authenticated `/ledger resolve` now reaches the owner authorization check.
+- Fix-forward for two CLI routing tests that exposed the default-mode shadowing in the 3.1.4 run. Other 3.1.4 Aether tests passed (187 passed, 2 failed); exact-SHA verification pending.
+
 ## 3.1.4 — complete G2/G3/G4 implementation slices
 
 - Add `--mode index [--full]` and an evidence-aware `/graph` report with confidence, origin, status, content hash and evidence references.

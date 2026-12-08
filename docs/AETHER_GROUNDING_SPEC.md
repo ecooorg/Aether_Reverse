@@ -655,3 +655,6 @@ grounding:
 | 1.1 | 2026-12-07 | Добавлен §2.1: изменения вносят ИИ-ассистенты прямыми коммитами в `main` через коннекторы/плагины (без веток, PR, ZIP и дополнительных подтверждений), владелец файлы не копирует; следствия для проектирования (атомарные коммиты, «выкл/тень» по умолчанию, обратная совместимость, fix-forward/revert). Разрешены любые вложенные каталоги: рекурсивный индексатор `src/**/*.ts`, узлы по полному пути, явная семантика `**` в Critic, раскладка §3.2, новые требования GR-21/GR-22, риски RK-11/RK-12, вопросы Q-7/Q-8, обновлены K-1, NR-05, GR-04, GR-20, RK-4, RK-8…RK-10, корпус §6.4, тестовая стратегия §11 |
 
 | 1.2 | 2026-12-07 | G0-01 реальные CLI-образцы; G0-03 Q-1 разрешён через MCP-only hash-chained sessions; G0-06 зафиксированы веса/пороги/corpus/retention; G0-08 уточнён allowlist профилей: hotspots и generic fixtures исключены, benchmark/validate имеют точные argv и sandbox-only режим. |
+
+
+**3.1.5 owner-command dispatch fix.** Explicit slash commands (`/ledger`, `/graph`, `/sleep`, `/experiment`, `/status`) now take precedence over the CLI's default `--mode status`. This is required for authenticated `/ledger resolve` to reach the owner-authorization gate rather than falling through to the status response. Exact-SHA verification pending.
