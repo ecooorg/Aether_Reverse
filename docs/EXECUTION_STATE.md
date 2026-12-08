@@ -33,7 +33,7 @@ Continue the owner's authorized GROUND and TRACE roadmaps to their full acceptan
 
 ## Current task
 
-GROUND G1-04 measurement bridge and regression tests are committed. Initial CI exposed a roadmap version-dashboard mismatch; fix-forward correction and additional bounded-output/path-privacy tests are prepared. Exact-SHA verification is pending.
+GROUND G1-04 measurement bridge and regression tests are committed. Initial CI exposed a roadmap version-dashboard mismatch; the 2.0.68 fix-forward corrected the table but left the Roadmap state header stale; a second consistency correction and exact-cap/test fixes are now being committed. Exact-SHA verification is pending.
 
 ## Remaining tasks
 
@@ -60,4 +60,4 @@ GROUND G1-04 measurement bridge and regression tests are committed. Initial CI e
 
 ## Precise next action
 
-Commit the G1-04 fix-forward files as a fast-forward from the inspected `main` SHA, then inspect all required workflow results and logs.
+Commit the 2.0.69 correction as a fast-forward, then inspect all required workflows and their logs on that exact SHA.

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -110,7 +111,7 @@ def test_output_limit_terminates_process_tree_and_caps_both_streams(monkeypatch)
     monkeypatch.setattr(measurement, "_terminate_tree", lambda proc: proc.kill())
     result = measurement._run_bounded(["node"], Path.cwd(), 1, 10, {})
     assert result["status"] == "unparsed"
-    assert len(result["stdout"]) <= 11
+    assert len(result["stdout"]) <= 10
     assert result["error"] == "output_limit_exceeded"
     assert process.killed
 

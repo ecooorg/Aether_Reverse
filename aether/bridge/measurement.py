@@ -180,11 +180,11 @@ def _run_bounded(argv, cwd, timeout_seconds, max_output_bytes, env):
                 if not chunk:
                     break
                 with output_lock:
-                    remaining = max_output_bytes + 1 - total_output[0]
+                    remaining = max_output_bytes - total_output[0]
                     accepted = chunk[:remaining] if remaining > 0 else b""
                     buffers[name].extend(accepted)
                     total_output[0] += len(accepted)
-                    exceeded = len(chunk) > len(accepted) or total_output[0] > max_output_bytes
+                    exceeded = len(chunk) > len(accepted)
                 if exceeded:
                     overflow.set()
                     _terminate_tree(process)

@@ -1,3 +1,9 @@
+## 2.0.69 — Finish G1-04 output-cap and verification corrections
+
+- Enforce the exact 1 MiB combined stdout/stderr limit without retaining an extra sentinel byte.
+- Restore the subprocess import required by the timeout regression test and tighten the combined-output assertion.
+- Synchronize the Roadmap's state header and version table with the package version after the previous consistency-gate failure.
+
 ## 2.0.68 — Harden G1-04 measurement bounds and fix verification drift
 
 - Correct the roadmap product-version dashboard so the capability consistency gate reads the same version as every package carrier.
