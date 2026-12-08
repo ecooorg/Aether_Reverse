@@ -2,7 +2,7 @@
 
 The 2.0.108 G4 rerun `48137050522` calibrated M-04/M-06 successfully with 21-sample baselines, but the 10+10 same-code negative control returned `insufficient_data` because the general `min_runs=21` also governed each control arm. Added `control_min_runs=10` to M-04/M-06 in `metrics@3`; only the same-code negative-control analysis uses this floor. Baseline calibration and live candidate comparisons remain at 21 samples per arm. Added validation and tests to ensure the lower control floor cannot weaken live candidate evaluation. `max_cv=0.10` and all noise/regression thresholds remain unchanged.
 
-**Verification:** pending on the 2.0.109 exact SHA.
+**Verification:** Aether CI `48138960868` — 164 tests passed; Capabilities `48138960711`, Structure `48138960740`, Supply chain `48138960628` all passed; accelerated G4 `48138960773` passed with all 8 baselines, 10+10 no-change control and seeded 20+20 regression detection.
 
 ## Audit 67 — 2026-12-08 — M-04/M-06 calibration window increase
 

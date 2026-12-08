@@ -3,7 +3,7 @@
 - Add `control_min_runs` to the metrics registry, defaulting to `min_runs`.
 - Set M-04/M-06 same-code negative-control floor to 10 per arm while retaining 21-sample baseline calibration and live candidate comparison requirements.
 - Preserve `max_cv=0.10` and all noise/regression thresholds; add regression tests for the separation.
-- G4 accelerated rerun pending.
+- G4 accelerated run `48138960773` passed: all 8 baselines calibrated, 10+10 same-code control passed, seeded 20+20 regression detected; full long-term acceptance remains provisional.
 
 ## 2.0.108 — Noise-aware M-04/M-06 calibration
 

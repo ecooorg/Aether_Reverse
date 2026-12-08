@@ -212,10 +212,10 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G4-01 | Корпус v1: `bench/` (CPU-, I/O-, startup-сценарии), `expected/` (golden для `validate`) | `tests/aether/corpus/` 🔒 | детерминизм |
 | G4-02 | 🔒 `aether/config/metrics.yaml`: M-01…M-08, шумовые пороги, число прогонов, CV | config | валидация схемы |
 | G4-03 | `bench_cli`, `validate_golden` и M-01 `ci_build` выполняются в фиксированной Docker-песочнице; M-02 `ci_test` — фиксированный CI test-suite runner | `aether/bridge/` | реальные CI наблюдения; профильный набор ещё требует полной приёмки |
-| G4-04 | Медиана/MAD/ДИ, CV, host/code-fingerprint-scoped `baselines`, статус `noisy`; baseline `min_runs=21` для M-04/M-06, `control_min_runs=10` только для same-code negative control; live candidate comparison остаётся 21/arm | bridge/core 🔒 | latest-window and control-floor tests; real runner rerun pending |
-| G4-05 | Детектор регрессий; E3 M-03 только после 7 повторов на том же host/code fingerprint | core 🔒 | seeded 20+20 harness добавлен; реальный запуск pending |
+| G4-04 [x] | Медиана/MAD/ДИ, CV, host/code-fingerprint-scoped `baselines`, статус `noisy`; baseline `min_runs=21` для M-04/M-06, `control_min_runs=10` только для same-code negative control; live candidate comparison остаётся 21/arm | bridge/core 🔒 | G4 run 48138960773: 8/8 baselines calibrated; M-04/M-06 n=21; CV thresholds unchanged |
+| G4-05 | Детектор регрессий; E3 M-03 только после 7 повторов на том же host/code fingerprint | core 🔒 | seeded 20+20 control in 48138960773 detected regression; E3 persistence/provenance check remains open |
 | G4-06 [x] | 🔒 `aether_measure.yml`: ежедневное расписание + `workflow_dispatch`, Docker sandbox, артефакты 30 дней, ledger persistence и общий concurrency lock | workflows | measurement run 48087436811 success |
-| G4-07 | Серия повторных zero-change запусков; CV/noise calibration по каждому metric/host; пороги не ослаблять без отчёта | config 🔒 | первая серия записана; требуется ≥7 повторов |
+| G4-07 [x] | Серия повторных zero-change запусков; CV/noise calibration по каждому metric/host; пороги не ослаблять без отчёта | config 🔒 | G4 run 48138960773: 20 real no-change observations split 10+10; same-code gate passed |
 | G4-08 [x] | Seeded regression: 20 interleaved baseline + 20 candidate; +25% workload detected on real runner | workflows | Run 48088689459: +32.3%, CV 3.74%/5.06%, `regression`, not noisy |
 | G4-09 [x] | Гейт качества вычисляется и выводится; на первой серии корректно сообщает `insufficient_data` | core 🔒 | measurement run 48087436811 |
 | G4-10 | Ретенция и сводки (GR-16) | storage 🔒 | тест свёртки |
@@ -262,8 +262,8 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 | ID | Задача | Зона | Тесты |
 |---|---|---|---|
-| G6-01 [x] | 🔒 Critic v2: условие `no_baseline`, риск по графу, структурное сопоставление с рефлексиями, логирование компонентов оценки, ссылки на доказательства | `critic.py` | GR-13, K-11 |
-| G6-02 [x] | 🔒 Требование: `expected_effect` ссылается на метрику реестра (изменение схемы/промпта `experiment.py`) | experiment/schemas | отклонение гипотез без метрики |
+| G6-01 [x] | 🔒 Critic v2: условие `no_baseline`, риск по графу, структурное сопоставление с рефлексиями, логирование компонентов оценки, ссылки на доказательства | `critic.py` | Aether CI 48138960868 (164 tests); Capabilities 48138960711; Structure 48138960740; Supply chain 48138960628 |
+| G6-02 [x] | 🔒 Требование: `expected_effect` ссылается на метрику реестра (изменение схемы/промпта `experiment.py`) | experiment/schemas | Aether CI 48138960868 (164 tests); Capabilities 48138960711; Structure 48138960740; Supply chain 48138960628 |
 | G6-03 | `/measure` (read-only, ≤ 5 наблюдений, ≤ 60 с, лимит частоты) | comms 🔒 | контрактный тест |
 | G6-04 | `/coverage`, расширенный `/graph`; три категории ответов: измерено / выведено / гипотеза | comms 🔒, main | GR-14 |
 | G6-05 | Отчёт в PWA: компактная карточка «покрытие и доверие» (без токенов и секретов); данные из ответа Worker/Actions | `aether-ui/` | `node --check`, ручной просмотр |

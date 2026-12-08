@@ -80,9 +80,14 @@ Owner accepted the minimum-evidence route: G3 and G5 limited shadow transitions 
 
 ## G4 calibration correction — 2026-12-08
 
-Accelerated run `48134790322` executed 20 controlled-suite repetitions and 20 same-code no-change samples split 10+10; seeded positive control remained 20+20 and detected regression. M-01/M-02/M-03/M-05/M-07/M-08 calibrated; M-04 and M-06 remained `noisy` with `n=7`, so the same-code gate correctly did not pass. `metrics@2` raises only M-04/M-06 `min_runs` to 21, matching the 27 real profile observations already collected; `max_cv=0.10` and all thresholds are unchanged. Re-run pending. Aether CI on 2.0.107 passed 162 tests (48134790245); Capabilities 48135284595, Structure 48135284749 and Supply chain 48135284725 passed after the roadmap status correction. G3 readiness currently reports 0/3 scheduled nights; push runs are excluded.
+Accelerated run `48134790322` executed 20 controlled-suite repetitions and 20 same-code no-change samples split 10+10; seeded positive control remained 20+20 and detected regression. M-01/M-02/M-03/M-05/M-07/M-08 calibrated; M-04 and M-06 remained `noisy` with `n=7`, so the same-code gate correctly did not pass. `metrics@2` raises only M-04/M-06 `min_runs` to 21, matching the 27 real profile observations already collected; `max_cv=0.10` and all thresholds are unchanged. Re-run pending. Aether CI on 2.0.109 passed 164 tests (48138960868); Capabilities 48138960711, Structure 48138960740 and Supply chain 48138960628 passed. G3 readiness currently reports 0/3 scheduled nights; push runs are excluded.
 
 
 ## G4 control-floor separation — 2026-12-08
 
-Run `48137050522` calibrated all eight baselines with M-04/M-06 `n=21`, and the seeded 20+20 positive control detected the injected M-03 regression. The same-code 10+10 negative control returned `insufficient_data` because `analyze_metric` reused the 21-per-arm live candidate requirement. `metrics@3` adds `control_min_runs=10` for M-04/M-06 and applies it only in the same-code negative-control path; baseline calibration and real candidate comparisons retain 21 observations. `max_cv=0.10` and all regression/noise thresholds are unchanged. G4 rerun pending.
+Run `48137050522` calibrated all eight baselines with M-04/M-06 `n=21`, and the seeded 20+20 positive control detected the injected M-03 regression. The same-code 10+10 negative control returned `insufficient_data` because `analyze_metric` reused the 21-per-arm live candidate requirement. `metrics@3` adds `control_min_runs=10` for M-04/M-06 and applies it only in the same-code negative-control path; baseline calibration and real candidate comparisons retain 21 observations. `max_cv=0.10` and all regression/noise thresholds are unchanged. G4 accelerated run 48138960773 passed; long-term baseline monitoring continues.
+
+
+## G4 accelerated acceptance — 2026-12-08
+
+Run `48138960773` passed: 20 controlled-suite repetitions; all eight baselines calibrated; M-04/M-06 baseline window 21; same-code negative control 10+10 passed; seeded positive control 20+20 detected the regression; `acceptance_errors=[]`. G4 is **PROVISIONALLY_ACCEPTED**; long-term baselines continue and full acceptance remains pending. G3 remains 0/3 scheduled nights; push/manual runs do not count.
