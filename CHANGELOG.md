@@ -1,3 +1,11 @@
+## 3.1.6 — pre-registered predictions and novelty decay
+
+- Add schema v3 `prediction_records` and persist M-05 duration forecasts before measurement execution.
+- Estimate prediction sigma from same-host/repository/code-fingerprint MAD when at least seven samples exist; otherwise use the metric registry noise floor.
+- Resolve normalized, noise-aware Prediction Error after measurement; preserve evidence references and keep prediction fields immutable.
+- Add geometric novelty decay to planner scoring, with a 0.05 floor; repeated measurements do not earn perpetual novelty.
+- Add tests for pre-registration, prediction resolution, noise floors, normalized error, novelty decay and schema migration. Exact-SHA verification pending.
+
 ## 3.1.5 — explicit owner-command precedence fix
 
 - Fix command dispatch so explicit slash commands take precedence over the default `--mode status`; authenticated `/ledger resolve` now reaches the owner authorization check.

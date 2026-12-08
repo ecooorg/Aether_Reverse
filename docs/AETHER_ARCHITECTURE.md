@@ -41,3 +41,8 @@ The /experiment command can request a compact ConsciousHypothesis from the deep 
 ## Isolated source evolution
 
 The evolution module is implemented behind evolution_enabled=false. It requests a one-file diff for an allowlisted Reverse module, rejects protected or unsafe paths, applies it in a detached worktree, runs baseline/candidate npm and pytest gates, checks validation runtime, and uses a fast-forward-only direct-main push guarded by the inspected SHA. Failed post-push CI can trigger a normal revert commit. The pipeline has not yet been exercised with evolution enabled; R-21 remains open.
+
+
+### G5-11 prediction ledger (3.1.6, shadow)
+
+The planner now pre-registers an M-05 duration prediction before a measurement runs. Prediction uncertainty uses same-host/repository/code-fingerprint MAD after seven samples, otherwise the metric registry noise floor. The resolved prediction stores a bounded normalized error and evidence references. Novelty decays geometrically for repeated target/metric pairs. This does not alter the live pulse winner, authorize actions, or enable source evolution; exact-SHA verification is pending.

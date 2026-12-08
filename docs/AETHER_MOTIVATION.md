@@ -82,6 +82,8 @@ R&A 3.0 — стратегическая/архитектурная редакц
 
 Симуляции, LLM-рассуждения и контрфактические сценарии не повышают уровень доказательств и не могут самостоятельно подтвердить улучшение.
 
+**G5-11 implementation (3.1.6, exact-SHA CI pending).** Before each planned M-05 source-inventory measurement, Aether stores the predicted duration, code fingerprint and noise model in `prediction_records`. With at least seven same-host/repository/code-fingerprint samples, sigma uses robust MAD; otherwise the metric registry noise floor is used. After measurement, Prediction Error is normalized by the larger of sigma and the noise floor and clipped to `[0,1]`. Repeated target/metric pairs decay novelty geometrically (`0.5^repeat_count`, floor `0.05`). Predictions are immutable once registered; results do not raise evidence quality or authorize actions.
+
 ## 4. Иерархия целей
 
 Aether должен различать четыре класса целей:

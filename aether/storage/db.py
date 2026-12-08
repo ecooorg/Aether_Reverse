@@ -154,6 +154,30 @@ GROUNDING_SCHEMA_V2 = (
     )""",
 )
 
+GROUNDING_SCHEMA_V3 = (
+    """CREATE TABLE IF NOT EXISTS prediction_records (
+        id TEXT PRIMARY KEY,
+        plan_id TEXT NOT NULL REFERENCES measurement_runs(run_id),
+        node_id TEXT NOT NULL,
+        target TEXT NOT NULL,
+        metric_id TEXT NOT NULL,
+        predicted_value REAL NOT NULL,
+        predicted_sigma REAL NOT NULL,
+        noise_floor REAL NOT NULL,
+        noise_source TEXT NOT NULL,
+        source_fingerprint TEXT NOT NULL,
+        registered_at TEXT NOT NULL,
+        observed_value REAL,
+        observed_at TEXT,
+        prediction_error REAL,
+        status TEXT NOT NULL DEFAULT 'registered'
+            CHECK (status IN ('registered', 'resolved', 'unavailable', 'stale')),
+        evidence_ids_json TEXT NOT NULL DEFAULT '[]'
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_predictions_node_registered ON prediction_records(node_id, registered_at)",
+    "CREATE INDEX IF NOT EXISTS idx_predictions_status_registered ON prediction_records(status, registered_at)",
+)
+
 
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
@@ -198,6 +222,14 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version
                    SET version = 2, applied_at = CURRENT_TIMESTAMP
+                   WHERE id = 1"""
+            )
+        if version < 3:
+            for statement in GROUNDING_SCHEMA_V3:
+                db.execute(statement)
+            db.execute(
+                """UPDATE schema_version
+                   SET version = 3, applied_at = CURRENT_TIMESTAMP
                    WHERE id = 1"""
             )
         db.commit()

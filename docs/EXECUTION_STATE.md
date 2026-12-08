@@ -134,3 +134,11 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - 3.1.4 Aether CI run 48156640948: 187 tests passed; two new `/ledger resolve` tests failed because `args.mode` defaults to `status` and the first mode branch shadowed explicit slash commands. The feature was not reached; this is dispatch precedence, not an authorization bypass.
 - 3.1.5 changes routing so explicit `/status`, `/sleep`, `/experiment`, `/ledger` and `/graph` commands take precedence; plain text still falls back to the selected/default mode. The owner authorization check remains mandatory before `resolve_contradiction(..., owner_authorized=True)`.
 - 3.1.4 Structure 48156640873 and Supply chain 48156640959 passed; Aether measurement 48156640890 passed. Capabilities and accelerated G3/G4 results are still being checked. 3.1.5 exact-SHA workflows pending.
+
+
+## Product 3.1.6 — G5-11 prediction/novelty implementation — 2026-12-08
+
+- Add schema v3 `prediction_records` linked to the pre-existing measurement plan. `persist_plan` inserts the forecast before `run_profile`; successful measurement resolves observed duration, normalized error and evidence IDs. Failed or unavailable measurements mark the record unavailable.
+- Prediction sigma uses robust MAD only for at least seven samples sharing host class, repository SHA and code fingerprint; otherwise it uses the M-05 registry noise floor. Error is absolute deviation divided by max(sigma, floor), capped to [0,1].
+- Planner novelty is geometric (`0.5^repeat_count`, floor 0.05) over a seven-day target history and contributes 0.10 to the deterministic priority formula. This is a provisional shadow weight, not an active attention selector.
+- New tests cover schema v3, pre-registration before measurement, resolution, sparse/adequate noise samples, normalized error and novelty decay. Exact-SHA Aether CI, Capabilities, Structure and Supply chain pending.

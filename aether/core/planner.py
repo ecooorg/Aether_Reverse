@@ -6,20 +6,23 @@ import math
 import os
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from statistics import median
 
-from aether.bridge.measurement import _repo_sha, run_profile
+from aether.bridge.measurement import _repo_sha, code_fingerprint, run_profile
+from aether.core.metrics import load_metric_registry
+from aether.core.prediction import estimate_noise, normalized_prediction_error, novelty_decay
 from aether.core.hypergraph import load_graph
 from aether.storage.db import connect
 
 
 WEIGHTS = {
-    "staleness": 0.35,
-    "confidence_gap": 0.25,
+    "staleness": 0.30,
+    "confidence_gap": 0.20,
     "sti": 0.20,
     "centrality": 0.10,
     "cost_efficiency": 0.10,
+    "novelty": 0.10,
 }
 DEFAULT_ESTIMATED_SECONDS = 45.0
 PROFILE_NAME = "source_inventory"
@@ -111,7 +114,53 @@ def _estimated_seconds(node, db):
     return round(float(median(values)), 3) if values else DEFAULT_ESTIMATED_SECONDS
 
 
-def _priority_components(node, db, centrality, now, budget_seconds):
+def _prediction_metadata(node, db, estimated_seconds, repo_sha, fingerprint, metric):
+    target = node.get("path") or node.get("id", "").removeprefix("module:")
+    rows = db.execute(
+        """SELECT duration_ms,host_json,repo_sha,summary_json FROM observations
+           WHERE profile=? AND target=? AND status='completed' AND duration_ms>0
+           ORDER BY started_at DESC LIMIT 50""",
+        (PROFILE_NAME, target),
+    ).fetchall()
+    current_host = None
+    if rows:
+        try:
+            current_host = json.loads(rows[0]["host_json"] or "{}").get("host_class")
+        except (TypeError, ValueError):
+            current_host = None
+    samples = []
+    for row in rows:
+        try:
+            host = json.loads(row["host_json"] or "{}")
+            summary = json.loads(row["summary_json"] or "{}")
+        except (TypeError, ValueError):
+            continue
+        if (
+            row["repo_sha"] == repo_sha
+            and current_host
+            and host.get("host_class") == current_host
+            and summary.get("code_fingerprint") == fingerprint
+        ):
+            samples.append(row["duration_ms"])
+    predicted_value = max(0.0, float(estimated_seconds) * 1000.0)
+    noise = estimate_noise(
+        predicted_value,
+        samples,
+        threshold=float(metric.get("noise_threshold", 0.10)),
+        min_samples=int(metric.get("min_runs", 7)),
+    )
+    return {
+        "metric_id": "M-05",
+        "predicted_value": round(predicted_value, 3),
+        "predicted_sigma": noise["predicted_sigma"],
+        "noise_floor": noise["noise_floor"],
+        "noise_source": noise["noise_source"],
+        "sample_count": noise["sample_count"],
+        "source_fingerprint": fingerprint,
+    }
+
+
+def _priority_components(node, db, centrality, now, budget_seconds, repeat_count=0):
     confidence = _node_confidence(node, db)
     staleness = _node_staleness(node, now)
     sti = _clamp01(node.get("sti", 0.0))
@@ -124,6 +173,7 @@ def _priority_components(node, db, centrality, now, budget_seconds):
         "sti": round(sti, 6),
         "centrality": round(graph_centrality, 6),
         "cost_efficiency": round(_clamp01(cost_efficiency), 6),
+        "novelty": novelty_decay(repeat_count),
     }
     priority = sum(WEIGHTS[key] * components[key] for key in WEIGHTS)
     return round(priority, 6), components, estimated_seconds
@@ -139,6 +189,8 @@ def _reason(components):
         signals.append("high_sti")
     if components["centrality"] >= 0.5:
         signals.append("high_centrality")
+    if components.get("novelty", 1.0) < 0.5:
+        signals.append("repeated_target")
     return ",".join(signals) if signals else "scheduled_baseline_measurement"
 
 
@@ -161,6 +213,9 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
     centrality = _graph_centrality(graph)
     candidates = []
     queued_ids = set()
+    repo_sha = _repo_sha() or os.getenv("GITHUB_SHA", "unknown")
+    fingerprint = code_fingerprint()
+    metric = load_metric_registry().get("M-05", {})
 
     with connect() as db:
         queued_ids = {
@@ -179,8 +234,16 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
                 or node_id in queued_ids
             ):
                 continue
+            repeat_count = db.execute(
+                """SELECT COUNT(*) FROM prediction_records
+                   WHERE node_id=? AND registered_at>=?""",
+                (node_id, (now - timedelta(days=7)).isoformat()),
+            ).fetchone()[0]
             priority, components, estimated_seconds = _priority_components(
-                node, db, centrality, now, float(budget_seconds)
+                node, db, centrality, now, float(budget_seconds), repeat_count
+            )
+            prediction = _prediction_metadata(
+                node, db, estimated_seconds, repo_sha, fingerprint, metric
             )
             candidates.append({
                 "node_id": node_id,
@@ -190,6 +253,8 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
                 "score_components": components,
                 "estimated_seconds": estimated_seconds,
                 "reason": _reason(components),
+                "repeat_count": repeat_count,
+                "prediction": prediction,
             })
 
     candidates.sort(key=lambda item: (-item["priority"], item["node_id"]))
@@ -209,7 +274,7 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
         "status": "planned",
         "plan_id": "plan_" + uuid.uuid4().hex[:16],
         "created_at": now.isoformat(),
-        "repo_sha": _repo_sha() or os.getenv("GITHUB_SHA", "unknown"),
+        "repo_sha": repo_sha,
         "graph_schema_version": graph.get("schema_version", 1),
         "score_weights": WEIGHTS,
         "budget": {"max_runs": budget_runs, "max_seconds": float(budget_seconds)},
@@ -252,6 +317,21 @@ def persist_plan(plan):
             if existing:
                 item["queue_status"] = "already_queued"
                 continue
+            prediction = item["prediction"]
+            prediction_id = "pred_" + uuid.uuid4().hex[:16]
+            item["prediction_id"] = prediction_id
+            db.execute(
+                """INSERT INTO prediction_records(
+                    id,plan_id,node_id,target,metric_id,predicted_value,predicted_sigma,
+                    noise_floor,noise_source,source_fingerprint,registered_at,status
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,'registered')""",
+                (
+                    prediction_id, plan["plan_id"], item["node_id"], item["target"],
+                    prediction["metric_id"], prediction["predicted_value"],
+                    prediction["predicted_sigma"], prediction["noise_floor"],
+                    prediction["noise_source"], prediction["source_fingerprint"], created,
+                ),
+            )
             cursor = db.execute(
                 """INSERT INTO measure_queue(node_id,reason,priority,status,enqueued_at)
                    VALUES(?,?,?,'queued',?)""",
@@ -301,6 +381,49 @@ def execute_plan(plan, budget_seconds=1200):
 
         observation = result.get("observation") or {}
         execution_status = result.get("status", "unavailable")
+        prediction_result = None
+        prediction_id = item.get("prediction_id")
+        if prediction_id:
+            observed_value = observation.get("duration_ms")
+            observed_at = datetime.now(timezone.utc).isoformat()
+            with connect() as db:
+                if execution_status == "completed" and observed_value is not None:
+                    prediction = db.execute(
+                        "SELECT predicted_value,predicted_sigma,noise_floor FROM prediction_records WHERE id=? AND status='registered'",
+                        (prediction_id,),
+                    ).fetchone()
+                    evidence_ids = []
+                    observation_id = observation.get("id")
+                    if observation_id:
+                        evidence_ids = [
+                            row["id"] for row in db.execute(
+                                "SELECT id FROM evidence WHERE observation_id=? ORDER BY id",
+                                (observation_id,),
+                            ).fetchall()
+                        ]
+                    if prediction:
+                        error = normalized_prediction_error(
+                            prediction["predicted_value"], observed_value,
+                            prediction["predicted_sigma"], prediction["noise_floor"],
+                        )
+                        db.execute(
+                            """UPDATE prediction_records SET observed_value=?,observed_at=?,
+                               prediction_error=?,status='resolved',evidence_ids_json=? WHERE id=?""",
+                            (float(observed_value), observed_at, error,
+                             json.dumps(evidence_ids), prediction_id),
+                        )
+                        prediction_result = {
+                            "prediction_id": prediction_id,
+                            "prediction_error": error,
+                            "noise_aware": True,
+                            "evidence_ids": evidence_ids,
+                        }
+                else:
+                    db.execute(
+                        "UPDATE prediction_records SET status='unavailable',observed_at=? WHERE id=? AND status='registered'",
+                        (observed_at, prediction_id),
+                    )
+        item["prediction_result"] = prediction_result
         item["execution"] = {
             "status": execution_status,
             "observation_id": observation.get("id"),
