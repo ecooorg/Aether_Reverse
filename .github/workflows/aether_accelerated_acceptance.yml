@@ -100,10 +100,13 @@ jobs:
           if g4_path.exists():
               report = json.loads(g4_path.read_text())
               print("## G4 accelerated repetitions")
+              print(f"- Accelerated G4 status: **{report.get('status')}**")
               print(f"- Controlled suite repetitions: {report.get('controlled_repetitions')}")
               print(f"- Metric samples: {report.get('samples')}")
+              print(f"- Baseline calibration: { {key: value.get('status') for key, value in (report.get('calibration') or {}).items()} }")
               print(f"- Seeded positive control: {(report.get('seeded_analysis') or {}).get('status')}")
               print(f"- Same-code no-change gate: {(report.get('same_code_quality_gate') or {}).get('status')}")
+              print(f"- Acceptance errors: {report.get('acceptance_errors', report.get('fatal_error'))}")
               print("- Calendar soak waived: **no**")
           PY
       - name: Upload accelerated evidence
