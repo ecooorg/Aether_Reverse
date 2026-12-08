@@ -61,6 +61,29 @@ def _run_controlled(seeded=False):
     return result
 
 
+def _warm_read_only_profile(name, target=None):
+    """Warm the exact fixed CLI path without recording an observation."""
+    import tempfile
+    from aether.bridge.profiles import get_profile
+    from aether.bridge.measurement import SAFE_ENV_KEYS
+    profile = get_profile(name)
+    environment = {key: os.environ[key] for key in SAFE_ENV_KEYS if os.environ.get(key)}
+    with tempfile.TemporaryDirectory(prefix="aether-warmup-") as home:
+        environment["REVERSE_HOME"] = home
+        environment["CI"] = "true"
+        argv = ["node", str(ROOT / "dist" / "cli-main.js"), profile.command]
+        argv.extend(profile.fixed_args)
+        if target:
+            argv.append(str(ROOT / target))
+        argv.append("--json")
+        result = subprocess.run(
+            argv, cwd=ROOT, env=environment, capture_output=True,
+            timeout=min(profile.timeout_seconds, 120), check=False,
+        )
+    if result.returncode != 0:
+        raise RuntimeError(f"{name} warmup failed")
+
+
 def _run_test_metric():
     from aether.bridge.ci_metrics import record_ci_metric
     started = __import__("time").monotonic()
@@ -92,6 +115,21 @@ def g4_accelerated():
     from aether.core.metrics import summarize_samples
 
     code_id = code_fingerprint(ROOT)
+    # Warm all measured paths once; warmups are deliberately excluded from the ledger.
+    from aether.bridge.controlled import _run_sandbox
+    warmup = _run_sandbox(ROOT, seeded_regression=False)
+    if not warmup.get("ok"):
+        raise RuntimeError("controlled suite warmup failed")
+    test_warmup = subprocess.run(["npm", "test"], cwd=ROOT, check=False)
+    if test_warmup.returncode != 0:
+        raise RuntimeError("npm test warmup failed")
+    for profile, target in (
+        ("binary_header", "tests/aether/corpus/generated/sample.elf"),
+        ("source_inventory", "tests/aether/corpus"),
+        ("dependencies", None),
+    ):
+        _warm_read_only_profile(profile, target)
+
     # M-03 gets 14 independent full controlled-suite observations so a 7+7
     # no-change negative control can be evaluated without fabricating samples.
     controlled_runs = []
