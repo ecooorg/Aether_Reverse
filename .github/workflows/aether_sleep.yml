@@ -87,8 +87,8 @@ jobs:
           print(f"- Structural nodes with E1: {shadow.get('e1_backed_structural_nodes', 0)}/{shadow.get('structural_nodes', 0)}")
           print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-              output.write(f"invariants_valid={str(invariants.get('valid') is True).lower()}\\n")
-              output.write(f"structural_e1_complete={str(shadow.get('e1_backed_structural_nodes', 0) == shadow.get('structural_nodes', 0) and shadow.get('structural_nodes', 0) > 0).lower()}\\n")
+              output.write(f"invariants_valid={str(invariants.get('valid') is True).lower()}\n")
+              output.write(f"structural_e1_complete={str(shadow.get('e1_backed_structural_nodes', 0) == shadow.get('structural_nodes', 0) and shadow.get('structural_nodes', 0) > 0).lower()}\n")
           print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
           print(f"- Activation (shadow only): {shadow.get('activation_count', 0)} nodes")
           if not invariants.get("valid"):
