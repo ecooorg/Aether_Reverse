@@ -46,3 +46,8 @@ The evolution module is implemented behind evolution_enabled=false. It requests 
 ### G5-11 prediction ledger (3.1.6, shadow)
 
 The planner now pre-registers an M-05 duration prediction before a measurement runs. Prediction uncertainty uses same-host/repository/code-fingerprint MAD after seven samples, otherwise the metric registry noise floor. The resolved prediction stores a bounded normalized error and evidence references. Novelty decays geometrically for repeated target/metric pairs. This does not alter the live pulse winner, authorize actions, or enable source evolution; exact-SHA verification is pending.
+
+
+### G5-12 hierarchical goals (3.1.7, pending verification)
+
+Goal records persist the Owner/System/Development/Research hierarchy. Research Goals remain proposals even after owner acceptance; execution authority is always a separate permission boundary. The goal registry cannot modify safety gates, budgets, allowlists or source-evolution permissions.

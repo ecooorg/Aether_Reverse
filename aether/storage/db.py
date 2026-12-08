@@ -178,6 +178,27 @@ GROUNDING_SCHEMA_V3 = (
     "CREATE INDEX IF NOT EXISTS idx_predictions_status_registered ON prediction_records(status, registered_at)",
 )
 
+GROUNDING_SCHEMA_V4 = (
+    """CREATE TABLE IF NOT EXISTS goal_records (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL CHECK (kind IN ('owner','system','development','research')),
+        title TEXT NOT NULL,
+        rationale TEXT NOT NULL,
+        expected_value REAL NOT NULL CHECK (expected_value >= 0 AND expected_value <= 1),
+        uncertainty REAL NOT NULL CHECK (uncertainty >= 0 AND uncertainty <= 1),
+        budget_seconds INTEGER NOT NULL CHECK (budget_seconds > 0),
+        stop_condition TEXT NOT NULL,
+        safe_method TEXT NOT NULL,
+        parent_goal_ids_json TEXT NOT NULL DEFAULT '[]',
+        evidence_ids_json TEXT NOT NULL DEFAULT '[]',
+        status TEXT NOT NULL CHECK (status IN ('proposed','accepted','active','completed','blocked')),
+        execution_authorized INTEGER NOT NULL DEFAULT 0 CHECK (execution_authorized IN (0,1)),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_goals_kind_status ON goal_records(kind, status)",
+)
+
 
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
@@ -230,6 +251,14 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version
                    SET version = 3, applied_at = CURRENT_TIMESTAMP
+                   WHERE id = 1"""
+            )
+        if version < 4:
+            for statement in GROUNDING_SCHEMA_V4:
+                db.execute(statement)
+            db.execute(
+                """UPDATE schema_version
+                   SET version = 4, applied_at = CURRENT_TIMESTAMP
                    WHERE id = 1"""
             )
         db.commit()

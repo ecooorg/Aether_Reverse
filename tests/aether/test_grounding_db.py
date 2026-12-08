@@ -41,7 +41,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
             )
         }
 
-    assert version == 3
+    assert version == 4
     assert tuple(memory) == ("preserve this memory", "legacy-test")
     assert {
         "episodes",
@@ -59,6 +59,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
         "measure_queue",
         "daily_observation_summaries",
         "prediction_records",
+        "goal_records",
     } <= tables
 
 
@@ -76,7 +77,7 @@ def test_grounding_migration_is_idempotent(tmp_path, monkeypatch):
             )
 
     assert len(versions) == 1
-    assert versions[0]["version"] == 3
+    assert versions[0]["version"] == 4
     with storage_db.connect() as connection:
         assert connection.execute(
             "SELECT COUNT(*) AS n FROM measurement_runs WHERE run_id = ?",

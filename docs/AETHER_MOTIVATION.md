@@ -199,3 +199,6 @@ Research Goal может быть создан без внешнего запр�
 - [CTM-AI](https://consciousness-lab.github.io/) — Conscious Turing Machine.
 
 Ссылки фиксируют исследованные источники, а не подтверждают качество реализации, актуальность или пригодность для production.
+
+
+**G5-12 implementation (3.1.7, exact-SHA CI pending).** Goal records persist the hierarchy Owner > System > Development > Research. Owner/System goal creation requires owner authorization; Development Goals must descend from Owner/System; Research Goals must descend from a higher-level goal and are created as proposals. Owner approval changes proposal status to `accepted` but never grants execution authority. Every goal requires rationale, expected value, uncertainty, budget, safe method and stop condition. Ranking is deterministic and hierarchy-first; score only breaks ties within a level.

@@ -1,3 +1,11 @@
+## 3.1.7 — hierarchical goal registry
+
+- Add schema v4 `goal_records` and typed Owner/System/Development/Research goal APIs.
+- Enforce strict priority hierarchy and parent requirements; Owner/System creation requires owner authorization.
+- Research Goals remain proposals; owner approval changes status to accepted but never grants execution authority.
+- Require rationale, expected value, uncertainty, bounded budget, safe method and stop condition; rank deterministically with hierarchy before score.
+- Add tests for parent validation, authorization, proposal-only behavior and deterministic ranking. Exact-SHA verification pending.
+
 ## 3.1.6 — pre-registered predictions and novelty decay
 
 - Add schema v3 `prediction_records` and persist M-05 duration forecasts before measurement execution.

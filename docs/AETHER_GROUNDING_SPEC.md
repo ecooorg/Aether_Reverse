@@ -661,3 +661,6 @@ grounding:
 
 
 **G5-11 prediction ledger (schema v3, 3.1.6; exact-SHA CI pending).** `prediction_records` stores a forecast before a measurement begins, its source fingerprint and noise model, then the observed value, normalized error and evidence references. Records are immutable in their prediction fields; only outcome fields are resolved. Repeated targets are novelty-decayed, and surprise is not evidence.
+
+
+**G5-12 goal registry (schema v4, 3.1.7; exact-SHA CI pending).** `goal_records` stores typed Owner/System/Development/Research goals, parent links, evidence references, expected value, uncertainty, budget, safe method, stop condition and status. Research Goals are proposal-only; even owner approval does not set `execution_authorized`.

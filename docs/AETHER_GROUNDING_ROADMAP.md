@@ -3,12 +3,12 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Версия документа | 1.3 (G2/G3/G4 code gates accepted; G5-11 prediction/noise/novelty foundation; см. §17) |
+| Версия документа | 1.4 (G5-11 accepted; G5-12 hierarchical goal records implemented; см. §17) |
 | Дата | 2026-12-08 |
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance and M-04/M-06 baselines remain open); G5: **in progress** (G5-01/G5-10 accepted; G5-11 implemented in 3.1.6 pending exact-SHA CI); G6: **in progress**; G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance and M-04/M-06 baselines remain open); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 implemented in 3.1.7 pending exact-SHA CI); G6: **in progress**; G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -257,8 +257,8 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G5-08 | Ночной запуск: `measure --plan` в рамках бюджета 20 мин | workflows 🔒 | замер времени |
 | G5-09 | Документация, версия 2.2.1 | docs | чеклист §1.2 |
 | G5-10 [x] | 🔒 Типизированные сигналы Knowledge Gap, Information Gain, Prediction Error, Novelty, Goal Relevance, Actionability, Resource Cost, Risk, Evidence Quality; `allowlist_mastery` отдельно от `reverse_mastery`; deterministic shadow ranking | `aether/core/motivation.py`, `attention.py`, `homeostasis.py` | Aether CI 48154885560; Capabilities 48154885605; Structure 48154885665; Supply chain 48154885850 (3.1.3) |
-| G5-11 | Предрегистрация M-05 duration forecast до измерения; MAD/registry noise floor, normalized Prediction Error, геометрический novelty decay с floor 0.05 | planner/ledger | 3.1.6 implementation; exact-SHA CI pending |
-| G5-12 | Иерархия Owner/System/Development/Research Goals; Research Goal — только предложение с основанием, бюджетом и stop condition | planner/memory | тесты приоритета, no-action и отсутствия самовольного исполнения |
+| G5-11 [x] | Предрегистрация M-05 duration forecast до измерения; MAD/registry noise floor, normalized Prediction Error, геометрический novelty decay с floor 0.05 | planner/ledger | Aether CI 48159236958; Capabilities 48159236788; Structure 48159236792; Supply chain 48159236749; measurement 48159237117 (3.1.6) |
+| G5-12 | Иерархия Owner/System/Development/Research Goals в `goal_records`; Research Goal — proposal-only, требует parent, safe method, budget и stop condition; owner approval не даёт execution authority | `aether/core/goals.py`, storage | schema v4 + hierarchy/authorization tests in 3.1.7; exact-SHA CI pending |
 
 **Выход фазы.**
 - [ ] GR-11, GR-12 закрыты.
@@ -653,3 +653,6 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 
 
 **Product 3.1.6 checkpoint — G5-11.** Planner records an M-05 duration forecast before running the measurement, estimates sigma from same-host/repository/code-fingerprint MAD when seven samples exist (otherwise uses the registry noise floor), stores normalized prediction error after measurement, and geometrically decays novelty for repeated targets. This is shadow bookkeeping and prioritization only; it does not grant action or evolution authority. Exact-SHA CI pending.
+
+
+**Product 3.1.7 checkpoint — G5-12.** Added persistent hierarchical goal records. Owner/System goals require owner authorization; Development Goals require an Owner/System parent; Research Goals require a higher-level parent and remain `proposed`. Owner approval may change a Research Goal to `accepted`, but `execution_authorized` remains false. Ranking is deterministic and hierarchy-first. Exact-SHA CI pending.

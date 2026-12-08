@@ -142,3 +142,11 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - Prediction sigma uses robust MAD only for at least seven samples sharing host class, repository SHA and code fingerprint; otherwise it uses the M-05 registry noise floor. Error is absolute deviation divided by max(sigma, floor), capped to [0,1].
 - Planner novelty is geometric (`0.5^repeat_count`, floor 0.05) over a seven-day target history and contributes 0.10 to the deterministic priority formula. This is a provisional shadow weight, not an active attention selector.
 - New tests cover schema v3, pre-registration before measurement, resolution, sparse/adequate noise samples, normalized error and novelty decay. Exact-SHA Aether CI, Capabilities, Structure and Supply chain pending.
+
+
+## Product 3.1.7 — G5-12 hierarchical goal registry — 2026-12-08
+
+- Schema v4 adds persistent `goal_records` with typed Owner/System/Development/Research classes, parent/evidence links, expected value, uncertainty, bounded budget, safe method, stop condition, status and `execution_authorized`.
+- Owner/System goal creation requires explicit owner authorization. Development goals require an Owner/System parent. Research goals require a higher-level parent and are created as `proposed`; owner approval changes status to `accepted` but leaves `execution_authorized=false`.
+- Goal ranking is deterministic: Owner > System > Development > Research; within a level, expected value adjusted by uncertainty and budget breaks ties. No goal record itself authorizes action.
+- Tests added for hierarchy, parent validation, owner approval, proposal-only semantics and constraints. Exact-SHA Aether CI, Capabilities, Structure and Supply chain pending.
