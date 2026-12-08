@@ -49,8 +49,10 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: aether/requirements.txt
-      - name: Install Aether dependencies
-        run: pip install -r aether/requirements.txt
+      - name: Install Aether dependencies and deterministic measurement fixtures
+        run: |
+          pip install -r aether/requirements.txt
+          python tests/aether/corpus/build_corpus.py
       - name: Measure full test suite duration on CI runner
         env:
           PYTHONPATH: .
