@@ -173,6 +173,8 @@ Both stages are Aether work that happens on `main` under the delivery model of s
 | **GROUND** (phases G0–G7) | Real measurements through Reverse, a ledger of observations and a knowledge graph built from verifiable evidence | `docs/AETHER_GROUNDING_SPEC.md` | `docs/AETHER_GROUNDING_ROADMAP.md` |
 | **TRACE** (phases T0–T8) | Calibrated retrodiction of Aether's own history, an evolution safety envelope, the controlled launch of autonomous evolution and its staged widening | `docs/AETHER_TRACE_SPEC.md` (concept: `docs/TRACE.md`) | `docs/AETHER_TRACE_ROADMAP.md` |
 
+Approved cross-stage design: `docs/AETHER_MOTIVATION.md` defines functional self-motivation and Research Goals within GROUND G5–G7 and TRACE T0–T8. It is not a new parallel track, does not change phase order, and does not authorize runtime activation or evolution.
+
 Rules:
 
 1. **Phases are ordered.** Do not start a phase before its dependencies are **done**, and do not skip a phase. Task IDs (`G1-04`, `T2-03`) and requirement IDs (`GR-xx`, `TR-xx`) appear in commits' changelog entries so work can be traced.
@@ -184,7 +186,7 @@ Rules:
 
 ## 12. Naming
 
-The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`, environment variables `REVERSE_*`, local store `~/.reverse`, MCP server name `reverse`. The cognitive subsystem is **Aether** (Python package `aether`, state under `aether/`). Stage names are **GROUND** and **TRACE**; their identifiers are `G0–G7`, `T0–T8`, `GR-xx`, `TR-xx`. Finding IDs `R-xx`, `F-xx`, `N-xx` belong to audits and are unrelated to stage IDs. Provenance labels in Aether code are `ANCHORED`, `DERIVED`, `SIMULATED` and `COUNTERFACTUAL`; they are a different axis from the evidence classes `E0–E4` and must not be confused with them.
+The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`, environment variables `REVERSE_*`, local store `~/.reverse`, MCP server name `reverse`. The cognitive subsystem is **Aether** (Python package `aether`, state under `aether/`). Stage names are **GROUND** and **TRACE**; their identifiers are `G0–G7`, `T0–T8`, `GR-xx`, `TR-xx`. The R&A 3.0 label is a strategic/documentation baseline, not product semver; see `docs/AETHER_MOTIVATION.md`. Finding IDs `R-xx`, `F-xx`, `N-xx` belong to audits and are unrelated to stage IDs. Provenance labels in Aether code are `ANCHORED`, `DERIVED`, `SIMULATED` and `COUNTERFACTUAL`; they are a different axis from the evidence classes `E0–E4` and must not be confused with them.
 
 ## 13. Working with the user
 
