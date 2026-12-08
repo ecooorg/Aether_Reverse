@@ -3,7 +3,7 @@
 - Update legacy graph fixtures to mark externally verified edges as measured; keep hypothesis confidence capped at 0.30 and excluded from activation by default.
 - Test high-confidence contradictions from an existing measured edge instead of allowing a hypothesis API to manufacture trust.
 - Add missing pytest imports in the new Evidence and Metrics test modules.
-- No safety invariant was relaxed; exact-SHA CI re-acceptance pending.
+- No safety invariant was relaxed. Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.
 
 ## 2.0.101 — GROUND G3/G4 evidence and measurement foundations
 

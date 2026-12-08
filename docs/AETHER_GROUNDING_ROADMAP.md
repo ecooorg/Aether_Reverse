@@ -486,7 +486,7 @@ Status: **implementation increment delivered; exact-SHA CI acceptance pending**.
 ### Acceptance boundary
 
 - New tests cover formulas, E0 ceiling, freshness/coverage, stale queueing, shadow non-mutation, hypothesis activation exclusion, registry, statistics, interleaving, quality-gate fail-closed behavior and ledger persistence.
-- Exact-SHA Aether CI, Capabilities, Structure and Supply chain runs are pending. No phase is marked done before all required gates pass.
+- Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success. No phase is marked done before all remaining phase criteria pass.
 - `grounding.engine=shadow`, `grounding.mode=shadow`, `security.evolution_enabled=false` remain unchanged. No live candidate generation or application is enabled.
 
 ---
@@ -590,4 +590,4 @@ Status: **done**. Exact-SHA acceptance: `04aaedb607775065cfac96cbd656fef1d835575
 
 ### 2.0.102 fix-forward
 
-Aether CI on 2.0.101 reported 135 passing / 4 failing. The old cognitive-pipeline fixtures expected implicit hypothesis edges to propagate and used `add_fact` to create an unearned high-confidence edge; both assumptions conflict with G3. Fixtures now mark measured provenance explicitly and test contradictions against an already measured high-confidence edge. Two test modules also lacked `pytest` imports. These are corrected without relaxing the E0 cap or default activation exclusion. Re-acceptance pending.
+Aether CI on 2.0.101 reported 135 passing / 4 failing. The old cognitive-pipeline fixtures expected implicit hypothesis edges to propagate and used `add_fact` to create an unearned high-confidence edge; both assumptions conflict with G3. Fixtures now mark measured provenance explicitly and test contradictions against an already measured high-confidence edge. Two test modules also lacked `pytest` imports. These are corrected without relaxing the E0 cap or default activation exclusion. Re-acceptance passed: Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.

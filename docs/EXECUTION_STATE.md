@@ -51,7 +51,7 @@ This is **not** authorization to enable live evolution. `grounding.enabled: true
 - New node and hyperedge contracts accept legacy v1 data with conservative `origin=hypothesis` defaults; negative enum/hash/range tests pass.
 - Graph migration and runtime indexing are not part of G2-01.
 
-## Latest fix-forward\n\n- 2.0.101 Aether CI: 135 passed / 4 failed. Failures were legacy tests assuming hypothesis edges participate in activation or can create high-confidence facts, plus two new test modules missing the pytest import. The tests are aligned to the G3 trust contract and the import defects are fixed in 2.0.102. Re-run exact-SHA acceptance is pending.\n\n## Next work
+## Latest fix-forward\n\n- 2.0.101 Aether CI: 135 passed / 4 failed. Failures were legacy tests assuming hypothesis edges participate in activation or can create high-confidence facts, plus two new test modules missing the pytest import. The tests are aligned to the G3 trust contract and the import defects are fixed in 2.0.102. Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.\n\n## Next work
 
 1. Close G2-04: attach deterministic E1 evidence to structural nodes/edges and implement incremental no-op indexing; test repeated indexing produces no graph diff.
 2. Wire G3 evidence admission into the indexer, CI invariant checks and daily shadow reports; accumulate the required seven-day shadow evidence without activating the engine.
