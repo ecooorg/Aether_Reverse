@@ -17,7 +17,7 @@ Aether is an optional Python 3.12 cognitive subsystem. Reverse remains a standal
 
 The R&A 3.0 design in [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md) extends the existing cognitive cycle; it does not replace Codelets, Global Workspace, Homeostasis, Hypergraph, Memory, Sleep Engine or Critic. Planned work is assigned to GROUND G5–G7 and TRACE T0–T8.
 
-The design retains the existing drives and adds evidence-grounded signals (knowledge gaps, information gain, noise-aware prediction error, novelty, goal relevance, actionability, cost and risk), an integral Growth assessment, a hierarchy of Owner/System/Development/Research Goals, and structured Reflexion lessons. Implementation and calibration are not claimed here; G5–G7 deliver the first shadow implementation.
+The design retains the existing drives and adds evidence-grounded signals (knowledge gaps, information gain, noise-aware prediction error, novelty, goal relevance, actionability, cost and risk), an integral Growth assessment, a hierarchy of Owner/System/Development/Research Goals, and structured Reflexion lessons. The G5-10 foundation now exists in aether/core/motivation.py: it validates evidence provenance/freshness/noise, computes a provisional deterministic score and ranks candidates in shadow-only mode. This does not yet connect to the live pulse, execute research or authorize source changes; G5-11/12, G6-09 and G7-09 remain planned.
 
 Research Goals are proposals by default. They do not authorize execution, alter the protected ring, or grant source-mutation permissions. The design explicitly permits `no_action` when no useful safe task exists. This is a functional autonomy objective, not a claim of subjective consciousness.
 

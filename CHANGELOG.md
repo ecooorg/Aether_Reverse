@@ -1,3 +1,18 @@
+## 3.1.1 — version contract and G5-10 verification follow-up
+
+- Record the owner-directed product semver move to 3.1.x while Patch Q remains partial; preserve historical patch closure versions and GROUND/TRACE milestone numbering.
+- Update the capability suite to enforce the new product version contract instead of the former 2.0.x assumption.
+- Synchronize the roadmap, execution checkpoint, GROUND/Motivation specifications and capability notes with the 3.1.0 shadow motivation foundation.
+- Fix forward the initial 3.1.0 capability-suite failure; exact-SHA verification for this commit is pending.
+
+## 3.1.0 — G5-10 evidence-gated motivation foundation
+
+- Add a typed, provenance-backed motivation signal contract and deterministic provisional score for nine motivation dimensions.
+- Reject stale, noisy, future-dated, malformed, hypothesis-only and E0-only signals; preserve evidence references and source provenance.
+- Add deterministic shadow ranking without changing the live attention winner selection or granting action authority.
+- Keep allowlist_mastery separate from reverse_mastery as an operational competence measure.
+- Add focused unit tests. No active-mode switch and no evolution permission change.
+
 ## Documentation maintenance — R&A 3.0 motivation architecture (2026-12-08)
 
 - Record the owner's approval of functional self-motivation and long-term Research Goals as a cross-stage design inside GROUND G5–G7 and TRACE T0–T8.

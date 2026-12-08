@@ -96,3 +96,11 @@ Run `48138960773` passed: 20 controlled-suite repetitions; all eight baselines c
 ## G5-01 planner implementation — 2026-12-08
 
 Implemented a deterministic, budgeted read-only measurement planner in `aether/core/planner.py` and wired `python -m aether.main --mode measure --plan`. The planner ranks active structural source modules by the specified weighted score, skips queued/running nodes, applies run/time budgets, persists `measurement_runs.planned_json` and queue entries, and executes only `source_inventory` read-only profiles. `--dry-run` is preview-only. Exact-SHA verification pending; no source candidate is generated or applied.
+
+
+## Product 3.1.0 / 3.1.1 execution checkpoint — 2026-12-08
+
+- Owner instruction moves product semver to 3.1.x starting with commit 75d62ab939a79b7a69fb9ba7c41fcf38d0177d8d (3.1.0); this is an explicit override of the former 2.0.x invariant while Patch Q remains partial. The fix-forward synchronization and capability-contract update is 3.1.1. Historical patch closure versions and phase milestones are unchanged.
+- G5-10 code on 3.1.0: typed Pydantic signal contract; measured/derived provenance only; E1–E4 evidence references; fail-closed freshness/noise validation; provisional motivation@1 scoring; deterministic shadow ranking; allowlist_mastery kept separate from reverse_mastery. No live pulse integration or action authority.
+- Exact-SHA run state for 75d62ab939a79b7a69fb9ba7c41fcf38d0177d8d: Structure 48153318098 success; Supply chain 48153318258 success; Aether sleep 48153318126 success; Capabilities 48153318172 failed because tests still hard-coded the former 2.0.x product version (and status dashboard was not yet synchronized); Aether CI 48153318149 in progress; measurement 48153318304 in progress; accelerated G3/G4 48153318160 in progress. The capability failure is a contract mismatch, not a failure of motivation-signal unit tests; 3.1.1 updates the test and documentation contract. Do not mark G5-10 accepted until exact-SHA checks pass.
+- G3 scheduled-night requirement remains 0/3 until three consecutive scheduled runs spanning at least 48 hours; push-triggered sleep does not count. G4 remains provisionally accepted, with long-term monitoring open. G2–G4 are not closed by this code commit. grounding.codelets remains shadow; evolution_enabled=false; no source evolution authorization.
