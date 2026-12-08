@@ -127,7 +127,8 @@ def persist_metric_samples(observation_id, metric_id, values, unit, arm):
     if not isinstance(unit, str) or not unit or len(unit) > 32:
         raise ValueError("invalid_metric_unit")
     with connect() as db:
-        row = db.execute("SELECT status FROM observations WHERE id=?", (observation_id,)).fetchone()
+        row = db.execute("SELECT status,host_json,summary_json FROM observations WHERE id=?",
+                         (observation_id,)).fetchone()
         if not row or row["status"] != "completed":
             raise ValueError("metric_samples_require_completed_observation")
         count = db.execute("SELECT COUNT(*) n FROM metric_samples WHERE observation_id=? AND metric_id=? AND arm=?",
@@ -137,7 +138,16 @@ def persist_metric_samples(observation_id, metric_id, values, unit, arm):
         db.executemany("""INSERT INTO metric_samples(observation_id,metric_id,value,unit,run_index,arm)
                           VALUES(?,?,?,?,?,?)""",
                        [(observation_id, metric_id, value, unit, i, arm) for i, value in enumerate(samples)])
-    return {"status": "recorded", "count": len(samples), "metric_id": metric_id}
+        import json
+        host = json.loads(row["host_json"] or "{}")
+        summary = json.loads(row["summary_json"] or "{}")
+        code_id = summary.get("code_fingerprint")
+        host_class = host.get("host_class")
+    calibration = None
+    if arm == "single" and isinstance(code_id, str) and len(code_id) == 40 and host_class:
+        calibration = calibrate_metric_baseline(metric_id, code_id, host_class)
+    return {"status": "recorded", "count": len(samples), "metric_id": metric_id,
+            "calibration": calibration}
 
 
 def persist_baseline(metric_id, repo_sha, host_class, values, noisy=False):
@@ -161,6 +171,79 @@ def persist_baseline(metric_id, repo_sha, host_class, values, noisy=False):
     return {**summary, "metric_id": metric_id, "repo_sha": repo_sha,
             "host_class": host_class, "noisy": bool(noisy)}
 
+
+
+def calibrate_metric_baseline(metric_id, code_id, host_class):
+    """Persist a host-scoped baseline after the registry's real-run minimum is met."""
+    metric = load_metric_registry().get(metric_id)
+    if not metric:
+        raise ValueError("unknown_metric_id")
+    if not isinstance(code_id, str) or len(code_id) != 40:
+        raise ValueError("invalid_code_fingerprint")
+    with connect() as db:
+        rows = db.execute(
+            """SELECT ms.value FROM metric_samples ms
+               JOIN observations o ON o.id=ms.observation_id
+               WHERE ms.metric_id=? AND ms.arm='single' AND o.status='completed'
+                 AND json_extract(o.host_json,'$.host_class')=?
+                 AND json_extract(o.summary_json,'$.code_fingerprint')=?
+               ORDER BY o.started_at, o.rowid, ms.run_index LIMIT ?""",
+            (metric_id, host_class, code_id, metric["min_runs"]),
+        ).fetchall()
+    values = [float(row["value"]) for row in rows]
+    if len(values) < metric["min_runs"]:
+        return {"status": "insufficient_data", "count": len(values),
+                "required": metric["min_runs"], "metric_id": metric_id}
+    summary = summarize_samples(values)
+    noisy = summary["cv"] > metric["max_cv"]
+    baseline = persist_baseline(metric_id, code_id, host_class, values, noisy=noisy)
+    return {"status": "noisy" if noisy else "calibrated", **baseline}
+
+
+def evaluate_quality_gate(code_id, host_class):
+    """Compare the current fingerprint with the latest prior non-noisy host baseline."""
+    registry = load_metric_registry()
+    results = []
+    for metric_id, metric in sorted(registry.items()):
+        with connect() as db:
+            previous = db.execute(
+                """SELECT repo_sha FROM baselines
+                   WHERE metric_id=? AND host_class=? AND repo_sha<>? AND noisy=0
+                   ORDER BY created_at DESC LIMIT 1""",
+                (metric_id, host_class, code_id),
+            ).fetchone()
+            current_rows = db.execute(
+                """SELECT ms.value FROM metric_samples ms
+                   JOIN observations o ON o.id=ms.observation_id
+                   WHERE ms.metric_id=? AND ms.arm='single' AND o.status='completed'
+                     AND json_extract(o.host_json,'$.host_class')=?
+                     AND json_extract(o.summary_json,'$.code_fingerprint')=?
+                   ORDER BY o.started_at DESC, o.rowid DESC LIMIT ?""",
+                (metric_id, host_class, code_id, metric["min_runs"]),
+            ).fetchall()
+        candidate = [float(row["value"]) for row in reversed(current_rows)]
+        if not previous or len(candidate) < metric["min_runs"]:
+            results.append({"metric_id": metric_id, "kind": metric["kind"],
+                            "status": "insufficient_data", "noisy": False})
+            continue
+        with connect() as db:
+            baseline_rows = db.execute(
+                """SELECT ms.value FROM metric_samples ms
+                   JOIN observations o ON o.id=ms.observation_id
+                   WHERE ms.metric_id=? AND ms.arm='single' AND o.status='completed'
+                     AND json_extract(o.host_json,'$.host_class')=?
+                     AND json_extract(o.summary_json,'$.code_fingerprint')=?
+                   ORDER BY o.started_at DESC, o.rowid DESC LIMIT ?""",
+                (metric_id, host_class, previous["repo_sha"], metric["min_runs"]),
+            ).fetchall()
+        baseline = [float(row["value"]) for row in reversed(baseline_rows)]
+        if len(baseline) < metric["min_runs"]:
+            results.append({"metric_id": metric_id, "kind": metric["kind"],
+                            "status": "insufficient_data", "noisy": False})
+            continue
+        results.append(analyze_metric(metric, baseline, candidate))
+    return {"results": results, "gate": quality_gate(results),
+            "code_fingerprint": code_id, "host_class": host_class}
 
 def load_baseline(metric_id, repo_sha, host_class):
     with connect() as db:
