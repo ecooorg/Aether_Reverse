@@ -1,3 +1,9 @@
+## 2.0.63 — G1-01 versioned measurement-ledger schema
+
+- Add an idempotent SQLite schema migration for measurement runs, observations, metric samples, baselines, evidence, contradictions and the measurement queue.
+- Preserve all legacy Aether memory, reflection, conversation, evolution and budget tables and rows.
+- Add migration, idempotence and foreign-key integrity tests; measurement collection remains disabled and no new runtime behavior is enabled.
+
 ## 2.0.62 — Close GROUND G0 with exact-SHA acceptance
 
 - Complete G0-04 Docker acceptance: real controlled benchmark and golden validation pass in the network-disabled sandbox with the exact command allowlist, read-only input and bounded writable workspace.

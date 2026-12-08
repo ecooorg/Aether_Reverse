@@ -8,11 +8,11 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; G1–G7: **not started** |
+| Статус фаз | **G0: done**; **G1: in progress**; G2–G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
-**Текущий инкремент G0.** G0-01 выполнен в 2.0.46; G0-02, G0-03, G0-06 и G0-08 — в 2.0.47; G0-07 и G0-09–G0-11 реализованы в 2.0.48; Biome fixture corrections выпущены в 2.0.49–2.0.53; nested probe работает внутри реального checkout; 2.0.54 исправляет генерацию исходных файлов; 2.0.55 ограничивает временный Knip project только nested fixture; 2.0.56 переносит в него intentional Knip ignores; 2.0.57 восстанавливает mental_simulation API; 2.0.58 добавляет controlled-execution CLI gates и Docker acceptance для benchmark/validate; 2.0.59 подключает gate helpers в CLI; 2.0.60 нормализует TypeScript-форматирование и синхронизирует Biome schema. 2.0.61 исправляет CLI acceptance harness: benchmark/validate проходят только с явным CONTROLLED_EXECUTION, allowlist и временным корнем. G0 закрыта на SHA `577c219edb22b38d487f15f60cb55ebf2b0a3c49`: Aether CI 47971783788, Capabilities 47971783810, Structure 47971784010 и Supply chain 47971783822 — все четыре зелёные. G0-04 подтверждена реальными benchmark/validate в Docker; G0-05: две серии по 10/10 успешных прогонов, CV 8,55 % и 3,02 %, объединённый CV 6,46 % (high-load flag=true в обоих запусках; калибровка отдельных метрик остаётся задачей G4). Nested-fixture/tooling probe зелёный. G0-01…G0-12 закрыты; `evolution_enabled` остаётся `false`. До завершения G4 генерация эволюционного кандидата запрещена. `evolution_enabled` остаётся `false`.
+**Текущий инкремент G0.** G0-01 выполнен в 2.0.46; G0-02, G0-03, G0-06 и G0-08 — в 2.0.47; G0-07 и G0-09–G0-11 реализованы в 2.0.48; Biome fixture corrections выпущены в 2.0.49–2.0.53; nested probe работает внутри реального checkout; 2.0.54 исправляет генерацию исходных файлов; 2.0.55 ограничивает временный Knip project только nested fixture; 2.0.56 переносит в него intentional Knip ignores; 2.0.57 восстанавливает mental_simulation API; 2.0.58 добавляет controlled-execution CLI gates и Docker acceptance для benchmark/validate; 2.0.59 подключает gate helpers в CLI; 2.0.60 нормализует TypeScript-форматирование и синхронизирует Biome schema. 2.0.61 исправляет CLI acceptance harness: benchmark/validate проходят только с явным CONTROLLED_EXECUTION, allowlist и временным корнем. G0 закрыта на SHA `577c219edb22b38d487f15f60cb55ebf2b0a3c49`: Aether CI 47971783788, Capabilities 47971783810, Structure 47971784010 и Supply chain 47971783822 — все четыре зелёные. G0-04 подтверждена реальными benchmark/validate в Docker; G0-05: две серии по 10/10 успешных прогонов, CV 8,55 % и 3,02 %, объединённый CV 6,46 % (high-load flag=true в обоих запусках; калибровка отдельных метрик остаётся задачей G4). Nested-fixture/tooling probe зелёный. G0-01…G0-12 закрыты; G1-01 (идемпотентная миграция SQLite ledger schema) реализована в 2.0.63; G1-02…G1-12 открыты. `grounding.enabled` и `evolution_enabled` остаются `false`. До завершения G4 генерация эволюционного кандидата запрещена. `evolution_enabled` остаётся `false`.
 
 ---
 
@@ -422,3 +422,12 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|
 | 1.0 | 2026-12-07 | Первая редакция |
 | 1.1 | 2026-12-07 | Процесс: владелец не копирует файлы, ассистенты вносят изменения прямыми коммитами в `main` через коннекторы/плагины без веток, PR, ZIP и подтверждений (§1.1, §1.2 п. 9–11, §1.3). Добавлен §1.4: любые вложенные каталоги разрешены. G0 расширена (G0-09…G0-12: правила процесса, инструменты и вложенность; оценка 5–7 сессий). Переключения `shadow` → `active` (G3-06, G5-07) переведены с «решения владельца» на объективные критерии с записью в журнале. K-1 и индексатор — `src/**/*.ts`. Обновлены оценки (≈ 16–19 недель, 43–55 сессий), календарь, условия остановки, риски, шаблон журнала |
+
+
+### G1 — Мост измерений и леджер — инкремент 2.0.63
+Статус: in progress
+Коммит: ожидает проверки exact-SHA Actions
+Закрытые задачи: G1-01 (schema_version v1; measurement_runs, observations, metric_samples, baselines, evidence, contradictions, measure_queue; legacy rows preserved)
+Тесты: migration from legacy database, idempotent repeat, foreign-key rejection
+Следующая задача: G1-02 — Pydantic Observation, Evidence и Profile contracts.
+Ограничения: bridge, profile registry, collection, ledger CLI и sleep integration ещё не реализованы; grounding.enabled=false, evolution remains disabled.

@@ -239,7 +239,7 @@ q_cov_i   = доля покрытия из поля coverage наблюдени�
 ### 5.2. DDL (добавляется в `aether/storage/db.py` с таблицей `schema_version`)
 
 ```sql
-CREATE TABLE IF NOT EXISTS schema_version(version INTEGER NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS schema_version(\n  id INTEGER PRIMARY KEY CHECK(id = 1), version INTEGER NOT NULL,\n  applied_at TEXT DEFAULT CURRENT_TIMESTAMP);
 
 CREATE TABLE IF NOT EXISTS measurement_runs(
   run_id TEXT PRIMARY KEY, trigger TEXT, repo_sha TEXT, started_at TEXT, finished_at TEXT,
