@@ -103,6 +103,7 @@ jobs:
       - name: Publish the latest digest to one tracking issue
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           title="AETHER — шестичасовая сводка состояния"
           number="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
