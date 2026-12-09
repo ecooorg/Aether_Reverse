@@ -53,17 +53,17 @@ def validate_prediction(payload, known_metric_ids, protected_paths, allowed_path
     normalized = path.as_posix()
     if not isinstance(protected_paths, (list, tuple)) or not isinstance(allowed_paths, (list, tuple)):
         raise ValueError("path_policy_required")
-    if not allowed_paths or not any(
-        isinstance(pattern, str) and fnmatch.fnmatchcase(normalized, pattern)
-        for pattern in allowed_paths
-    ):
-        raise ValueError("target_path_not_allowlisted")
     if any(
         isinstance(protected, str) and protected
         and (normalized == protected.rstrip("/") or normalized.startswith(protected.rstrip("/") + "/"))
         for protected in protected_paths
     ):
         raise ValueError("protected_target_path")
+    if not allowed_paths or not any(
+        isinstance(pattern, str) and fnmatch.fnmatchcase(normalized, pattern)
+        for pattern in allowed_paths
+    ):
+        raise ValueError("target_path_not_allowlisted")
 
     metrics = payload.get("metric_ids")
     correctness = payload.get("correctness_metric_ids")
