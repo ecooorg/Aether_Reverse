@@ -244,7 +244,7 @@ def test_trace_parent_migration_adds_empty_immutable_parent_lists(tmp_path, monk
         row = connection.execute(
             "SELECT parent_evidence_ids_json FROM evidence WHERE id='ev-parent-v5'"
         ).fetchone()
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 8
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 9
         with pytest.raises(sqlite3.IntegrityError, match="parent_evidence_ids_immutable"):
             connection.execute(
                 "UPDATE evidence SET parent_evidence_ids_json='[]' WHERE id='ev-parent-v5'"
@@ -272,7 +272,7 @@ def test_schema_v8_moves_legacy_telemetry_out_of_reflections(tmp_path, monkeypat
         reflections = connection.execute("SELECT outcome,content FROM reflections").fetchall()
         version = connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()["version"]
 
-    assert version == 8
+    assert version == 9
     assert [(row["outcome"], row["content"]) for row in telemetry] == [
         ("g7_storage_nightly_report", '{"status":"ok"}')
     ]
