@@ -192,7 +192,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          set -o pipefail
+          set -euo pipefail
           python -m aether.main --mode measure --plan --budget-runs 5 --budget-seconds 1200 \
             | tee /tmp/aether-g5-measure-plan.json
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
