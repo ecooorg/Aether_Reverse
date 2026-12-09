@@ -147,6 +147,29 @@ jobs:
           for report in /tmp/aether-measure-health.json /tmp/aether-measure-corpus.json /tmp/aether-measure-mini-project.json /tmp/aether-measure-dependencies.json /tmp/aether-measure-binary.json; do
             if [ -f "$report" ]; then cat "$report"; fi
           done
+      - name: Run bounded G5 read-only measurement plan
+        id: g5-plan
+        if: always() && steps.install-aether.outcome == 'success' && steps.sleep.outcome == 'success'
+        timeout-minutes: 20
+        env:
+          PYTHONPATH: .
+        run: |
+          set -o pipefail
+          python -m aether.main --mode measure --plan --budget-runs 5 --budget-seconds 1200 \
+            | tee /tmp/aether-g5-measure-plan.json
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/aether-g5-measure-plan.json").read_text(encoding="utf-8"))
+          summary = report.get("summary") or {}
+          print("### G5 bounded measurement plan")
+          print(f"- Status: **{report.get('status', 'unavailable')}**")
+          print(f"- Selected: {len(report.get('selected', []))}")
+          print(f"- Completed runs: {summary.get('completed_runs', 0)}")
+          print("- Budget: 5 runs / 1200 seconds")
+          print("- Profile: source_inventory (read-only)")
+          print("- Execution authority: bounded measurement only; no evolution")
+          PY
       - name: Persist Aether state and archival memory only
         id: persist
         if: always() && steps.install-aether.outcome == 'success'
@@ -222,6 +245,7 @@ jobs:
           MEASUREMENT_OUTCOME: ${{ steps.measurements.outcome }}
           PERSIST_OUTCOME: ${{ steps.persist.outcome }}
           LEDGER_OUTCOME: ${{ steps.ledger.outcome }}
+          G5_PLAN_OUTCOME: ${{ steps.g5-plan.outcome }}
           LEDGER_COUNT: ${{ steps.ledger.outputs.count }}
           HOST_CLASS: ${{ steps.ledger.outputs.host_class }}
           COMPLETED_OBSERVATIONS: ${{ steps.measurements.outputs.completed }}
@@ -243,5 +267,6 @@ jobs:
           test "$COMPLETED_OBSERVATIONS" = 5
           test "$PERSIST_OUTCOME" = success
           test "$LEDGER_OUTCOME" = success
+          test "$G5_PLAN_OUTCOME" = success
           test "${LEDGER_COUNT:-0}" -ge 5
           [[ "$HOST_CLASS" == gh-linux-x64-* ]]
