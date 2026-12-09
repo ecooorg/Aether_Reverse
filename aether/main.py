@@ -9,7 +9,8 @@ from aether.core.sleep_engine import sleep_cycle
 from aether.core.experiment import propose_hypothesis
 from aether.core.memory import load_core_memory,archival_memory_search
 from aether.core.hypergraph import load_graph
-from aether.core.evidence import resolve_contradiction
+from aether.core.evidence import resolve_contradiction, evidence_for_edge
+from aether.core.trace_uncertainty import evaluate_claim_uncertainty, system_di
 from aether.skills.structural_indexer import index_repository
 from aether.storage.db import budget_snapshot,read_measurement_ledger,connect
 from aether.bridge.profiles import get_profile
@@ -73,6 +74,52 @@ def index_report(include_graph=False):
     return report
 
 
+
+def _trace_uncertainty_reports(claims):
+    """Attach bounded prior-family metadata to graph claims without changing confidence."""
+    all_ids = sorted({
+        evidence_id
+        for claim in claims
+        for evidence_id in claim.get("evidence_ids", [])
+        if isinstance(evidence_id, str)
+    })
+    evidence_by_id = {}
+    try:
+        for offset in range(0, len(all_ids), 400):
+            batch = evidence_for_edge(all_ids[offset:offset + 400])
+            evidence_by_id.update({
+                item.get("id"): item for item in batch if isinstance(item.get("id"), str)
+            })
+    except (OSError, ValueError, RuntimeError):
+        evidence_by_id = {}
+
+    reports = []
+    for claim in claims:
+        items = [
+            evidence_by_id[evidence_id]
+            for evidence_id in claim.get("evidence_ids", [])
+            if evidence_id in evidence_by_id
+        ]
+        try:
+            report = evaluate_claim_uncertainty(items)
+        except (TypeError, ValueError):
+            report = {
+                "family": {}, "confidence_lo": 0.0, "confidence_hi": 0.0,
+                "psi": 1.0, "di": {"lo": 0.0, "hi": 1.0},
+                "undetermined": True,
+            }
+        reports.append({
+            "confidence_lo": report.get("confidence_lo", 0.0),
+            "confidence_hi": report.get("confidence_hi", 0.0),
+            "psi": report.get("psi", 1.0),
+            "di": report.get("di", {"lo": 0.0, "hi": 1.0}),
+            "undetermined": report.get("undetermined", True),
+            "prior_family": report.get("family", {}),
+            "mode": "shadow",
+        })
+    return reports
+
+
 def graph_report(query="", limit=20):
     """Return bounded graph facts with confidence, provenance and evidence references."""
     bounded_limit = max(1, min(int(limit), 100))
@@ -95,8 +142,11 @@ def graph_report(query="", limit=20):
         or (needle and needle in str(edge.get("relation", "")).casefold())
     ]
     edges = sorted(edges, key=lambda item: str(item.get("id", "")))[:bounded_limit]
+    claim_reports = _trace_uncertainty_reports(selected + edges)
+    node_trace = claim_reports[:len(selected)]
+    edge_trace = claim_reports[len(selected):]
     rendered_nodes = []
-    for node in selected:
+    for node, trace_report in zip(selected, node_trace):
         incident = [
             edge for edge in graph.get("hyperedges", [])
             if node.get("id") in edge.get("sources", []) + edge.get("targets", [])
@@ -114,6 +164,7 @@ def graph_report(query="", limit=20):
             "status": node.get("status", "unknown"),
             "evidence_ids": list(node.get("evidence_ids", [])),
             "content_hash": node.get("content_hash"),
+            "trace_uncertainty": trace_report,
         })
     rendered_edges = [{
         "id": edge.get("id"),
@@ -124,7 +175,8 @@ def graph_report(query="", limit=20):
         "origin": edge.get("origin", "unknown"),
         "status": edge.get("status", "unknown"),
         "evidence_ids": list(edge.get("evidence_ids", [])),
-    } for edge in edges]
+        "trace_uncertainty": trace_report,
+    } for edge, trace_report in zip(edges, edge_trace)]
     return {
         "status": "completed",
         "query": str(query or ""),
@@ -132,6 +184,12 @@ def graph_report(query="", limit=20):
         "total_hyperedges": len(graph.get("hyperedges", [])),
         "nodes": rendered_nodes,
         "edges": rendered_edges,
+        "trace_uncertainty": {
+            "claims": len(claim_reports),
+            "undetermined": sum(item.get("undetermined") is True for item in claim_reports),
+            "mean_psi": system_di(claim_reports).get("mean_psi", 0.0),
+            "mode": "shadow",
+        },
         "limit": bounded_limit,
     }
 
@@ -203,6 +261,8 @@ def coverage_report(limit=20):
             node.get("id", ""),
         ),
     )[:bounded_limit]
+    claim_reports = _trace_uncertainty_reports(nodes + edges)
+    trace_summary = system_di(claim_reports)
     observations = read_measurement_ledger(100)
     with connect() as db:
         contradictions = db.execute(
@@ -247,6 +307,11 @@ def coverage_report(limit=20):
              "origin": node.get("origin", "unknown")}
             for node in blind
         ],
+        "trace_uncertainty": {
+            **trace_summary,
+            "undetermined_claims": sum(item.get("undetermined") is True for item in claim_reports),
+            "mode": "shadow",
+        },
         "limit": bounded_limit,
     }
 
