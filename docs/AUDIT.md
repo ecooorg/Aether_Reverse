@@ -1,3 +1,11 @@
+## Audit 83 — 2026-12-09 — TRACE T0-07 preliminary remote-gate cost measurement
+
+On exact SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`, summed raw GitHub job durations for Aether CI, Capabilities (including artifact job), Structure (including artifact job), Supply chain (including artifact job) and the workflow-dispatch probe. Total: 280 runner-seconds / 4.67 runner-minutes. Run IDs: 48371910949, 48371911163, 48371911051, 48371910987 and 48372303434.
+
+This is a lower-bound Linux remote-gate baseline, not billed Actions minutes and not the complete candidate verification cycle. It excludes the OS/Node matrix, candidate generation, isolated baseline/candidate comparison, production metrics and rollback drill. T0-07 remains open; the conservative 2 candidate-verification runs/week cap is unchanged.
+
+---
+
 ## Audit 82 — 2026-12-09 — Preparatory TRACE T4-01 toy-world engine
 
 **Scope:** Isolated SIMULATED research fixture only; TRACE T4 phase remains not started.
@@ -8,6 +16,8 @@
 - Added tests for deterministic seeds, 4,096-state bounds, normalization, malformed schema/provenance and invalid input rejection.
 
 The helper does not read/write production evidence, memory, SQLite or repository state. T4-02 seeded Git-history benchmarks, T4-03 Bayesian bisect, `/why`, calibration and all launch gates remain open. `evolution_enabled=false`.
+
+**Exact-SHA verification:** SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`; Aether CI 48371910949, Capabilities 48371911163, Structure 48371911051 and Supply chain 48371910987 all passed. The Aether workflow-dispatch probe 48372303434 also passed. The push-triggered Aether sleep workflow succeeded with scheduled-only consolidation/measurement steps skipped; it does not count as a soak night. `evolution_enabled=false`.
 
 ---
 
