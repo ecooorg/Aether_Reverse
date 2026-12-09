@@ -212,6 +212,13 @@ GROUNDING_SCHEMA_V5 = (
     "CREATE INDEX IF NOT EXISTS idx_evidence_trace_origin ON evidence(trace_origin)",
 )
 
+GROUNDING_SCHEMA_V6 = (
+    "ALTER TABLE evidence ADD COLUMN parent_evidence_ids_json TEXT NOT NULL DEFAULT '[]'",
+    """CREATE TRIGGER IF NOT EXISTS evidence_parent_ids_immutable
+       BEFORE UPDATE OF parent_evidence_ids_json ON evidence
+       BEGIN SELECT RAISE(ABORT, 'parent_evidence_ids_immutable'); END""",
+)
+
 
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
@@ -286,6 +293,18 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version
                    SET version = 5, applied_at = CURRENT_TIMESTAMP
+                   WHERE id = 1"""
+            )
+        if version < 6:
+            columns = {
+                row["name"] for row in db.execute("PRAGMA table_info(evidence)").fetchall()
+            }
+            if "parent_evidence_ids_json" not in columns:
+                db.execute(GROUNDING_SCHEMA_V6[0])
+            db.execute(GROUNDING_SCHEMA_V6[1])
+            db.execute(
+                """UPDATE schema_version
+                   SET version = 6, applied_at = CURRENT_TIMESTAMP
                    WHERE id = 1"""
             )
         db.commit()
