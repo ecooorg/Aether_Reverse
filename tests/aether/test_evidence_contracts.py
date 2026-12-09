@@ -191,7 +191,7 @@ def test_derived_evidence_from_anchored_parent_is_derived(tmp_path, monkeypatch)
 
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "trace-parent-anchored.db")
     anchored = evidence.record_evidence(
-        None, "E2", "reverse@anchored", "sha256:" + "4" * 64,
+        None, "E1", "indexer@anchored", "sha256:" + "4" * 64,
         trace_origin="ANCHORED",
     )
     derived = evidence.record_evidence(
