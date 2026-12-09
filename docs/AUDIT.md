@@ -6,7 +6,9 @@
 - Added a cross-family preservation aggregator that evaluates the four supported families and reports the weakest L0–L3 level. Missing family evidence or an unavailable oracle caps the unified level at L0.
 - Added `environment-registry` and `unified-preservation --input FILE` CLI commands, public exports and tests for privacy, determinism, no-execution behavior, missing-family caps and weakest-family aggregation.
 
-**Verification pending:** exact-SHA Capabilities, Structure, Supply chain and unit tests. Patch Q remains partial; persistent environment lifecycle, image-content provenance, broad KB coverage, live-agent evaluation and signature export remain open. `evolution_enabled=false`.
+**Exact-SHA verification:** PR head `2ea6598cbfce8d934ad1345a69ff807514831b69` passed Aether CI `48393743317`, Capabilities Linux/Node 22 `48393743309`, Structure `48393743279` and Supply chain `48393743263`. The 205-test suite, TypeScript formatting/size/lint/duplication gates, CLI/MCP capability exercise, Python/YAML validation, credential-free Docker build, benchmark sandbox, isolated candidate sandbox, repository preflight, T0-05 seeded-history measurement and state-integrity check all passed. The package OS matrix, exact-SHA remote dispatch, rollback acceptance and scheduled sleep acceptance were skipped on the PR event and remain separate launch tasks. Squash-merge SHA `0f288261a5630e8958896f2db8f369d8413fcb50` has the identical Git tree. `evolution_enabled=false` remains unchanged.
+
+Patch Q remains partial: persistent environment lifecycle, image-content provenance, broad KB coverage, real family-specific oracle trials, live-agent evaluation and signature export remain open.
 
 ---
 
