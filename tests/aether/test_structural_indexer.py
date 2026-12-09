@@ -50,3 +50,28 @@ def test_indexer_preserves_non_structural_graph_knowledge(tmp_path):
     result = index_repository(root=tmp_path, graph=graph)
     ids = {item["id"] for item in result["graph"]["nodes"]}
     assert "concept:owner" in ids and "module:src/main.ts" in ids
+
+
+def test_indexer_maps_compiled_dist_test_imports_to_src_modules(tmp_path):
+    _write(tmp_path, "src/engine.ts", "export const run = () => true;\n")
+    _write(tmp_path, "dist/engine.js", "export const run = () => true;\n")
+    _write(tmp_path, "tests/engine.test.ts", "import { run } from '../dist/engine.js';\n")
+    result = index_repository(root=tmp_path)
+    relations = [edge for edge in result["graph"]["hyperedges"] if edge["relation"] == "tested_by"]
+    assert len(relations) == 1
+    assert relations[0]["sources"] == ["module:src/engine.ts"]
+    assert relations[0]["targets"] == ["test:tests/engine.test.ts"]
+
+
+def test_indexer_counts_real_mcp_tools_not_server_name_and_matches_docs():
+    from pathlib import Path
+    import re
+
+    root = Path(__file__).resolve().parents[2]
+    result = index_repository(root=root, graph={"schema_version": 2, "nodes": [], "hyperedges": []})
+    tools = [node for node in result["graph"]["nodes"] if node.get("type") == "mcp_tool"]
+    docs = (root / "docs/MCP.md").read_text(encoding="utf-8")
+    expected = int(re.search(r"exposes \*\*(\d+) tools\*\*", docs).group(1))
+    assert len(tools) == expected
+    assert "mcp_tool:reverse" not in {node["id"] for node in tools}
+    assert sum(edge["relation"] == "tested_by" for edge in result["graph"]["hyperedges"]) > 0
