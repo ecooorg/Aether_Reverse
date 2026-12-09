@@ -8,13 +8,13 @@
 | Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, решения D-n, инварианты PV/RP/PR) |
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, версии до 2.3.x) |
 | Версии | **2.4.0 … 2.11.0** |
-| Статус фаз | T0: **in progress** (T0-01 documentation links added; Actions verification pending); T1: **in progress** (T1-01…06 and T1-08 implementation/checks delivered; T1-07 EIG utility delivered, planner attachment pending; T1-09 gate implemented, seven-day evidence pending); T2–T8: **not started**. Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
+| Статус фаз | T0: **in progress** (T0-01 documentation links added; Actions verification pending); T1: **in progress** (T1-01…08 implementation/checks delivered; T1-09 gate implemented, seven-day evidence pending); T2–T8: **not started**. Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` — только при наличии кода, автоматической проверки и записанного run ID. Правила поставки — `AGENTS.md` §2 и §11.
 
 ---
 
-**Implementation update 2026-12-09.** T1-01/02 immutable provenance and inheritance (SQLite v5/v6), T1-03/04 prior family + PSI/DI, T1-05 S0–S4 and `/graph`/`/coverage` uncertainty, T1-06 Critic shadow metadata, T1-07 EIG/cost shadow utility, T1-08 compatibility/determinism tests, and T1-09 seven-day gate code are delivered in 3.1.12. Planner attachment for T1-07 is under exact-SHA verification in PR #45. Exact-SHA checks passed on the merged PRs. The seven-day soak has not yet accumulated; no active switch has been made. T2–T8 remain open.
+**Implementation update 2026-12-09.** T1-01/02 immutable provenance and inheritance (SQLite v5/v6), T1-03/04 prior family + PSI/DI, T1-05 S0–S4 and `/graph`/`/coverage` uncertainty, T1-06 Critic shadow metadata, T1-07 EIG/cost shadow utility is attached to the planner in shadow mode; absent calibration returns `undetermined` and preserves legacy runtime order. T1-08 compatibility/determinism tests and T1-09 seven-day gate code are delivered in 3.1.12. Exact-SHA checks passed on the merged PRs. The seven-day soak has not yet accumulated; no active switch has been made. T2–T8 remain open.
 
 ## 1. Как идёт поставка
 
@@ -170,12 +170,12 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T1-04 [x] | DI-прокси (утверждение, система), интервал по семейству | 🔒 `core` | Юнит-тесты |
 | T1-05 [x] | Классы ставок S0–S4 и `actionable(claim, stakes)`; поле `undetermined` в `/graph`, `/coverage`, отчётах | 🔒 `core`, `comms` | Контрактные тесты ответов |
 | T1-06 [x] | Critic v2: учёт PSI и устойчивости (исключение одного источника доказательств за раз); режим `shadow` | 🔒 `critic.py` | Отклонение при PSI > S2 |
-| T1-07 [x] (utility; planner wiring pending PR #45) | EIG/cost shadow ranking; report «shadow vs legacy» | 🔒 `planner.py` | Детерминизм плана |
+| T1-07 [x] | EIG/cost shadow ranking attached to planner; missing calibration remains `undetermined` | 🔒 `planner.py` | Детерминизм плана |
 | T1-08 [x] | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
 | T1-09 (gate code [x], soak pending) | Критерии перехода `shadow → active` для семейства: ≥ 7 суток отчётов, 0 нарушений PV, `nominal` совпадает с GROUND; переключение отдельным коммитом | config 🔒 | Журнал |
 | T1-10 [x] | Документация, версия 2.4.0 | docs | §1.1 |
 
-**Выход.** [x] T1-01…06, T1-08 code/tests and `/graph`/`/coverage` uncertainty fields; [x] T1-07 EIG utility; [x] T1-09 seven-day gate implementation; [ ] planner EIG attachment (PR #45); [ ] семь последовательных отчётных дней, 0 нарушений PV и точное совпадение `nominal` с GROUND; [ ] owner review and separate activation commit (active mode remains disabled).
+**Выход.** [x] T1-01…06, T1-08 code/tests and `/graph`/`/coverage` uncertainty fields; [x] T1-07 EIG utility; [x] T1-09 seven-day gate implementation;  [ ] семь последовательных отчётных дней, 0 нарушений PV и точное совпадение `nominal` с GROUND; [ ] owner review and separate activation commit (active mode remains disabled).
 **Ограничения для CAPABILITIES.** DI и PSI — прокси; калибровка DI проверяется только в T4.
 
 ---
