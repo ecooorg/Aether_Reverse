@@ -5,7 +5,7 @@ import os
 import re
 from pathlib import Path
 
-from aether.core.evidence import record_evidence
+from aether.core.evidence import record_evidence, evidence_for_edge
 from aether.core.hypergraph import load_graph, save_graph, _normalize_graph
 
 INDEXER_VERSION = "indexer@3"
@@ -122,7 +122,10 @@ def _attach_e1(entity_kind, entity_id, payload):
     digest = _digest({"indexer": INDEXER_VERSION, "kind": entity_kind,
                       "id": entity_id, "payload": payload})
     result = record_evidence(None, "E1", INDEXER_VERSION, digest, quality=1.0)
-    return result["id"]
+    evidence_id = result["id"]
+    rows = evidence_for_edge([evidence_id])
+    created_at = rows[0].get("created_at") if rows else None
+    return evidence_id, created_at
 
 
 def index_repository(root=None, source_root=None, graph=None):
@@ -138,19 +141,26 @@ def index_repository(root=None, source_root=None, graph=None):
     nodes, edges = {}, {}
 
     def add_node(node):
-        evidence_id = _attach_e1("node", node["id"], {
+        evidence_id, verified_at = _attach_e1("node", node["id"], {
             "content_hash": node.get("content_hash"), "path": node.get("path"),
             "type": node["type"], "name": node["name"],
         })
         node["evidence_ids"] = [evidence_id]
+        if verified_at:
+            node["first_seen"] = verified_at
+            node["last_verified"] = verified_at
+            node["updated_at"] = verified_at
         nodes[node["id"]] = node
 
     def add_edge(source, relation, target):
-        evidence_id = _attach_e1("edge", "|".join((source, relation, target)), {
+        evidence_id, verified_at = _attach_e1("edge", "|".join((source, relation, target)), {
             "source_hash": nodes.get(source, {}).get("content_hash"),
             "target_hash": nodes.get(target, {}).get("content_hash"),
         })
-        edges[(source, relation, target)] = _edge(source, relation, target, evidence_id)
+        edge = _edge(source, relation, target, evidence_id)
+        if verified_at:
+            edge["updated_at"] = verified_at
+        edges[(source, relation, target)] = edge
 
     for path in module_files:
         repo_path = path.relative_to(repository_root).as_posix()
