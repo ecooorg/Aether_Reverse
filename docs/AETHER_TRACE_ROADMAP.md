@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, решения D-n, инварианты PV/RP/PR) |
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, версии до 2.3.x) |
 | Версии | **2.4.0 … 2.11.0** |
-| Статус фаз | T0: **in progress** (T0-01, T0-02, T0-03, T0-04 and T0-06 delivered; T0-05 runner-cost measurement remains open); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (rollback parity delivered early as T2-07; remaining safety-envelope tasks open); T3–T8: **not started**. Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
+| Статус фаз | T0: **in progress** (T0-01…T0-06 delivered; T0-07…T0-09 remain open); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (rollback parity delivered early as T2-07; remaining safety-envelope tasks open); T3–T8: **not started**. Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` — только при наличии кода, автоматической проверки и записанного run ID. Правила поставки — `AGENTS.md` §2 и §11.
 
@@ -146,13 +146,13 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T0-02 [x] | ADR: метки происхождения `ANCHORED/DERIVED/SIMULATED/COUNTERFACTUAL`, таблица соответствия классам E0–E4 | `docs/AETHER_TRACE_DECISIONS.md` | TR-01 |
 | T0-03 [x] | ADR: члены семейства априоров, классы ставок и начальные пороги PSI, правило расширения семейства | `docs/AETHER_TRACE_DECISIONS.md` | TR-03, D-2 |
 | T0-04 [x] | ADR: прокси DI, модель исходов для EIG, определение «когерентной интеграции» (QT-4) | `docs/AETHER_TRACE_DECISIONS.md` | TR-04, H-T1 |
-| T0-05 | ADR: бенчмарк засеянных историй и игрушечные миры; оценка стоимости раннера и объёмов выборок (QT-3) | ADR с цифрами | TR-17 |
+| T0-05 [x] | ADR: бенчмарк засеянных историй и игрушечных миров; измерение стоимости раннера и объёмов выборок (QT-3) | ADR с цифрами и Actions artifact 48350232739 | TR-17 |
 | T0-06 [x] | Инвентаризация конвейера эволюции: три реализации списка путей, `max_changed_files`, префикс `evo(reverse):`; общий набор тестовых путей (положительные и отрицательные) | Файл набора путей | RP-3 |
 | T0-07 | Измерить стоимость цикла верификации кандидата (запуски и минуты); предложить `verification_runs_per_week` | Отчёт | D-5 |
 | T0-08 | Записать D-1…D-6 (или безопасные умолчания) в журнал решений | Журнал решений | §15 спецификации |
 | T0-09 | Зафиксировать целевые значения T-K1…T-K9 и протоколы измерений; опубликовать «нулевой» отчёт scorecard (все «не измерено») | Отчёт | TR-23 |
 
-**Выход.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [ ] ADR зафиксированы в `main`; [ ] D-1…D-6 записаны; [ ] целевые значения scorecard заморожены; [ ] ссылки проходят проверку структуры.
+**Выход.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [x] ADR зафиксированы в `main`; [ ] D-1…D-6 записаны; [ ] целевые значения scorecard заморожены; [ ] ссылки проходят проверку структуры.
 
 ---
 

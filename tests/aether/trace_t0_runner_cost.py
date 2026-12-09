@@ -113,7 +113,7 @@ def run_probe(trials: int, variables: int) -> dict[str, object]:
             "trials": 1000,
             "linear_seconds": round(projected_seconds, 4),
             "seconds_with_25_percent_reserve": round(reserved_seconds, 4),
-            "actions_minutes_with_25_percent_reserve": round(reserved_seconds / 60, 4),
+            "runner_minutes_with_25_percent_reserve": round(reserved_seconds / 60, 4),
             "assumption": "linear scaling from measured fixed-size histories; validate again in T4",
         },
         "limitations": [
@@ -146,7 +146,7 @@ def main() -> int:
         f"- Observed: {measurements['total_seconds']} s total; median "
         f"{measurements['median_ms']} ms/history; p95 {measurements['p95_ms']} ms/history.\n"
         f"- 1,000-history projection: {projection['linear_seconds']} s; with 25% reserve "
-        f"{projection['actions_minutes_with_25_percent_reserve']} Actions minutes.\n"
+        f"{projection['runner_minutes_with_25_percent_reserve']} runner minutes.\n"
         f"- Seed digest: `{report['seed_digest_sha256']}`.\n"
         "- Limitation: exact-enumeration microbenchmark only; not the production retrodiction pipeline.\n"
     )

@@ -38,3 +38,27 @@ def test_t0_cost_probe_is_deterministic_and_bounded(tmp_path):
     assert first["measurements"]["max_posterior_normalization_error"] < 1e-12
     assert first["projection"]["trials"] == 1000
     assert "not production retrodiction" in first["scope"]
+
+
+def test_t0_cost_probe_rejects_worlds_above_exact_enumeration_limit(tmp_path):
+    output = tmp_path / "invalid.json"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(_SCRIPT),
+            "--trials",
+            "1",
+            "--variables",
+            "13",
+            "--output",
+            str(output),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+    assert result.returncode != 0
+    assert "variables must be between 1 and 12" in result.stderr
+    assert not output.exists()

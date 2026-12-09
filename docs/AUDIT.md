@@ -9,7 +9,7 @@
 5. **N5 — preflight.** `scripts/preflight.sh` is wired into Aether CI and runs format, structure, compile, Ruff, pytest and size checks. `AGENTS.md` requires preflight and a focused rollback-to-last-green procedure after a failed correction.
 6. **N6 — quality defects.** Git ancestry verification now checks `fetch` and `FETCH_HEAD` return codes. Runtime and development Python requirements are separated; direct dependencies and test/lint tools are pinned.
 7. **N7 — documentation.** The roadmap status dashboard is condensed and the previous status evidence archived. Duplicate assessment copy is removed; the investigation skill is marked non-normative under `docs/research/`.
-8. **N8 — verification.** Exact-SHA run IDs and T0-05 runner-cost measurement remain open until the corresponding Actions runs and measured duration are available. No calendar gate is waived.
+8. **N8 — verification.** T0-05 now has a 200-history exact-enumeration runner-cost measurement on Actions run `48350232739` (2.633295 s; p95 13.5712 ms/history; 0.2743 runner-minutes projected for 1,000 histories with 25% reserve). This is a synthetic lower-level estimate, not production retrodiction or billed Actions minutes. Exact-SHA acceptance run IDs remain pending; T0-07 verification-cycle cost remains separate. No calendar gate is waived.
 
 No protected-path policy, evolution allowlist, Critic threshold or autonomy level was relaxed. `evolution_enabled=false` remains mandatory.
 

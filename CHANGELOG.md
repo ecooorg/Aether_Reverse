@@ -1,3 +1,11 @@
+## 3.1.19 — Measured TRACE T0-05 runner cost
+
+- Record the Actions measurement for 200 deterministic seeded toy histories (12 binary variables, 4,096 states/history): 2.633295 s total, 13.1185 ms median, 13.5712 ms p95.
+- Record the 1,000-history linear projection with 25% reserve as 0.2743 runner-minutes; explicitly distinguish wall-clock estimate from billed Actions minutes and from the future production retrodiction pipeline.
+- Mark T0-05 delivered while leaving T0-07 verification-cycle cost, T0-08/09 and all later TRACE gates open.
+- Rename the probe's projection field to runner-minutes and test the 12-variable bound.
+- Keep G5 in shadow and autonomous evolution disabled.
+
 ## 3.1.18 — Roadmap version consistency
 
 - Align the roadmap's version row with the package, lockfile, server manifest and core version after the capability suite caught the stale status-row value.
