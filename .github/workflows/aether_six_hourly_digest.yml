@@ -104,7 +104,7 @@ jobs:
               "Автоматическая сводка по первичным данным GitHub. Ошибка API отмечается отдельно и не трактуется как отсутствие изменений.",
               "",
           ]
-          rendered = "\\n".join(report)
+          rendered = "\n".join(report)
           Path("aether-status-digest.md").write_text(rendered, encoding="utf-8")
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(rendered, encoding="utf-8")
           PY
