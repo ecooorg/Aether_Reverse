@@ -111,3 +111,73 @@ def collect_storage_snapshot(db_path=None, graph_path=None, repo_sha=None, now=N
         "graph": graph,
         "privacy": "aggregate_counts_and_file_sizes_only",
     }
+
+
+
+def summarize_storage_growth(snapshots, limit=100):
+    """Compare bounded read-only storage snapshots without exposing stored content."""
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 2 <= limit <= 100:
+        raise ValueError("invalid_storage_growth_limit")
+    if not isinstance(snapshots, (list, tuple)):
+        return {
+            "schema": "aether_storage_growth@1", "status": "insufficient_data",
+            "sample_count": 0, "mode": "read_only",
+        }
+    valid = []
+    for item in snapshots[-limit:]:
+        if not isinstance(item, dict) or item.get("schema") != "aether_storage_snapshot@1":
+            continue
+        database = item.get("database") or {}
+        graph = item.get("graph") or {}
+        try:
+            timestamp = datetime.fromisoformat(
+                str(item.get("created_at", "")).replace("Z", "+00:00")
+            )
+            db_bytes = database.get("total_bytes")
+            graph_bytes = graph.get("bytes")
+            if (
+                timestamp.tzinfo is None
+                or isinstance(db_bytes, bool) or not isinstance(db_bytes, int) or db_bytes < 0
+                or isinstance(graph_bytes, bool) or not isinstance(graph_bytes, int) or graph_bytes < 0
+                or database.get("status") != "available"
+                or graph.get("status") != "available"
+            ):
+                continue
+            valid.append({
+                "created_at": timestamp.astimezone(timezone.utc),
+                "database_bytes": db_bytes,
+                "graph_bytes": graph_bytes,
+                "repo_sha": str(item.get("repo_sha", ""))[:40],
+            })
+        except (TypeError, ValueError, OverflowError):
+            continue
+    valid.sort(key=lambda item: item["created_at"])
+    base = valid[0] if valid else None
+    latest = valid[-1] if valid else None
+    if len(valid) < 2:
+        return {
+            "schema": "aether_storage_growth@1", "status": "insufficient_data",
+            "sample_count": len(valid), "mode": "read_only",
+            "same_repo_sha": bool(valid and valid[0]["repo_sha"]),
+        }
+    db_delta = latest["database_bytes"] - base["database_bytes"]
+    graph_delta = latest["graph_bytes"] - base["graph_bytes"]
+    db_percent = round(db_delta * 100.0 / base["database_bytes"], 4) if base["database_bytes"] else None
+    graph_percent = round(graph_delta * 100.0 / base["graph_bytes"], 4) if base["graph_bytes"] else None
+    repo_shas = {item["repo_sha"] for item in valid if item["repo_sha"]}
+    return {
+        "schema": "aether_storage_growth@1",
+        "status": "measured",
+        "mode": "read_only",
+        "sample_count": len(valid),
+        "window_hours": round(
+            (latest["created_at"] - base["created_at"]).total_seconds() / 3600.0, 3
+        ),
+        "same_repo_sha": len(repo_shas) == 1 and len(repo_shas) > 0,
+        "database_delta_bytes": db_delta,
+        "database_delta_percent": db_percent,
+        "graph_delta_bytes": graph_delta,
+        "graph_delta_percent": graph_percent,
+        "total_delta_bytes": db_delta + graph_delta,
+        "privacy": "aggregate_sizes_only",
+    }
