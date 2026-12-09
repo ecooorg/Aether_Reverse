@@ -60,6 +60,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
         "daily_observation_summaries",
         "prediction_records",
         "goal_records",
+        "telemetry_reports",
     } <= tables
 
 
@@ -247,3 +248,46 @@ def test_trace_parent_migration_adds_empty_immutable_parent_lists(tmp_path, monk
                 "UPDATE evidence SET parent_evidence_ids_json='[]' WHERE id='ev-parent-v5'"
             )
     assert row["parent_evidence_ids_json"] == "[]"
+
+
+
+def test_schema_v7_moves_legacy_telemetry_out_of_reflections(tmp_path, monkeypatch):
+    database = tmp_path / "schema-v6.db"
+    legacy = sqlite3.connect(database)
+    legacy.execute("CREATE TABLE schema_version (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, applied_at TEXT)")
+    legacy.execute("INSERT INTO schema_version(id,version) VALUES(1,6)")
+    legacy.execute("CREATE TABLE reflections (id INTEGER PRIMARY KEY, content TEXT NOT NULL, outcome TEXT, created_at TEXT)")
+    legacy.execute("INSERT INTO reflections(content,outcome,created_at) VALUES(?,?,?)",
+                   ('{"status":"ok"}', "g7_storage_nightly_report", "2026-12-08T03:00:00Z"))
+    legacy.execute("INSERT INTO reflections(content,outcome,created_at) VALUES(?,?,?)",
+                   ("durable lesson", "sleep_reflection", "2026-12-08T03:00:00Z"))
+    legacy.commit()
+    legacy.close()
+    monkeypatch.setattr(storage_db, "DB_PATH", database)
+
+    with storage_db.connect() as connection:
+        telemetry = connection.execute("SELECT outcome,content FROM telemetry_reports").fetchall()
+        reflections = connection.execute("SELECT outcome,content FROM reflections").fetchall()
+        version = connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()["version"]
+
+    assert version == 7
+    assert [(row["outcome"], row["content"]) for row in telemetry] == [
+        ("g7_storage_nightly_report", '{"status":"ok"}')
+    ]
+    assert [(row["outcome"], row["content"]) for row in reflections] == [
+        ("sleep_reflection", "durable lesson")
+    ]
+
+
+def test_reflect_routes_telemetry_and_deduplicates_identical_reflections(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "telemetry.db")
+    storage_db.reflect('{"run":1}', "g7_reproducibility_run")
+    storage_db.reflect('{"run":1}', "g7_reproducibility_run")
+    storage_db.reflect("same durable lesson", "sleep_reflection")
+    duplicate = storage_db.reflect("same durable lesson", "sleep_reflection")
+
+    assert len(storage_db.recent_telemetry("g7_reproducibility_run", 10)) == 2
+    assert duplicate["status"] == "duplicate"
+    with storage_db.connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM reflections").fetchone()[0] == 1
+        assert connection.execute("SELECT COUNT(*) FROM telemetry_reports").fetchone()[0] == 2
