@@ -166,6 +166,6 @@ def test_drive_derivation_requires_fresh_e1_and_behavioral_evidence():
     result = derive_drives(
         graph=graph, evidence_by_id=evidence, allowlist_paths=["src/*.ts"], now=now,
     )
-    assert result["reverse_mastery"] == 1 / 3
-    assert result["allowlist_mastery"] == 1 / 3
+    assert result["reverse_mastery"] == 0.333333
+    assert result["allowlist_mastery"] == 0.333333
     assert result["sample_counts"]["mastered_modules"] == 1
