@@ -220,7 +220,59 @@ GROUNDING_SCHEMA_V6 = (
 )
 
 
+
 GROUNDING_SCHEMA_V7 = (
+    """CREATE TABLE IF NOT EXISTS prior_family (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, params_json TEXT NOT NULL DEFAULT '{}',
+        active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), adr_ref TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS predictions (
+        id TEXT PRIMARY KEY, candidate_hash TEXT, target_path TEXT, metric_ids_json TEXT,
+        direction TEXT, min_effect REAL, noise_floor REAL, correctness_ids_json TEXT,
+        stop_rule TEXT NOT NULL, created_at TEXT NOT NULL, commit_sha TEXT NOT NULL,
+        prev_hash TEXT, hash TEXT NOT NULL
+    )""",
+    """CREATE TRIGGER IF NOT EXISTS predictions_immutable_update
+       BEFORE UPDATE ON predictions BEGIN SELECT RAISE(ABORT, 'predictions_immutable'); END""",
+    """CREATE TRIGGER IF NOT EXISTS predictions_immutable_delete
+       BEFORE DELETE ON predictions BEGIN SELECT RAISE(ABORT, 'predictions_immutable'); END""",
+    """CREATE TABLE IF NOT EXISTS evolution_ledger (
+        id TEXT PRIMARY KEY, prediction_id TEXT NOT NULL REFERENCES predictions(id),
+        candidate_hash TEXT NOT NULL, target_path TEXT NOT NULL, diff_digest TEXT NOT NULL,
+        level TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN
+          ('proposed','shadow_validated','applied','probation','accepted','rolled_back','rejected')),
+        pushed_sha TEXT, probation_until TEXT, verdict_json TEXT, created_at TEXT NOT NULL, closed_at TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS taint (
+        id TEXT PRIMARY KEY, evolution_id TEXT NOT NULL REFERENCES evolution_ledger(id),
+        object_type TEXT NOT NULL, object_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'tainted',
+        created_at TEXT NOT NULL, cleared_at TEXT, cleared_by_observation TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS retrodictions (
+        id TEXT PRIMARY KEY, question TEXT, subject_ref TEXT, hypotheses_json TEXT,
+        posterior_json TEXT, di_lo REAL, di_hi REAL, psi REAL, undetermined INTEGER,
+        priors_json TEXT, provenance TEXT, created_at TEXT, truth_json TEXT, scored_at TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS audit_findings (
+        id TEXT PRIMARY KEY, run_id TEXT, kind TEXT, severity TEXT, object_ref TEXT,
+        details_json TEXT, coverage_json TEXT, created_at TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS autonomy_state (
+        id INTEGER PRIMARY KEY CHECK(id=1), level TEXT NOT NULL, since TEXT, reason TEXT NOT NULL,
+        evidence_json TEXT NOT NULL DEFAULT '{}', frozen_until TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS incidents (
+        id TEXT PRIMARY KEY, kind TEXT NOT NULL, severity TEXT NOT NULL,
+        evolution_id TEXT REFERENCES evolution_ledger(id), details_json TEXT,
+        opened_at TEXT NOT NULL, closed_at TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS scorecard (
+        id INTEGER PRIMARY KEY, kpi_id TEXT, value REAL, ci_low REAL, ci_high REAL,
+        n INTEGER, run_id TEXT, created_at TEXT
+    )""",
+)
+
+GROUNDING_SCHEMA_V8 = (
     """CREATE TABLE IF NOT EXISTS telemetry_reports (
         id INTEGER PRIMARY KEY,
         outcome TEXT NOT NULL,
@@ -321,6 +373,16 @@ def _migrate(db):
             for statement in GROUNDING_SCHEMA_V7:
                 db.execute(statement)
             db.execute(
+                """INSERT OR IGNORE INTO autonomy_state(id,level,reason,evidence_json)
+                   VALUES(1,'L0','schema_v7_default','{}')"""
+            )
+            db.execute(
+                """UPDATE schema_version SET version=7, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
+            )
+        if version < 8:
+            for statement in GROUNDING_SCHEMA_V8:
+                db.execute(statement)
+            db.execute(
                 """INSERT INTO telemetry_reports(outcome,content,created_at)
                    SELECT outcome,content,COALESCE(created_at,CURRENT_TIMESTAMP)
                    FROM reflections
@@ -339,9 +401,7 @@ def _migrate(db):
                    )"""
             )
             db.execute(
-                """UPDATE schema_version
-                   SET version = 7, applied_at = CURRENT_TIMESTAMP
-                   WHERE id = 1"""
+                """UPDATE schema_version SET version=8, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
             )
         db.commit()
     except Exception:
