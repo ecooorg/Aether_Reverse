@@ -2,7 +2,13 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.8). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.11). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+
+## G6/G7 observability foundations (3.1.11)
+
+The Owner Console can render a structured private coverage envelope as a trust card, separating measured, derived and hypothesis categories and surfacing stale graph items, open contradictions and blind modules. The parser is present; the matching private /coverage response contract is delivered by the G6 owner-command workstream and must pass its exact-SHA checks before this card is considered fully connected.
+
+Aether's G7 storage telemetry module provides a read-only snapshot of SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, and graph file size/node/edge counts. It bounds graph parsing to 4 MiB and never exports stored conversation, episode, evidence or graph content. It is implemented and tested but is not yet wired into the nightly reporting pipeline; G7 phase acceptance remains open.
 
 ## GROUND evidence, measurement and Critic v2 shadow implementation (2.0.106)
 
