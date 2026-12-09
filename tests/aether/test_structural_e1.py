@@ -25,7 +25,7 @@ def test_structural_indexer_attaches_e1_and_is_incremental_noop(tmp_path, monkey
 
     first = index_repository(root=tmp_path)
     second = index_repository(root=tmp_path)
-    assert first["indexer"] == INDEXER_VERSION == "indexer@2"
+    assert first["indexer"] == INDEXER_VERSION == "indexer@3"
     assert first["changed"] is True
     assert second["changed"] is False
     assert first["graph"] == second["graph"]
