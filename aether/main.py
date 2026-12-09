@@ -17,6 +17,8 @@ from aether.bridge.measurement import run_profile
 from aether.bridge.controlled import run_controlled_suite
 from aether.core.planner import plan_measurements
 
+OWNER_COMMANDS = {"/status", "/sleep", "/experiment", "/graph", "/ledger", "/measure", "/coverage"}
+
 
 def status_report(query=""):
     graph=load_graph()
@@ -340,7 +342,7 @@ def main():
             ]
             latest=owner_comments[-1].get("body","") if owner_comments else ""
             command,stimulus=parse_command(latest or body)
-        if not (stimulus.strip() or command in {"/status","/sleep","/experiment","/graph","/ledger"}):
+        if not (stimulus.strip() or command in OWNER_COMMANDS):
             welcome=(
                 "Привет! Я Aether. Канал подключён. Напиши сообщение в поле ниже, "
                 "нажми «Отправить сообщение», затем в открывшейся вкладке GitHub "
@@ -409,6 +411,9 @@ def main():
             result["owner_response"]="Гипотеза подготовлена. Изменения исходного кода не применялись."
         elif command=="/ledger":
             result["owner_response"]=(f"Противоречие {result.get('id')} закрыто." if result.get("status") == "resolved" else f"Леджер доступен для чтения. Наблюдений в отчёте: {result.get('count', 0)}.")
+        elif command=="/measure":
+            observation=(result.get("observation") or {}).get("id", "нет")
+            result["owner_response"]=f"Read-only измерение: {result.get('status')}. Observation: {observation}."
         else:
             result["owner_response"]="Команда обработана."
     rendered=json.dumps(result,indent=2,ensure_ascii=False)
