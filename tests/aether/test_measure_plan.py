@@ -39,7 +39,7 @@ def _graph(nodes=None):
 def _isolate(monkeypatch, tmp_path):
     monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "memory.db")
     monkeypatch.setattr(planner, "load_graph", _graph)
-    monkeypatch.setattr(planner, "_repo_sha", lambda: "a" * 40)
+    monkeypatch.setattr(planner, "_repo_sha", lambda *_args: "a" * 40)
 
 
 def test_plan_uses_priority_formula_and_deterministic_order(tmp_path, monkeypatch):
