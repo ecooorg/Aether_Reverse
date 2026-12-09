@@ -10,6 +10,12 @@ def isolate_aether_persistent_state(tmp_path, monkeypatch):
     state_root = tmp_path / "aether-state"
     memory_root = state_root / "memory"
     state_root.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(db, "DB_PATH", memory_root / "memory.db")
-    monkeypatch.setattr(hypergraph, "GRAPH", memory_root / "knowledge_graph.json")
-    monkeypatch.setattr(memory, "WORKSPACE", state_root / "workspace.json")
+    db_path = memory_root / "memory.db"
+    graph_path = memory_root / "knowledge_graph.json"
+    workspace_path = state_root / "workspace.json"
+    monkeypatch.setenv("AETHER_DB_PATH", str(db_path))
+    monkeypatch.setenv("AETHER_GRAPH_PATH", str(graph_path))
+    monkeypatch.setenv("AETHER_WORKSPACE_PATH", str(workspace_path))
+    monkeypatch.setattr(db, "DB_PATH", db_path)
+    monkeypatch.setattr(hypergraph, "GRAPH", graph_path)
+    monkeypatch.setattr(memory, "WORKSPACE", workspace_path)
