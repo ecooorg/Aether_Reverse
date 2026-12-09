@@ -46,6 +46,8 @@ def evaluate_toy_history(history: dict[str, Any]) -> dict[str, Any]:
     """Enumerate all 2**n binary histories and return the exact posterior summary."""
     if not isinstance(history, dict) or history.get("origin") != "SIMULATED":
         raise ValueError("history must be an explicitly SIMULATED toy fixture")
+    if history.get("schema_version") != 1:
+        raise ValueError("unsupported toy-history schema_version")
     commits = history.get("commits")
     truth_mask = history.get("truth_mask")
     observations = history.get("observations")
