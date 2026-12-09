@@ -255,3 +255,33 @@ def test_allowlist_mastery_credits_transitive_exercise_at_half_weight():
     assert report["allowlist_mastery"] == 0.5
     assert report["sample_counts"]["allowlisted_direct_tested_modules"] == 1
     assert report["sample_counts"]["allowlisted_transitively_exercised_modules"] == 1
+
+
+
+def test_g5_novelty_rejects_unbounded_shapes_and_oversized_text():
+    from aether.core.attention import novelty_score
+
+    assert novelty_score("alpha beta", "not-a-sequence") == 0.0
+    assert novelty_score("x" * 4097, []) == 0.0
+    assert novelty_score("alpha beta", ["x" * 4097]) == 1.0
+    assert novelty_score("alpha beta", ["alpha beta"], window=1) == 0.0
+
+
+def test_g5_anomaly_summary_uses_only_latest_bounded_ledger_window():
+    from aether.core.attention import reverse_anomaly_summary
+
+    observations = [{"status": "completed", "provenance": "measured"}] * 1000
+    observations.extend([
+        {"status": "failed", "provenance": "measured"},
+        {"status": "timeout", "provenance": "hypothesis"},
+    ])
+    report = reverse_anomaly_summary({
+        "observations": observations,
+        "contradictions": [{"status": "open", "origin": "hypothesis"}] * 1001
+        + [{"status": "open", "origin": "measured"}],
+    })
+    assert report["sample_window"] == 1000
+    assert report["observation_count"] == 1000
+    assert report["failure_count"] == 1
+    assert report["failure_streak"] == 1
+    assert report["open_contradiction_count"] == 1
