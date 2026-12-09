@@ -173,6 +173,8 @@ def test_g5_soak_requires_seven_deterministic_comparisons_and_three_clean_nights
             payload = {
                 "mode": "shadow",
                 "determinism_verified": True,
+                "run_id": f"legacy-run-{hours_ago}",
+                "selection_authority": "legacy",
                 "shadow_overhead_ms": 125.0,
             }
             db.execute(
