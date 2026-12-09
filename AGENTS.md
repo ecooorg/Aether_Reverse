@@ -274,14 +274,14 @@ Progress updates are informational and never terminate execution. Send concise u
 
 ### 14.8. Durable checkpoint and session continuity
 
-Maintain `docs/EXECUTION_STATE.md` as the durable checkpoint for the current multi-step execution. It complements, and never replaces, `docs/ROADMAP.md`, which remains the single source of truth for project and phase status.
+Maintain the execution checkpoint in `docs/ROADMAP.md` only. `docs/EXECUTION_STATE.md` is a compatibility stub and must not duplicate status, versions, next steps or verification evidence.
 
-The checkpoint records the overall authorized objective, governing roadmap/specification, completed work with verification evidence, current task and status, exact latest commit SHA, relevant Actions run IDs/conclusions, known failures and diagnosis, remaining tasks in execution order, genuine blockers and the precise next action. Update it after each significant milestone and before any unavoidable interruption.
+The roadmap checkpoint records the overall authorized objective, completed work with verification evidence, current task, exact latest commit SHA, relevant Actions run IDs/conclusions, known failures and diagnosis, remaining tasks and the precise next action. Update the roadmap after each significant milestone.
 
 On every new or resumed session:
 
 1. Read this policy and all task-relevant project instructions.
-2. Read `docs/EXECUTION_STATE.md`.
+2. Read the status dashboard and execution checkpoint in `docs/ROADMAP.md`.
 3. Inspect the actual Git state and latest commit.
 4. Verify evidence for reported tests and workflows; do not trust a checkpoint without checking it.
 5. Resume from the first incomplete task without unnecessarily repeating completed work.
@@ -290,13 +290,9 @@ If a platform, context, execution or tool limit forces an interruption, preserve
 
 ### 14.9. Execution status and completion
 
-Use exactly these execution statuses in `docs/EXECUTION_STATE.md`:
+Use the project status vocabulary defined in `docs/ROADMAP.md`; do not maintain a second execution-status vocabulary in a separate file.
 
-- `IN_PROGRESS` — authorized work remains or required verification is pending.
-- `BLOCKED` — a genuine blocker remains after reasonable alternatives have been exhausted.
-- `COMPLETE` — every authorized task and acceptance criterion is satisfied and verified, including required checks for the final commit SHA.
-
-Do not use `DONE` as the overall execution status for an individual commit or intermediate task. These execution statuses are separate from the lowercase project/roadmap vocabulary in `docs/ROADMAP.md`; do not replace or conflate the two.
+The roadmap distinguishes `done`, `in progress`, `not started`, `open`, `partial` and `pending verification`. Never mark an item done without its code, automated checks and recorded run evidence.
 
 A task is `COMPLETE` only when every in-scope roadmap item is implemented, all acceptance criteria and required tests pass, required CI workflows pass for the final SHA, security/regression checks are satisfied, documentation matches actual behavior, no required step was silently skipped, and remaining limitations/external dependencies are documented. Otherwise keep it `IN_PROGRESS`, or `BLOCKED` only when the blocker definition above is met.
 
