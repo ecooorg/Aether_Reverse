@@ -119,7 +119,7 @@ T1 реализован, а решения T0 (формат меток, член
 
 ## Remediation tracking — 2026-12-09
 
-Implementation is being delivered as product increment **3.1.12** on branch `aether/assessment-remediation-2026-12`. The findings above remain the original baseline assessment; current remediation status is:
+Implementation was delivered as product increment **3.1.12** on branch `aether/assessment-remediation-2026-12` and merged to `main` as `655891acff672f6cf74dd319c33fbc29c47dfecb` via PR #55. The findings above remain the original baseline assessment; current remediation status is:
 
 | Finding | Remediation | Status |
 |---|---|---|
@@ -130,7 +130,7 @@ Implementation is being delivered as product increment **3.1.12** on branch `aet
 | 5. Documentation drift | README/ROADMAP alignment, single execution-status source, stage status reconciliation, research archive, changelog and version 3.1.12 | Implemented; verified on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807` |
 | 6. Private repository in six-hour digest | Digest now queries only `ecooorg/reverse`; private test repository references removed; YAML and boundary regression tests added | Implemented; digest pull-request validation passed |
 
-**Verification:** Aether CI 48245442913 (299 passed), Capabilities 48245443155, Structure 48245442946, Supply chain 48245442969, digest PR validation 48245442932 — all passed on `5152d5218c0a67196419df96fb5edfdcbe16f807`.
+**Verification:** Aether CI 48245442913 (299 passed), Capabilities 48245443155, Structure 48245442946, Supply chain 48245442969, digest PR validation 48245442932 — all passed on `5152d5218c0a67196419df96fb5edfdcbe16f807`; merged to `main` as `655891acff672f6cf74dd319c33fbc29c47dfecb`.
 
 **Safety:** `evolution_enabled=false`; no protected-path, allowlist, Critic-threshold, autonomy-level or owner-policy changes were made.
 
