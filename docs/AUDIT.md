@@ -1,3 +1,16 @@
+## Audit 82 — 2026-12-09 — Preparatory TRACE T4-01 toy-world engine
+
+**Scope:** Isolated SIMULATED research fixture only; TRACE T4 phase remains not started.
+
+- Added deterministic toy-history generation for 1–12 binary-effect commits with a signed 64-bit seed and explicit `SIMULATED` provenance.
+- Added exact enumeration of all `2^n` candidate histories, stable log-likelihood normalization, posterior entropy, MAP reconstruction error and the true-state posterior.
+- Exposed normalized entropy reduction as a clearly labelled, uncalibrated DI proxy; no claim of T-K2/T-K3 calibration is made.
+- Added tests for deterministic seeds, 4,096-state bounds, normalization, malformed schema/provenance and invalid input rejection.
+
+The helper does not read/write production evidence, memory, SQLite or repository state. T4-02 seeded Git-history benchmarks, T4-03 Bayesian bisect, `/why`, calibration and all launch gates remain open. `evolution_enabled=false`.
+
+---
+
 ## Audit 81 — 2026-12-09 — Preflight Pyflakes coverage and CI trigger parity
 
 - Expanded preflight Ruff from the two selected rules F401/F841 to the full `F` rule family (Pyflakes-equivalent checks) across Aether and its Python tests.
