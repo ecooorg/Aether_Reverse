@@ -1,3 +1,7 @@
+## 3.1.18 — Roadmap version consistency
+
+- Align the roadmap's version row with the package, lockfile, server manifest and core version after the capability suite caught the stale status-row value.
+
 ## 3.1.17 — T0 runner-cost probe and delivery verification
 
 - Remove an unused import found by the first CI preflight run; keep the exact-enumeration probe Ruff-clean.
