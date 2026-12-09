@@ -356,6 +356,22 @@ def critic_v2(hypothesis, settings, reflections=None):
         "evidence_refs": sorted(item for item in evidence_refs if isinstance(item, str)),
     }
     try:
+        from aether.core.trace_critic import evaluate_critic_trace_gate
+        result["trace_gate"] = evaluate_critic_trace_gate(
+            result["evidence_refs"], stakes="S2",
+            metric_preregistered=bool(metric_id),
+        )
+    except Exception:
+        result["trace_gate"] = {
+            "status": "undetermined",
+            "actionable": False,
+            "reason": "trace_gate_unavailable",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+    result["trace_mode"] = "shadow"
+    result["trace_gate_runtime_blocking"] = False
+    try:
         _record_critic_decision(hypothesis, result)
     except Exception:
         result["approved"] = False
