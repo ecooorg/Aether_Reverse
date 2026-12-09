@@ -253,6 +253,7 @@ def _g5_codelet_soak_status():
         and len(comparisons) == len(shadow_run_records)
         and span_hours >= 48.0
         and overhead_gate
+        and determinism_failures == 0
         and owner_priority_violations == 0
     )
     by_night = {}
