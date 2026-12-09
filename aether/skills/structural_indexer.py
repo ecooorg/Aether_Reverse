@@ -8,7 +8,7 @@ from pathlib import Path
 from aether.core.evidence import record_evidence
 from aether.core.hypergraph import load_graph, save_graph, _normalize_graph
 
-INDEXER_VERSION = "indexer@2"
+INDEXER_VERSION = "indexer@3"
 SKIP_DIRS = {".git", "node_modules", "dist", "dist-tests", "__pycache__"}
 MAX_DEPTH = 32
 IMPORT_RE = re.compile(r"""\b(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\s*)?['"]([^'"]+)['"]""")
@@ -57,6 +57,38 @@ def _resolve_import(source, specifier, source_root, module_paths):
             continue
     return None
 
+
+def _resolve_test_import(source, specifier, repository_root, source_root, module_paths):
+    """Resolve source imports and compiled dist imports back to TypeScript sources."""
+    direct = _resolve_import(source, specifier, source_root, module_paths)
+    if direct is not None or not specifier.startswith("."):
+        return direct
+    base = (source.parent / specifier).resolve()
+    candidates = [base]
+    if base.suffix in {".js", ".mjs"}:
+        candidates.insert(0, base.with_suffix(".ts"))
+    elif not base.suffix:
+        candidates.extend((base.with_suffix(".ts"), base / "index.ts"))
+    dist_root = (repository_root / "dist").resolve()
+    for candidate in candidates:
+        try:
+            if not candidate.is_relative_to(dist_root):
+                continue
+            relative = candidate.relative_to(dist_root)
+            mapped = source_root / relative
+            mapped_candidates = [mapped]
+            if mapped.suffix in {".js", ".mjs"}:
+                mapped_candidates.insert(0, mapped.with_suffix(".ts"))
+            elif not mapped.suffix:
+                mapped_candidates.extend((mapped.with_suffix(".ts"), mapped / "index.ts"))
+            for source_candidate in mapped_candidates:
+                if source_candidate.is_relative_to(source_root):
+                    relative_source = source_candidate.relative_to(source_root).as_posix()
+                    if relative_source in module_paths:
+                        return relative_source
+        except (OSError, ValueError):
+            continue
+    return None
 
 def _exports(text):
     names = set(EXPORT_RE.findall(text))
@@ -149,13 +181,16 @@ def index_repository(root=None, source_root=None, graph=None):
         })
         imports = set(IMPORT_RE.findall(text) + DYNAMIC_IMPORT_RE.findall(text))
         for specifier in sorted(imports):
-            target = _resolve_import(path, specifier, sources, module_paths)
+            target = _resolve_test_import(path, specifier, repository_root, sources, module_paths)
             if target is not None:
                 target_id = "module:" + (sources / target).relative_to(repository_root).as_posix()
                 add_edge(target_id, "tested_by", node_id)
 
-    mcp_file = sources / "mcp-server.ts"
-    if mcp_file.is_file() and not mcp_file.is_symlink():
+    mcp_files = sorted(
+        path for path in sources.glob("mcp-tools-*.ts")
+        if path.is_file() and not path.is_symlink()
+    )
+    for mcp_file in mcp_files:
         source_id = "module:" + mcp_file.relative_to(repository_root).as_posix()
         for name in sorted(set(MCP_NAME_RE.findall(mcp_file.read_text(encoding="utf-8")))):
             tool_id = "mcp_tool:" + name
