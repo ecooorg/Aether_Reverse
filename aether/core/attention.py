@@ -103,8 +103,15 @@ def shadow_codelet_report(legacy_candidates, shadow_candidates, capacity=3):
     shadow = sorted(shadow_candidates, key=lambda item: (-salience(item), item.source))[:capacity]
     legacy_ids = [item.source for item in legacy]
     shadow_ids = [item.source for item in shadow]
+    legacy_repeat = [item.source for item in sorted(
+        legacy_candidates, key=lambda item: (-salience(item), item.source)
+    )[:capacity]]
+    shadow_repeat = [item.source for item in sorted(
+        shadow_candidates, key=lambda item: (-salience(item), item.source)
+    )[:capacity]]
     return {
         "mode": "shadow",
+        "determinism_verified": legacy_ids == legacy_repeat and shadow_ids == shadow_repeat,
         "legacy_winners": legacy_ids,
         "shadow_winners": shadow_ids,
         "overlap": len(set(legacy_ids) & set(shadow_ids)),
