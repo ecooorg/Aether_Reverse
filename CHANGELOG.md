@@ -1,3 +1,8 @@
+## Verification — 2026-12-09
+
+- Accept preparatory TRACE T4-01 toy-world engine on exact SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`: Aether CI 48371910949, Capabilities 48371911163, Structure 48371911051 and Supply chain 48371910987 passed; workflow-dispatch probe 48372303434 passed.
+- Record a preliminary T0-07 Linux remote-gate baseline of 280 runner-seconds / 4.67 runner-minutes. Full candidate verification cost remains open; keep the 2/week conservative cap.
+
 ## Research tooling — 2026-12-09
 
 - Add deterministic SIMULATED TRACE toy histories (1–12 binary effects), exact posterior enumeration, entropy and MAP reconstruction summaries; label the DI proxy uncalibrated and keep the helper isolated from production state.
