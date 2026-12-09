@@ -22,7 +22,7 @@ def test_g3_soak_requires_three_scheduled_nights_spanning_48_hours(tmp_path, mon
         for hours_ago in (48, 24, 0):
             created = (now - timedelta(hours=hours_ago)).isoformat()
             db.execute(
-                "INSERT INTO reflections(content, outcome, created_at) VALUES(?, ?, ?)",
+                "INSERT INTO telemetry_reports(content, outcome, created_at) VALUES(?, ?, ?)",
                 ("G3 shadow report: " + json.dumps(_shadow_report()), "g3_shadow_report", created),
             )
     status = _g3_soak_status()
@@ -91,7 +91,7 @@ def test_g5_codelet_soak_requires_seven_deterministic_comparisons_and_three_nigh
                 "selection_authority": "legacy",
             }
             db.execute(
-                "INSERT INTO reflections(content, outcome, created_at) VALUES(?,?,?)",
+                "INSERT INTO telemetry_reports(content, outcome, created_at) VALUES(?,?,?)",
                 (json.dumps(payload), "g5_codelet_shadow_nightly_report", created),
             )
 
@@ -187,7 +187,7 @@ def test_g5_soak_requires_seven_deterministic_comparisons_and_three_clean_nights
                 "max_shadow_overhead_ms": 125.0,
             }
             db.execute(
-                "INSERT INTO reflections(content,outcome,created_at) VALUES(?,?,?)",
+                "INSERT INTO telemetry_reports(content, outcome, created_at) VALUES(?,?,?)",
                 (json.dumps(payload), "g5_codelet_shadow_nightly_report", created),
             )
     status = _g5_codelet_soak_status()
