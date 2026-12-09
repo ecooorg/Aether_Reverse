@@ -647,6 +647,8 @@ def g7_reproducibility_report():
 
 def sleep_cycle(dry_run=False, experiment=False):
     reset_pulse_budget()
+    settings = load_settings()
+    codelet_mode = settings.get("grounding", {}).get("codelets", "shadow")
     with connect() as db:
         episodes = db.execute("SELECT COUNT(*) n FROM episodes").fetchone()["n"]
         reflections = db.execute("SELECT COUNT(*) n FROM reflections").fetchone()["n"]
@@ -689,8 +691,12 @@ def sleep_cycle(dry_run=False, experiment=False):
             "owner_priority_violations": g5_soak_status.get("owner_priority_violations", 0),
             "pipeline_success": False,
             "run_id": os.getenv("GITHUB_RUN_ID", ""),
+            "codelet_mode": codelet_mode,
             "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
-            "selection_authority": "legacy",
+            "selection_authority": (
+                "shadow" if codelet_mode == "active" and g5_soak_status.get("eligible") is True
+                else "legacy"
+            ),
         }
         reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
         reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
@@ -715,7 +721,6 @@ def sleep_cycle(dry_run=False, experiment=False):
                     reflection_status = "completed"
             except Exception as exc:
                 reflection_status = "unavailable: " + str(exc)[:200]
-        settings = load_settings()
         if settings["security"].get("evolution_enabled", False):
             focus = load_core_memory().get("active_focus", [])
             goal = focus[0] if focus else "Find one low-risk improvement in the allowlisted Reverse analysis modules."
@@ -737,6 +742,11 @@ def sleep_cycle(dry_run=False, experiment=False):
         "status": "dry_run" if dry_run else "completed",
         "g3_soak": soak_status,
         "g5_codelet_soak": g5_soak_status,
+        "codelet_mode": codelet_mode,
+        "codelet_selection_authority": (
+            "shadow" if codelet_mode == "active" and g5_soak_status.get("eligible") is True
+            else "legacy"
+        ),
         "g6_grounding_report": g6_report,
         "g7_storage_snapshot": g7_storage_snapshot,
         "ledger_compaction": ledger_compaction,
