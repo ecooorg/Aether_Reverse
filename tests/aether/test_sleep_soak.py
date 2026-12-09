@@ -571,3 +571,47 @@ def test_g5_seven_day_monitor_is_reported_without_blocking_three_night_gate(tmp_
     assert status["seven_day_monitor"]["complete"] is False
     assert status["seven_day_monitor"]["blocking"] is False
     assert status["seven_day_monitor"]["scheduled_nights"] == 3
+
+
+def test_g5_runtime_gate_monitors_active_codelet_overhead_after_activation(tmp_path, monkeypatch):
+    from aether.core.sleep_engine import _g5_codelet_soak_status
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "g5-active-overhead.db")
+    now = datetime.now(timezone.utc)
+    with db_module.connect() as db:
+        for hours_ago in (48, 40, 32, 24, 16, 8, 0):
+            created = (now - timedelta(hours=hours_ago)).isoformat()
+            payload = {
+                "mode": "shadow", "selection_authority": "legacy",
+                "determinism_verified": True, "run_id": f"shadow-{hours_ago}",
+                "shadow_overhead_ms": 120.0,
+            }
+            db.execute(
+                "INSERT INTO episodes(content,source,created_at) VALUES(?,?,?)",
+                ("G5 codelet shadow: " + json.dumps(payload), "g5_codelet_shadow", created),
+            )
+        active_payload = {
+            "mode": "active", "selection_authority": "shadow",
+            "determinism_verified": True, "run_id": "active-run",
+            "shadow_overhead_ms": 6000.0,
+        }
+        db.execute(
+            "INSERT INTO episodes(content,source,created_at) VALUES(?,?,?)",
+            ("G5 codelet shadow: " + json.dumps(active_payload), "g5_codelet_shadow", now.isoformat()),
+        )
+        for days_ago in (2, 1, 0):
+            created = (now - timedelta(days=days_ago)).isoformat()
+            payload = {
+                "trigger": "schedule", "pipeline_success": True,
+                "max_shadow_overhead_ms": 120.0,
+            }
+            db.execute(
+                "INSERT INTO telemetry_reports(content,outcome,created_at) VALUES(?,?,?)",
+                (json.dumps(payload), "g5_codelet_shadow_nightly_report", created),
+            )
+    status = _g5_codelet_soak_status()
+    assert status["independent_run_count"] == 7
+    assert status["runtime_run_count"] == 8
+    assert status["max_shadow_overhead_ms"] == 6000.0
+    assert status["overhead_gate"] is False
+    assert status["eligible"] is False
