@@ -121,12 +121,12 @@ Implementation is being delivered as product increment **3.1.12** on branch `aet
 
 | Finding | Remediation | Status |
 |---|---|---|
-| 1. Tests mutate production state | Session-wide temporary DB/graph/workspace/drive paths, state-tree digest assertion, independent CI git-diff guard | Implemented; exact-SHA CI pending |
+| 1. Tests mutate production state | Session-wide temporary DB/graph/workspace/drive paths, state-tree digest assertion, independent CI git-diff guard | Verified on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807` |
 | 2. Incomplete structural index | `indexer@3`: dist-to-src test import mapping, MCP registry extraction, E1-derived timestamps, live 78-tool/docs and tested_by coverage test | Implemented; exact-SHA CI pending |
 | 3. Ledger growth and duplicate records | Existing v8 telemetry separation and scheduled compaction retained; schema v9 deduplicates old reflections and enforces unique outcome/content; push non-persistence regression guard | Implemented; exact-SHA CI pending |
-| 4. TRACE T0 decisions and provenance naming | `AETHER_TRACE_DECISIONS.md` records T0-02…04 and explicitly distinguishes `trace_origin` from generic `provenance`; T0-05 runner-cost measurement remains open | Documentation delivered; exact-SHA CI pending |
-| 5. Documentation drift | README/ROADMAP alignment, single execution-status source, stage status reconciliation, research archive, changelog and version 3.1.12 | Implemented; exact-SHA checks pending |
-| 6. Private repository in six-hour digest | Digest now queries only `ecooorg/reverse`; private test repository references removed; YAML and boundary regression tests added | Implemented; workflow dispatch verification pending |
+| 4. TRACE T0 decisions and provenance naming | `AETHER_TRACE_DECISIONS.md` records T0-02…04 and explicitly distinguishes `trace_origin` from generic `provenance`; T0-05 runner-cost measurement remains open | Documentation delivered; verified on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807` |
+| 5. Documentation drift | README/ROADMAP alignment, single execution-status source, stage status reconciliation, research archive, changelog and version 3.1.12 | Implemented; verified on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807` |
+| 6. Private repository in six-hour digest | Digest now queries only `ecooorg/reverse`; private test repository references removed; YAML and boundary regression tests added | Implemented; digest pull-request validation passed |
 
-**Safety:** `evolution_enabled=false`; no protected-path, allowlist, Critic-threshold, autonomy-level or owner-policy changes were made.
+**Verification:** Aether CI 48245442913 (299 passed), Capabilities 48245443155, Structure 48245442946, Supply chain 48245442969, digest PR validation 48245442932 — all passed on `5152d5218c0a67196419df96fb5edfdcbe16f807`.\n\n**Safety:** `evolution_enabled=false`; no protected-path, allowlist, Critic-threshold, autonomy-level or owner-policy changes were made.
 
