@@ -100,7 +100,7 @@ def test_trace_t2_migration_from_v6_preserves_existing_evidence(tmp_path, monkey
     with db.connect() as connection:
         assert connection.execute(
             "SELECT version FROM schema_version WHERE id=1"
-        ).fetchone()[0] == 9
+        ).fetchone()[0] == 10
         row = connection.execute("SELECT trace_origin FROM evidence WHERE id='ev-keep'").fetchone()
         assert row["trace_origin"] == "DERIVED"
         assert connection.execute("SELECT level FROM autonomy_state WHERE id=1").fetchone()[0] == "L0"
