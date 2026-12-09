@@ -143,16 +143,16 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | ID | Задача | Результат | Закрывает |
 |---|---|---|---|
 | T0-01 [x] | Подключить `docs/TRACE.md` к документации (ссылки из `ARCHITECTURE.md` и `ROADMAP.md`); убедиться, что раздел об этапах Aether в `ROADMAP.md` существует и содержит строки GROUND и TRACE | Документы, зелёная проверка ссылок | TR-26 |
-| T0-02 [x] | ADR: метки происхождения `ANCHORED/DERIVED/SIMULATED/COUNTERFACTUAL`, таблица соответствия классам E0–E4 и имя `trace_origin` | `docs/AETHER_TRACE_DECISIONS.md`; exact-SHA verification of inheritance pending | TR-01 |
-| T0-03 [x] | ADR: пять членов семейства априоров, классы ставок и начальные пороги PSI, правило расширения семейства | `docs/AETHER_TRACE_DECISIONS.md`; calibration remains open | TR-03, D-2 |
-| T0-04 [x] | ADR: прокси DI и бинарная модель EIG; определение «когерентной интеграции» (QT-4) остаётся открытым | `docs/AETHER_TRACE_DECISIONS.md` | TR-04, H-T1 |
+| T0-02 | ADR: метки происхождения `ANCHORED/DERIVED/SIMULATED/COUNTERFACTUAL`, таблица соответствия классам E0–E4 и имя `trace_origin` | `docs/AETHER_TRACE_DECISIONS.md`; exact-SHA verification of inheritance pending | TR-01 |
+| T0-03 | ADR: пять членов семейства априоров, классы ставок и начальные пороги PSI, правило расширения семейства | `docs/AETHER_TRACE_DECISIONS.md`; calibration remains open | TR-03, D-2 |
+| T0-04 | ADR: прокси DI и бинарная модель EIG; определение «когерентной интеграции» (QT-4) остаётся открытым | `docs/AETHER_TRACE_DECISIONS.md` | TR-04, H-T1 |
 | T0-05 | ADR: бенчмарк засеянных историй и игрушечные миры; оценка стоимости раннера и объёмов выборок (QT-3) | ADR с цифрами | TR-17 |
 | T0-06 [x] | Инвентаризация конвейера эволюции: три реализации списка путей, `max_changed_files`, префикс `evo(reverse):`; общий набор тестовых путей (положительные и отрицательные) | Файл набора путей | RP-3 |
 | T0-07 | Измерить стоимость цикла верификации кандидата (запуски и минуты); предложить `verification_runs_per_week` | Отчёт | D-5 |
 | T0-08 | Записать D-1…D-6 (или безопасные умолчания) в журнал решений | Журнал решений | §15 спецификации |
 | T0-09 | Зафиксировать целевые значения T-K1…T-K9 и протоколы измерений; опубликовать «нулевой» отчёт scorecard (все «не измерено») | Отчёт | TR-23 |
 
-**Выход.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [x] ADR T0-02…04 recorded in `AETHER_TRACE_DECISIONS.md` (exact-SHA verification pending); [ ] D-1…D-6 записаны; [ ] целевые значения scorecard заморожены; [ ] ссылки проходят проверку структуры.
+**Выход.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [ ] ADR T0-02…04 recorded in `AETHER_TRACE_DECISIONS.md`; exact-SHA verification and acceptance pending; [ ] D-1…D-6 записаны; [ ] целевые значения scorecard заморожены; [ ] ссылки проходят проверку структуры.
 
 ---
 
@@ -170,7 +170,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T1-06 | Critic shadow gate: PSI and leave-one-evidence-out robustness — implemented; runtime decision remains legacy | 🔒 `critic.py` | Reject at PSI > S2; exact-SHA acceptance pending |
 | T1-07 | Planner: EIG/cost counterfactual ranking in shadow; runtime order remains legacy — implemented | 🔒 `planner.py` | Deterministic plan; exact-SHA acceptance pending |
 | T1-08 | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
-| T1-09 | Seven-cycle development readiness evaluator implemented in `evaluate_trace_cycle_gate`; Actions/report integration pending. Calendar soak remains separate operational monitoring, not a blocker for development | config 🔒 | 7 unique completed run IDs; 0 PV violations; `nominal` matches GROUND; separate owner-reviewed commit |
+| T1-09 | Seven-cycle development readiness evaluator is under review in PR #53; merge and Actions/report integration pending. Calendar soak remains separate operational monitoring, not a blocker for development | config 🔒 | 7 unique completed run IDs; 0 PV violations; `nominal` matches GROUND; separate owner-reviewed commit |
 | T1-10 | Документация, версия 2.4.0 | docs | §1.1 |
 
 **Выход.** [ ] TR-01…TR-04, TR-06 (в тени), TR-02 закрыты; [ ] 0 нарушений PV в CI; [ ] критерии T1-09 выполнены и режим `active` включён отдельным коммитом (запись в журнале); [ ] `/graph` показывает метки, PSI и `undetermined`.
