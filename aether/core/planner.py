@@ -194,6 +194,46 @@ def _reason(components):
     return ",".join(signals) if signals else "scheduled_baseline_measurement"
 
 
+def _trace_eig_shadow(candidates, metric):
+    """Calculate EIG/cost only when measurement accuracy is calibrated; never reorder runtime."""
+    runtime_order = [item["node_id"] for item in candidates]
+    sensitivity = metric.get("sensitivity") if isinstance(metric, dict) else None
+    specificity = metric.get("specificity") if isinstance(metric, dict) else None
+    if (
+        isinstance(sensitivity, bool) or not isinstance(sensitivity, (int, float))
+        or isinstance(specificity, bool) or not isinstance(specificity, (int, float))
+        or not math.isfinite(float(sensitivity)) or not math.isfinite(float(specificity))
+        or not 0.0 <= float(sensitivity) <= 1.0
+        or not 0.0 <= float(specificity) <= 1.0
+    ):
+        return {
+            "status": "undetermined",
+            "reason": "measurement_accuracy_not_calibrated",
+            "legacy_order": runtime_order,
+            "eig_order": [],
+            "runtime_order": runtime_order,
+            "would_change_order": False,
+            "mode": "shadow",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+    from aether.core.trace_planner import shadow_plan_report
+    trace_candidates = [
+        {
+            "id": item["node_id"],
+            "confidence": _clamp01(1.0 - item["score_components"].get("confidence_gap", 1.0)),
+            "sensitivity": float(sensitivity),
+            "specificity": float(specificity),
+            "cost": max(0.001, float(item.get("estimated_seconds", DEFAULT_ESTIMATED_SECONDS))),
+            "legacy_priority": float(item.get("priority", 0.0)),
+        }
+        for item in candidates
+    ]
+    report = shadow_plan_report(trace_candidates)
+    report["status"] = "computed"
+    return report
+
+
 def build_plan(budget_runs=5, budget_seconds=1200, now=None):
     """Build a deterministic read-only source-inventory plan; do not execute it."""
     if isinstance(budget_runs, bool) or not isinstance(budget_runs, int) or not 1 <= budget_runs <= 100:
@@ -286,6 +326,7 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
         },
         "selected": selected,
         "deferred": deferred,
+        "trace_eig_shadow": _trace_eig_shadow(selected, metric),
     }
 
 
