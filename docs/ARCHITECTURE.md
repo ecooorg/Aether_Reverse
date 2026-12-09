@@ -20,7 +20,7 @@ TRACE T0-02…T0-05 decisions are recorded in `AETHER_TRACE_DECISIONS.md`; T0-05
 
 ## Reverse Patch Q compatibility contradiction foundation
 
-`analyzeKnowledgeContradictions` compares only explicit structured assertions that share a normalized exclusive `claimKey` and `scopeKey` but declare different `claimValue`s. It reports the conflicting values, source fact IDs and platform families as advisory findings; it never selects a winner, changes confidence or interprets free-form prose. Existing in-tree knowledge facts do not yet carry these structured keys, so the full cross-family KB consistency check, environment registry, L0–L3 report and stability policy remain incomplete. Patch Q remains partial.
+`analyzeKnowledgeContradictions` compares only explicit structured assertions that share a normalized exclusive `claimKey` and `scopeKey` but declare different `claimValue`s. It reports the conflicting values, source fact IDs and platform families as advisory findings; it never selects a winner, changes confidence or interprets free-form prose. The four initial in-tree knowledge facts now carry explicit structured keys, but the corpus remains a small bounded summary set; full cross-family KB consistency, environment registry, L0–L3 report and stability policy remain incomplete. Patch Q remains partial.
 
 ## G6/G7 observability foundations (3.1.13)
 
