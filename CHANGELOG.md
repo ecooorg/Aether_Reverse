@@ -1,7 +1,7 @@
 ## 3.1.13 — Aether audit v2 follow-up
 
 - Move G5 mode and owner authorization out of protected settings into the state journal; require a verifiable GitHub owner-comment permalink and preserve legacy rollback.
-- Add bounded telemetry retention with daily aggregates, SHA-256 reflection content indexing, and removal of obsolete indexer evidence only after it is no longer referenced by the current graph.
+- Add bounded telemetry retention with daily aggregates, SHA-256 reflection content indexing, schema v11 insert-time hash enforcement, and removal of obsolete indexer evidence only after it is no longer referenced by the current graph.
 - Add transitive `exercised_by` graph coverage, evolution allowlist coverage reporting, deterministic STI values and variance-aware planner weights.
 - Add repository preflight (format, structure, Python compilation, Ruff, pytest and size), split runtime/development requirements, pin direct Python dependencies, and fail closed on unsuccessful Git fetches.
 - Reorganize the roadmap dashboard and non-normative research notes. G5 calendar acceptance, exact-SHA Actions verification and T0-05 runner-cost measurement remain open; autonomous evolution remains disabled.
