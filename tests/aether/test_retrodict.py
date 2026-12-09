@@ -30,6 +30,11 @@ def test_non_monotonic_measurements_raise_noise_flag_and_increase_h0():
     with_boost = evaluate_bayesian_bisect(8, observations, h0_noise_boost=2.0)
     assert with_boost["interaction_or_noise"] is True
     assert with_boost["no_regression_probability"] > without_boost["no_regression_probability"]
+    same_point = evaluate_bayesian_bisect(8, [
+        {"commit_index": 2, "outcome": "bad"},
+        {"commit_index": 2, "outcome": "good"},
+    ])
+    assert same_point["interaction_or_noise"] is True
 
 
 def test_eig_per_cost_selects_an_unmeasured_probe_and_respects_budget():
