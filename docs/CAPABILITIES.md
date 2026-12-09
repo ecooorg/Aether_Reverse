@@ -134,7 +134,7 @@ Process sampling remains read-only. It captures an OS start-time identity token 
 | Exact stdout/stderr/exit validation | Always (caller-supplied expected) | Not semantic equivalence |
 | Normalization | `normalize.whitespace` / `timestamps` / `sortLines` | Optional; off by default |
 | Fixture directory runner | `run_validation_fixtures` / CLI `fixtures` | JSON cases only; no jest/pytest discovery |
-| Evidence hash-chain verify | Research sessions | Detects edits to stored chain |
+| Evidence hash-chain verify | Research sessions | Detects edits to stored chain; optional HMAC verification now requires the signed terminal hash to equal the recomputed chain head and refuses signing invalid chains |
 | Optional HMAC signature | `REVERSE_EVIDENCE_KEY` set | Not public-key / Merkle |
 | Change report | `generate_change_report` | Aggregates caller evidence; does not invent metrics |
 
