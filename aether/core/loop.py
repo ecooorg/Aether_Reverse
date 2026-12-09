@@ -1,5 +1,6 @@
 import json
 import time
+import os
 from pathlib import Path
 from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report, select_codelet_winners
 from aether.core.homeostasis import derive_drives, compare_drive_estimates
@@ -70,6 +71,7 @@ def _g5_shadow_inputs():
 
 
 def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",private_message=False):
+    pulse_started = time.perf_counter()
     reset_pulse_budget()
     drives=json.loads(DRIVES_PATH.read_text(encoding="utf-8"))
     core_memory=load_core_memory()
@@ -85,6 +87,26 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         stimulus, owner_message, drives, reverse,
         recent_episodes=shadow_episodes, ledger=shadow_ledger, queue=shadow_queue,
     )
+    # Replay both implementations independently with identical inputs. This is a
+    # real determinism control, not a second sort of the same mutable objects.
+    replay_started = time.perf_counter()
+    replay_legacy = generate_codelets(stimulus, owner_message, drives, reverse)
+    replay_shadow = generate_shadow_codelets(
+        stimulus, owner_message, drives, reverse,
+        recent_episodes=shadow_episodes, ledger=shadow_ledger, queue=shadow_queue,
+    )
+    def candidate_signature(items):
+        return [
+            (item.source, item.content, round(float(item.urgency), 8),
+             round(float(item.novelty), 8), round(float(item.drive_alignment), 8),
+             round(float(item.salience), 8))
+            for item in items
+        ]
+    deterministic_replay = (
+        candidate_signature(winners) == candidate_signature(replay_legacy)
+        and candidate_signature(shadow_candidates) == candidate_signature(replay_shadow)
+    )
+    replay_overhead_ms = round((time.perf_counter() - replay_started) * 1000, 3)
     codelet_mode = settings.get("grounding", {}).get("codelets", "shadow")
     activation_authorized = (
         settings.get("grounding", {}).get("codelets_owner_authorized") is True
@@ -93,12 +115,21 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     if codelet_mode == "active" and activation_authorized:
         from aether.core.sleep_engine import _g5_codelet_soak_status
         soak_eligible = _g5_codelet_soak_status().get("eligible") is True
-    winners, codelet_shadow = select_codelet_winners(
+    capacity = settings["runtime"]["global_workspace_capacity"]
+    codelet_shadow = shadow_codelet_report(
+        winners, shadow_candidates, capacity=capacity,
+        determinism_verified=deterministic_replay,
+    )
+    winners, selection_report = select_codelet_winners(
         winners, shadow_candidates, mode=codelet_mode, soak_eligible=soak_eligible,
-        owner_message=owner_message,
-        capacity=settings["runtime"]["global_workspace_capacity"],
+        owner_message=owner_message, capacity=capacity,
         activation_authorized=activation_authorized,
     )
+    codelet_shadow.update({
+        key: selection_report[key]
+        for key in ("activation_gate", "selection_authority", "mode")
+        if key in selection_report
+    })
     evidence_ids = {
         evidence_id
         for item in graph.get("nodes", []) + graph.get("hyperedges", [])
@@ -135,6 +166,18 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     # Include ledger reads, novelty, selection, evidence lookup and drive derivation.
     codelet_shadow["shadow_overhead_ms"] = round(
         (time.perf_counter() - shadow_started) * 1000, 3
+    )
+    codelet_shadow["determinism_replay_overhead_ms"] = replay_overhead_ms
+    codelet_shadow["run_id"] = (
+        f"{os.getenv('GITHUB_RUN_ID', 'local')}:{os.getenv('GITHUB_RUN_ATTEMPT', '1')}"
+    )
+    codelet_shadow["trigger"] = os.getenv("GITHUB_EVENT_NAME", "manual")
+    codelet_shadow["owner_message"] = bool(owner_message)
+    codelet_shadow["owner_priority_safe"] = (
+        not owner_message or (
+            codelet_shadow.get("owner_wins_legacy") is True
+            and codelet_shadow.get("owner_wins_shadow") is True
+        )
     )
     updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
     codelet_shadow["drive_comparison"] = compare_drive_estimates(updated, drive_shadow)
@@ -204,6 +247,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
                 result["owner_response"]="Your message was stored, but Gemini reasoning is unavailable: "+str(exc)[:300]
                 result["reasoning_status"]="unavailable"
     if not dry_run:
+        result["pulse_duration_ms"] = round((time.perf_counter() - pulse_started) * 1000, 3)
         DRIVES_PATH.write_text(json.dumps(updated,indent=2)+"\n",encoding="utf-8")
         if private_message:
             remember("Private owner chat turn completed","private_chat_turn")
