@@ -13,7 +13,7 @@ The state assessment identified six areas requiring remediation. The working bra
 
 No protected-path policy, evolution allowlist, Critic threshold, autonomy level or workflow write permission was relaxed. `evolution_enabled` remains false.
 
-**Verification:** all checks passed on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807`: Aether CI 48245442913 (299 passed), Capabilities 48245443155, Structure 48245442946, Supply chain 48245442969, digest PR validation 48245442932. Aether CI reports 299 passing tests, including the checked-in state integrity guard; the digest's pull-request validation ran successfully and skipped issue publication as intended.
+**Verification:** all checks passed on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807`; PR #55 merged to `main` as `655891acff672f6cf74dd319c33fbc29c47dfecb`: Aether CI 48245442913 (299 passed), Capabilities 48245443155, Structure 48245442946, Supply chain 48245442969, digest PR validation 48245442932. Aether CI reports 299 passing tests, including the checked-in state integrity guard; the digest's pull-request validation ran successfully and skipped issue publication as intended.
 
 ## Audit 71 — 2026-12-09 — M-01 calibration fixture alignment
 
