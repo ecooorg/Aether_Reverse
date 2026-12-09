@@ -27,7 +27,7 @@ Closed-but-unmerged PRs are not counted as merged. Their applicable replacement 
 - SQLite schema version 11 applies idempotent migrations and preserves legacy rows. Tests cover v4/v5/v6/v8/v10 upgrade paths, evidence-origin and parent immutability, schema-v7 safety ledgers, prediction immutability, foreign keys and L0 initialization.
 - Measurement retention aggregates observations older than 90 days, preserves evidence-linked observations and their metric samples, removes only unlinked compacted rows, and reports the 8 MiB database-size limit. Repeated compaction is tested for idempotency.
 - Telemetry is stored separately from durable reflections; old telemetry is summarized by day/outcome while retaining the newest bounded reports per outcome. Tests cover migration, deduplication and retention.
-- The current knowledge graph validates as schema v2 and contains 240 nodes and 788 hyperedges, with no duplicate node IDs or hyperedge IDs. Loading is bounded; saving validates, writes atomically and fails closed on malformed/unsupported graphs.
+- The current knowledge graph validates against the schema-v2 node/edge field constraints: 240 nodes and 788 hyperedges, no invalid nodes/edges, no duplicate node or edge IDs, and no unresolved edge endpoints. The JSON payload is about 393 kB, below the 2 MiB graph limit. Loading is bounded; saving validates, writes atomically and fails closed on malformed/unsupported graphs.
 
 ### Remaining blocker — T0-07
 
