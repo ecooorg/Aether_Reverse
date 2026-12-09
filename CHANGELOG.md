@@ -1,3 +1,8 @@
+## Maintenance — 2026-12-09
+
+- Harden optional evidence HMAC verification by binding the declared terminal hash to the recomputed chain head, validating algorithm/encoding and refusing to sign invalid chains; add regression coverage.
+- Preserve the R-14 non-claim: this is not Merkle/Ed25519 detached export or third-party bundle verification.
+
 ## Documentation maintenance — 2026-12-09
 
 - Reconcile the TRACE T0-05 ADR with the runner-cost measurement already recorded in 3.1.19; keep T0-07…T0-09 and full T0 acceptance open.
