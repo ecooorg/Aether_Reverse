@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -321,6 +322,36 @@ def _g6_grounding_report():
 
 
 
+def _g7_coverage_complete(coverage):
+    """Validate completeness markers; descriptive limitations do not imply missing coverage."""
+    if not isinstance(coverage, dict):
+        return False
+    if "complete" in coverage and coverage["complete"] is not True:
+        return False
+    for key in ("ratio", "fraction", "coverage_ratio"):
+        if key in coverage:
+            value = coverage[key]
+            if (
+                isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(float(value)) or not 0.0 <= float(value) <= 1.0
+                or float(value) < 1.0
+            ):
+                return False
+    if "files_skipped" in coverage:
+        skipped = coverage["files_skipped"]
+        if isinstance(skipped, bool) or not isinstance(skipped, int) or skipped != 0:
+            return False
+    if "files_seen" in coverage and "files_total" in coverage:
+        seen, total = coverage["files_seen"], coverage["files_total"]
+        if (
+            isinstance(seen, bool) or not isinstance(seen, int) or seen < 0
+            or isinstance(total, bool) or not isinstance(total, int) or total < 0
+            or seen != total
+        ):
+            return False
+    return True
+
+
 def g7_reproducibility_report():
     """Persist a privacy-safe run envelope and compare it with an independent same-SHA run."""
     from aether.core.reproducibility import compare_reproducibility_runs
@@ -413,17 +444,7 @@ def g7_reproducibility_report():
                     "coverage_complete": (
                         row.get("status") == "completed"
                         and bool(row.get("payload_digest"))
-                        and (row.get("coverage") or {}).get("complete") is not False
-                        and not any(
-                            isinstance((row.get("coverage") or {}).get(key), (int, float))
-                            and not isinstance((row.get("coverage") or {}).get(key), bool)
-                            and (row.get("coverage") or {}).get(key) < 1.0
-                            for key in ("ratio", "fraction", "coverage_ratio")
-                        )
-                        and not (
-                            isinstance((row.get("coverage") or {}).get("files_skipped"), int)
-                            and (row.get("coverage") or {}).get("files_skipped") > 0
-                        )
+                        and _g7_coverage_complete(row.get("coverage") or {})
                         and measurement_set_complete
                     ),
                 }
