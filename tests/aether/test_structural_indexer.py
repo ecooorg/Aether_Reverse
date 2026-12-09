@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 from aether.skills.structural_indexer import INDEXER_VERSION, index_repository
 
 
@@ -74,3 +77,23 @@ export const tools = [
     assert "mcp_tool:reverse" not in nodes
     exposed = [edge for edge in result["graph"]["hyperedges"] if edge["relation"] == "exposes"]
     assert len(exposed) == 2
+
+
+def test_repository_indexer_matches_documented_mcp_count_and_links_test_coverage():
+    repository_root = Path(__file__).resolve().parents[2]
+    docs = (repository_root / "docs/MCP.md").read_text(encoding="utf-8")
+    match = re.search(r"The server exposes \\*\\*(\\d+) tools\\*\\*", docs)
+    assert match, "docs/MCP.md must declare the generated tool count"
+    result = index_repository(
+        root=repository_root,
+        graph={"schema_version": 2, "nodes": [], "hyperedges": []},
+    )
+    assert result["mcp_tools"] == int(match.group(1)) == 78
+    assert result["tested_by_edges"] > 0
+    ids = {node["id"] for node in result["graph"]["nodes"]}
+    assert "mcp_tool:reverse" not in ids
+    assert all(
+        node.get("last_verified") and node.get("updated_at")
+        for node in result["graph"]["nodes"]
+        if node["origin"] == "structural"
+    )
