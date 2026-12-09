@@ -393,7 +393,13 @@ def main():
         elif command=="/graph":
             result["owner_response"]=f"Отчёт графа готов. Узлов: {len(result.get('nodes',[]))}; гиперрёбер: {len(result.get('edges',[]))}."
         elif command=="/coverage":
-            result["owner_response"]=f"Сводка покрытия готова: модулей {result.get('modules', 0)}, структурно подтверждено E1: {result.get('structural_e1_backed', 0)}, открытых противоречий: {result.get('open_contradictions', 0)}."
+            result["owner_response"]="AETHER_COVERAGE@1\\n"+json.dumps({
+                "coverage_classification": result.get("coverage_classification", {}),
+                "stale_nodes": result.get("stale_nodes", 0),
+                "stale_edges": result.get("stale_edges", 0),
+                "open_contradictions": result.get("open_contradictions", 0),
+                "blind_modules": result.get("blind_modules", []),
+            }, ensure_ascii=False, sort_keys=True)
         elif command=="/measure":
             observation=(result.get("observation") or {}).get("id", "нет")
             result["owner_response"]=f"Read-only измерение: {result.get('status')}. Observation: {observation}."
