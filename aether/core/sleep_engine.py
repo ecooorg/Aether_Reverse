@@ -147,12 +147,15 @@ def _g5_codelet_soak_status():
         ).fetchall()
     comparisons = []
     overhead_samples = []
+    latest_drive_comparison = None
     for row in comparison_rows:
         try:
             prefix = "G5 codelet shadow: "
             if not (row["content"] or "").startswith(prefix):
                 continue
             payload = json.loads(row["content"][len(prefix):])
+            if latest_drive_comparison is None and isinstance(payload.get("drive_comparison"), dict):
+                latest_drive_comparison = payload["drive_comparison"]
             created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
             if created.tzinfo is None:
                 created = created.replace(tzinfo=timezone.utc)
@@ -205,6 +208,7 @@ def _g5_codelet_soak_status():
         "comparison_gate": comparison_gate,
         "overhead_gate": overhead_gate,
         "max_shadow_overhead_ms": round(max(overhead_samples), 3) if overhead_samples else None,
+        "latest_drive_comparison": latest_drive_comparison,
         "scheduled_nights": len(by_night),
         "selected_nights": [item["created_at"].date().isoformat() for item in selected],
         "consecutive_nights": consecutive,
