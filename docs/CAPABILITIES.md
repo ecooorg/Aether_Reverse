@@ -17,7 +17,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Aether GROUND implementation status — 2026-12-09
+## Aether GROUND implementation status — 2026-12-09 / product 3.1.12
 
 - Structural graph: `indexer@2` emits E1-backed nodes and hyperedges; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
@@ -25,6 +25,18 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 - Safety remains unchanged: shadow mode only; autonomous source evolution disabled.
 - G6-05 Owner Console foundation: private chat renders a structured coverage/trust envelope with separate measured/derived/hypothesis counts, stale counts, open contradictions and up to five blind modules. UI parser checks passed on exact SHA 71ff5f59a09efd442a1ebac40be1880439161627 (Capabilities 48199293188, Structure 48199293282, Supply chain 48199293403); the G6 /coverage response envelope remains part of the parallel owner-command workstream.
 - G7-03 storage-growth foundation: read-only SQLite/WAL/SHM and graph size/count snapshot, bounded graph parsing, aggregate-only privacy contract. Exact-SHA checks passed on c2a1f7a104da5075fd85a472f367ba4ecc033973: Aether CI 48198813281, Capabilities 48198813183, Structure 48198813421, Supply chain 48198813356. Nightly wiring and soak acceptance remain open.
+
+
+
+## Aether assessment remediation — 3.1.12 (exact-SHA verification pending)
+
+- Test isolation: session-scoped pytest setup redirects SQLite, graph, workspace and drive paths into temporary storage; teardown verifies checked-in memory/state hashes are unchanged; Aether CI repeats the protection with a git diff gate.
+- Structural graph: indexer v3 maps compiled test imports back to source modules, discovers real MCP definitions in registry files, and records evidence-derived verification timestamps. Contract tests compare the live count with the 78-tool MCP documentation and require tested_by edges.
+- Ledger: SQLite schema v9 deduplicates historical identical reflections and enforces uniqueness for future writes. Telemetry is stored in its dedicated table by the existing v8 migration; daily compaction remains idempotent.
+- Workflow boundary: push-triggered sleep/measurement runs remain checks without persistent state writes; static tests protect that contract. The six-hour digest no longer queries the private reverse-evolution-test repository.
+- TRACE: T0-02…T0-04 ADR decisions are documented; T0-05 runner-cost measurement and exact-SHA acceptance remain open.
+- Safety: `evolution_enabled=false`; no allowlist, protected-path, Critic-threshold or autonomy-level changes.
+
 
 
 
