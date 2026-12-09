@@ -19,7 +19,7 @@ def test_trace_t2_v7_creates_safety_ledgers_with_l0_default(tmp_path, monkeypatc
         } <= tables
         assert connection.execute(
             "SELECT version FROM schema_version WHERE id=1"
-        ).fetchone()[0] == 7
+        ).fetchone()[0] == 8
         autonomy = connection.execute(
             "SELECT level,reason FROM autonomy_state WHERE id=1"
         ).fetchone()
