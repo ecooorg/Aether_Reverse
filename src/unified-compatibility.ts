@@ -413,7 +413,8 @@ export function buildUnifiedPreservationReport(input: {
             && item.comparisons.length < item.expectedScenarioCount) {
             if (report.level === 'L3')
                 report.level = 'L2';
-            report.residualRisk.push('Scenario coverage incomplete: ' + item.comparisons.length + '/' + item.expectedScenarioCount + ' declared scenarios.');
+            const coverage = item.comparisons.length + '/' + item.expectedScenarioCount;
+            report.residualRisk.push('Scenario coverage incomplete: ' + coverage + ' declared scenarios.');
             report.limitations.push('L3 requires every declared scenario to be represented and equal.');
         }
         return { family, assessed: true, level: report.level, report };

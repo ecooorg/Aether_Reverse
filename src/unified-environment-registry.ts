@@ -3,7 +3,10 @@
  * Binary paths and operator-supplied image references are hashed, never emitted.
  */
 import { createHash } from 'node:crypto';
-import { bootstrapExecutionEnvironments, listExecutionEnvironments, type EngineKind, type ExecutionEnvironment, } from './execution-environment.js';
+import { bootstrapExecutionEnvironments } from './execution-environment.js';
+import { listExecutionEnvironments } from './execution-environment.js';
+import type { EngineKind } from './execution-environment.js';
+import type { ExecutionEnvironment } from './execution-environment.js';
 import type { UnifiedFamily } from './unified-compatibility.js';
 export type EnvironmentAvailability = 'available' | 'unavailable' | 'probe_failed';
 export interface EnvironmentRegistryEntry {
