@@ -209,7 +209,11 @@ def _g5_codelet_soak_status():
             )
             current = by_night.get(night)
             if current is None or created > current["created_at"]:
-                by_night[night] = {"created_at": created, "valid": valid}
+                by_night[night] = {
+                    "created_at": created,
+                    "valid": valid,
+                    "run_id": str(payload.get("run_id", "")),
+                }
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
 
@@ -252,6 +256,9 @@ def _g5_codelet_soak_status():
         "mode": "shadow",
         "comparison_count": len(comparisons),
         "independent_run_count": len(by_run),
+        "comparison_run_ids": [
+            run_id for run_id, _created in sorted(by_run.items(), key=lambda item: item[1])
+        ],
         "comparison_span_hours": round(span_hours, 2),
         "comparison_gate": comparison_gate,
         "overhead_sample_count": len(overhead_samples),
@@ -261,6 +268,7 @@ def _g5_codelet_soak_status():
         "latest_drive_comparison": latest_drive_comparison,
         "scheduled_nights": len(by_night),
         "selected_nights": [item["created_at"].date().isoformat() for item in selected],
+        "selected_night_run_ids": [item["run_id"] for item in selected],
         "night_span_hours": round(night_span_hours, 2),
         "latest_night_age_hours": round(latest_night_age_hours, 2) if latest_night_age_hours is not None else None,
         "consecutive_nights": consecutive,
