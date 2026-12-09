@@ -1,5 +1,5 @@
 from aether.storage.schemas import Signal,ConsciousHypothesis
-from aether.core.attention import compete
+from aether.core.attention import compete, generate_codelets
 from aether.core.critic import mental_simulation
 from aether.core.homeostasis import update_drives
 
