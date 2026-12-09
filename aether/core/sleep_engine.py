@@ -292,7 +292,7 @@ def _g5_codelet_soak_status():
         "determinism_failures": determinism_failures,
         "owner_priority_checks": owner_priority_checks,
         "comparison_run_ids": [
-            run_id for run_id, _created in sorted(by_run.items(), key=lambda item: item[1])
+            run_id for run_id, _created in sorted(by_run.items(), key=lambda item: item[1]["created_at"])
         ],
         "comparison_span_hours": round(span_hours, 2),
         "comparison_gate": comparison_gate,
