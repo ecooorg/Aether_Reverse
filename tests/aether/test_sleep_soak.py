@@ -220,3 +220,36 @@ def test_g5_soak_rejects_shadow_overhead_above_five_seconds(tmp_path, monkeypatc
     assert status["overhead_gate"] is False
     assert status["comparison_gate"] is False
     assert status["eligible"] is False
+
+
+def test_g5_soak_rejects_nightly_pipeline_failure_even_with_clean_comparisons(tmp_path, monkeypatch):
+    from aether.core.sleep_engine import _g5_codelet_soak_status
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "g5-pipeline.db")
+    now = datetime.now(timezone.utc)
+    with db_module.connect() as db:
+        for hours_ago in (48, 40, 32, 24, 16, 8, 0):
+            created = (now - timedelta(hours=hours_ago)).isoformat()
+            payload = {
+                "mode": "shadow", "determinism_verified": True,
+                "shadow_overhead_ms": 100.0,
+            }
+            db.execute(
+                "INSERT INTO episodes(content,source,created_at) VALUES(?,?,?)",
+                ("G5 codelet shadow: " + json.dumps(payload), "g5_codelet_shadow", created),
+            )
+        for hours_ago in (48, 24, 0):
+            created = (now - timedelta(hours=hours_ago)).isoformat()
+            payload = {
+                "trigger": "schedule", "comparison_gate": True,
+                "pipeline_success": hours_ago != 24,
+                "max_shadow_overhead_ms": 100.0,
+            }
+            db.execute(
+                "INSERT INTO reflections(content,outcome,created_at) VALUES(?,?,?)",
+                (json.dumps(payload), "g5_codelet_shadow_nightly_report", created),
+            )
+    status = _g5_codelet_soak_status()
+    assert status["consecutive_nights"] is True
+    assert status["nightly_reports_valid"] is False
+    assert status["eligible"] is False
