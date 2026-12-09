@@ -347,7 +347,7 @@ def coverage_report(limit=20):
 
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
-    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index","reproducibility","retrodict"],default="status")
+    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index","reproducibility","retrodict","launch-gates","verification-cost"],default="status")
     parser.add_argument("--issue-number",type=int)
     parser.add_argument("--stimulus",default="")
     parser.add_argument("--sender",default=os.getenv("AETHER_EVENT_SENDER",""))
@@ -364,6 +364,16 @@ def main():
     parser.add_argument("--owner-message",action="store_true",help="Process an authenticated owner message without a public Issue")
     parser.add_argument("--conversation-context-file",default="",help="Private recent conversation context file")
     args=parser.parse_args()
+    if args.mode == "launch-gates":
+        from aether.core.launch_gates import evaluate_launch_gates
+        result = evaluate_launch_gates()
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    if args.mode == "verification-cost":
+        from aether.core.verification_cost import verification_cycle_cost_report
+        result = verification_cycle_cost_report()
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
     if args.mode == "index":
         if args.issue_number:
             if not authorized(args.sender, args.owner, args.actor):

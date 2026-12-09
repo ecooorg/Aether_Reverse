@@ -259,3 +259,32 @@ def load_prediction_record(prediction_id):
         }
     except (TypeError, ValueError, KeyError):
         return None
+
+
+def candidate_intent_hash(hypothesis):
+    """Hash the immutable research intent that must be registered before generation."""
+    if hasattr(hypothesis, "model_dump"):
+        hypothesis = hypothesis.model_dump()
+    if not isinstance(hypothesis, dict):
+        raise ValueError("invalid_candidate_intent")
+    target = hypothesis.get("target_component")
+    intervention = hypothesis.get("intervention")
+    expected_effect = hypothesis.get("expected_effect")
+    risks = hypothesis.get("risk_factors", [])
+    metric_id = hypothesis.get("metric_id")
+    if (
+        not isinstance(target, str) or not target.strip()
+        or not isinstance(intervention, str) or not intervention.strip()
+        or not isinstance(expected_effect, str) or not expected_effect.strip()
+        or not isinstance(risks, list) or any(not isinstance(item, str) for item in risks)
+        or (metric_id is not None and not isinstance(metric_id, str))
+    ):
+        raise ValueError("invalid_candidate_intent")
+    payload = {
+        "target_component": target,
+        "intervention": intervention,
+        "expected_effect": expected_effect,
+        "metric_id": metric_id,
+        "risk_factors": risks,
+    }
+    return "sha256:" + hashlib.sha256(_canonical(payload).encode("utf-8")).hexdigest()

@@ -134,3 +134,19 @@ def test_load_prediction_record_returns_only_read_only_verified_shape(tmp_path, 
     assert record["commit_sha"] == commit_sha
     assert prereg.load_prediction_record("../invalid") is None
     assert prereg.load_prediction_record("pred_missing") is None
+
+
+def test_candidate_intent_hash_is_canonical_and_binds_all_hypothesis_fields():
+    from aether.core.trace_preregistration import candidate_intent_hash
+
+    first = {
+        "target_component": "src/analysis-demo.ts",
+        "intervention": "remove duplicate scan",
+        "expected_effect": "lower latency",
+        "metric_id": "M-03",
+        "risk_factors": ["ordering", "memory"],
+    }
+    reordered = dict(reversed(list(first.items())))
+    assert candidate_intent_hash(first) == candidate_intent_hash(reordered)
+    changed = {**first, "expected_effect": "lower memory"}
+    assert candidate_intent_hash(first) != candidate_intent_hash(changed)

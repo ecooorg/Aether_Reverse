@@ -520,3 +520,27 @@ def test_commit_evolution_refuses_stale_fetch_head_when_fetch_fails(tmp_path, mo
             tmp_path, ["src/analysis-demo.ts"], "test candidate", expected,
             {"security": {"evolution_enabled": True, "max_changed_files": 1}},
         )
+
+
+def test_evolution_refuses_missing_t2_preregistration_before_model_generation(monkeypatch):
+    import aether.core.evolution as evolution
+
+    hypothesis = ConsciousHypothesis(
+        target_component="src/analysis-binary.ts",
+        intervention="reduce repeated work",
+        expected_effect="lower latency",
+        metric_id="M-03",
+        risk_factors=[],
+    )
+    monkeypatch.setattr(evolution, "load_settings", lambda: {
+        "security": {"evolution_enabled": True, "critic_min_score": 0.70, "protected_paths": ["aether/core/", "aether/storage/", ".github/workflows/"], "allowed_evolution_paths": ["src/**/analysis-*.ts"], "max_changed_files": 1}
+    })
+    monkeypatch.setattr(evolution, "_only_mutable_state_is_dirty", lambda: [])
+    called = {"generate": False}
+    monkeypatch.setattr(evolution, "generate", lambda *args, **kwargs: called.update(generate=True))
+    result = evolution.run_evolution(
+        hypothesis, {"approved": True, "approval_score": 0.95, "evidence_refs": ["ev-a"]}
+    )
+    assert result["status"] == "rejected_t2_03"
+    assert result["reason"] == "preregistration_binding_required"
+    assert called["generate"] is False

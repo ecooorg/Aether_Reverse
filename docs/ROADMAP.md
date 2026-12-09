@@ -24,17 +24,17 @@ The owner-approved execution model is continuous parallel development. Roadmap o
 
 ## Status at a glance
 
-State as of **3.1.23** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is recorded; preparatory T4-01 toy-world enumeration, T4-03 Bayesian-bisect foundations and a read-only Git-history `/why` adapter (T4-04 preparation) are implemented; the T3–T8 phases remain not started. Autonomous source evolution remains disabled.
+State as of **3.1.24** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with calendar/manual acceptance gates open. TRACE T0–T2 remain in progress: T0-05 is measured; T0-07 now records end-to-end candidate-cycle timings but has no real cycle sample while evolution is disabled; T2-03 is integrated into the isolated candidate pipeline with immutable intent binding, exact candidate SHA, PSI/S3 and independent Critic checks, pending exact-SHA acceptance. The read-only GROUND/TRACE launch-gate aggregator and Evolution Readiness dashboard are available. The four-family sourced Compatibility Knowledge Base, Merkle/Ed25519 evidence verification and independent Critic foundations are implemented, with their full acceptance still open. T3–T8 remain not started. Autonomous source evolution remains disabled.
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **3.1.23** | TRACE T1, G5/G6/G7 foundations and TRACE T2-02; exact-SHA verification pending |
+| What is the product version? | **3.1.24** | T2-03 candidate-pipeline integration, T0-07 timing instrumentation, launch-gate aggregator, four-family Compatibility KB, Merkle/Ed25519, independent Critic and readiness dashboard; exact-SHA verification pending |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed twice (runs 48361501728, 48363706820); complete 3-night/48-hour soak. G4 accelerated 28-run control passed twice; complete calendar/long-term baselines |
 | G5-06/07 | Implementation delivered; calendar acceptance open | Exact-SHA sleep acceptance 48378128170 completed G5 evidence and read-only comparisons; owner reference remains null, 3 scheduled nights/≥48h and ≥7 independent comparisons still gate activation; mode stays shadow |
 | G6/G7 | In progress | G6 trust/coverage card deployed; manual PWA acceptance open. G7 exact-SHA sleep acceptance 48378128170 recorded two reproducibility windows and five read-only profiles; 14-night retention/size soak remains open |
-| TRACE T0 | In progress | T0-05 200-history runner-cost measurement recorded; T0-07 preliminary remote-gate baseline 4.67 runner-minutes measured, full candidate-cycle cost remains open; T0-08/09 remain open |
-| TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 safety-ledger + preregistration foundations implemented; T2-03 read-only candidate gate foundation delivered in 3.1.21, pipeline integration remains open; T1-09 calendar gate and T2-04+ remain open |
+| TRACE T0 | In progress | T0-05 200-history probe measured (artifact 48351150085); T0-07 full candidate-cycle phase instrumentation/reporting added, but no real end-to-end candidate sample exists while evolution is disabled; T0-08/09 remain open |
+| TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 immutable Safety Ledger + preregistration foundations implemented; T2-03 now binds the preregistered intent, exact candidate SHA, S3 PSI and independent Critic before sandbox validation, with negative/positive end-to-end acceptance still pending; T1-09 calendar gate and T2-04+ remain open |
 | TRACE T3–T8 | Not started | T4-04 read-only Git-history `/why` adapter delivered as preparation; attribution remains undetermined without registered benchmark observations. Preserve phase launch gates |
 | Evolution | Disabled | Keep `evolution_enabled=false`; no launch authorization |
 | Audit v2 | Implementation delivered; exact-SHA remote checks passed | Audit 74 records exact-SHA run IDs; macOS full-matrix rerun remains pending |
@@ -1713,3 +1713,12 @@ Authoritative narrative: **Audit 27**. Summary:
 | 3.1.13 | Aether audit v2 follow-up: state-journal authorization, telemetry retention, indexer evidence cleanup, preflight and dependency hardening | Delivered on main; exact-SHA verification pending |
 | 3.1.14 | TRACE T1 independent cycle-based development readiness gate; seven unique completed runs, zero PV violations and nominal agreement with GROUND; calendar soak remains operational monitoring | Initial duplicate-fixture expectation corrected in 3.1.15 |
 | 3.1.15 | TRACE T1 regression fix; bounded G5 scoring; G6 PSI/A3 trust card; G7 storage-growth trend; TRACE T2 immutable preregistration and PR-2 ancestry check | Aether CI 333 passed on implementation SHA `b295bdab14d2e645370e5a1affdb1d1ff65ecce2`; final release-SHA checks pending |
+
+| 3.1.17 | TRACE T0-05 seeded-history runner-cost probe and delivery verification | Artifact 48351150085; not a full candidate-cycle measurement |
+| 3.1.18 | Roadmap version consistency and delivery verification | Documentation increment |
+| 3.1.19 | Measured TRACE T0-05 runner cost | 200-history runner-cost artifact; T0-07 remains separate |
+| 3.1.20 | GROUND G2-06 CLI acceptance and TRACE evidence reconciliation | See exact-SHA evidence in stage roadmap |
+| 3.1.21 | TRACE T2-03 preregistered candidate gate foundation | Read-only gate; pipeline integration was open |
+| 3.1.22 | TRACE T4 toy-world and Bayesian-bisect preparation | T4 phase remains not started |
+| 3.1.23 | Patch Q Environment Registry and unified L0–L3 foundation | PR #58 merged; full KB and oracle coverage remain open |
+| 3.1.24 | T2-03 candidate-pipeline integration, T0-07 cycle instrumentation, automated launch-gate report, four-family KB, Merkle/Ed25519, independent Critic and readiness dashboard | Exact-SHA acceptance pending; evolution remains disabled |

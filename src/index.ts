@@ -19,7 +19,7 @@ export { getHotspots, getProcessIo } from './profiling-hotspots.js';
 export { traceWithFrida } from './providers-frida.js';
 export { inspectWithGdb } from './providers-gdb.js';
 export { runValidationFixtures } from './benchmark-validation.js';
-export { verifyHashChain, signSession, verifySessionSignature } from './evidence-integrity.js';
+export { verifyHashChain, signSession, verifySessionSignature, merkleRootFromHashes, signSessionEd25519, verifySessionEd25519 } from './evidence-integrity.js';
 export { generateChangeReport } from './reports-change.js';
 export { createChangeWorkspace, rollbackChangeWorkspace, acceptChangeWorkspace, loadWorkspace } from './optimization-workspace.js';
 export { decideOptimization } from './optimization-decision.js';
@@ -94,3 +94,6 @@ export { buildUnifiedPreservationReport } from './unified-compatibility.js';
 export type { UnifiedPreservationReport } from './unified-compatibility.js';
 export type { UnifiedPreservationFamilyInput } from './unified-compatibility.js';
 export type { UnifiedPreservationFamilyResult } from './unified-compatibility.js';
+
+export { buildCompatibilityKnowledgeBase, allSourcedCompatibilityTables } from './compatibility-knowledge-base.js';
+export type { CompatibilityKnowledgeRecord, CompatibilityKnowledgeBaseReport } from './compatibility-knowledge-base.js';

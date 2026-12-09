@@ -26,7 +26,7 @@ def validate_changed_paths(paths,settings):
     return {"approved":not rejected,"rejected":rejected}
 
 
-def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
+def commit_evolution(worktree,changed_paths,message,expected_sha,settings,expected_tree_sha=None,prepared_commit_sha=None):
     if not settings["security"].get("evolution_enabled",False):
         raise RuntimeError("Evolution commits are disabled by configuration")
     decision=validate_changed_paths(changed_paths,settings)
@@ -43,14 +43,37 @@ def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
         raise RuntimeError("Unable to configure evolution commit identity")
     add=_run(["add","--",*changed_paths],cwd=worktree)
     if add.returncode!=0: raise RuntimeError(add.stderr[-1000:])
-    commit=_run(["commit","-m",message[:180]],cwd=worktree,timeout=60)
-    if commit.returncode!=0: raise RuntimeError(commit.stderr[-1500:])
-    sha=_run(["rev-parse","HEAD"],cwd=worktree)
-    if sha.returncode!=0: raise RuntimeError(sha.stderr[-500:])
-    commit_sha=sha.stdout.strip()
-    parent=_run(["rev-parse","HEAD^"],cwd=worktree)
-    if parent.returncode!=0 or parent.stdout.strip()!=expected_sha:
-        raise RuntimeError("Candidate commit is not a direct child of the inspected main SHA")
+    staged_tree=None
+    if expected_tree_sha or prepared_commit_sha:
+        staged_tree=_run(["write-tree"],cwd=worktree)
+        if staged_tree.returncode!=0:
+            raise RuntimeError("Unable to resolve staged candidate tree: "+staged_tree.stderr[-800:])
+        if expected_tree_sha and staged_tree.stdout.strip()!=expected_tree_sha:
+            raise RuntimeError("Staged candidate tree differs from the T2-03 reviewed tree")
+    if prepared_commit_sha:
+        commit_sha=prepared_commit_sha
+        parent=_run(["rev-parse",commit_sha+"^"],cwd=worktree)
+        tree=_run(["rev-parse",commit_sha+"^{tree}"],cwd=worktree)
+        if parent.returncode!=0 or parent.stdout.strip()!=expected_sha:
+            raise RuntimeError("Prepared candidate is not a direct child of the inspected main SHA")
+        if tree.returncode!=0 or tree.stdout.strip()!=staged_tree.stdout.strip():
+            raise RuntimeError("Prepared candidate tree differs from the staged candidate")
+        subject=_run(["show","-s","--format=%s",commit_sha],cwd=worktree)
+        if subject.returncode!=0 or not subject.stdout.strip().startswith("evo(reverse):"):
+            raise RuntimeError("Prepared candidate commit subject is not an Aether evolution commit")
+    else:
+        commit=_run(["commit","-m",message[:180]],cwd=worktree,timeout=60)
+        if commit.returncode!=0: raise RuntimeError(commit.stderr[-1500:])
+        sha=_run(["rev-parse","HEAD"],cwd=worktree)
+        if sha.returncode!=0: raise RuntimeError(sha.stderr[-500:])
+        commit_sha=sha.stdout.strip()
+        parent=_run(["rev-parse","HEAD^"],cwd=worktree)
+        if parent.returncode!=0 or parent.stdout.strip()!=expected_sha:
+            raise RuntimeError("Candidate commit is not a direct child of the inspected main SHA")
+        if expected_tree_sha:
+            tree=_run(["rev-parse","HEAD^{tree}"],cwd=worktree)
+            if tree.returncode!=0 or tree.stdout.strip()!=expected_tree_sha:
+                raise RuntimeError("Candidate commit tree differs from the T2-03 reviewed tree")
     try:
         push=_run(["push","origin",f"{commit_sha}:refs/heads/main"],cwd=worktree,timeout=90)
     except (OSError,subprocess.TimeoutExpired) as exc:

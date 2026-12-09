@@ -1,0 +1,13 @@
+from aether.core.launch_gates import evaluate_launch_gates
+
+
+def test_launch_gate_report_is_diagnostic_and_never_grants_authority():
+    report = evaluate_launch_gates()
+    assert report["schema"] == "aether-launch-readiness@1"
+    assert report["overall"] == "blocked"
+    assert report["evolution_enabled"] is False
+    assert report["evolution_authority"] is False
+    assert report["candidate_execution_authorized"] is False
+    assert report["pending_gates"]
+    assert report["gates"]["GROUND-G6-PWA"]["manual_acceptance_required"] is True
+    assert report["gates"]["TRACE-T2-03"]["status"] == "pending"

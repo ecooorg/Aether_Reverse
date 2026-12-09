@@ -710,3 +710,8 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 - Не включать grounding.codelets=active, Critic behavior changes или source evolution автоматически. security.evolution_enabled=false сохраняется.
 \n
 **Product 3.1.20 checkpoint — G2-06 and TRACE T0-05.** G2-06 owner `/graph` dispatch now has an explicit CLI regression covering bounded query/limit and confidence/origin/evidence output. TRACE T0-05 runner-cost measurement is recorded in Audit 74 and the TRACE ADR; T0-07 remains open.\n\n**Product 3.1.15 checkpoint — G5/G6/G7/TRACE.** G5 scoring now rejects unbounded input shapes and caps novelty/anomaly windows. G6 Owner Console shows mean PSI only when claims exist, undetermined counts and diagnostic A3 coverage; the card is deployed, while manual acceptance remains open. G7 now aggregates read-only storage snapshots and publishes bounded DB/graph growth deltas in nightly summaries; calendar soak is not claimed. TRACE T1-11 is implemented and tested; T2-01 migration and T2-02 preregistration are implemented, with no candidate execution or autonomy increase.
+
+
+## Launch-gate automation checkpoint — 3.1.24
+
+The read-only `aether --mode launch-gates` report aggregates the available G3 scheduled-night soak, G4 baseline/quality evidence, G5 shadow soak, G6 manual PWA record, G7 nightly storage snapshots plus a separately owner-verified retention record, TRACE T1 cycle evidence and T2 preregistration-chain integrity. G0–G2 are explicitly surfaced as inherited/documented acceptance rather than silently promoted. T2-03 candidate trials, T0-07 full-cycle observations and TRACE T3–T8 remain pending until their evidence exists. The report has no configuration-write path and always returns `evolution_authority=false`.

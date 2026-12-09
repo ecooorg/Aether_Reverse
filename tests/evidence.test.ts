@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { EvidenceEngine } from '../dist/evidence-engine.js';
-import { signSession, verifySessionSignature } from '../dist/evidence-integrity.js';
+import { signSession, verifySessionSignature, signSessionEd25519, verifySessionEd25519, merkleRootFromHashes } from '../dist/evidence-integrity.js';
 test('evidence records are indexed by ID and research hypotheses remain separate from evidence', async () => {
     const previous = process.env.REVERSE_HOME;
     const home = await mkdtemp(path.join(os.tmpdir(), 'reverse-evidence-'));
@@ -140,6 +140,33 @@ test('evidence HMAC signatures bind the verified terminal hash and refuse invali
             delete process.env.REVERSE_HOME;
         else
             process.env.REVERSE_HOME = previous;
+        await rm(home, { recursive: true, force: true });
+    }
+});
+
+
+test('evidence Merkle root and Ed25519 signature verify without exposing private key', async () => {
+    const previous = process.env.REVERSE_HOME;
+    const home = await mkdtemp(path.join(os.tmpdir(), 'reverse-evidence-ed25519-'));
+    process.env.REVERSE_HOME = home;
+    try {
+        const engine = new EvidenceEngine();
+        const session = await engine.createResearchSession('ed25519-target');
+        const keys = generateKeyPairSync('ed25519');
+        const privateKey = keys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+        const signed = signSessionEd25519(session, privateKey);
+        assert.equal(signed.integrity?.algorithm, 'ed25519');
+        assert.equal('privateKey' in (signed.integrity || {}), false);
+        assert.equal(verifySessionEd25519(signed).status, 'completed');
+        assert.equal(verifySessionSignature(signed).status, 'completed');
+        assert.equal(merkleRootFromHashes([]).length, 64);
+        const tampered = structuredClone(signed);
+        tampered.entries[0].payload = { tampered: true };
+        assert.equal(verifySessionEd25519(tampered).status, 'partial');
+    }
+    finally {
+        if (previous === undefined) delete process.env.REVERSE_HOME;
+        else process.env.REVERSE_HOME = previous;
         await rm(home, { recursive: true, force: true });
     }
 });
