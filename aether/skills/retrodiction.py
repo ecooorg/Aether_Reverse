@@ -95,6 +95,7 @@ def evaluate_toy_history(history: dict[str, Any]) -> dict[str, Any]:
         "posterior_true_state": posterior[truth_mask],
         "exact_posterior_entropy_bits": entropy,
         "di_proxy": max(0.0, min(1.0, 1.0 - entropy / commits)),
+        "di_proxy_definition": "1 - exact_posterior_entropy_bits / commits; normalized information-gain proxy, not calibrated",
         "normalization_error": abs(math.fsum(posterior) - 1.0),
     }
 
