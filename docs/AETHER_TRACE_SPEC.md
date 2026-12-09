@@ -9,7 +9,7 @@
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_SPEC.md` и `docs/AETHER_GROUNDING_ROADMAP.md` (версии GROUND 1.2) |
 | Парный документ | `docs/AETHER_TRACE_ROADMAP.md` (фазы T0–T8, ворота запуска эволюции, лестница автономии) |
 | Версии продукта | **2.3.x → 2.11.x** (после приёмки GROUND; целевая версия каждой фазы указана в дорожной карте) |
-| Статус | Не реализовано. Всё ниже — требования и проектные решения. Статус этапа ведётся только в `docs/ROADMAP.md` |
+| Статус | Нормативные требования; T1 provenance/prior-family/PSI foundations are implemented in shadow, and T0 decisions are recorded in `AETHER_TRACE_DECISIONS.md`. Acceptance status lives only in `docs/ROADMAP.md` |
 
 > **Обозначения.** `TR-xx` — требования, `T-Kx` — показатели scorecard, `H-Tx` — проверяемые гипотезы, `D-n` — решения владельца, `RT-n` — риски, `QT-n` — открытые вопросы, `PV-n`/`RP-n`/`PR-n` — инварианты. Идентификаторы `R-xx`, `F-xx` в репозитории принадлежат аудитам и с этапом не связаны.
 
