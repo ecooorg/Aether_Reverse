@@ -162,7 +162,7 @@ def test_repeat_history_reduces_planner_novelty(tmp_path, monkeypatch):
     by_id = {item["node_id"]: item for item in plan["selected"]}
     assert by_id["module:src/a.ts"]["repeat_count"] == 1
     assert by_id["module:src/a.ts"]["score_components"]["novelty"] == 0.5
-    assert by_id["module:src/b.ts"]["score_components"]["novelty"] == 1.0
+    assert by_id["module:src/core/b.ts"]["score_components"]["novelty"] == 1.0
 
 
 def test_measure_plan_partial_result_is_a_failed_workflow_exit(monkeypatch, capsys):
