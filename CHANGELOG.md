@@ -4,6 +4,7 @@
 - Close G2-06: `--mode index [--full]` and owner `/graph` are covered by the explicit dispatch regression; exact-SHA Aether CI 48361501860, Capabilities 48361501532, Structure 48361501626 and Supply chain 48361501508 passed on `919cca3cc1dea905410edc7e74a5dc4785559e6a`.
 - Reconcile TRACE T0-05 status with the recorded exact-enumeration runner artifact; T0-07 and later T0 tasks remain open.
 - Record package-one exact-SHA verification, while explicitly retaining the cancelled macOS jobs as pending; no all-platform acceptance claim is made.
+- Record accelerated exact-SHA G3/G4 acceptance run 48361501728: G3 7/7 real-graph checks, zero invariant violations; G4 28 controlled repetitions, all M-01…M-08 calibrated, seeded regression and same-code control passed. Full acceptance still awaits calendar soak and long-term baselines.
 - G5 remains shadow and autonomous evolution remains disabled.
 
 ## 3.1.19 — Measured TRACE T0-05 runner cost

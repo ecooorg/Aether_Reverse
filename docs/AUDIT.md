@@ -1,3 +1,22 @@
+## Audit 76 — 2026-12-09 — GROUND accelerated G3/G4 exact-SHA acceptance
+
+**SHA:** `919cca3cc1dea905410edc7e74a5dc4785559e6a` (3.1.20).
+**Workflow:** Aether accelerated G3/G4 acceptance `48361501728`; artifact `aether-accelerated-g3-g4-48361501728` (ID `16313241303`).
+
+- G3: seven independent real-graph shadow evaluations; 7/7 passed; zero invariant violations.
+- G4: accelerated controlled acceptance passed; 28 controlled-suite repetitions.
+- Samples: M-01 29, M-02 20, M-03 29, M-04 27, M-05 27, M-06 27, M-07 29, M-08 26.
+- All M-01…M-08 baselines reported calibrated.
+- Seeded positive control detected a regression.
+- Same-code no-change control passed.
+- Acceptance errors: none.
+- Acceptance state: `PROVISIONALLY_ACCEPTED`; full acceptance remains `PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES`.
+- Calendar soak was not waived; evolution authorization was false.
+
+G3 scheduled-night soak remains 0/3 in the recorded status; no shadow→active transition is claimed. G4's accelerated evidence does not replace long-term baseline monitoring. `evolution_enabled=false` remains unchanged.
+
+---
+
 ## Audit 75 — 2026-12-09 — GROUND G2-06 acceptance
 
 **SHA:** `919cca3cc1dea905410edc7e74a5dc4785559e6a` (3.1.20).

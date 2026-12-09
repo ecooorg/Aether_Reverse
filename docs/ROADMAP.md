@@ -30,7 +30,7 @@ State as of **3.1.20** (2026-12-09). Product patches A–P are complete; Q remai
 |---|---|---|
 | What is the product version? | **3.1.20** | TRACE T1, G5/G6/G7 foundations and TRACE T2-02; exact-SHA verification pending |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
-| GROUND G2–G4 | In progress | Complete G3 scheduled-night soak and G4 repeated metric baselines |
+| GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed; complete 3-night/48-hour soak. G4 accelerated 28-run control passed; complete calendar/long-term baselines |
 | G5-06/07 | Implementation delivered; calendar acceptance open | ≥7 independent deterministic comparisons over ≥48h, 3 clean scheduled nights, zero gate failures; mode stays shadow without a valid owner-comment reference |
 | G6/G7 | In progress | G6 trust/coverage card deployed; manual PWA acceptance open. G7 storage-growth trend aggregation delivered; retention/size soak open |
 | TRACE T0 | In progress | T0-05 200-history runner-cost measurement recorded; T0-07 verification-cycle cost and T0-08/09 remain open |
