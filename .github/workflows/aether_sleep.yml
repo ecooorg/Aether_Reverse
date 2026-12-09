@@ -104,6 +104,8 @@ jobs:
           print(f"- Scheduled nights: {g5.get('scheduled_nights', 0)} / 3")
           print(f"- Consecutive nights: {g5.get('consecutive_nights', False)}")
           print(f"- Eligible: **{g5.get('eligible', False)}** (legacy attention remains authoritative)")
+          drive_cmp = g5.get("latest_drive_comparison") or {}
+          print(f"- Latest mean absolute legacy/shadow drive delta: {drive_cmp.get('mean_absolute_delta', 'not yet measured')}")
           g6 = report.get("g6_grounding_report") or {}
           measured = g6.get("measured") or {}
           stale = g6.get("stale") or {}
