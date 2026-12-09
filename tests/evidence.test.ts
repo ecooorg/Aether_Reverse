@@ -107,8 +107,6 @@ test('promotion looks at the content of the evidence, not only its type (closure
         await rm(home, { recursive: true, force: true });
     }
 });
-
-
 test('evidence HMAC signatures bind the verified terminal hash and refuse invalid chains', async () => {
     const previous = process.env.REVERSE_HOME;
     const home = await mkdtemp(path.join(os.tmpdir(), 'reverse-evidence-signature-'));
@@ -121,18 +119,15 @@ test('evidence HMAC signatures bind the verified terminal hash and refuse invali
         assert.equal(verified.status, 'completed');
         assert.equal((verified.findings[0] as any).terminalHashMatches, true);
         assert.equal((verified.findings[0] as any).signatureValid, true);
-
         const forgedHead = structuredClone(signed);
         forgedHead.integrity = { ...signed.integrity!, terminalHash: 'a'.repeat(64) };
         const rejectedHead = verifySessionSignature(forgedHead, 'test-signing-key');
         assert.equal(rejectedHead.status, 'partial');
         assert.equal((rejectedHead.findings[0] as any).terminalHashMatches, false);
         assert.equal((rejectedHead.findings[0] as any).signatureValid, false);
-
         const wrongAlgorithm = structuredClone(signed);
         wrongAlgorithm.integrity = { ...signed.integrity!, algorithm: 'sha1' as any };
         assert.equal(verifySessionSignature(wrongAlgorithm, 'test-signing-key').status, 'partial');
-
         const brokenChain = structuredClone(session);
         brokenChain.entries[0].payload = { event: 'tampered' };
         const refused = signSession(brokenChain, 'test-signing-key');
