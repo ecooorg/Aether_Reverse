@@ -231,19 +231,24 @@ jobs:
           required = ("BUILD_OUTCOME", "INSTALL_OUTCOME", "SLEEP_OUTCOME",
                       "MEASUREMENTS_OUTCOME", "G5_PLAN_OUTCOME")
           cutoff = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat(timespec="seconds").replace("+00:00", "Z")
-          query = subprocess.run(
-              ["gh", "api", "--paginate", "--jq",
-               '.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .id',
-               f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/aether_pulse.yml/runs?per_page=100&created=>{cutoff}"],
-              capture_output=True, text=True, timeout=30, check=False,
-          )
-          pulse_failures = (
-              [line.strip() for line in query.stdout.splitlines() if line.strip()]
-              if query.returncode == 0 else ["pulse_actions_api_unavailable"]
-          )
+          pipeline_failures = []
+          for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
+              query = subprocess.run(
+                  ["gh", "api", "--paginate", "--jq",
+                   '.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .id',
+                   f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100&created=>{cutoff}"],
+                  capture_output=True, text=True, timeout=30, check=False,
+              )
+              if query.returncode != 0:
+                  pipeline_failures.append(workflow + ":actions_api_unavailable")
+              else:
+                  pipeline_failures.extend(
+                      workflow + ":" + line.strip()
+                      for line in query.stdout.splitlines() if line.strip()
+                  )
           pipeline_success = (
               all(os.environ.get(key) == "success" for key in required)
-              and not pulse_failures
+              and not pipeline_failures
           )
           with connect() as db:
               rows = db.execute(
@@ -257,7 +262,7 @@ jobs:
                       continue
                   if payload.get("run_id") == run_id:
                       payload["pipeline_success"] = pipeline_success
-                      payload["pulse_failure_run_ids"] = pulse_failures
+                      payload["pipeline_failure_runs"] = pipeline_failures
                       db.execute(
                           "UPDATE reflections SET content=? WHERE id=?",
                           (json.dumps(payload, sort_keys=True), row["id"]),
@@ -266,8 +271,8 @@ jobs:
               else:
                   raise RuntimeError("g5_nightly_report_for_run_missing")
           print(f"G5 nightly pipeline accepted: {pipeline_success}")
-          if pulse_failures:
-              print("Recent Aether pulse failures: " + ", ".join(pulse_failures))
+          if pipeline_failures:
+              print("Recent Aether pipeline failures: " + ", ".join(pipeline_failures))
           PY
       - name: Persist Aether state and archival memory only
         id: persist
