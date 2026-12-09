@@ -462,3 +462,18 @@ def test_g7_coverage_rejects_partial_ratio_and_skipped_files(tmp_path, monkeypat
     by_profile = {item["profile"]: item["coverage_complete"] for item in report["run"]["observations"]}
     assert by_profile["source_inventory:tests/aether/corpus"] is False
     assert by_profile["source_inventory:tests/aether/corpus/mini-project"] is False
+
+
+def test_g7_coverage_completeness_rejects_invalid_ranges_and_malformed_markers():
+    from aether.core.sleep_engine import _g7_coverage_complete
+
+    assert _g7_coverage_complete({})
+    assert _g7_coverage_complete({"files_seen": 12, "files_skipped": 0})
+    assert _g7_coverage_complete({"ratio": 1.0, "complete": True})
+    assert not _g7_coverage_complete({"ratio": 1.1})
+    assert not _g7_coverage_complete({"ratio": -0.1})
+    assert not _g7_coverage_complete({"files_skipped": -1})
+    assert not _g7_coverage_complete({"files_skipped": True})
+    assert not _g7_coverage_complete({"complete": "true"})
+    assert not _g7_coverage_complete({"files_seen": 10, "files_total": 12})
+    assert not _g7_coverage_complete({"files_seen": -1, "files_total": 12})
