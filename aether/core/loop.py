@@ -86,14 +86,18 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         recent_episodes=shadow_episodes, ledger=shadow_ledger, queue=shadow_queue,
     )
     codelet_mode = settings.get("grounding", {}).get("codelets", "shadow")
+    activation_authorized = (
+        settings.get("grounding", {}).get("codelets_owner_authorized") is True
+    )
     soak_eligible = False
-    if codelet_mode == "active":
+    if codelet_mode == "active" and activation_authorized:
         from aether.core.sleep_engine import _g5_codelet_soak_status
         soak_eligible = _g5_codelet_soak_status().get("eligible") is True
     winners, codelet_shadow = select_codelet_winners(
         winners, shadow_candidates, mode=codelet_mode, soak_eligible=soak_eligible,
         owner_message=owner_message,
         capacity=settings["runtime"]["global_workspace_capacity"],
+        activation_authorized=activation_authorized,
     )
     evidence_ids = {
         evidence_id
