@@ -17,12 +17,15 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Aether GROUND implementation status — 2026-12-08
+## Aether GROUND implementation status — 2026-12-09
 
 - Structural graph: `indexer@2` emits E1-backed nodes and hyperedges; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
 - Acceptance remains open: the seven-day shadow soak and repeated per-metric baselines are accumulating; the first quality-gate result is `insufficient_data`; the real 20+20 seeded positive control detected a +32.3% M-03 regression (run 48088689459); false-positive-rate validation and repeated baselines remain pending. No claim of G3/G4 phase closure is made.
 - Safety remains unchanged: shadow mode only; autonomous source evolution disabled.
+- G6-05 Owner Console foundation: private chat renders a structured coverage/trust envelope with separate measured/derived/hypothesis counts, stale counts, open contradictions and up to five blind modules. UI parser checks passed on exact SHA 71ff5f59a09efd442a1ebac40be1880439161627 (Capabilities 48199293188, Structure 48199293282, Supply chain 48199293403); the G6 /coverage response envelope remains part of the parallel owner-command workstream.
+- G7-03 storage-growth foundation: read-only SQLite/WAL/SHM and graph size/count snapshot, bounded graph parsing, aggregate-only privacy contract. Exact-SHA checks passed on c2a1f7a104da5075fd85a472f367ba4ecc033973: Aether CI 48198813281, Capabilities 48198813183, Structure 48198813421, Supply chain 48198813356. Nightly wiring and soak acceptance remain open.
+
 
 
 ## Product status 2.0.97
