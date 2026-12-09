@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { result } from './core-types.js';
 import { EvidenceEngine, type ResearchSession } from './evidence-engine.js';
 const GENESIS = '0'.repeat(64);
+const SHA256_HEX = /^[a-f0-9]{64}$/;
 /** Recompute and verify the hash chain via EvidenceEngine rules. */
 export function verifyHashChain(session: ResearchSession) {
     return new EvidenceEngine().verifyResearchSession(session);
@@ -12,7 +13,7 @@ export function signSession(session: ResearchSession, key = process.env.REVERSE_
     const terminal = session.entries?.length
         ? session.entries[session.entries.length - 1].hash
         : GENESIS;
-    if (!key) {
+    if (!key || !chain.valid) {
         return {
             ...session,
             integrity: {
@@ -20,7 +21,8 @@ export function signSession(session: ResearchSession, key = process.env.REVERSE_
                 checkedEntries: chain.checkedEntries,
                 errors: [
                     ...chain.errors,
-                    'No REVERSE_EVIDENCE_KEY set; signature omitted.'
+                    ...(!key ? ['No REVERSE_EVIDENCE_KEY set; signature omitted.'] : []),
+                    ...(!chain.valid ? ['Cannot sign an invalid research-session hash chain.'] : [])
                 ]
             }
         };
@@ -32,18 +34,15 @@ export function signSession(session: ResearchSession, key = process.env.REVERSE_
             valid: chain.valid,
             checkedEntries: chain.checkedEntries,
             errors: chain.errors,
-            // extended fields for optional HMAC
-            ...({
-                signature: sig,
-                algorithm: 'hmac-sha256',
-                terminalHash: terminal
-            } as any)
+            signature: sig,
+            algorithm: 'hmac-sha256',
+            terminalHash: terminal
         }
     };
 }
 export function verifySessionSignature(session: ResearchSession, key = process.env.REVERSE_EVIDENCE_KEY) {
     const chain = verifyHashChain(session);
-    const integrity: any = session.integrity ?? {};
+    const integrity = session.integrity;
     if (!key) {
         return result(session.session_id, 'verify_evidence_integrity', [{
                 chainValid: chain.valid,
@@ -62,35 +61,45 @@ export function verifySessionSignature(session: ResearchSession, key = process.e
             }
         });
     }
-    const terminal = integrity.terminalHash
-        ?? (session.entries?.length
-            ? session.entries[session.entries.length - 1].hash
-            : GENESIS);
-    const expect = createHmac('sha256', key).update(terminal).digest('hex');
-    const actual = integrity.signature as string | undefined;
+    const actualTerminal = session.entries?.length
+        ? session.entries[session.entries.length - 1].hash
+        : GENESIS;
+    const claimedTerminal = integrity?.terminalHash;
+    const terminalHashMatches = claimedTerminal === undefined || claimedTerminal === actualTerminal;
+    const algorithm = integrity?.algorithm ?? 'hmac-sha256';
+    const algorithmValid = algorithm === 'hmac-sha256';
+    const actual = integrity?.signature;
+    const signatureWellFormed = typeof actual === 'string' && SHA256_HEX.test(actual);
+    const expect = createHmac('sha256', key).update(actualTerminal).digest();
     let signatureValid = false;
-    if (actual && actual.length === expect.length) {
+    if (chain.valid && terminalHashMatches && algorithmValid && signatureWellFormed) {
         try {
-            signatureValid = timingSafeEqual(Buffer.from(actual, 'utf8'), Buffer.from(expect, 'utf8'));
+            signatureValid = timingSafeEqual(Buffer.from(actual, 'hex'), expect);
         }
         catch {
             signatureValid = false;
         }
     }
+    const valid = chain.valid && terminalHashMatches && algorithmValid && signatureValid;
+    const limitations = [
+        ...(!chain.valid ? ['Research-session hash chain is invalid.'] : []),
+        ...(!terminalHashMatches ? ['Signed terminal hash does not match the verified hash chain.'] : []),
+        ...(!algorithmValid ? ['Unsupported evidence signature algorithm.'] : []),
+        ...(!signatureValid ? ['Signature missing, malformed or mismatch.'] : []),
+        ...chain.errors
+    ];
     return result(session.session_id, 'verify_evidence_integrity', [{
             chainValid: chain.valid,
+            terminalHashMatches,
             signatureValid,
-            signed: !!actual,
-            algorithm: integrity.algorithm ?? 'hmac-sha256'
+            signed: signatureWellFormed,
+            algorithm
         }], {
-        status: chain.valid && signatureValid ? 'completed' : 'partial',
-        limitations: [
-            ...(signatureValid ? [] : ['Signature missing or mismatch.']),
-            ...chain.errors
-        ],
+        status: valid ? 'completed' : 'partial',
+        limitations,
         coverage: {
             examined: true,
-            complete: chain.valid && signatureValid,
+            complete: valid,
             notes: [`checkedEntries=${chain.checkedEntries}`]
         }
     });
