@@ -214,7 +214,7 @@ def test_trace_origin_migration_maps_existing_evidence_and_is_immutable(tmp_path
 
     with storage_db.connect() as connection:
         rows = connection.execute("SELECT id,trace_origin FROM evidence ORDER BY id").fetchall()
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 9
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 10
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
             connection.execute("UPDATE evidence SET trace_origin='ANCHORED' WHERE id='ev-e0'")
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
@@ -273,7 +273,7 @@ def test_schema_v8_moves_legacy_telemetry_out_of_reflections(tmp_path, monkeypat
         reflections = connection.execute("SELECT outcome,content FROM reflections").fetchall()
         version = connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()["version"]
 
-    assert version == 9
+    assert version == 10
     assert [(row["outcome"], row["content"]) for row in telemetry] == [
         ("g7_storage_nightly_report", '{"status":"ok"}')
     ]

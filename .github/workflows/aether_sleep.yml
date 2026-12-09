@@ -590,6 +590,8 @@ jobs:
       - name: Apply G5 activation or legacy rollback after scheduled soak
         id: g5-activation
         if: always() && github.event_name == 'schedule' && steps.g5-finalize-final.outcome == 'success'
+        env:
+          G5_OWNER_AUTHORIZATION_VERIFIED: ${{ steps.g5-owner-authorization.outputs.authorized }}
         run: |
           python - <<'PY'
           import json
@@ -604,6 +606,7 @@ jobs:
               Path("aether/state/g5_codelet_activation.json"),
               status,
               os.environ.get("GITHUB_RUN_ID", "unknown"),
+              owner_authorization_verified=os.environ.get("G5_OWNER_AUTHORIZATION_VERIFIED") == "true",
           )
           print(json.dumps({"result": result, "soak": status}, ensure_ascii=False, sort_keys=True))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

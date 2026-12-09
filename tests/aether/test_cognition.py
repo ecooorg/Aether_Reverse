@@ -167,7 +167,10 @@ def test_drive_derivation_requires_fresh_e1_and_behavioral_evidence():
         graph=graph, evidence_by_id=evidence, allowlist_paths=["src/*.ts"], now=now,
     )
     assert result["reverse_mastery"] == 0.333333
-    assert result["allowlist_mastery"] == 0.333333
+    # E2 evidence contributes to mastery, but not to tested/transitive coverage.
+    assert result["allowlist_mastery"] == 0.0
+    assert result["sample_counts"]["allowlisted_direct_tested_modules"] == 0
+    assert result["sample_counts"]["allowlisted_transitively_exercised_modules"] == 0
     assert result["sample_counts"]["mastered_modules"] == 1
 
 
