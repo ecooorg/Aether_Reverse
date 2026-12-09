@@ -147,7 +147,7 @@ def g4_accelerated():
     from aether.bridge.controlled import _run_sandbox
     warmup = _run_sandbox(ROOT, seeded_regression=False)
     if not warmup.get("ok"):
-        raise RuntimeError("controlled suite warmup failed")
+        raise RuntimeError("controlled suite warmup failed: " + str(warmup.get("stderr") or warmup.get("stdout") or "")[-1200:])
     test_warmup = subprocess.run(["npm", "test"], cwd=ROOT, capture_output=True, text=True, check=False)
     if test_warmup.returncode != 0:
         detail = (test_warmup.stderr or test_warmup.stdout or "")[-2000:]

@@ -52,7 +52,7 @@ def _run(command,cwd,timeout=300,sandbox_env=None):
         " os.killpg(p.pid,signal.SIGKILL); p.wait(); r=124\n"
         "t.join(); sys.stdout.buffer.write(b); sys.exit(r)"
     )
-    shell_command=("python -c "+shlex.quote("import shutil; shutil.copytree('/input', '/workspace', dirs_exist_ok=True, ignore=shutil.ignore_patterns('.git'))")+" && "
+    shell_command=("python -c "+shlex.quote("import shutil; shutil.copytree('/input', '/workspace', dirs_exist_ok=True, ignore=shutil.ignore_patterns('.git', 'node_modules'))")+" && "
                    "ln -s /opt/aether/node_modules /workspace/node_modules && exec python -c "+
                    shlex.quote(output_limiter)+" "+str(int(timeout))+" "+shlex.join(command))
     # Use an unprivileged identity distinct from the host checkout owner.
