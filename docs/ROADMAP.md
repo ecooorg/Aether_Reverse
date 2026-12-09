@@ -29,7 +29,6 @@ State as of **3.1.13** (2026-12-09). Product patches A–P are complete; Q remai
 | Area | Status | Next evidence / gate |
 |---|---|---|
 | What is the product version? | **3.1.13** | Aether audit v2 follow-up; exact-SHA verification pending |
-|---|---|---|
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | Complete G3 scheduled-night soak and G4 repeated metric baselines |
 | G5-06/07 | Implementation delivered; calendar acceptance open | ≥7 independent deterministic comparisons over ≥48h, 3 clean scheduled nights, zero gate failures; mode stays shadow without a valid owner-comment reference |

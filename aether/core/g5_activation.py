@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import re
+import os
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -34,7 +36,11 @@ def load_g5_activation_state(settings_path, journal_path):
     if mode not in {"shadow", "active", "legacy"}:
         mode = "legacy"
     reference = journal.get("owner_authorization_ref")
-    authorized = isinstance(reference, str) and _OWNER_REF_RE.fullmatch(reference) is not None
+    authorized = (
+        isinstance(reference, str)
+        and _OWNER_REF_RE.fullmatch(reference) is not None
+        and journal.get("owner_authorization_verified") is True
+    )
     return {
         "mode": mode,
         "authorized": authorized,
@@ -42,14 +48,47 @@ def load_g5_activation_state(settings_path, journal_path):
     }
 
 
-def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=None):
+def verify_owner_authorization_ref(reference, repository, owner_login, token=None):
+    """Verify the referenced issue comment exists, belongs to the repository owner and is explicit."""
+    match = _OWNER_REF_RE.fullmatch(reference or "")
+    if match is None:
+        return False
+    comment_id = reference.rsplit("issuecomment-", 1)[-1]
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": os.environ.get("HOME", "/tmp"),
+           "GH_PROMPT_DISABLED": "1"}
+    credential = token or os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if credential:
+        env["GH_TOKEN"] = credential
+    try:
+        result = subprocess.run(
+            ["gh", "api", f"repos/{repository}/issues/comments/{comment_id}"],
+            capture_output=True, text=True, timeout=15, check=False, env=env,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if result.returncode != 0:
+        return False
+    try:
+        comment = json.loads(result.stdout or "{}")
+    except (TypeError, ValueError):
+        return False
+    return (
+        (comment.get("user") or {}).get("login") == owner_login
+        and str(comment.get("body") or "").strip().casefold()
+        == "i authorize aether g5 codelet activation"
+    )
+
+
+def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=None,
+                        owner_authorization_verified=False):
     """Update only the state journal after the measured soak and referenced owner approval."""
     settings_path = Path(settings_path)
     journal_path = Path(journal_path)
     state = load_g5_activation_state(settings_path, journal_path)
     current_mode = state["mode"]
     authorization_ref = state["owner_authorization_ref"]
-    authorized = state["authorized"]
+    reference_valid = isinstance(authorization_ref, str) and _OWNER_REF_RE.fullmatch(authorization_ref) is not None
+    authorized = reference_valid and (state["authorized"] or owner_authorization_verified is True)
     eligible = isinstance(soak_status, dict) and soak_status.get("eligible") is True
 
     if current_mode == "active":
@@ -77,6 +116,7 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
             "run_id": str(run_id),
             "created_at": timestamp.astimezone(timezone.utc).isoformat(),
             "owner_authorization_ref": authorization_ref,
+            "owner_authorization_verified": authorized,
             "soak": {
                 "comparison_count": soak_status.get("comparison_count", 0),
                 "comparison_span_hours": soak_status.get("comparison_span_hours", 0),
@@ -91,7 +131,8 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
         })
         journal.update({
             "mode": target_mode,
-            "owner_authorization_ref": authorization_ref,
+            "owner_authorization_ref": authorization_ref if action == "activate" else None,
+            "owner_authorization_verified": action == "activate" and authorized,
             "events": events[-20:],
         })
         journal_path.parent.mkdir(parents=True, exist_ok=True)

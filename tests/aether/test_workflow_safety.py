@@ -38,6 +38,8 @@ def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback
     activation = (ROOT / "aether/core/g5_activation.py").read_text(encoding="utf-8")
     assert "owner_authorization_ref" in activation
     assert "_OWNER_REF_RE" in activation
+    assert "verify_owner_authorization_ref" in sleep
+    assert "G5_OWNER_AUTHORIZATION_VERIFIED" in sleep
 
 
 def test_exact_sha_sleep_acceptance_dispatch_remains_available():

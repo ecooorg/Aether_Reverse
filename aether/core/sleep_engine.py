@@ -700,7 +700,7 @@ def sleep_cycle(dry_run=False, experiment=False):
             "codelet_mode": codelet_mode,
             "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
             "selection_authority": (
-                "shadow" if codelet_mode == "active" and g5_soak_status.get("eligible") is True
+                "shadow" if codelet_mode == "active" and activation_state["authorized"] and g5_soak_status.get("eligible") is True
                 else "legacy"
             ),
         }

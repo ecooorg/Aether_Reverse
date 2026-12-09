@@ -565,6 +565,28 @@ jobs:
             git rebase origin/main
             git push origin HEAD:main
           fi
+      - name: Verify G5 owner authorization permalink
+        id: g5-owner-authorization
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          python - <<'PY'
+          import os
+          from aether.core.g5_activation import load_g5_activation_state, verify_owner_authorization_ref
+          from pathlib import Path
+          state = load_g5_activation_state(
+              Path("aether/config/settings.yaml"),
+              Path("aether/state/g5_codelet_activation.json"),
+          )
+          reference = state.get("owner_authorization_ref")
+          authorized = verify_owner_authorization_ref(
+              reference, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REPOSITORY_OWNER"],
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("authorized=" + str(authorized).lower() + "\n")
+          PY
       - name: Apply G5 activation or legacy rollback after scheduled soak
         id: g5-activation
         if: always() && github.event_name == 'schedule' && steps.g5-finalize-final.outcome == 'success'

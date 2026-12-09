@@ -20,7 +20,8 @@ def _settings(path, mode="shadow"):
 def _state(path, mode="shadow", owner_ref=OWNER_REF):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({
-        "mode": mode, "owner_authorization_ref": owner_ref, "events": [],
+        "mode": mode, "owner_authorization_ref": owner_ref,
+        "owner_authorization_verified": owner_ref is not None, "events": [],
     }), encoding="utf-8")
 
 
@@ -70,7 +71,7 @@ def test_g5_activation_records_transition_and_legacy_rollback_only_in_state(tmp_
     original_settings = settings.read_text()
     now = datetime(2026, 12, 9, tzinfo=timezone.utc)
 
-    activated = apply_g5_activation(settings, journal, _eligible(), "night-c", now=now)
+    activated = apply_g5_activation(settings, journal, _eligible(), "night-c", now=now, owner_authorization_verified=True)
     assert activated["action"] == "activate"
     assert activated["from"] == "shadow" and activated["to"] == "active"
     assert activated["changed"] and activated["authorized"]
@@ -101,3 +102,30 @@ def test_g5_runtime_reads_state_mode_and_fails_closed_on_invalid_owner_ref(tmp_p
     assert state["mode"] == "active"
     assert state["authorized"] is False
     assert state["owner_authorization_ref"] is None
+
+
+
+def test_owner_authorization_comment_must_exist_and_be_from_repository_owner(monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from aether.core.g5_activation import verify_owner_authorization_ref
+
+    reference = OWNER_REF
+    calls = []
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0, stdout=json.dumps({
+            "user": {"login": "ecooorg"},
+            "body": "I authorize AETHER G5 codelet activation",
+        }), stderr="")
+    monkeypatch.setattr("aether.core.g5_activation.subprocess.run", fake_run)
+    assert verify_owner_authorization_ref(reference, "ecooorg/reverse", "ecooorg") is True
+    assert calls and calls[0][-1] == "repos/ecooorg/reverse/issues/comments/123456789"
+
+    def wrong_owner(command, **kwargs):
+        return SimpleNamespace(returncode=0, stdout=json.dumps({
+            "user": {"login": "not-owner"},
+            "body": "I authorize AETHER G5 codelet activation",
+        }), stderr="")
+    monkeypatch.setattr("aether.core.g5_activation.subprocess.run", wrong_owner)
+    assert verify_owner_authorization_ref(reference, "ecooorg/reverse", "ecooorg") is False
