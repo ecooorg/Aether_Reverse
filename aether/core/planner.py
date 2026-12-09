@@ -8,6 +8,7 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from statistics import median
+from pathlib import Path
 
 from aether.bridge.measurement import ROOT, _repo_sha, code_fingerprint, run_profile
 from aether.core.metrics import load_metric_registry
@@ -251,7 +252,7 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
     now = now.astimezone(timezone.utc)
     graph = load_graph()
     centrality = _graph_centrality(graph)
-    candidates = []
+    candidate_groups = {}
     queued_ids = set()
     repo_sha = _repo_sha(ROOT) or os.getenv("GITHUB_SHA", "unknown")
     fingerprint = code_fingerprint()
@@ -262,6 +263,10 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
             row["node_id"] for row in db.execute(
                 "SELECT node_id FROM measure_queue WHERE status IN ('queued','running')"
             ).fetchall()
+        }
+        queued_targets = {
+            Path(node.get("path") or node.get("id", "").removeprefix("module:")).parent.as_posix()
+            for node in graph.get("nodes", []) if node.get("id") in queued_ids
         }
         for node in graph.get("nodes", []):
             node_id = node.get("id", "")
@@ -279,15 +284,22 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
                    WHERE node_id=? AND registered_at>=?""",
                 (node_id, (now - timedelta(days=7)).isoformat()),
             ).fetchone()[0]
+            measurement_target = Path(path).parent.as_posix()
+            if measurement_target in queued_targets:
+                continue
+            measurement_node = {**node, "path": measurement_target}
             priority, components, estimated_seconds = _priority_components(
                 node, db, centrality, now, float(budget_seconds), repeat_count
             )
+            estimated_seconds = _estimated_seconds(measurement_node, db)
             prediction = _prediction_metadata(
-                node, db, estimated_seconds, repo_sha, fingerprint, metric
+                measurement_node, db, estimated_seconds, repo_sha, fingerprint, metric
             )
-            candidates.append({
+            candidate = {
                 "node_id": node_id,
-                "target": path,
+                "member_node_ids": [node_id],
+                "member_count": 1,
+                "target": measurement_target,
                 "profile": PROFILE_NAME,
                 "priority": priority,
                 "score_components": components,
@@ -295,9 +307,24 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
                 "reason": _reason(components),
                 "repeat_count": repeat_count,
                 "prediction": prediction,
-            })
+            }
+            existing = candidate_groups.get(measurement_target)
+            if existing is None:
+                candidate_groups[measurement_target] = candidate
+            else:
+                members = existing["member_node_ids"] + [node_id]
+                if candidate["priority"] > existing["priority"]:
+                    candidate["member_node_ids"] = members
+                    candidate["member_count"] = len(members)
+                    candidate_groups[measurement_target] = candidate
+                else:
+                    existing["member_node_ids"] = members
+                    existing["member_count"] = len(members)
 
-    candidates.sort(key=lambda item: (-item["priority"], item["node_id"]))
+    candidates = sorted(
+        candidate_groups.values(),
+        key=lambda item: (-item["priority"], item["target"], item["node_id"]),
+    )
     selected = []
     deferred = []
     spent = 0.0
