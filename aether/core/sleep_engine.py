@@ -202,6 +202,61 @@ def _g5_codelet_soak_status():
 
 
 
+
+def _g6_grounding_report():
+    """Compact owner-facing snapshot: measured facts, stale areas and blind modules."""
+    from aether.storage.db import read_measurement_ledger
+
+    graph = load_graph()
+    nodes = graph.get("nodes", [])
+    edges = graph.get("hyperedges", [])
+    modules = [node for node in nodes if node.get("type") == "module"]
+    tested = {
+        source for edge in edges
+        if edge.get("relation") == "tested_by"
+        and edge.get("status", "active") == "active"
+        and edge.get("evidence_ids")
+        for source in edge.get("sources", [])
+    }
+    observations = read_measurement_ledger(100)
+    with connect() as db:
+        contradictions = db.execute(
+            "SELECT COUNT(*) AS n FROM contradictions WHERE status='open'"
+        ).fetchone()["n"]
+    blind = sorted(
+        modules,
+        key=lambda node: (
+            node.get("id") in tested,
+            bool(node.get("evidence_ids")),
+            str(node.get("id", "")),
+        ),
+    )[:5]
+    return {
+        "measured": {
+            "observations": len(observations),
+            "completed": sum(item.get("status") == "completed" for item in observations),
+            "failed": sum(item.get("status") in {"failed", "timeout", "rejected"} for item in observations),
+        },
+        "stale": {
+            "nodes": sum(node.get("status") == "stale" for node in nodes),
+            "edges": sum(edge.get("status") == "stale" for edge in edges),
+        },
+        "open_contradictions": int(contradictions),
+        "blind_modules": [
+            {"id": node.get("id"), "path": node.get("path"),
+             "tested": node.get("id") in tested,
+             "evidence_count": len(node.get("evidence_ids", []))}
+            for node in blind
+        ],
+        "provenance_categories": {
+            "measured": sum(node.get("origin") == "measured" for node in nodes),
+            "derived": sum(node.get("origin") == "structural" for node in nodes),
+            "hypothesis": sum(node.get("origin") == "hypothesis" for node in nodes),
+        },
+        "mode": "read_only",
+    }
+
+
 def sleep_cycle(dry_run=False, experiment=False):
     reset_pulse_budget()
     with connect() as db:
@@ -253,6 +308,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         checkpoint()
     soak_status = _g3_soak_status()
     g5_soak_status = _g5_codelet_soak_status()
+    g6_report = _g6_grounding_report()
     if not dry_run:
         trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
         nightly_payload = {
@@ -263,10 +319,11 @@ def sleep_cycle(dry_run=False, experiment=False):
             "selection_authority": "legacy",
         }
         reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
+        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
         g5_soak_status = _g5_codelet_soak_status()
     return {
         "status": "dry_run" if dry_run else "completed",
-        "g3_soak": soak_status,\n        "g5_codelet_soak": g5_soak_status,
+        "g3_soak": soak_status,\n        "g5_codelet_soak": g5_soak_status,\n        "g6_grounding_report": g6_report,
         "episodes": episodes,
         "reflections": reflections,
         "inspection": inspection,
