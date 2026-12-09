@@ -55,8 +55,10 @@ def _run(command,cwd,timeout=300,sandbox_env=None):
     shell_command=("cp -R /input/. /workspace/ && rm -rf /workspace/.git && "
                    "ln -s /opt/aether/node_modules /workspace/node_modules && exec python -c "+
                    shlex.quote(output_limiter)+" "+str(int(timeout))+" "+shlex.join(command))
-    uid=os.getuid() if hasattr(os,"getuid") else 1000
-    gid=os.getgid() if hasattr(os,"getgid") else 1000
+    # Use an unprivileged identity distinct from the host checkout owner.
+    # This independently blocks writes to /input if a runtime ignores bind-mount RO.
+    uid=65534
+    gid=65534
     docker_command=[
         "docker","run","--pull=never","--rm","--init","--network=none","--read-only","--cap-drop=ALL",
         "--security-opt=no-new-privileges","--stop-timeout=2","--pids-limit=128","--memory=2g","--memory-swap=2g","--cpus=2",

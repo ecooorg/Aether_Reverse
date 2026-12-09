@@ -245,7 +245,7 @@ def test_trace_parent_migration_adds_empty_immutable_parent_lists(tmp_path, monk
         row = connection.execute(
             "SELECT parent_evidence_ids_json FROM evidence WHERE id='ev-parent-v5'"
         ).fetchone()
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 9
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 10
         with pytest.raises(sqlite3.IntegrityError, match="parent_evidence_ids_immutable"):
             connection.execute(
                 "UPDATE evidence SET parent_evidence_ids_json='[]' WHERE id='ev-parent-v5'"
@@ -316,7 +316,7 @@ def test_schema_v9_deduplicates_legacy_reflections_and_enforces_uniqueness(tmp_p
     monkeypatch.setattr(storage_db, "DB_PATH", database)
 
     with storage_db.connect() as connection:
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 9
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 10
         rows = connection.execute("SELECT content,outcome FROM reflections").fetchall()
         assert len(rows) == 2
         with pytest.raises(sqlite3.IntegrityError):
