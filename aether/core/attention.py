@@ -76,19 +76,32 @@ def generate_shadow_codelets(stimulus="", owner_message=False, drives=None,
     status = reverse_status or {}
     anomaly = reverse_anomaly_summary(ledger)
     anomaly_active = anomaly["anomaly"] or status.get("status") == "failed"
-    curiosity_text = "Inspect queued knowledge gaps" if queue else "Inspect unknown Reverse modules"
+    top_task = queue[0] if queue else {}
+    curiosity_text = (
+        "Inspect " + str(top_task.get("node_id", "queued knowledge gap"))
+        + ": " + str(top_task.get("reason", "planner priority"))
+        if queue else "Inspect unknown Reverse modules"
+    )
+    owner_novelty = novelty_score(stimulus or "No owner message", recent_episodes)
+    homeostasis_text = "Review drive imbalance"
+    homeostasis_novelty = novelty_score(homeostasis_text, recent_episodes)
+    anomaly_text = str(anomaly)
+    anomaly_novelty = novelty_score(anomaly_text, recent_episodes)
     curiosity_novelty = novelty_score(curiosity_text, recent_episodes)
+    homeostasis_urgent = (
+        float(drives.get("coherence", 0.5)) < 0.5
+        or float(drives.get("efficiency", 0.5)) < 0.4
+    )
     candidates = [
         Signal(source="OwnerCodelet", content=stimulus or "No owner message",
-               urgency=1.0 if owner_message else 0.1, novelty=1.0 if owner_message else 0.2,
+               urgency=1.0 if owner_message else 0.1, novelty=owner_novelty,
                drive_alignment=1.0 if owner_message else 0.2),
         Signal(source="HomeostasisCodelet", content="Review drive imbalance",
-               urgency=0.75 if any(float(drives.get(k, 0.5)) < 0.2 or float(drives.get(k, 0.5)) > 0.9
-                                  for k in ("curiosity", "coherence", "efficiency", "reverse_mastery"))
-               else 0.35, novelty=0.5,
+               urgency=0.8 if homeostasis_urgent else 0.35, novelty=homeostasis_novelty,
                drive_alignment=1.0 - float(drives.get("coherence", 0.5))),
-        Signal(source="ReverseAnomalyCodelet", content=str(anomaly),
-               urgency=0.9 if anomaly_active else 0.15, novelty=0.7,
+        Signal(source="ReverseAnomalyCodelet", content=anomaly_text,
+               urgency=0.15 + 0.85 * float(anomaly.get("severity", 0.0)) if anomaly_active else 0.1,
+               novelty=anomaly_novelty,
                drive_alignment=1.0 - float(drives.get("efficiency", 0.5))),
         Signal(source="CuriosityCodelet", content=curiosity_text,
                urgency=0.55 if queue else 0.35, novelty=curiosity_novelty,
