@@ -1,3 +1,38 @@
+## Audit 74 — 2026-12-09 — Package 1 stabilization and Package 2 G2-06 kickoff
+
+**Code SHA:** `65ed56e1b1213ed16400522259a3a3aa52bf4b59` (3.1.19).
+**Package 1:** implementation and exact-SHA remote checks delivered; full cross-platform matrix acceptance remains pending because GitHub cancelled both queued macOS jobs before runner assignment.
+
+### Exact-SHA verification
+
+| Check | Run ID | Result |
+|---|---:|---|
+| Aether CI exact-SHA dispatch | 48351461993 | success |
+| Aether CI immutable-ref run | 48351528007 | success |
+| Capabilities immutable-ref (Ubuntu) | 48351533718 | success |
+| Structure immutable-ref | 48351538462 | success |
+| Supply chain immutable-ref | 48351543444 | success |
+| Capabilities matrix | 48352047732 | partial: Ubuntu Node 22/24, Windows Node 22/24 and package jobs passed; both macOS jobs cancelled |
+| Capabilities push | 48351150048 | success |
+| Structure push | 48351150088 | success |
+| Supply chain push | 48351150314 | success |
+| Aether sleep push | 48351150195 | success |
+| Aether measurement push | 48351150036 | success |
+
+Aether CI preflight, Ruff, Python tests, Docker sandbox, state-integrity check and T0-05 probe passed on the code SHA. The overall workflow ended red solely at the full-matrix wait. Do not claim macOS acceptance.
+
+### T0-05 measurement
+
+Artifact `trace-t0-runner-cost-48351150085` (ID `16307612641`): 200 deterministic SIMULATED histories; 12 binary variables; Linux x86_64, Python 3.12.16, 4 logical CPUs; 1.536868 s total; median 7.6532 ms/history; p95 8.0365 ms/history. Linear projection for 1,000 histories: 7.6843 s; with 25% reserve: 9.6054 s / 0.1601 runner-minutes. Seed-result SHA-256: `d5466bda997159c9a1e2f9f2360c91215d0e05e84947efb64fa05ffdeae0a979`. Synthetic exact-enumeration microbenchmark only; not production retrodiction or billed Actions minutes. T0-07 remains open.
+
+### Package 2 — first bounded increment
+
+G2-06 already had the `--mode index [--full]` and `/graph` implementations. The missing CLI dispatch regression is being added in 3.1.20; acceptance is pending exact-SHA Actions.
+
+G5 activation journal remains `mode=shadow`, `owner_authorization_ref=null`. Autonomous evolution remains disabled.
+
+---
+
 ## Audit 73 — 2026-12-09 — Aether state, ledger, coverage and delivery hardening
 
 **Source:** `AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`. **Status:** implementation delivered; exact-SHA verification pending.

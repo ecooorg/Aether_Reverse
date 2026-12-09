@@ -24,22 +24,22 @@ The owner-approved execution model is continuous parallel development. Roadmap o
 
 ## Status at a glance
 
-State as of **3.1.19** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0/G1 are done; G2–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is open; T3–T8 have not started. Autonomous source evolution remains disabled.
+State as of **3.1.20** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0/G1 are done; G2–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is recorded; T3–T8 have not started. Autonomous source evolution remains disabled.
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **3.1.19** | TRACE T1, G5/G6/G7 foundations and TRACE T2-02; exact-SHA verification pending |
+| What is the product version? | **3.1.20** | TRACE T1, G5/G6/G7 foundations and TRACE T2-02; exact-SHA verification pending |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | Complete G3 scheduled-night soak and G4 repeated metric baselines |
 | G5-06/07 | Implementation delivered; calendar acceptance open | ≥7 independent deterministic comparisons over ≥48h, 3 clean scheduled nights, zero gate failures; mode stays shadow without a valid owner-comment reference |
 | G6/G7 | In progress | G6 trust/coverage card deployed; manual PWA acceptance open. G7 storage-growth trend aggregation delivered; retention/size soak open |
-| TRACE T0 | In progress | T0-05 runner-cost measurement; T0-02…04 decisions recorded |
+| TRACE T0 | In progress | T0-05 200-history runner-cost measurement recorded; T0-07 verification-cycle cost and T0-08/09 remain open |
 | TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 safety-ledger + preregistration foundations implemented; T1-09 calendar gate and T2-03+ remain open |
 | TRACE T3–T8 | Not started | Preserve the approved phase order and launch gates |
 | Evolution | Disabled | Keep `evolution_enabled=false`; no launch authorization |
-| Audit v2 | Implementation delivered; exact-SHA verification pending | Record exact workflow run IDs after the final code SHA passes |
+| Audit v2 | Implementation delivered; exact-SHA remote checks passed | Audit 74 records exact-SHA run IDs; macOS full-matrix rerun remains pending |
 
-**Current audit follow-up.** Audit 73 remediation N1–N7 is implemented: G5 authorization is state-journal-only; ledger retention and hash indexing are bounded; evolution coverage distinguishes direct and transitive exercise; graph STI and planner weights are differentiated; preflight is CI-enforced; Git ancestry checks fail closed; dependencies are pinned; and documentation has one status source. Exact-SHA verification and T0-05 runner-cost evidence remain pending under N8.
+**Current audit follow-up.** Audit 73 remediation N1–N7 is implemented: G5 authorization is state-journal-only; ledger retention and hash indexing are bounded; evolution coverage distinguishes direct and transitive exercise; graph STI and planner weights are differentiated; preflight is CI-enforced; Git ancestry checks fail closed; dependencies are pinned; and documentation has one status source. T0-05 runner-cost evidence is recorded; exact-SHA remote checks passed on 65ed56e1. The full macOS matrix rerun remains pending.
 
 **Safety invariant:** no protected-path policy, evolution allowlist, Critic threshold or autonomy level was relaxed. G5 stays in shadow until the calendar gate and a verifiable owner-comment permalink are present.
 

@@ -253,3 +253,35 @@ def test_ledger_contradiction_resolution_uses_owner_authorization(monkeypatch, c
     }
     assert result["status"] == "resolved"
     assert result["owner_response"] == "Противоречие 7 закрыто."
+
+
+def test_graph_owner_command_dispatches_bounded_provenance_report(monkeypatch, capsys):
+    captured = {}
+
+    def fake_graph_report(query, limit):
+        captured.update(query=query, limit=limit)
+        return {
+            "status": "completed",
+            "nodes": [{
+                "id": "module:src/alpha.ts",
+                "confidence": 0.82,
+                "origin": "structural",
+                "evidence_ids": ["ev-alpha"],
+            }],
+            "edges": [],
+            "trace_uncertainty": {"mode": "shadow"},
+        }
+
+    monkeypatch.setattr(aether_main, "graph_report", fake_graph_report)
+    monkeypatch.setattr(aether_main, "parse_command", lambda _value: ("/graph", "alpha"))
+    monkeypatch.setattr(sys, "argv", [
+        "aether", "--owner-message", "--stimulus", "/graph alpha", "--limit", "7"
+    ])
+
+    assert aether_main.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert captured == {"query": "alpha", "limit": 7}
+    assert result["nodes"][0]["confidence"] == 0.82
+    assert result["nodes"][0]["origin"] == "structural"
+    assert result["nodes"][0]["evidence_ids"] == ["ev-alpha"]
+    assert result["trace_uncertainty"]["mode"] == "shadow"
