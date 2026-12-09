@@ -29,6 +29,11 @@ def coverage_owner_response(report):
         "stale_edges": report.get("stale_edges", 0),
         "open_contradictions": report.get("open_contradictions", 0),
         "blind_modules": report.get("blind_modules", []),
+        "trace_uncertainty": {
+            "mean_psi": (report.get("trace_uncertainty") or {}).get("mean_psi"),
+            "undetermined_claims": (report.get("trace_uncertainty") or {}).get("undetermined_claims", 0),
+            "claims": (report.get("trace_uncertainty") or {}).get("claim_count", 0),
+        },
     }
     return "AETHER_COVERAGE@1\\n" + json.dumps(
         payload, ensure_ascii=False, sort_keys=True
