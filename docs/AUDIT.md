@@ -9,6 +9,8 @@
 
 This is an evaluator foundation only. It is not integrated into `/why`, the production retrodiction ledger or any candidate-application path; T4 remains not started until its phase gates are met. `evolution_enabled=false`.
 
+**Exact-SHA verification:** Aether CI 48373259249 passed on `aa16df2f006c4f745a5d0359aee94ed988e53f08`, including repository preflight, full Ruff `F`/Pyflakes checks, Python tests and Docker sandbox checks. T4 remains a preparatory workstream; no phase activation is claimed.
+
 ---
 
 ## Audit 83 — 2026-12-09 — TRACE T0-07 preliminary remote-gate cost measurement
