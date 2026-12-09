@@ -38,6 +38,7 @@ function fullCoverage() {
         family,
         oracle,
         comparisons: [comparison(family + '-a'), comparison(family + '-b')],
+        expectedScenarioCount: 2,
         environments: [family + '-reference'],
     }));
 }
@@ -87,4 +88,22 @@ test('unified preservation rejects duplicate family rows and missing authorizati
         () => buildUnifiedPreservationReport({ authorization: null as never, families: fullCoverage() }),
         /authorization/i,
     );
+});
+
+
+test('unified L3 requires an explicit complete scenario scope', () => {
+    const undeclared = fullCoverage().map(item => ({
+        family: item.family,
+        oracle: item.oracle,
+        comparisons: item.comparisons,
+        environments: item.environments,
+    }));
+    const report = buildUnifiedPreservationReport({ authorization, families: undeclared });
+    assert.equal(report.level, 'L2');
+    assert.ok(report.familyReports.every(item => item.level === 'L2'));
+    const incomplete = fullCoverage();
+    incomplete[1] = { ...incomplete[1], expectedScenarioCount: 3 };
+    const partial = buildUnifiedPreservationReport({ authorization, families: incomplete });
+    assert.equal(partial.level, 'L2');
+    assert.ok(partial.familyReports.find(item => item.family === 'linux')?.report?.residualRisk.some(item => item.includes('2/3')));
 });

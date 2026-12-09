@@ -1,4 +1,6 @@
-# Reverse and Aether\n\nThe CLI exposes `environment-registry` for a read-only compatibility-runtime inventory and `unified-preservation --input FILE` for conservative cross-family L0–L3 oracle reporting.
+# Reverse and Aether
+
+The CLI exposes `environment-registry` for a read-only compatibility-runtime inventory and `unified-preservation --input FILE` for conservative cross-family L0–L3 oracle reporting.
 
 This repository contains two cooperating systems.
 

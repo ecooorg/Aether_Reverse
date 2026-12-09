@@ -341,6 +341,8 @@ export interface UnifiedPreservationFamilyInput {
     family: UnifiedPreservationFamily;
     oracle: OracleSpec | null;
     comparisons: ReplayComparison[];
+    /** Number of scenarios declared in the family scope; required to claim L3. */
+    expectedScenarioCount?: number;
     environments?: string[];
 }
 export interface UnifiedPreservationFamilyResult {
@@ -383,6 +385,13 @@ export function buildUnifiedPreservationReport(input: {
             throw new TypeError('unified_preservation_family_invalid');
         if (supplied.has(item.family))
             throw new TypeError('unified_preservation_family_duplicate');
+        if (item.expectedScenarioCount !== undefined
+            && (!Number.isInteger(item.expectedScenarioCount) || item.expectedScenarioCount < 1))
+            throw new TypeError('unified_preservation_expected_scenario_count_invalid');
+        const scenarioIds = item.comparisons.map(comparison => comparison.scenarioId);
+        if (scenarioIds.some(id => typeof id !== 'string' || !id.trim())
+            || new Set(scenarioIds).size !== scenarioIds.length)
+            throw new TypeError('unified_preservation_scenario_id_invalid_or_duplicate');
         supplied.set(item.family, item);
     }
     const rank: Record<PreservationLevel, number> = { L0: 0, L1: 1, L2: 2, L3: 3 };
@@ -396,6 +405,20 @@ export function buildUnifiedPreservationReport(input: {
             comparisons: item.comparisons,
             environments: item.environments,
         });
+        if (report.level === 'L3' && item.expectedScenarioCount === undefined) {
+            report.level = 'L2';
+            report.residualRisk.push('L3 withheld: expectedScenarioCount must declare the complete scenario scope.');
+            report.limitations.push('An explicit expectedScenarioCount is required before claiming L3.');
+        }
+        if (item.expectedScenarioCount !== undefined
+            && item.comparisons.length < item.expectedScenarioCount) {
+            if (report.level === 'L3')
+                report.level = 'L2';
+            report.residualRisk.push(
+                'Scenario coverage incomplete: ' + item.comparisons.length + '/' + item.expectedScenarioCount + ' declared scenarios.',
+            );
+            report.limitations.push('L3 requires every declared scenario to be represented and equal.');
+        }
         return { family, assessed: true, level: report.level, report };
     });
     const level = familyReports.reduce<PreservationLevel>(
