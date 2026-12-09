@@ -3,6 +3,7 @@
 - Add a read-only, privacy-preserving storage snapshot for SQLite/WAL/SHM sizes, aggregate table counts and knowledge-graph counts; bound graph parsing and cover missing/corrupt files.
 - Add the Owner Console coverage/trust card parser for structured private /coverage reports, separating measured, derived and hypothesis categories and surfacing stale items, contradictions and blind modules.
 - Document the owner-approved parallel development model: tests run continuously and gate component integration, not unrelated implementation.
+- Align the TRACE roadmap with the same broad parallel-planning and test-gated integration policy.
 - G7 telemetry exact-SHA Aether CI, Capabilities, Structure and Supply chain passed in PR #30; G6 UI exact-SHA Capabilities, Structure and Supply chain passed in PR #31. The UI awaits the matching /coverage response envelope from the G6 command workstream.
 
 ## 3.1.10 — Align M-01 calibration fixture with 21-sample contract
