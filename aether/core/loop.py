@@ -95,9 +95,6 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         owner_message=owner_message,
         capacity=settings["runtime"]["global_workspace_capacity"],
     )
-    codelet_shadow["shadow_overhead_ms"] = round(
-        (time.perf_counter() - shadow_started) * 1000, 3
-    )
     evidence_ids = {
         evidence_id
         for item in graph.get("nodes", []) + graph.get("hyperedges", [])
@@ -130,6 +127,10 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         previous_state=drives,
         token_cost=budget_snapshot().get("tokens", 0),
         idle=not bool(stimulus),
+    )
+    # Include ledger reads, novelty, selection, evidence lookup and drive derivation.
+    codelet_shadow["shadow_overhead_ms"] = round(
+        (time.perf_counter() - shadow_started) * 1000, 3
     )
     updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
     terms={word.casefold().strip(".,!?;:()[]{}") for word in stimulus.split() if len(word)>2}
