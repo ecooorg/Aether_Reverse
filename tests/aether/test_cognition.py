@@ -29,3 +29,62 @@ def test_critic_allows_only_explicit_safe_target():
     assert mental_simulation(hypothesis,settings)["approved"]
     blocked=hypothesis.model_copy(update={"target_component":".github/workflows/ci.yml"})
     assert not mental_simulation(blocked,settings)["approved"]
+
+
+def test_novelty_scorer_uses_bounded_jaccard_window():
+    from aether.core.attention import novelty_score
+    assert novelty_score("alpha beta", ["alpha beta", "gamma"]) == 0.0
+    assert novelty_score("alpha beta", ["gamma delta"]) == 1.0
+
+
+def test_reverse_anomaly_codelet_ignores_hypothesis_only_failures():
+    from aether.core.attention import reverse_anomaly_summary
+    result = reverse_anomaly_summary({
+        "observations": [
+            {"status": "failed", "provenance": "hypothesis"},
+            {"status": "completed", "provenance": "measured"},
+        ],
+        "contradictions": [{"status": "open", "origin": "hypothesis"}],
+    })
+    assert result["failure_count"] == 0
+    assert result["open_contradiction_count"] == 0
+    assert result["anomaly"] is False
+
+
+def test_reverse_anomaly_codelet_counts_measured_failures_and_contradictions():
+    from aether.core.attention import reverse_anomaly_summary
+    result = reverse_anomaly_summary({
+        "observations": [
+            {"status": "failed", "provenance": "measured"},
+            {"status": "timeout", "provenance": "measured"},
+        ],
+        "contradictions": [{"status": "open", "origin": "measured"}],
+    })
+    assert result["failure_count"] == 2
+    assert result["failure_streak"] == 2
+    assert result["open_contradiction_count"] == 1
+
+
+def test_codelet_shadow_report_never_changes_legacy_authority():
+    from aether.core.attention import generate_shadow_codelets, shadow_codelet_report
+    legacy = generate_codelets(owner_message=True)
+    shadow = generate_shadow_codelets(owner_message=True)
+    report = shadow_codelet_report(legacy, shadow, capacity=3)
+    assert report["mode"] == "shadow"
+    assert report["selection_authority"] == "legacy"
+    assert report["owner_wins_legacy"] is True
+    assert report["owner_wins_shadow"] is True
+
+
+def test_drive_derivation_is_bounded_and_keeps_competencies_separate():
+    from aether.core.homeostasis import derive_drives
+    result = derive_drives(
+        observations=[{"status": "completed", "provenance": "measured"},
+                      {"status": "failed", "provenance": "measured"}],
+        graph={"knowledge_gaps": [{"id": "gap"}], "indexed_ratio": 0.7},
+        allowlist_ratio=0.9,
+    )
+    assert result["efficiency"] == 0.5
+    assert result["reverse_mastery"] == 0.7
+    assert result["allowlist_mastery"] == 0.9
+    assert result["mode"] == "shadow"
