@@ -222,3 +222,77 @@ def evaluate_trace_activation_gate(daily_reports, owner_authorized=False):
         "runtime_blocking": False,
         "evolution_authority": False,
     }
+
+
+def evaluate_trace_cycle_gate(cycle_reports, owner_authorized=False):
+    """Evaluate seven unique completed cycles; never enables active mode."""
+    if not isinstance(cycle_reports, list):
+        raise ValueError("cycle_reports_must_be_list")
+    parsed = {}
+    malformed = False
+    for report in cycle_reports:
+        if not isinstance(report, dict):
+            malformed = True
+            continue
+        run_id = report.get("run_id")
+        repo_sha = report.get("repo_sha")
+        status = report.get("status")
+        violations = report.get("pv_violations")
+        nominal_matches = report.get("nominal_matches_ground")
+        if (
+            not isinstance(run_id, str) or not run_id or len(run_id) > 128
+            or not isinstance(repo_sha, str) or len(repo_sha) != 40
+            or any(char not in "0123456789abcdef" for char in repo_sha.lower())
+            or status != "completed"
+            or isinstance(violations, bool) or not isinstance(violations, int) or violations < 0
+            or not isinstance(nominal_matches, bool)
+        ):
+            malformed = True
+            continue
+        normalized = {
+            "repo_sha": repo_sha.lower(),
+            "pv_violations": violations,
+            "nominal_matches_ground": nominal_matches,
+        }
+        previous = parsed.get(run_id)
+        if previous is not None and previous != normalized:
+            malformed = True
+            continue
+        parsed[run_id] = normalized
+
+    cycles = list(parsed.values())
+    count = len(parsed)
+    pv_violations = sum(item["pv_violations"] for item in cycles)
+    nominal_matches = bool(cycles) and all(
+        item["nominal_matches_ground"] for item in cycles
+    )
+    passed = not malformed and count >= 7 and pv_violations == 0 and nominal_matches
+    if malformed:
+        status = "undetermined"
+    elif count < 7:
+        status = "cycles_pending"
+    elif pv_violations:
+        status = "pv_violation"
+    elif not nominal_matches:
+        status = "nominal_mismatch"
+    elif owner_authorized is True:
+        status = "ready_for_owner_commit"
+    else:
+        status = "ready_for_owner_review"
+    return {
+        "status": status,
+        "cycle_count": count,
+        "distinct_run_ids": count,
+        "distinct_repo_shas": len({item["repo_sha"] for item in cycles}),
+        "pv_violations": pv_violations,
+        "nominal_matches_ground": nominal_matches,
+        "cycle_gate_passed": passed,
+        "owner_authorized": owner_authorized is True,
+        "ready_for_owner_commit": passed and owner_authorized is True,
+        "active_mode_enabled": False,
+        "calendar_wait_required_for_development": False,
+        "calendar_soak_remains_operational_monitoring": True,
+        "mode": "shadow",
+        "runtime_blocking": False,
+        "evolution_authority": False,
+    }

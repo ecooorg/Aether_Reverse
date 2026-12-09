@@ -1,3 +1,10 @@
+## 3.1.14 — TRACE T1 cycle-based development readiness
+
+- Add a shadow-only readiness evaluator requiring seven unique completed run IDs, zero provenance violations and nominal agreement with GROUND.
+- Deduplicate repeated run IDs and fail closed on conflicting or malformed cycle evidence.
+- Separate development readiness from calendar soak; calendar evidence remains operational monitoring and active mode stays disabled.
+- Add regression tests for duplicate/conflicting IDs, provenance violations, nominal drift and malformed records. Exact-SHA verification pending.
+
 ## 3.1.13 — Aether audit v2 follow-up
 
 - Move G5 mode and owner authorization out of protected settings into the state journal; require a verifiable GitHub owner-comment permalink and preserve legacy rollback.

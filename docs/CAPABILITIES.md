@@ -17,7 +17,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Aether GROUND implementation status — 2026-12-09 / product 3.1.13
+## Aether GROUND implementation status — 2026-12-09 / product 3.1.14
 
 - Structural graph: `indexer@3` emits E1-backed nodes and hyperedges, maps compiled test imports to source modules, discovers MCP tools from registry files and timestamps structural evidence; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
@@ -583,3 +583,10 @@ M-01 calibration now requires 21 real observations; the same-code negative contr
 ## G4 M-01 calibration fixture — product 3.1.10 (verification pending)
 
 Corrected the calibration-window test fixture to contain 28 chronological samples (7 noisy historical + 21 stable current) and assert the current 21-sample window. This is test-only; runtime behavior and the 10% CV ceiling are unchanged. Exact-SHA verification pending.
+
+
+## TRACE T1 cycle readiness — 3.1.14 (verification pending)
+
+- Implemented a deterministic shadow evaluator for seven unique completed run IDs, requiring zero provenance violations and nominal agreement with GROUND. Repeated IDs do not count twice; conflicting duplicates and malformed evidence fail closed.
+- The gate separates development readiness from calendar soak, which remains operational monitoring. It never enables active mode, blocks runtime or grants evolution authority.
+- Exact-SHA Aether CI, Capabilities, Structure and Supply chain checks are pending.

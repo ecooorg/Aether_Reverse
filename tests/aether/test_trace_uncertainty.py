@@ -160,3 +160,81 @@ def test_trace_soak_gate_fails_closed_on_malformed_reports():
     report = evaluate_trace_activation_gate([{"date": "not-a-date"}] * 7)
     assert report["status"] == "undetermined"
     assert report["active_mode_enabled"] is False
+
+
+def test_trace_cycle_gate_accepts_seven_unique_completed_cycles_without_calendar_wait():
+    from aether.core.trace_uncertainty import evaluate_trace_cycle_gate
+
+    reports = [
+        {"run_id": f"run-{index}", "repo_sha": f"{index:040x}",
+         "status": "completed", "pv_violations": 0,
+         "nominal_matches_ground": True}
+        for index in range(1, 8)
+    ]
+    review = evaluate_trace_cycle_gate(reports)
+    assert review["status"] == "ready_for_owner_review"
+    assert review["cycle_count"] == 7
+    assert review["distinct_run_ids"] == 7
+    assert review["cycle_gate_passed"] is True
+    assert review["calendar_wait_required_for_development"] is False
+    assert review["calendar_soak_remains_operational_monitoring"] is True
+    assert review["active_mode_enabled"] is False
+
+    authorized = evaluate_trace_cycle_gate(reports, owner_authorized=True)
+    assert authorized["ready_for_owner_commit"] is True
+    assert authorized["active_mode_enabled"] is False
+
+
+def test_trace_cycle_gate_deduplicates_run_ids_and_rejects_conflicting_evidence():
+    from aether.core.trace_uncertainty import evaluate_trace_cycle_gate
+
+    reports = [
+        {"run_id": f"run-{index}", "repo_sha": f"{index:040x}",
+         "status": "completed", "pv_violations": 0,
+         "nominal_matches_ground": True}
+        for index in range(1, 8)
+    ]
+    duplicate = [dict(item) for item in reports]
+    duplicate[6]["run_id"] = duplicate[0]["run_id"]
+    assert evaluate_trace_cycle_gate(duplicate)["cycle_count"] == 6
+    assert evaluate_trace_cycle_gate(duplicate)["status"] == "cycles_pending"
+
+    conflicting = [dict(item) for item in reports]
+    conflicting.append({**reports[0], "repo_sha": "f" * 40})
+    assert evaluate_trace_cycle_gate(conflicting)["status"] == "undetermined"
+
+
+def test_trace_cycle_gate_rejects_provenance_violations_and_nominal_drift():
+    from aether.core.trace_uncertainty import evaluate_trace_cycle_gate
+
+    reports = [
+        {"run_id": f"run-{index}", "repo_sha": f"{index:040x}",
+         "status": "completed", "pv_violations": 0,
+         "nominal_matches_ground": True}
+        for index in range(1, 8)
+    ]
+    violation = [dict(item) for item in reports]
+    violation[2]["pv_violations"] = 1
+    assert evaluate_trace_cycle_gate(violation)["status"] == "pv_violation"
+
+    drift = [dict(item) for item in reports]
+    drift[4]["nominal_matches_ground"] = False
+    assert evaluate_trace_cycle_gate(drift)["status"] == "nominal_mismatch"
+
+
+def test_trace_cycle_gate_fails_closed_on_malformed_or_incomplete_records():
+    from aether.core.trace_uncertainty import evaluate_trace_cycle_gate
+
+    assert evaluate_trace_cycle_gate([])["status"] == "cycles_pending"
+    malformed = [{"run_id": "x"}] * 7
+    result = evaluate_trace_cycle_gate(malformed)
+    assert result["status"] == "undetermined"
+    assert result["active_mode_enabled"] is False
+
+    invalid_count = [
+        {"run_id": f"run-{index}", "repo_sha": f"{index:040x}",
+         "status": "completed", "pv_violations": False,
+         "nominal_matches_ground": True}
+        for index in range(1, 8)
+    ]
+    assert evaluate_trace_cycle_gate(invalid_count)["status"] == "undetermined"
