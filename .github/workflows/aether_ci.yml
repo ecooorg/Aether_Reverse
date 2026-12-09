@@ -84,6 +84,12 @@ jobs:
               os.chmod(directory, 0o755)
               Path(directory, ".git").mkdir()
               Path(directory, "node_modules").mkdir()
+              private_memory = Path(directory, "aether", "memory")
+              private_memory.mkdir(parents=True)
+              (private_memory / "private.db").write_text("must not enter sandbox")
+              private_state = Path(directory, "aether", "state")
+              private_state.mkdir()
+              (private_state / "activation.json").write_text("must not enter sandbox")
               result = _run(["python", "-c", textwrap.dedent(probe)], Path(directory), timeout=20)
               if not result["ok"]:
                   raise SystemExit("Sandbox smoke test failed: " + str(result))
