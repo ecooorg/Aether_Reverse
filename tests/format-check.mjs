@@ -40,6 +40,9 @@ for (const relative of files) {
 }
 if (problems.length) {
     console.error(`TypeScript formatting drift in ${problems.length} file(s):\n${problems.join('\n')}`);
+    for (const [relative, formatted] of formattedOutputs) {
+        console.error(`FORMAT_BASE64:${relative}:${Buffer.from(formatted, 'utf8').toString('base64')}`);
+    }
     process.exitCode = 1;
 } else {
     console.log(`TypeScript format check passed (${files.length} files).`);
