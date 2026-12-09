@@ -374,9 +374,9 @@ live_cap_week = min(P_max(level), floor(verification_capacity_week / cost_per_ca
 ### 10.1. Таблицы (дополнение к БД GROUND; DDL вносится ассистентом в `aether/storage/db.py` с миграцией)
 
 ```sql
-ALTER TABLE observations ADD COLUMN provenance TEXT NOT NULL DEFAULT 'ANCHORED';
-ALTER TABLE evidence     ADD COLUMN provenance TEXT NOT NULL DEFAULT 'DERIVED';
--- рёбра графа: поле provenance в JSON; триггеры запрещают UPDATE provenance (PV-1)
+-- TRACE origin is stored on evidence; observations remain GROUND measurements.
+-- The immutable evidence.trace_origin column is added by the GROUND v5 migration.
+-- рёбра графа: поле trace_origin в JSON; изменение метки после создания запрещено (PV-1).
 
 CREATE TABLE IF NOT EXISTS prior_family(
   id TEXT PRIMARY KEY, name TEXT, params_json TEXT, active INTEGER DEFAULT 1, adr_ref TEXT);
