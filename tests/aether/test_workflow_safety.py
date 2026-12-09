@@ -61,3 +61,13 @@ def test_preflight_is_the_aether_ci_python_and_repository_gate():
     assert "bash scripts/preflight.sh" in workflow
     for command in ("pytest -q tests/aether tests/reverse", "ruff check", "node tests/check-structure.mjs", "npm run format:check", "npm run size:check"):
         assert command in script
+
+
+
+def test_candidate_sandbox_excludes_private_state_and_host_dependencies():
+    runner = (ROOT / "aether/core/evolution.py").read_text(encoding="utf-8")
+    assert "node_modules" in runner
+    assert "name.startswith('.env')" in runner
+    assert "Path(src).as_posix() == '/input/aether'" in runner
+    assert "{'memory','state'}" in runner
+    assert "shutil.copytree('/input','/workspace'" in runner
