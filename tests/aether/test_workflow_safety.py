@@ -21,3 +21,16 @@ def test_six_hourly_digest_never_queries_the_private_evolution_repository():
     assert "docs/ROADMAP.md" in digest
     assert "pull_request:" in digest
     assert "if: github.event_name != 'pull_request'" in digest
+
+
+def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback():
+    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
+    assert "id: nightly-acceptance" in sleep
+    assert "id: g5-finalize-final" in sleep
+    assert "steps.nightly-acceptance.outcome" in sleep
+    assert "pipeline_failure_runs_7d" in sleep
+    assert "id: g5-activation" in sleep
+    assert "steps.g5-finalize-final.outcome == 'success'" in sleep
+    assert "aether/core/g5_activation.py" in sleep
+    assert "chore(aether): guarded G5 codelet mode transition" in sleep
+    assert "grounding.codelets: legacy" in sleep
