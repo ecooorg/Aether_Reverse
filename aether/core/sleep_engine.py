@@ -4,7 +4,8 @@ from datetime import datetime, timezone
 
 from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections
 from aether.skills.repo_inspector import inspect_repository
-from aether.core.hypergraph import load_graph, spreading_activation
+from aether.core.hypergraph import load_graph
+from aether.core.telemetry import collect_storage_snapshot, spreading_activation
 from aether.core.evidence import evaluate_graph, evidence_for_edge, check_graph_invariants
 from aether.llm.gemini_client import generate, has_api_key, reset_pulse_budget
 from aether.config_loader import load_settings
@@ -284,6 +285,7 @@ def sleep_cycle(dry_run=False, experiment=False):
     reflection_status = "skipped"
     nightly_experiment = None
     shadow_report = None
+    g7_storage_snapshot = None
     if not dry_run:
         shadow_report = _g3_shadow_report()
         shadow_report['trigger'] = os.getenv('GITHUB_EVENT_NAME', 'manual')
@@ -295,6 +297,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         # existing consumers still observe "consolidated" as the latest outcome.
         g5_soak_status = _g5_codelet_soak_status()
         g6_report = _g6_grounding_report()
+        g7_storage_snapshot = collect_storage_snapshot()
         trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
         nightly_payload = {
             "trigger": trigger,
@@ -308,6 +311,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         }
         reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
         reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
+        reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_nightly_report")
         reflect(
             f"Sleep consolidation indexed {inspection['total']} Reverse source files "
             f"using {inspection.get('indexer')}; graph changed={inspection.get('changed')}.",
@@ -338,11 +342,14 @@ def sleep_cycle(dry_run=False, experiment=False):
     soak_status = _g3_soak_status()
     g5_soak_status = _g5_codelet_soak_status()
     g6_report = _g6_grounding_report()
+    if g7_storage_snapshot is None:
+        g7_storage_snapshot = collect_storage_snapshot()
     return {
         "status": "dry_run" if dry_run else "completed",
         "g3_soak": soak_status,
         "g5_codelet_soak": g5_soak_status,
         "g6_grounding_report": g6_report,
+        "g7_storage_snapshot": g7_storage_snapshot,
         "episodes": episodes,
         "reflections": reflections,
         "inspection": inspection,
