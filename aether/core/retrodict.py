@@ -61,13 +61,16 @@ def _likelihoods(commit_count: int, observations: list[dict[str, Any]]) -> tuple
             p_bad = sensitivity if is_culprit else false_positive
             probability = p_bad if bad else 1.0 - p_bad
             log_likelihoods[hypothesis] += math.log(max(probability, _EPSILON))
-    ordered = sorted(normalized)
+    grouped: dict[int, set[bool]] = {}
+    for index, bad in normalized:
+        grouped.setdefault(index, set()).add(bad)
     seen_bad = False
-    non_monotonic = False
-    for _, bad in ordered:
-        if bad:
+    non_monotonic = any(len(outcomes) > 1 for outcomes in grouped.values())
+    for index in sorted(grouped):
+        bad_outcomes = grouped[index]
+        if True in bad_outcomes:
             seen_bad = True
-        elif seen_bad:
+        if False in bad_outcomes and seen_bad:
             non_monotonic = True
             break
     return log_likelihoods, non_monotonic, measured
