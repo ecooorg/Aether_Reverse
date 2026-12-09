@@ -39,3 +39,10 @@
 - Current work commit: pending.
 - Required workflow run IDs: pending.
 - No changes to the owner-controlled `evolution_enabled` setting are authorized.
+
+
+## Explicitly not accepted by the current CI run
+
+- Full OS × Node capability matrix was skipped on the PR event.
+- One-time exact-SHA remote dispatch, safe GitHub rollback guard and scheduled nightly sleep acceptance were skipped.
+- G6 manual PWA acceptance, G7 14-night retention, a real T0-07 candidate cycle, positive/negative T2-03 candidate matrix, full KB oracle trials and Ed25519 key lifecycle remain open.
