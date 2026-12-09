@@ -106,7 +106,9 @@ def derive_drives(observations=None, graph=None, allowlist_ratio=None,
         if _has_e1(node, evidence_by_id, now)
         and _has_behavioral_evidence(node, graph, evidence_by_id, now)
     ]
-    reverse_mastery = len(mastered) / max(1, len(modules))\n    if not modules and graph.get("indexed_ratio") is not None:\n        reverse_mastery = _bounded(graph.get("indexed_ratio"))
+    reverse_mastery = len(mastered) / max(1, len(modules))
+    if not modules and graph.get("indexed_ratio") is not None:
+        reverse_mastery = _bounded(graph.get("indexed_ratio"))
     patterns = list(allowlist_paths or [])
     allowlisted = [
         node for node in modules if node.get("path")
@@ -149,7 +151,10 @@ def derive_drives(observations=None, graph=None, allowlist_ratio=None,
         and _fresh(item.get("started_at"), now, max_days=1)
     )
     budget = max(1.0, float(measurement_budget_seconds))
-    efficiency = 1.0 - .5 * min(1.0, tokens / 12000.0) - .5 * min(1.0, duration_seconds / budget)\n    if observations:\n        completed_ratio = sum(item.get("status") == "completed" for item in observations) / len(observations)\n        efficiency = min(efficiency, completed_ratio)
+    efficiency = 1.0 - .5 * min(1.0, tokens / 12000.0) - .5 * min(1.0, duration_seconds / budget)
+    if observations:
+        completed_ratio = sum(item.get("status") == "completed" for item in observations) / len(observations)
+        efficiency = min(efficiency, completed_ratio)
 
     queue = graph.get("queue", [])
     queue_length = len(queue) if isinstance(queue, list) else max(0, int(queue or 0))
