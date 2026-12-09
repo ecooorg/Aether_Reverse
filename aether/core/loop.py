@@ -5,7 +5,7 @@ from aether.core.homeostasis import derive_drives
 from aether.core.homeostasis import update_drives
 from aether.core.memory import load_core_memory,apply_memory_actions,archival_memory_search
 from aether.core.hypergraph import load_graph,spreading_activation
-from aether.storage.db import remember, connect, recent_episodes
+from aether.storage.db import remember, connect, recent_episodes, budget_snapshot
 from aether.bridge.reverse_adapter import run_reverse
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
@@ -44,9 +44,10 @@ def _g5_shadow_inputs():
     try:
         with connect() as db:
             observations = [
-                {"status": row["status"], "provenance": "measured"}
+                {"status": row["status"], "duration_ms": row["duration_ms"],
+                 "started_at": row["started_at"], "provenance": "measured"}
                 for row in db.execute(
-                    "SELECT status FROM observations ORDER BY started_at DESC LIMIT 20"
+                    "SELECT status,duration_ms,started_at FROM observations ORDER BY started_at DESC LIMIT 20"
                 ).fetchall()
             ]
             contradictions = [
@@ -92,15 +93,38 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         owner_message=owner_message,
         capacity=settings["runtime"]["global_workspace_capacity"],
     )
-    module_nodes = [node for node in graph.get("nodes", []) if node.get("type") == "module"]
-    indexed_ratio = (
-        sum(1 for node in module_nodes if node.get("origin") == "structural")
-        / max(1, len(module_nodes))
-    )
+    evidence_ids = {
+        evidence_id
+        for item in graph.get("nodes", []) + graph.get("hyperedges", [])
+        for evidence_id in item.get("evidence_ids", [])
+    }
+    evidence_by_id = {}
+    if evidence_ids:
+        with connect() as db:
+            all_ids = list(evidence_ids)
+            for offset in range(0, len(all_ids), 800):
+                batch = all_ids[offset:offset + 800]
+                marks = ",".join("?" for _ in batch)
+                evidence_by_id.update({
+                    row["id"]: {"class": row["class"], "created_at": row["created_at"]}
+                    for row in db.execute(
+                        f"SELECT id,class,created_at FROM evidence WHERE id IN ({marks})",
+                        batch,
+                    ).fetchall()
+                })
     drive_shadow = derive_drives(
         observations=shadow_ledger["observations"],
-        graph={"knowledge_gaps": shadow_queue, "indexed_ratio": indexed_ratio},
-        allowlist_ratio=drives.get("allowlist_mastery", 0.0),
+        graph={
+            "nodes": graph.get("nodes", []),
+            "hyperedges": graph.get("hyperedges", []),
+            "queue": shadow_queue,
+            "open_contradictions": shadow_ledger["contradictions"],
+        },
+        evidence_by_id=evidence_by_id,
+        allowlist_paths=settings["security"].get("allowed_evolution_paths", []),
+        previous_state=drives,
+        token_cost=budget_snapshot().get("tokens", 0),
+        idle=not bool(stimulus),
     )
     updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
     terms={word.casefold().strip(".,!?;:()[]{}") for word in stimulus.split() if len(word)>2}
