@@ -563,3 +563,8 @@ Persistent `goal_records` support Owner, System, Development and Research goals.
 ## G4 M-01 noise-aware sampling — product 3.1.9 (verification pending)
 
 M-01 calibration now requires 21 real observations; the same-code negative control uses two disjoint 14-observation arms. The accelerated runner computes its controlled repetitions from the metric registry. The CV ceiling remains 10%; noisy measurements continue to block acceptance. Exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 verification pending.
+
+
+## G4 M-01 calibration fixture — product 3.1.10 (verification pending)
+
+Corrected the calibration-window test fixture to contain 28 chronological samples (7 noisy historical + 21 stable current) and assert the current 21-sample window. This is test-only; runtime behavior and the 10% CV ceiling are unchanged. Exact-SHA verification pending.

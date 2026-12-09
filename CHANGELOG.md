@@ -1,3 +1,9 @@
+## 3.1.10 — Align M-01 calibration fixture with 21-sample contract
+
+- Fix the calibration-window regression fixture to supply 28 ordered observations: seven intentionally noisy historical samples followed by 21 stable current samples.
+- Assert the 21-sample M-01 baseline window. No runtime behavior, noise threshold or quality-gate policy changed.
+- Exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 acceptance pending.
+
 ## 3.1.9 — G4 M-01 noise-aware sampling window
 
 - Increase M-01 calibration from the default seven observations to 21 real observations; retain the unchanged `max_cv=0.10` noise threshold.

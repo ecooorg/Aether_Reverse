@@ -428,3 +428,8 @@ Measurement observations now take `duration_ms` from the bounded subprocess runn
 ## G4 M-01 measurement-noise handling (3.1.9)
 
 M-01 build-time calibration uses 21 real samples and its same-code false-positive control uses 14+14 real observations. The maximum CV remains 0.10; insufficient or noisy data continues to block the quality gate. The accelerated runner derives the number of controlled-suite runs from the registry. This is evidence-depth hardening only; it does not authorize source changes or evolution. Exact-SHA acceptance pending.
+
+
+## G4 M-01 calibration test fixture (3.1.10)
+
+The calibration regression fixture now supplies the full 21-observation M-01 window after seven deliberately noisy older observations. This keeps the test aligned with the registry contract; no runtime or threshold change.

@@ -165,3 +165,10 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - Accelerated run 48161753794: G3 passed 7/7 independent real-graph evaluations (162/162 structural nodes E1-backed, 390/390 evidence-backed edges, zero invariant findings). G4 rejected the run as it should: M-01 calibration selected 7 samples with CV 0.12028 (>0.10); the 10+10 no-change control's candidate arm CV was 0.11021. Other seven baselines calibrated; seeded positive control detected regression. No thresholds were changed.
 - Product 3.1.9 expands M-01 calibration to 21 observations and no-change controls to 14+14 observations. The accelerated runner derives controlled repetitions from registry control floors. Tests cover window size and registry settings. Exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 rerun pending.
 - G3 calendar soak remains 0/3; no push/manual run counts. `grounding.engine=shadow`; `evolution_enabled=false`.
+
+
+## Product 3.1.10 — M-01 calibration test-fixture fix — 2026-12-09
+
+- Aether CI 48192922072 on 3.1.9 reported 205 passed / 1 failed. The sole failure was `test_baseline_calibration_uses_latest_predeclared_window`: its fixture still contained 14 rows and expected the former 7-sample M-01 window after the registry changed to 21. This was a test-fixture mismatch, not a production-code failure.
+- 3.1.10 changes the fixture to 28 chronologically ordered observations (7 intentionally noisy + 21 stable) and expects the 21-sample baseline. No runtime logic, CV threshold or acceptance criteria changed.
+- 3.1.9 Structure 48192922076 and Supply chain 48192922051 passed; Capabilities 48192922030 and accelerated G3/G4 48192922038 were still running at checkpoint. Aether sleep 48192922027 succeeded. New exact-SHA checks pending.

@@ -3,12 +3,12 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Версия документа | 1.6 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA gate hardened; см. §17) |
+| Версия документа | 1.7 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA gate hardened; см. §17) |
 | Дата | 2026-12-08 |
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance open; M-01 calibration/control windows expanded in 3.1.9, exact-SHA rerun pending; M-04/M-06 baseline monitoring continues); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 code/tests implemented in 3.1.7; exact-SHA verified in 3.1.8); G6: **in progress** (G6-09 structured Reflexion implemented and exact-SHA verified in 3.1.8); G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance open; M-01 calibration/control windows expanded in 3.1.9, exact-SHA rerun pending; M-04/M-06 baseline monitoring continues); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 [x] hierarchy and proposal-only tests; exact-SHA Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 (3.1.8)); G6: **in progress** (G6-09 structured Reflexion implemented and exact-SHA verified in 3.1.8); G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -258,7 +258,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G5-09 | Документация, версия 2.2.1 | docs | чеклист §1.2 |
 | G5-10 [x] | 🔒 Типизированные сигналы Knowledge Gap, Information Gain, Prediction Error, Novelty, Goal Relevance, Actionability, Resource Cost, Risk, Evidence Quality; `allowlist_mastery` отдельно от `reverse_mastery`; deterministic shadow ranking | `aether/core/motivation.py`, `attention.py`, `homeostasis.py` | Aether CI 48154885560; Capabilities 48154885605; Structure 48154885665; Supply chain 48154885850 (3.1.3) |
 | G5-11 [x] | Предрегистрация M-05 duration forecast до измерения; MAD/registry noise floor, normalized Prediction Error, геометрический novelty decay с floor 0.05 | planner/ledger | Aether CI 48159236958; Capabilities 48159236788; Structure 48159236792; Supply chain 48159236749; measurement 48159237117 (3.1.6) |
-| G5-12 | Иерархия Owner/System/Development/Research Goals в `goal_records`; Research Goal — proposal-only, требует parent, safe method, budget и stop condition; owner approval не даёт execution authority | `aether/core/goals.py`, storage | schema v4 + hierarchy/authorization tests in 3.1.7; exact-SHA CI pending |
+| G5-12 [x] | Иерархия Owner/System/Development/Research Goals в `goal_records`; Research Goal — proposal-only, требует parent, safe method, budget и stop condition; owner approval не даёт execution authority | `aether/core/goals.py`, storage | schema v4 + hierarchy/authorization tests in 3.1.7; exact-SHA checks passed in 3.1.8: Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 |
 
 **Выход фазы.**
 - [ ] GR-11, GR-12 закрыты.
@@ -282,7 +282,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G6-06 | Ночной отчёт: что измерено, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | снимок отчёта |
 | G6-07 | Гейт §7.2 показывается в отчётах (не блокирует) | core | три исхода |
 | G6-08 | Документация, версия 2.3.0 | docs | чеклист §1.2 |
-| G6-09 | Структурированная Reflexion `reflexion@1`: прогноз → результат → причина с uncertainty → lesson → applicability; Critic учитывает только релевантные, неистёкшие E1+ lessons с uncertainty ≤0.5 и блокирует при open contradiction | `aether/core/reflexion.py`, `critic.py` | implementation 3.1.8; exact-SHA CI pending |
+| G6-09 [x] | Структурированная Reflexion `reflexion@1`: прогноз → результат → причина с uncertainty → lesson → applicability; Critic учитывает только релевантные, неистёкшие E1+ lessons с uncertainty ≤0.5 и блокирует при open contradiction | `aether/core/reflexion.py`, `critic.py` | implementation 3.1.8; exact-SHA checks passed on 3.1.8: Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 |
 | G6-09 | Структурированная Reflexion: прогноз → результат → причина с неопределённостью → урок → область применимости; Critic проверяет релевантность и противоречия урока | memory/critic/sleep | тесты на неудачах, ложных выводах и повторном применении урока |
 
 **Выход фазы.**
@@ -306,7 +306,6 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G7-06 | Итоговый отчёт о границах: что измерено, где, с какой уверенностью; какие метрики `noisy`; известные ограничения индексатора | `docs/AETHER_GROUNDING_REPORT.md` |
 | G7-07 | Решение go/no-go по подключению гейта §7.2 к конвейеру эволюции (отдельный этап, не часть GROUND). Это продуктовое решение владельца, а не подтверждение поставки кода | Запись владельца |
 | G7-08 | Финальная синхронизация документации и версий | чеклист §1.2 |
-| G7-09 | Shadow soak мотивационного контура: калибровка, ранжирование, novelty decay, no-action, бюджеты, отсутствие повторяющихся циклов и обхода Critic; active-read-only только по отдельному решению владельца | Отчёт G7 с run IDs; source evolution не включается |
 | G7-09 | Shadow soak мотивационного контура: калибровка, ранжирование, novelty decay, no-action, бюджеты, отсутствие повторяющихся циклов и обхода Critic; active-read-only только по отдельному решению владельца | Отчёт G7 с run IDs; source evolution не включается |
 
 **Выход этапа.** См. §12 (критерии приёмки) и §15 спецификации.
@@ -662,3 +661,6 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 
 
 **Product 3.1.9 — M-01 noise-aware acceptance window.** Run 48161753794 passed G3 7/7 but correctly blocked G4: M-01's 7-sample calibration CV was 12.03% and the candidate no-change control arm CV was 11.02%, both above the unchanged 10% ceiling. 3.1.9 expands M-01 calibration to 21 real observations and same-code controls to 14+14 real observations; accelerated controlled repetitions are derived from registry requirements. This is additional sampling, not a threshold relaxation. Exact-SHA rerun pending.
+
+
+**Product 3.1.10 — test-fixture fix-forward.** Aether CI 48192922072 found one failing calibration-window test: the M-01 fixture still supplied 14 observations and expected the old 7-sample window after the registry moved to 21. The fix supplies 28 chronological observations (7 intentionally noisy + 21 stable) and asserts the 21-sample window. The implementation and thresholds are unchanged. Exact-SHA verification pending.

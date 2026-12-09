@@ -1,3 +1,9 @@
+## Audit 71 — 2026-12-09 — M-01 calibration fixture alignment
+
+Aether CI `48192922072` on product 3.1.9 reported 205 passed / 1 failed. The failure was `test_baseline_calibration_uses_latest_predeclared_window`: the fixture still had 14 rows and asserted a 7-observation calibration window, while M-01 now correctly requires 21. This was an outdated test fixture, not a production-code defect. Product 3.1.10 changes the fixture to 28 ordered observations (7 noisy + 21 stable) and expects the latest 21. Runtime code, `max_cv=0.10`, and acceptance policy are unchanged.
+
+**Verification:** exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 rerun pending.
+
 ## Audit 70 — 2026-12-09 — M-01 build-time noise and control-window depth
 
 Accelerated G3/G4 run `48161753794` completed all seven independent G3 checks, but G4 correctly rejected the run: M-01 calibration used only 7 of 21 available observations and returned `CV=0.12028` against the unchanged `max_cv=0.10`; the 10+10 no-change control's candidate arm had `CV=0.11021`. The other seven metric baselines calibrated and the seeded positive control detected the regression. This is genuine measurement noise, not a CI dispatch or test harness failure.

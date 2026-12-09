@@ -9,7 +9,7 @@ def test_baseline_calibration_uses_latest_predeclared_window(tmp_path, monkeypat
     code_id = "a" * 40
     host = "gh-linux-x64-test"
     with db.connect() as connection:
-        for index in range(14):
+        for index in range(28):
             observation_id = f"obs-{index}"
             connection.execute(
                 "INSERT INTO measurement_runs(run_id,status) VALUES(?, 'completed')",
@@ -26,11 +26,11 @@ def test_baseline_calibration_uses_latest_predeclared_window(tmp_path, monkeypat
                     f"2026-12-08T00:{index:02d}:00+00:00",
                 ),
             )
-            # First seven samples are intentionally noisy; the latest seven
-            # are a stable, separately ordered calibration window.
+            # First seven samples are intentionally noisy; the latest 21
+            # form the predeclared stable calibration window.
             value = [50, 500, 80, 600, 100, 700, 120][index] if index < 7 else [
-                100, 101, 99, 100, 101, 99, 100
-            ][index - 7]
+                100, 101, 99
+            ][(index - 7) % 3]
             connection.execute(
                 """INSERT INTO metric_samples(
                     observation_id,metric_id,value,unit,run_index,arm
@@ -40,7 +40,7 @@ def test_baseline_calibration_uses_latest_predeclared_window(tmp_path, monkeypat
 
     result = calibrate_metric_baseline("M-01", code_id, host)
     assert result["status"] == "calibrated"
-    assert result["n"] == 7
+    assert result["n"] == 21
     assert result["median"] == 100
 
 def test_noisy_profiles_use_twenty_one_latest_samples_without_relaxing_cv(tmp_path, monkeypatch):
