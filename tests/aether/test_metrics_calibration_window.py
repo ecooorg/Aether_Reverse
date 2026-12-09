@@ -99,3 +99,15 @@ def test_m01_registry_uses_expanded_calibration_and_control_windows():
     assert metric["min_runs"] == 21
     assert metric["control_min_runs"] == 14
     assert metric["max_cv"] == 0.10
+
+def test_negative_control_floor_is_independent_of_live_candidate_floor():
+    from aether.core.metrics import load_metric_registry
+
+    registry = load_metric_registry()
+    assert registry["M-01"]["control_min_runs"] == 14
+    for metric_id in ("M-02", "M-03", "M-04", "M-05", "M-06", "M-07", "M-08"):
+        assert registry[metric_id]["control_min_runs"] == 10
+    # Correctness live-candidate requirements remain three; the independent
+    # same-code negative control deliberately collects ten observations/arm.
+    assert registry["M-07"]["min_runs"] == 3
+    assert registry["M-08"]["min_runs"] == 3
