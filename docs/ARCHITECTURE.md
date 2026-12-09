@@ -16,7 +16,7 @@ The structural indexer v3 maps compiled `dist/*.js` test imports to `src/*.ts`, 
 
 SQLite schema v11 requires SHA-256 reflection hashes on every insert and adds SHA-256 reflection content hashes and a compact unique index rather than indexing full text. Older telemetry payloads are rolled into per-day/per-outcome summaries while the newest ten records of each outcome remain available. G5 mode and verifiable owner authorization live in `aether/state/g5_codelet_activation.json`; protected settings are defaults only. Repository preflight and exact dependency pins are part of Aether CI. Push-triggered state isolation and the private-digest boundary remain unchanged; autonomous evolution remains disabled.
 
-TRACE T0-02…T0-04 decisions are recorded in `AETHER_TRACE_DECISIONS.md`; T0-05 runner-cost measurement remains open. Autonomous evolution remains disabled.
+TRACE T0-02…T0-05 decisions are recorded in `AETHER_TRACE_DECISIONS.md`; T0-05's bounded 200-history synthetic runner-cost measurement is complete. T0-07 verification-cycle cost and T0-08/09 remain open. Autonomous evolution remains disabled.
 
 ## G6/G7 observability foundations (3.1.13)
 
