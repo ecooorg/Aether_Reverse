@@ -4,15 +4,17 @@
 |---|---|
 | Документ | `docs/AETHER_TRACE_ROADMAP.md` |
 | Версия документа | 1.0 (проект) |
-| Дата | 2026-12-07 |
+| Дата | 2026-12-09 |
 | Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, решения D-n, инварианты PV/RP/PR) |
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, версии до 2.3.x) |
 | Версии | **2.4.0 … 2.11.0** |
-| Статус фаз | T0: **in progress** (T0-01 documentation links added; Actions verification pending); T1–T8: **not started**. Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
+| Статус фаз | T0: **in progress** (T0-01 documentation links added; Actions verification pending); T1: **in progress** (T1-01…08 implementation and checks delivered; T1-09 gate implemented, seven-day evidence pending); T2–T8: **not started**. Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` — только при наличии кода, автоматической проверки и записанного run ID. Правила поставки — `AGENTS.md` §2 и §11.
 
 ---
+
+**Implementation update 2026-12-09.** T1-01/02 immutable provenance and inheritance (SQLite v5/v6), T1-03/04 prior family + PSI/DI, T1-05 S0–S4 and `/graph`/`/coverage` uncertainty, T1-06 Critic shadow metadata, T1-07 EIG/cost shadow ranking, T1-08 compatibility/determinism tests, and T1-09 seven-day gate code are delivered in 3.1.12. Exact-SHA checks passed on the merged PRs. The seven-day soak has not yet accumulated; no active switch has been made. T2–T8 remain open.
 
 ## 1. Как идёт поставка
 
@@ -162,18 +164,18 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 
 | ID | Задача | Зона | Тесты |
 |---|---|---|---|
-| T1-01 | Метки происхождения: перечисление, столбцы, триггер на запрет `UPDATE` метки; миграция существующих данных GROUND (`ANCHORED`/`DERIVED` по методу) | 🔒 `storage`, `schemas` | PV-1; миграция идемпотентна; чтение данных прежней версии |
-| T1-02 | Наследование метки производными (PV-4) и запрет повышения уверенности из `SIMULATED` (PV-2) в Evidence Engine | 🔒 `core/evidence.py` | Property-тесты |
-| T1-03 | Семейство `M`: пять членов, `confidence_lo/hi`, `psi`; режим `shadow` | 🔒 `core` | Табличные формулы; монотонность; член `nominal` воспроизводит значения GROUND точно |
-| T1-04 | DI-прокси (утверждение, система), интервал по семейству | 🔒 `core` | Юнит-тесты |
-| T1-05 | Классы ставок S0–S4 и `actionable(claim, stakes)`; поле `undetermined` в `/graph`, `/coverage`, отчётах | 🔒 `core`, `comms` | Контрактные тесты ответов |
-| T1-06 | Critic v2: учёт PSI и устойчивости (исключение одного источника доказательств за раз); режим `shadow` | 🔒 `critic.py` | Отклонение при PSI > S2 |
-| T1-07 | Планировщик: член `EIG/cost` в тени; отчёт «тень против активного» | 🔒 `planner.py` | Детерминизм плана |
-| T1-08 | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
-| T1-09 | Критерии перехода `shadow → active` для семейства: ≥ 7 суток отчётов, 0 нарушений PV, `nominal` совпадает с GROUND; переключение отдельным коммитом | config 🔒 | Журнал |
-| T1-10 | Документация, версия 2.4.0 | docs | §1.1 |
+| T1-01 [x] | Метки происхождения: перечисление, столбцы, триггер на запрет `UPDATE` метки; миграция существующих данных GROUND (`ANCHORED`/`DERIVED` по методу) | 🔒 `storage`, `schemas` | PV-1; миграция идемпотентна; чтение данных прежней версии |
+| T1-02 [x] | Наследование метки производными (PV-4) и запрет повышения уверенности из `SIMULATED` (PV-2) в Evidence Engine | 🔒 `core/evidence.py` | Property-тесты |
+| T1-03 [x] | Семейство `M`: пять членов, `confidence_lo/hi`, `psi`; режим `shadow` | 🔒 `core` | Табличные формулы; монотонность; член `nominal` воспроизводит значения GROUND точно |
+| T1-04 [x] | DI-прокси (утверждение, система), интервал по семейству | 🔒 `core` | Юнит-тесты |
+| T1-05 [x] | Классы ставок S0–S4 и `actionable(claim, stakes)`; поле `undetermined` в `/graph`, `/coverage`, отчётах | 🔒 `core`, `comms` | Контрактные тесты ответов |
+| T1-06 [x] | Critic v2: учёт PSI и устойчивости (исключение одного источника доказательств за раз); режим `shadow` | 🔒 `critic.py` | Отклонение при PSI > S2 |
+| T1-07 [x] | Планировщик: член `EIG/cost` в тени; отчёт «тень против активного» | 🔒 `planner.py` | Детерминизм плана |
+| T1-08 [x] | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
+| T1-09 (gate code [x], soak pending) | Критерии перехода `shadow → active` для семейства: ≥ 7 суток отчётов, 0 нарушений PV, `nominal` совпадает с GROUND; переключение отдельным коммитом | config 🔒 | Журнал |
+| T1-10 [x] | Документация, версия 2.4.0 | docs | §1.1 |
 
-**Выход.** [ ] TR-01…TR-04, TR-06 (в тени), TR-02 закрыты; [ ] 0 нарушений PV в CI; [ ] критерии T1-09 выполнены и режим `active` включён отдельным коммитом (запись в журнале); [ ] `/graph` показывает метки, PSI и `undetermined`.
+**Выход.** [x] T1-01…08 code/tests and `/graph`/`/coverage` uncertainty fields; [x] T1-09 seven-day gate implementation; [ ] семь последовательных отчётных дней, 0 нарушений PV и точное совпадение `nominal` с GROUND; [ ] owner review and separate activation commit (active mode remains disabled).
 **Ограничения для CAPABILITIES.** DI и PSI — прокси; калибровка DI проверяется только в T4.
 
 ---
