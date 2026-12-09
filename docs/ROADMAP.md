@@ -1269,7 +1269,8 @@ Every finding (F-xx) and recommendation (R-xx) of [Audit 1](AUDIT.md) is an **ap
 
 | ID | Task | Status |
 |---|---|---|
-| AETHER-01 | Remediate Aether state-test isolation, incomplete graph indexing, reflection/ledger growth, TRACE decision documentation, documentation drift and private digest access | 3.1.12; implementation on assessment-remediation branch, exact-SHA verification pending |\n| DOC-01 | Mandatory autonomous execution loop, exact-SHA CI follow-through, genuine-blocker protocol and durable session checkpoint | adopted in 2.0.66; authoritative status and next actions are maintained in ROADMAP.md |
+| AETHER-01 | Remediate Aether state-test isolation, incomplete graph indexing, reflection/ledger growth, TRACE decision documentation, documentation drift and private digest access | 3.1.12; implementation on assessment-remediation branch, exact-SHA verification pending |
+| DOC-01 | Mandatory autonomous execution loop, exact-SHA CI follow-through, genuine-blocker protocol and durable session checkpoint | adopted in 2.0.66; authoritative status and next actions are maintained in ROADMAP.md |
 
 ### Goal gaps (Audit 2, approved 2026-11-09)
 
