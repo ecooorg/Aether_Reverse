@@ -111,7 +111,8 @@ jobs:
           print(f"- Scheduled nights: {g5.get('scheduled_nights', 0)} / 3")
           print(f"- Selected nights: {g5.get('selected_nights', [])}; span: {g5.get('night_span_hours', 0.0):.1f} hours")
           print(f"- Consecutive nights: {g5.get('consecutive_nights', False)}")
-          print(f"- Eligible: **{g5.get('eligible', False)}** (legacy attention remains authoritative)")
+          print(f"- Configured codelet mode: {report.get('codelet_mode', 'unknown')}; selection authority: {report.get('codelet_selection_authority', 'legacy')}")
+          print(f"- Soak eligible: **{g5.get('eligible', False)}**")
           print(f"- Seven-day monitor (non-blocking): {g5.get('seven_day_monitor', {})}")
           drive_cmp = g5.get("latest_drive_comparison") or {}
           print(f"- Latest mean absolute legacy/shadow drive delta: {drive_cmp.get('mean_absolute_delta', 'not yet measured')}")
