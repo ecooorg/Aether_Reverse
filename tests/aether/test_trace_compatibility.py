@@ -1,7 +1,40 @@
 from copy import deepcopy
 
 from aether.core import critic, trace_critic
-from tests.aether.test_critic_v2 import SETTINGS, hypothesis, install_safe_context
+from aether.storage.schemas import ConsciousHypothesis
+
+
+SETTINGS = {
+    "security": {
+        "protected_paths": ["aether/core/", "aether/storage/", ".github/workflows/"],
+        "allowed_evolution_paths": ["src/**/analysis-*.ts"],
+        "critic_min_score": 0.70,
+    }
+}
+
+
+def hypothesis():
+    return ConsciousHypothesis(
+        target_component="src/analysis-demo.ts",
+        intervention="reduce repeated parsing",
+        expected_effect="lower CLI startup latency",
+        metric_id="M-03",
+        risk_factors=[],
+    )
+
+
+def install_safe_context(monkeypatch):
+    monkeypatch.setattr(critic, "load_metric_registry", lambda: {"M-03": {"min_runs": 7}})
+    monkeypatch.setattr(critic, "_fresh_metric_baseline", lambda _metric: {
+        "n": 7, "created_at": "2026-12-08 00:00:00",
+        "host_class": "gh-linux", "evidence_ids": ["ev-baseline"],
+    })
+    monkeypatch.setattr(critic, "_graph_context", lambda _target: {
+        "node_present": True, "dependent_modules": 0, "tested_by_strength": 1.0,
+        "regressed_by_count": 0, "open_contradictions": 0,
+        "graph_risk": 0.0, "evidence_ids": ["ev-graph"],
+    })
+    monkeypatch.setattr(critic, "retrieve_lessons", lambda *_args, **_kwargs: [])
 
 
 def test_absent_trace_block_preserves_legacy_critic_decision(monkeypatch):
