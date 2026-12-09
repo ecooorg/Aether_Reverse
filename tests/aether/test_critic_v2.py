@@ -193,3 +193,24 @@ def test_critic_v2_ignores_unsubstantiated_or_uncertain_lessons(monkeypatch):
     result = critic.critic_v2(hypothesis(), SETTINGS, lessons)
     assert result["approved"] is True
     assert result["matching_prior_failures"] == []
+
+
+
+def test_critic_v2_attaches_trace_gate_without_changing_legacy_decision(monkeypatch):
+    install_safe_context(monkeypatch)
+    monkeypatch.setattr(
+        critic, "_record_critic_decision", lambda candidate, result: None
+    )
+    monkeypatch.setattr(
+        "aether.core.trace_critic.evaluate_critic_trace_gate",
+        lambda ids, stakes, metric_preregistered: {
+            "status": "shadow", "actionable": False,
+            "reason": "prior_sensitivity_undetermined",
+            "runtime_blocking": False, "evolution_authority": False,
+        },
+    )
+    result = critic.critic_v2(hypothesis(), SETTINGS)
+    assert result["approved"] is True
+    assert result["trace_gate"]["actionable"] is False
+    assert result["trace_mode"] == "shadow"
+    assert result["trace_gate_runtime_blocking"] is False
