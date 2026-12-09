@@ -80,3 +80,48 @@ def test_bayesian_bisect_rejects_invalid_inputs():
         evaluate_bayesian_bisect(4, [{"commit_index": 1, "outcome": "bad", "sensitivity": 0.5}])
     with pytest.raises(ValueError, match="cost"):
         evaluate_bayesian_bisect(4, [], costs=[1, 1, 0, 1])
+
+
+
+def _git(repo, *args):
+    import subprocess
+    return subprocess.run(
+        ["git", *args], cwd=repo, capture_output=True, text=True, check=True
+    )
+
+
+def test_git_history_report_is_bounded_chronological_and_does_not_claim_attribution(tmp_path):
+    from aether.core.retrodict import build_git_history_report
+
+    _git(tmp_path, "init")
+    _git(tmp_path, "config", "user.name", "Aether Test")
+    _git(tmp_path, "config", "user.email", "aether-test@example.invalid")
+    target = tmp_path / "src" / "analysis-sample.ts"
+    target.parent.mkdir()
+    target.write_text("const value = 1;\n", encoding="utf-8")
+    _git(tmp_path, "add", "src/analysis-sample.ts")
+    _git(tmp_path, "commit", "-m", "initial analysis")
+    target.write_text("const value = 2;\nconst extra = 3;\n", encoding="utf-8")
+    _git(tmp_path, "commit", "-am", "change analysis")
+
+    report = build_git_history_report("src/analysis-sample.ts", repo_root=tmp_path, limit=8)
+
+    assert report["status"] == "undetermined"
+    assert report["commit_count"] == 2
+    assert [item["subject"] for item in report["commits"]] == [
+        "initial analysis", "change analysis"
+    ]
+    assert report["measurement_count"] == 0
+    assert report["bayesian_bisect"]["status"] == "undetermined"
+    assert report["runtime_blocking"] is False
+    assert report["evolution_authority"] is False
+    assert report["cost_basis"] == "log2_changed_lines_proxy_not_measured_runtime"
+
+
+def test_git_history_report_rejects_path_traversal_and_unbounded_limits():
+    from aether.core.retrodict import build_git_history_report
+
+    with pytest.raises(ValueError, match="safe repository-relative"):
+        build_git_history_report("../secrets.txt")
+    with pytest.raises(ValueError, match="between 1 and 64"):
+        build_git_history_report("src/file.ts", limit=65)

@@ -7,6 +7,9 @@ or grants source-evolution authority.
 from __future__ import annotations
 
 import math
+import re
+import subprocess
+from pathlib import Path
 from typing import Any
 
 _MAX_COMMITS = 64
@@ -231,4 +234,87 @@ def evaluate_bayesian_bisect(
         "mode": "shadow",
         "runtime_blocking": False,
         "evolution_authority": False,
+    }
+
+
+
+def build_git_history_report(target_path: str, repo_root=None, limit: int = 32) -> dict[str, Any]:
+    """Build a bounded, read-only Git-history candidate list for TRACE /why.
+
+    Commit-size weights are ranking proxies only. Without recorded good/bad
+    measurements the posterior remains undetermined; no benchmark is run.
+    """
+    if not isinstance(target_path, str) or not target_path or len(target_path) > 1024:
+        raise ValueError("target_path must be a non-empty relative path")
+    parts = target_path.split("/")
+    if (target_path.startswith("/") or "\\" in target_path
+            or any(part in {"", ".", ".."} for part in parts)):
+        raise ValueError("target_path must be a safe repository-relative path")
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 64:
+        raise ValueError("limit must be between 1 and 64")
+
+    root = Path(repo_root or Path(__file__).resolve().parents[2])
+    pathspec = ":(literal)" + target_path
+    try:
+        history = subprocess.run(
+            ["git", "log", "-n", str(limit), "--format=%H%x09%ct%x09%s", "--", pathspec],
+            cwd=root, capture_output=True, text=True, timeout=15, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {"status": "unavailable", "reason": "git_history_unavailable",
+                "target_path": target_path, "mode": "shadow"}
+    if history.returncode != 0:
+        return {"status": "unavailable", "reason": "git_history_unavailable",
+                "target_path": target_path, "mode": "shadow"}
+
+    commits = []
+    for line in history.stdout.splitlines():
+        fields = line.split("\t", 2)
+        if len(fields) != 3 or re.fullmatch(r"[0-9a-f]{40}", fields[0]) is None:
+            continue
+        sha, timestamp, subject = fields
+        try:
+            committed_at = int(timestamp)
+            stats = subprocess.run(
+                ["git", "diff-tree", "--root", "--no-commit-id", "--numstat",
+                 "-r", sha, "--", pathspec],
+                cwd=root, capture_output=True, text=True, timeout=10, check=False,
+            )
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return {"status": "unavailable", "reason": "git_diff_stats_unavailable",
+                    "target_path": target_path, "mode": "shadow"}
+        if stats.returncode != 0:
+            return {"status": "unavailable", "reason": "git_diff_stats_unavailable",
+                    "target_path": target_path, "mode": "shadow"}
+        changed_lines = 0
+        for stat_line in stats.stdout.splitlines():
+            columns = stat_line.split("\t", 2)
+            if len(columns) == 3:
+                changed_lines += sum(int(value) for value in columns[:2] if value.isdigit())
+        commits.append({
+            "sha": sha, "committed_at_unix": committed_at,
+            "subject": subject[:200], "changed_lines": changed_lines,
+        })
+
+    commits.reverse()  # git log is newest-first; evaluator indices are chronological.
+    if not commits:
+        return {"status": "unavailable", "reason": "no_matching_git_history",
+                "target_path": target_path, "mode": "shadow"}
+
+    weights = [max(1, item["changed_lines"]) for item in commits]
+    costs = [max(1.0, math.log2(item["changed_lines"] + 1)) for item in commits]
+    evaluation = evaluate_bayesian_bisect(
+        len(commits), [], change_size_weights=weights, costs=costs, budget_remaining=1,
+    )
+    return {
+        "status": "undetermined", "target_path": target_path, "mode": "shadow",
+        "commit_count": len(commits), "commits": commits, "bayesian_bisect": evaluation,
+        "measurement_count": 0,
+        "cost_basis": "log2_changed_lines_proxy_not_measured_runtime",
+        "runtime_blocking": False, "evolution_authority": False,
+        "limitations": [
+            "No registered good/bad benchmark observations: culprit attribution is undetermined.",
+            "Change-size weights and probe costs are ranking proxies, not measured execution costs.",
+            "Git history is inventoried read-only; no benchmarks or patches are executed.",
+        ],
     }
