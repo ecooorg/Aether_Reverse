@@ -29,6 +29,10 @@ def test_owner_turn_uses_archival_memory_and_hypergraph_context(tmp_path,monkeyp
     result=loop_module.pulse("memory",owner_message=True,conversation_context="earlier turn")
 
     assert result["owner_response"]=="Memory context was used."
+    assert result["pulse_duration_ms"] >= 0
+    assert result["g5_codelet_shadow"]["determinism_verified"] is True
+    assert result["g5_codelet_shadow"]["owner_priority_safe"] is True
+    assert result["g5_codelet_shadow"]["selection_authority"] == "legacy"
     assert result["archival_memory_hits"]==1
     assert result["knowledge_context"][0]["id"]=="memory"
     assert "Previously discussed memory persistence" in captured["prompt"]
