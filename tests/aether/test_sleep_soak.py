@@ -274,3 +274,44 @@ def test_sleep_cycle_includes_read_only_g7_storage_snapshot(tmp_path, monkeypatc
     monkeypatch.setattr(sleep_engine, "spreading_activation", lambda _seeds: [])
     report = sleep_engine.sleep_cycle(dry_run=True)
     assert report["g7_storage_snapshot"] == snapshot
+
+
+def test_g6_quality_gate_is_report_only_and_does_not_block_runtime(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "quality-gate.db")
+    with db_module.connect() as db:
+        db.execute(
+            "INSERT INTO observations(id,host_json,status,started_at) VALUES(?,?,?,?)",
+            ("obs-quality", json.dumps({"host_class": "gh-linux-x64"}), "completed",
+             datetime.now(timezone.utc).isoformat()),
+        )
+    monkeypatch.setattr(sleep_engine, "code_fingerprint", lambda: "a" * 40)
+    monkeypatch.setattr(sleep_engine, "evaluate_quality_gate", lambda *_args: {
+        "gate": {
+            "status": "not_passed",
+            "blocking_regressions": ["M-03"],
+            "noisy_metrics": ["M-04"],
+            "insufficient_metrics": ["M-06"],
+            "missing_correctness_metrics": [],
+            "evolution_blocking": True,
+        }
+    })
+    report = sleep_engine._g6_quality_gate_report()
+    assert report["status"] == "not_passed"
+    assert report["blocking_regressions"] == ["M-03"]
+    assert report["noisy_metrics"] == ["M-04"]
+    assert report["mode"] == "report_only"
+    assert report["runtime_blocking"] is False
+    assert report["evolution_authority"] is False
+
+
+def test_g6_quality_gate_reports_undetermined_without_measurements(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "quality-empty.db")
+    with db_module.connect():
+        pass
+    report = sleep_engine._g6_quality_gate_report()
+    assert report["status"] == "not_evaluated"
+    assert report["runtime_blocking"] is False
