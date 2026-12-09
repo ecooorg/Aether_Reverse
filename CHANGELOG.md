@@ -1,3 +1,9 @@
+## Documentation maintenance — 2026-12-09
+
+- Reconcile the TRACE T0-05 ADR with the runner-cost measurement already recorded in 3.1.19; keep T0-07…T0-09 and full T0 acceptance open.
+- Align the AGENTS.md reviewed version and README product-status wording with 3.1.21 and the authoritative roadmap.
+- Record the documentation-only reconciliation in Audit 79; no runtime behavior, product version or evolution safety setting changed.
+
 ## 3.1.21 — TRACE T2-03 preregistered candidate gate foundation
 
 - Add a read-only prediction-record loader for the immutable T2-02 hash-chained preregistration ledger.
