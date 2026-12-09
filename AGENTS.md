@@ -160,7 +160,7 @@ Never weaken, skip or delete a test or check to make a run pass. If a check is w
 
 **Python (Aether)**
 
-- Python 3.12; dependencies only from `aether/requirements.txt` (`google-genai`, `pydantic`, `PyYAML`, `pytest`). A new Python dependency needs written justification and the owner's approval.
+- Python 3.12; runtime dependencies are pinned in `aether/requirements.txt` and fully resolved in `aether/requirements.lock`. Test/lint tools are isolated in `aether/requirements-dev.txt`. A new Python dependency needs written justification and the owner's approval.
 - Deterministic by default: scheduling, scoring, confidence and planning do not call a model. Model calls are bounded per pulse (`max_api_calls_per_pulse`, `max_tokens_per_pulse`) and recorded.
 - Fail closed: an unparsed, truncated or schema-violating Reverse output is not evidence. Return structured errors; never let an exception escape into the cognitive loop.
 - Use Pydantic models at storage and bridge boundaries; keep time handling in UTC ISO-8601.

@@ -22,7 +22,7 @@ This repository contains two cooperating systems.
 
 - Node.js 22 or newer and npm.
 - Optional: `ps` on Unix-like systems for process inventory and sampling.
-- For Aether: Python 3.12 and `pip install -r aether/requirements.txt` (`google-genai`, `pydantic`, `PyYAML`, `pytest`). Aether adds no npm runtime dependencies.
+- For Aether runtime: Python 3.12 and `pip install -r aether/requirements.lock`; development/test tools are isolated in `aether/requirements-dev.txt`. Aether adds no npm runtime dependencies.
 
 No Ghidra, Frida, Rizin, GDB, perf, eBPF, ETW, Instruments or native compiler is required for the built-in Reverse features. External engines are reported as available only when they are actually detected.
 

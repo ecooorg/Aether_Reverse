@@ -15,7 +15,7 @@ COPY --from=node_runtime /usr/local/ /usr/local/
 WORKDIR /opt/aether
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
-COPY aether/requirements.txt /tmp/aether-requirements.txt
+COPY aether/requirements.lock /tmp/aether-requirements.txt
 RUN python -m pip install --no-cache-dir -r /tmp/aether-requirements.txt
 
 ENV PATH="/opt/aether/node_modules/.bin:${PATH}" \

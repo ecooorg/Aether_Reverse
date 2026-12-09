@@ -11,7 +11,7 @@ GitHub Actions must have read/write access to repository contents and issues for
 ```bash
 python3.12 -m venv .venv
 . .venv/bin/activate
-pip install -r aether/requirements.txt
+pip install -r aether/requirements-dev.txt
 python -m aether.main --mode status
 python -m aether.main --mode pulse --dry-run --stimulus /status
 pytest -q tests/aether tests/reverse
