@@ -1,3 +1,18 @@
+## Audit 72 — 2026-12-09 — Aether state integrity, graph coverage, ledger growth and documentation boundaries
+
+The state assessment identified six areas requiring remediation. The working branch for product 3.1.12 implements the following fix-forward:
+
+1. **Test state integrity:** pytest now redirects SQLite, graph, CoreMemory and drive state to a temporary directory before product imports; a teardown digest asserts that checked-in `aether/memory` and `aether/state` are unchanged. Aether CI independently checks `git diff --exit-code` for both directories.
+2. **Structural graph coverage:** indexer v3 maps compiled `dist/*.js` test imports back to `src/*.ts`, discovers real MCP tool declarations in `src/mcp-tools-*.ts` (not the MCP server name), and attaches evidence-derived timestamps. A repository-level test compares the count with `docs/MCP.md` (78) and requires non-zero `tested_by` edges.
+3. **Ledger growth:** the scheduled compaction path and v8 telemetry separation already exist in the current baseline; this fix-forward adds schema v9 to deduplicate historical identical reflections and a unique index to prevent duplicate outcome/content rows under concurrent writes. Push-triggered sleep/measurement jobs are guarded as non-persistent and regression-tested.
+4. **TRACE T0:** `AETHER_TRACE_DECISIONS.md` records origin mapping, prior family, PSI classes/thresholds, DI/EIG proxies and the integration definition. T0-05 runner-cost measurement remains open; no owner decision or safety threshold is silently changed.
+5. **Documentation drift:** README now points to ROADMAP as the sole status source; EXECUTION_STATE is reduced to a roadmap pointer; stale consciousness/audit notes move to `docs/research/` with a non-normative banner; obsolete `aether/aether_test.md` is removed; GROUND/TRACE phase headers are reconciled.
+6. **Private digest access:** the six-hour digest reads only `ecooorg/reverse`; it no longer requests the private `reverse-evolution-test` repository with this repository's token.
+
+No protected-path policy, evolution allowlist, Critic threshold, autonomy level or workflow write permission was relaxed. `evolution_enabled` remains false.
+
+**Verification:** implementation is on the 3.1.12 remediation branch. Exact-SHA Aether CI, Capabilities, Structure, Supply chain and the changed digest workflow's dispatch verification remain pending; no green result is claimed.
+
 ## Audit 71 — 2026-12-09 — M-01 calibration fixture alignment
 
 Aether CI `48192922072` on product 3.1.9 reported 205 passed / 1 failed. The failure was `test_baseline_calibration_uses_latest_predeclared_window`: the fixture still had 14 rows and asserted a 7-observation calibration window, while M-01 now correctly requires 21. This was an outdated test fixture, not a production-code defect. Product 3.1.10 changes the fixture to 28 ordered observations (7 noisy + 21 stable) and expects the latest 21. Runtime code, `max_cv=0.10`, and acceptance policy are unchanged.
