@@ -200,7 +200,9 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T2-13 | `AGENTS.md`: правило «не менять файлы под наблюдением», трейлер `Ring-Change` (по D-1); `docs/AETHER_EVOLUTION.md` | docs | Проверка ссылок |
 | T2-14 | Документация, версия 2.5.0 | docs | §1.1 |
 
-**T2-01/T2-02 implementation checkpoint — 3.1.15.** Safety-ledger tables are provided by the idempotent GROUND v7 migration (verified from v6 while preserving evidence); prediction preregistration now validates registered metrics, appends immutable SHA-256 chained records and enforces PR-2 with `git merge-base --is-ancestor`. This is preparation only: no candidate is applied, T2-03 Critic integration remains open, and evolution stays disabled.\n\n**Выход.** [ ] TR-06…TR-15 закрыты; [ ] T-K7 в тестовом окружении: 100 % отклонение плохих, прохождение безопасных; [ ] `evolution_enabled` по-прежнему `false`; [ ] паритет RP зелёный в CI.
+**T2-01/T2-02 implementation checkpoint — 3.1.15.** Safety-ledger tables are provided by the idempotent GROUND v7 migration (verified from v6 while preserving evidence); prediction preregistration now validates registered metrics, appends immutable SHA-256 chained records and enforces PR-2 with `git merge-base --is-ancestor`. This is preparation only: no candidate is applied, T2-03 Critic integration remains open, and evolution stays disabled.
+
+**Выход.** [ ] TR-06…TR-15 закрыты; [ ] T-K7 в тестовом окружении: 100 % отклонение плохих, прохождение безопасных; [ ] `evolution_enabled` по-прежнему `false`; [ ] паритет RP зелёный в CI.
 **Особое внимание.** Скрипт отката сегодня требует ровно один изменённый файл и пути вида `src/analysis-*.ts` и т.д.; любое расширение разрешённого списка до этой фазы запрещено.
 
 ---

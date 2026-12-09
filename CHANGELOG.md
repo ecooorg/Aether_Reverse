@@ -1,4 +1,13 @@
-## 3.1.15 — G5/G6/G7 and TRACE T1/T2 foundations\n\n- Fix TRACE T1 duplicate-run fixture and keep conflicting same-ID evidence fail-closed.\n- Bound G5 novelty text/history and anomaly ledger windows.\n- Extend the Owner Console with TRACE PSI, undetermined-claim and A3 coverage diagnostics; keep activation authority separate.\n- Aggregate read-only G7 storage snapshots into database/graph growth trends and nightly summaries.\n- Implement TRACE T2 immutable SHA-256 prediction preregistration, registered-metric validation and strict PR-2 ancestor checks.\n- Add regression tests for malformed evidence, storage trends, owner reporting and preregistration. Evolution remains disabled; calendar/manual acceptance gates remain open.\n\n## 3.1.14 — TRACE T1 cycle-based development readiness
+## 3.1.15 — G5/G6/G7 and TRACE T1/T2 foundations
+
+- Fix TRACE T1 duplicate-run fixture and keep conflicting same-ID evidence fail-closed.
+- Bound G5 novelty text/history and anomaly ledger windows.
+- Extend the Owner Console with TRACE PSI, undetermined-claim and A3 coverage diagnostics; keep activation authority separate.
+- Aggregate read-only G7 storage snapshots into database/graph growth trends and nightly summaries.
+- Implement TRACE T2 immutable SHA-256 prediction preregistration, registered-metric validation and strict PR-2 ancestor checks.
+- Add regression tests for malformed evidence, storage trends, owner reporting and preregistration. Evolution remains disabled; calendar/manual acceptance gates remain open.
+
+## 3.1.14 — TRACE T1 cycle-based development readiness
 
 - Add a shadow-only readiness evaluator requiring seven unique completed run IDs, zero provenance violations and nominal agreement with GROUND.
 - Deduplicate repeated run IDs and fail closed on conflicting or malformed cycle evidence.
@@ -718,7 +727,18 @@
 
 # Changelog
 
-\n\n## 2.0.26 — Rebuilt Aether chat from scratch\n\n- Replace the previous dashboard-style conversation with a minimal mobile-first chat screen.\n- Keep the message composer in the app's fixed-height flex layout so it remains visible without scrolling past the message history.\n- Make the chat the only primary screen; move workflow runs behind a secondary Activity button.\n- Render large structured bot reports as short human-readable notices with optional collapsed details.\n- Preserve the GitHub owner-confirmed comment handoff; no credentials are embedded in the browser.\n- Bump package metadata and PWA cache version.\n\n# Changelog
+
+
+## 2.0.26 — Rebuilt Aether chat from scratch
+
+- Replace the previous dashboard-style conversation with a minimal mobile-first chat screen.
+- Keep the message composer in the app's fixed-height flex layout so it remains visible without scrolling past the message history.
+- Make the chat the only primary screen; move workflow runs behind a secondary Activity button.
+- Render large structured bot reports as short human-readable notices with optional collapsed details.
+- Preserve the GitHub owner-confirmed comment handoff; no credentials are embedded in the browser.
+- Bump package metadata and PWA cache version.
+
+# Changelog
 
 ## 2.0.27 — Keep the owner in the chat while preparing GitHub handoff
 

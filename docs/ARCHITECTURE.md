@@ -453,4 +453,9 @@ M-01 build-time calibration uses 21 real samples and its same-code false-positiv
 ## G4 M-01 calibration test fixture (3.1.10)
 
 The calibration regression fixture now supplies the full 21-observation M-01 window after seven deliberately noisy older observations. This keeps the test aligned with the registry contract; no runtime or threshold change.
-\n\n## Aether G5/G6/G7 and TRACE foundations (3.1.15)\n\n- G5 scoring applies bounded novelty and anomaly input windows while preserving legacy attention authority and owner priority.\n- G6 Owner Console exposes provenance-separated coverage, TRACE PSI/undetermined claims and A3 coverage diagnostics; reaching a coverage threshold is not an authorization signal.\n- G7 aggregates read-only storage snapshots into database/graph growth deltas and surfaces them in nightly Actions summaries.\n- TRACE T1-11 provides a seven-unique-cycle development-readiness signal without replacing the T1-09 calendar soak. TRACE T2-01/02 provide safety ledgers, immutable prediction hash chaining and PR-2 ancestry verification; no evolution execution is enabled.\n
+\n\n## Aether G5/G6/G7 and TRACE foundations (3.1.15)
+
+- G5 scoring applies bounded novelty and anomaly input windows while preserving legacy attention authority and owner priority.
+- G6 Owner Console exposes provenance-separated coverage, TRACE PSI/undetermined claims and A3 coverage diagnostics; reaching a coverage threshold is not an authorization signal.
+- G7 aggregates read-only storage snapshots into database/graph growth deltas and surfaces them in nightly Actions summaries.
+- TRACE T1-11 provides a seven-unique-cycle development-readiness signal without replacing the T1-09 calendar soak. TRACE T2-01/02 provide safety ledgers, immutable prediction hash chaining and PR-2 ancestry verification; no evolution execution is enabled.
