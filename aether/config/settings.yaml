@@ -31,6 +31,7 @@ security:
 grounding:
   enabled: true
   mode: shadow
+  codelets: shadow
   engine: shadow
   critic_mode: shadow
   max_observations_per_sleep: 3
