@@ -453,7 +453,8 @@ M-01 build-time calibration uses 21 real samples and its same-code false-positiv
 ## G4 M-01 calibration test fixture (3.1.10)
 
 The calibration regression fixture now supplies the full 21-observation M-01 window after seven deliberately noisy older observations. This keeps the test aligned with the registry contract; no runtime or threshold change.
-\n\n## Aether G5/G6/G7 and TRACE foundations (3.1.15)
+\n
+## Aether G5/G6/G7 and TRACE foundations (3.1.15)
 
 - G5 scoring applies bounded novelty and anomaly input windows while preserving legacy attention authority and owner priority.
 - G6 Owner Console exposes provenance-separated coverage, TRACE PSI/undetermined claims and A3 coverage diagnostics; reaching a coverage threshold is not an authorization signal.

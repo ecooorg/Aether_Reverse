@@ -56,6 +56,7 @@ Goal records persist the Owner/System/Development/Research hierarchy. Research G
 ### G6-09 structured Reflexion (3.1.8, pending verification)
 
 The Critic can consult structured, evidence-backed Reflexion lessons. Reuse is scoped to a component/metric, bounded by cause uncertainty and expiry, and blocked by open contradictions. Reflexion is advisory memory, not execution authority.
-\n\n### G5/G6/G7 and TRACE safety foundations (3.1.15)
+\n
+### G5/G6/G7 and TRACE safety foundations (3.1.15)
 
 The G5 novelty/anomaly scorers use bounded inputs; G6 coverage/trust reporting separates measured, derived and hypothesis evidence and exposes PSI/A3 diagnostics without granting authority; G7 computes privacy-preserving storage growth trends. TRACE T1-11 is development readiness only. TRACE T2-02 writes immutable, hash-chained predictions and verifies the preregistration commit is a strict ancestor of a candidate. All these surfaces remain diagnostic/shadow-only; source evolution stays disabled.

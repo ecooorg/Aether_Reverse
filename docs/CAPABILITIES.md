@@ -590,7 +590,8 @@ Corrected the calibration-window test fixture to contain 28 chronological sample
 - Implemented a deterministic shadow evaluator for seven unique completed run IDs, requiring zero provenance violations and nominal agreement with GROUND. Repeated IDs do not count twice; conflicting duplicates and malformed evidence fail closed.
 - The gate separates development readiness from calendar soak, which remains operational monitoring. It never enables active mode, blocks runtime or grants evolution authority.
 - Exact-SHA Aether CI, Capabilities, Structure and Supply chain checks are pending.
-\n\n## Product 3.1.15 — G5/G6/G7 and TRACE T1/T2 foundations (verification pending)
+\n
+## Product 3.1.15 — G5/G6/G7 and TRACE T1/T2 foundations (verification pending)
 
 - G5 novelty scoring accepts only bounded sequence inputs, caps text at 4 KiB and evaluates the latest 1000 measured anomaly records.
 - G6 private Owner Console reports provenance classes, PSI/undetermined claims and A3 coverage diagnostics; Pages deployment passed. Manual owner acceptance remains open.
