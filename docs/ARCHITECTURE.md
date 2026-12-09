@@ -6,7 +6,7 @@ Sections marked **implemented**, or named after the patch that delivered them, d
 
 ## G6/G7 observability foundations (3.1.11)
 
-The Owner Console can render a structured private coverage envelope as a trust card, separating measured, derived and hypothesis categories and surfacing stale graph items, open contradictions and blind modules. The parser is present; the matching private /coverage response contract is delivered by the G6 owner-command workstream and must pass its exact-SHA checks before this card is considered fully connected.
+The Owner Console can render a structured private coverage envelope as a trust card, separating measured, derived and hypothesis categories and surfacing stale graph items, open contradictions and blind modules. The parser is present; the matching private /coverage response contract is being delivered by the parallel G6 owner-command workstream and must pass its exact-SHA checks before this card is considered fully connected.
 
 Aether's G7 storage telemetry module provides a read-only snapshot of SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, and graph file size/node/edge counts. It bounds graph parsing to 4 MiB and never exports stored conversation, episode, evidence or graph content. It is implemented and tested but is not yet wired into the nightly reporting pipeline; G7 phase acceptance remains open.
 
