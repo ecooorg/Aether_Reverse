@@ -15,28 +15,44 @@ Last reviewed against product version **3.1.10**. If this file and `docs/ROADMAP
    - Reverse code: `docs/ARCHITECTURE.md` (implemented versus planned), `docs/CAPABILITIES.md` (what really works), `docs/MCP.md`, `docs/SECURITY.md`, and the newest audit at the top of `docs/AUDIT.md`.
    - Aether code: `docs/AETHER_ARCHITECTURE.md`, `docs/AETHER_EVOLUTION.md`, `docs/AETHER_OPERATIONS.md`, `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`, `aether/AETHER.md`.
    - Stage work: the stage specification and roadmap named in section 11.
-3. The only approved work tracks are: Reverse maintenance and Q-residual deepening, the GROUND stage and the TRACE stage. Do not invent other parallel tracks, patch families or "waves". Internal tasks are not roadmap items.
-4. If the owner's request is not covered by any plan, say so and ask whether to add it to the roadmap before building it.
+3. The approved product tracks remain Reverse maintenance/Q-residual deepening, GROUND and TRACE. These are scope boundaries, not a serial execution order. Within them, assistants must maintain a broad, dependency-aware parallel work plan and implement independent modules, tools, interfaces, fixtures and stage components concurrently. Do not invent unapproved product tracks or patch families.
+4. If the owner's request is not covered by an approved plan, add a clearly scoped proposal to the roadmap and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
 5. Audit findings are project tasks. The *Approved audit backlog* in the roadmap lists each finding and its owner patch; close the matching entries in `docs/AUDIT.md` (`Status: closed in <version>, <patch or phase>`). A new audit goes at the top of `docs/AUDIT.md` and its IDs are appended to the backlog in the same change. Documentation-only maintenance is not a product patch: it gets an audit entry but no patch letter.
 6. When you finish an increment, update in the same change: the roadmap *Status at a glance*, the checklist of the patch or stage phase, the version index, the debt register, `docs/ARCHITECTURE.md` (*planned* to *implemented*), `docs/CAPABILITIES.md`, `docs/MCP.md` when tools change, and `CHANGELOG.md`. Tick a checklist item only when code and a passing check exist, and record the Actions run ID.
 7. One source of truth: status lives in `docs/ROADMAP.md`. Do not repeat a different status in README, CAPABILITIES, ARCHITECTURE or stage documents; stage documents hold plans, task checklists and phase journals, and link back to the roadmap for status.
 
 Status vocabulary, used everywhere: **done**, **in progress**, **not started**, **open**, **partial**, **pending verification**. Never invent another label.
 
-## 2. Delivery model (standing rules)
+## 2. Development and delivery model (standing rules)
 
-The repository owner does not copy, upload or apply files. Assistants deliver directly:
+The repository owner does not copy, upload or apply files. Assistants deliver directly. The governing rule is **continuous parallel development; tests determine integration readiness, not whether development may continue**.
 
-- Commit changes straight to `main` through the connected GitHub integration (connector or plugin), as a fast-forward update guarded by the expected current SHA. Do not create branches, pull requests or ZIP archives, and do not ask for extra confirmation before committing.
-- If the expected SHA changed, fetch the new head and retry with a fresh SHA. Never force-push, rewrite history or overwrite a concurrent commit.
-- If you have no write access, say so plainly and stop. Do not fall back to a ZIP or to manual copy instructions for the owner.
-- There is no pre-merge review, so protect `main` by construction:
-  1. Make small, atomic commits. After every commit `main` must still build and pass the structure and Aether checks.
-  2. Ship new mechanisms **disabled or in shadow mode**. A change that alters runtime behaviour (pulse, chat, Critic, evolution) is a separate commit that follows documented criteria.
-  3. Make migrations and file formats backward compatible and idempotent: new code reads the old format.
-  4. If a check turns red after a push, the next commit either fixes forward or reverts. Do not stack new work on a red `main`.
-  5. Report Actions run IDs and what the workflows proved. Never claim a green result you did not see.
+### 2.1 Start-of-session plan (mandatory for every AI assistant)
+
+Before editing:
+1. Read `docs/ROADMAP.md`, the relevant stage specifications/roadmaps, `AGENTS.md`, and the current code/tests.
+2. Build or refresh a dependency-aware plan spanning all currently approved and actionable work, not just the next item in a serial checklist. Include later-stage components that can be safely developed now, shared foundations, test/fixture work, observability, documentation and integration adapters.
+3. Identify independent workstreams and start more than one in the same session whenever repository state and tool limits permit. Prioritize by parallelizability, dependency value, risk reduction and expected unblock value—not simply roadmap numbering.
+4. For every item record: target module/artifact, dependencies, implementation status, relevant tests, runtime activation gate, and next concrete action. Keep the plan in a durable roadmap/stage work-plan document or update the existing phase journal.
+5. Re-read the plan after each meaningful increment and immediately select the next unblocked task. Never finish a task and then wait for its tests if other independent work is available.
+
+### 2.2 Build broadly; integrate selectively
+
+- Implement modules, tools, schemas, interfaces, adapters, migration paths, test fixtures, observability and later-stage foundations as early and as completely as their contracts permit.
+- Do not serialize implementation behind CI. Unit/integration tests and GitHub Actions run continuously in the background. A pending or failing test does not stop work on independent modules, documentation, fixtures, diagnostics or other isolated workstreams.
+- Tests are readiness signals. They determine whether a component can be connected to a higher-level runtime, whether its contract needs repair, and what evidence is missing. They are not a project-wide permission gate for writing unrelated code.
+- Keep incomplete or not-yet-validated components isolated, feature-flagged, disabled, proposal-only or in shadow mode. Connect each component to the live execution path only after its own contract tests and all directly affected integration/safety checks pass.
+- A red check blocks activation and changes to the failing surface; it does not block unrelated implementation. Diagnose and fix the failure in its own workstream while continuing safe parallel work. Do not conceal a red check or claim an unverified component is ready.
+- Keep `main` buildable by construction. Use small atomic commits for documentation, isolated components and safe scaffolding. If an implementation cannot safely land on `main` before its contract is validated, keep it in a clearly named isolated work branch and integrate it when its relevant checks pass; do not let a long-lived integration branch become the only place where development happens.
+- Prefer backward-compatible schemas and idempotent migrations. Add tests alongside each module, not as a final testing phase.
+- Never weaken, skip or delete checks to make a component appear ready. A test failure is actionable evidence, not a reason to stop the entire project.
+
+### 2.3 Delivery and reporting
+
+- Commit changes through the connected GitHub integration using the expected current SHA. Never force-push, rewrite history or overwrite a concurrent commit. If the expected SHA changed, fetch the new head and retry with a fresh SHA.
+- If you have no write access, say so plainly. Do not fall back to ZIP archives or manual copy instructions.
 - Every code, data and documentation change is recorded in `CHANGELOG.md`. State commits written by Aether workflows (memory, graph, state files) are not product changes and need no changelog entry or version bump.
+- Report exact commit SHAs, Actions run IDs, check conclusions, which components remain isolated, and what evidence is required for activation. Never claim a green result you did not see.
 - Commit messages are English, imperative, and mention the version when it was bumped. **The subject prefix `evo(reverse):` is reserved** for commits made by Aether's autonomous evolution; the rollback workflow and script recognize evolution commits by it. Never use it yourself.
 
 ## 3. Owner environment
