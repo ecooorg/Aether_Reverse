@@ -551,7 +551,7 @@ def test_g5_seven_day_monitor_is_reported_without_blocking_three_night_gate(tmp_
         for days_ago in (2, 1, 0):
             created = (now - timedelta(days=days_ago)).isoformat()
             payload = {
-                "trigger": "schedule", "comparison_gate": True,
+                "trigger": "schedule", "comparison_gate": False,
                 "pipeline_success": True, "max_shadow_overhead_ms": 125.0,
             }
             db.execute(
