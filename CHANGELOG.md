@@ -1,3 +1,8 @@
+## Research tooling — 2026-12-09
+
+- Add deterministic SIMULATED TRACE toy histories (1–12 binary effects), exact posterior enumeration, entropy and MAP reconstruction summaries; label the DI proxy uncalibrated and keep the helper isolated from production state.
+- Add input-bound, provenance, normalization and reproducibility tests. T4 remains a preparatory workstream, not a phase acceptance claim.
+
 ## CI maintenance — 2026-12-09
 
 - Run the full Ruff `F` rule family in preflight and trigger Aether CI for preflight and Reverse evidence-integrity source/test changes.
