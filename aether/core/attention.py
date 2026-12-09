@@ -21,19 +21,32 @@ def compete(candidates, capacity=3):
 
 
 def _tokens(value):
-    return set(re.findall(r"[a-z0-9_./-]+", str(value).casefold()))
+    text = str(value)
+    if len(text) > 4096:
+        return set()
+    return set(re.findall(r"[a-z0-9_./-]+", text.casefold()))
 
 
 def novelty_score(content, recent_episodes, window=20):
-    """Jaccard novelty against the latest bounded episode window."""
+    """Jaccard novelty over a bounded, validated episode window."""
     if isinstance(window, bool) or not isinstance(window, int) or not 1 <= window <= 100:
         raise ValueError("invalid_novelty_window")
+    if not isinstance(content, str) or len(content) > 4096:
+        return 0.0
+    if recent_episodes is None:
+        episodes = []
+    elif isinstance(recent_episodes, (list, tuple)):
+        episodes = recent_episodes[-window:]
+    else:
+        return 0.0
     current = _tokens(content)
     if not current:
         return 0.0
     similarities = []
-    for episode in list(recent_episodes or [])[-window:]:
+    for episode in episodes:
         text = episode.get("content", "") if isinstance(episode, dict) else episode
+        if not isinstance(text, str) or len(text) > 4096:
+            continue
         prior = _tokens(text)
         union = current | prior
         similarities.append(len(current & prior) / len(union) if union else 0.0)
@@ -41,18 +54,20 @@ def novelty_score(content, recent_episodes, window=20):
 
 
 def reverse_anomaly_summary(ledger=None):
-    """Summarize measured ledger anomalies; hypotheses never count as failures."""
+    """Summarize a bounded measured ledger window; hypotheses never count as failures."""
     ledger = ledger if isinstance(ledger, dict) else {}
+    raw_observations = ledger.get("observations", [])
+    raw_contradictions = ledger.get("contradictions", [])
     observations = [
-        item for item in ledger.get("observations", [])
+        item for item in raw_observations[-1000:]
         if isinstance(item, dict) and item.get("provenance", "measured") == "measured"
-    ]
+    ] if isinstance(raw_observations, (list, tuple)) else []
     failures = [item for item in observations if item.get("status") in {"failed", "timeout", "rejected"}]
     contradictions = [
-        item for item in ledger.get("contradictions", [])
+        item for item in raw_contradictions[-1000:]
         if isinstance(item, dict) and item.get("status", "open") == "open"
         and item.get("origin") != "hypothesis"
-    ]
+    ] if isinstance(raw_contradictions, (list, tuple)) else []
     streak = 0
     for item in reversed(observations):
         if item.get("status") in {"failed", "timeout", "rejected"}:
@@ -70,6 +85,7 @@ def reverse_anomaly_summary(ledger=None):
         "failure_count": len(failures),
         "open_contradiction_count": len(contradictions),
         "failure_streak": streak,
+        "sample_window": 1000,
         "severity": round(severity, 6),
         "anomaly": bool(failures or contradictions),
     }
