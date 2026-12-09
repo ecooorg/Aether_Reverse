@@ -155,8 +155,8 @@ def _g5_codelet_soak_status():
             run_id = payload.get("run_id")
             if (
                 not isinstance(run_id, str) or not run_id
-                or payload.get("mode") != "shadow"
-                or payload.get("selection_authority") != "legacy"
+                or payload.get("mode") not in {"shadow", "active"}
+                or payload.get("selection_authority") not in {"legacy", "shadow"}
             ):
                 continue
             created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
@@ -184,6 +184,8 @@ def _g5_codelet_soak_status():
             pulse_duration = payload.get("pulse_duration_ms")
             record = {
                 "created_at": created,
+                "mode": payload.get("mode"),
+                "selection_authority": payload.get("selection_authority"),
                 "determinism_verified": payload.get("determinism_verified") is True,
                 "shadow_overhead_ms": float(overhead) if overhead is not None else None,
                 "pulse_duration_ms": (
@@ -217,7 +219,14 @@ def _g5_codelet_soak_status():
             continue
 
     run_records = sorted(by_run.values(), key=lambda item: item["created_at"])
-    comparisons = [item["created_at"] for item in run_records if item["determinism_verified"]]
+    shadow_run_records = [
+        item for item in run_records
+        if item["mode"] == "shadow" and item["selection_authority"] == "legacy"
+    ]
+    comparisons = [
+        item["created_at"] for item in shadow_run_records
+        if item["determinism_verified"]
+    ]
     span_hours = (
         (comparisons[-1] - comparisons[0]).total_seconds() / 3600
         if len(comparisons) >= 2 else 0.0
@@ -240,8 +249,8 @@ def _g5_codelet_soak_status():
         and max(overhead_samples, default=math.inf) <= 5000
     )
     comparison_gate = (
-        len(run_records) >= 7
-        and len(comparisons) == len(run_records)
+        len(shadow_run_records) >= 7
+        and len(comparisons) == len(shadow_run_records)
         and span_hours >= 48.0
         and overhead_gate
         and owner_priority_violations == 0
@@ -322,11 +331,13 @@ def _g5_codelet_soak_status():
     return {
         "mode": "shadow",
         "comparison_count": len(comparisons),
-        "independent_run_count": len(by_run),
+        "independent_run_count": len(shadow_run_records),
+        "runtime_run_count": len(run_records),
         "determinism_failures": determinism_failures,
         "owner_priority_checks": owner_priority_checks,
         "comparison_run_ids": [
-            run_id for run_id, _created in sorted(by_run.items(), key=lambda item: item[1]["created_at"])
+            run_id for run_id, item in sorted(by_run.items(), key=lambda pair: pair[1]["created_at"])
+            if item["mode"] == "shadow" and item["selection_authority"] == "legacy"
         ],
         "comparison_span_hours": round(span_hours, 2),
         "comparison_gate": comparison_gate,
