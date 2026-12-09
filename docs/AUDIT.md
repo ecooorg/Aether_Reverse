@@ -1,3 +1,16 @@
+## Audit 84 — 2026-12-09 — Preparatory TRACE T4-03 Bayesian bisect evaluator
+
+**Scope:** Read-only, shadow-only probability evaluator. It does not run measurements, execute Git, build candidates or authorize evolution.
+
+- Added culprit-commit hypotheses plus `h0` (no regression), with uniform, change-size and graph-depth prior families.
+- Added Bayesian updates from good/bad measurements, total-variation PSI across prior families, and non-monotonic outcome detection that conservatively increases `h0` weight and flags interaction/noise.
+- Added EIG/cost ranking for a next unmeasured probe, with bounded inputs, positive costs, deterministic tie-breaking and explicit measurement budget.
+- Added tests for attribution, `h0` noise boost, PSI, EIG/cost selection, budget exhaustion and malformed inputs.
+
+This is an evaluator foundation only. It is not integrated into `/why`, the production retrodiction ledger or any candidate-application path; T4 remains not started until its phase gates are met. `evolution_enabled=false`.
+
+---
+
 ## Audit 83 — 2026-12-09 — TRACE T0-07 preliminary remote-gate cost measurement
 
 On exact SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`, summed raw GitHub job durations for Aether CI, Capabilities (including artifact job), Structure (including artifact job), Supply chain (including artifact job) and the workflow-dispatch probe. Total: 280 runner-seconds / 4.67 runner-minutes. Run IDs: 48371910949, 48371911163, 48371911051, 48371910987 and 48372303434.
