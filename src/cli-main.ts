@@ -50,6 +50,9 @@ const parsed = parseArgs({
         bin: {
             type: 'string'
         },
+        input: {
+            type: 'string'
+        },
     }
 });
 const [cmd, ...args] = parsed.positionals;
@@ -98,6 +101,8 @@ Commands:
   inventory-newer <path>         Newer-generation static inventory markers
   query-knowledge [text]         Query in-tree multi-family knowledge facts
   unified-report                 Build unified report from JSON profile on stdin
+  environment-registry          Read-only inventory of installed compatibility runtimes
+  unified-preservation --input FILE  Aggregate oracle-backed L0-L3 evidence across platforms
   analyzers                     List adapters and providers
   doctor                        Check local runtime and store readiness
   mcp                           Start the MCP stdio server
@@ -322,6 +327,19 @@ async function main() {
             };
             const out = await analyzeLegacyMac(file, auth);
             console.log(JSON.stringify(out, null, 2));
+            break;
+        }
+        case 'environment-registry': {
+            const { collectEnvironmentRegistry } = await import('./unified-environment-registry.js');
+            out = await collectEnvironmentRegistry();
+            break;
+        }
+        case 'unified-preservation': {
+            const inputPath = value('--input');
+            if (!inputPath)
+                throw new Error('usage: reverse unified-preservation --input FILE');
+            const { buildUnifiedPreservationReport } = await import('./unified-compatibility.js');
+            out = buildUnifiedPreservationReport(await readJson(inputPath));
             break;
         }
         case 'query-knowledge': {

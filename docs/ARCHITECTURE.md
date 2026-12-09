@@ -8,7 +8,7 @@ Sections marked **implemented**, or named after the patch that delivered them, d
 
 The preparatory T4 retrodiction surface includes a read-only Git-history inventory and `/why <path>` adapter. It supplies chronological commit candidates and explicitly labelled change-size priors to the Bayesian bisect evaluator; without registered benchmark outcomes it reports `undetermined`. It does not execute measurements or authorize evolution. The full T4 phase remains planned.
 
-## TRACE T1 cycle readiness (3.1.14)
+## Patch Q environment registry and unified preservation (3.1.23)\n\nThe read-only Environment Registry inventories installed compatibility adapters without executing targets. Binary paths and image references are represented by digests. The unified preservation report aggregates Windows, Linux, Mac and Android oracle comparisons and uses the weakest family level; missing families and unavailable oracles cap the overall level at L0. This does not claim persistent environment lifecycle or full Patch Q closure.\n\n## TRACE T1 cycle readiness (3.1.14)
 
 `evaluate_trace_cycle_gate` evaluates seven or more unique completed cycle run IDs, requires zero provenance violations and nominal agreement with GROUND, and rejects conflicting duplicate evidence. It is a development-readiness signal only: calendar soak remains operational monitoring, `mode` stays `shadow`, and the gate never blocks runtime or grants evolution authority. Exact-SHA verification is pending.
 
