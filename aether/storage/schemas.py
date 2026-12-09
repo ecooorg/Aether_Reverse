@@ -119,6 +119,7 @@ class Evidence(BaseModel):
     observation_id: str | None = Field(default=None, min_length=1, max_length=128)
     evidence_class: Literal["E0", "E1", "E2", "E3", "E4"] = Field(alias="class")
     trace_origin: Literal["ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"] | None = None
+    parent_evidence_ids: list[str] = Field(default_factory=list, max_length=128)
     method: str = Field(min_length=1, max_length=128)
     input_hash: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
     quality: float = Field(ge=0, le=1)
