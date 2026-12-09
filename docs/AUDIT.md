@@ -7,7 +7,7 @@
 - Change-size weights and probe costs are explicitly labelled proxies. With zero registered good/bad benchmark observations, the report remains `undetermined`; no attribution, benchmark execution, worktree mutation or evolution authority is claimed.
 - Added temporary-repository tests for chronology, path traversal, limits and owner-command routing.
 
-**Verification pending:** this increment must pass exact-SHA Aether CI, Capabilities, Structure and Supply chain before it is accepted. `evolution_enabled=false` remains unchanged.
+**Exact-SHA verification:** PR head `5a595371526c57e2f486a0ee9abaf86d01088059` passed Aether CI `48390944500`, Capabilities Linux/Node 22 `48390945241`, Structure `48390944528` and Supply chain `48390944526`. The capability matrix was skipped on the PR event (manual full matrix remains separate). The squash-merge commit `fe53cd062808d4fc32257cea2463f07f8c48dbf7` has the identical Git tree. On the merge SHA, Structure `48391353555` and Aether sleep `48391353437` succeeded; push-triggered scheduled-only G3/G5/G7 acceptance steps were skipped and do not count as soak evidence. `evolution_enabled=false` remains unchanged.
 
 ---
 
