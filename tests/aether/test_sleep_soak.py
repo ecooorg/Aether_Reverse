@@ -74,6 +74,7 @@ def test_g5_codelet_soak_requires_seven_deterministic_comparisons_and_three_nigh
             payload = {
                 "mode": "shadow",
                 "determinism_verified": True,
+                "shadow_overhead_ms": 125.0,
                 "selection_authority": "legacy",
             }
             db.execute(
@@ -85,6 +86,8 @@ def test_g5_codelet_soak_requires_seven_deterministic_comparisons_and_three_nigh
             payload = {
                 "trigger": "schedule",
                 "comparison_gate": True,
+                "pipeline_success": True,
+                "max_shadow_overhead_ms": 125.0,
                 "selection_authority": "legacy",
             }
             db.execute(
@@ -96,6 +99,8 @@ def test_g5_codelet_soak_requires_seven_deterministic_comparisons_and_three_nigh
     assert status["comparison_count"] == 7
     assert status["comparison_span_hours"] >= 48
     assert status["comparison_gate"] is True
+    assert status["overhead_gate"] is True
+    assert status["nightly_reports_valid"] is True
     assert status["consecutive_nights"] is True
     assert status["eligible"] is True
 
