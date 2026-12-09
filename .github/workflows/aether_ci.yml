@@ -94,6 +94,8 @@ jobs:
         env:
           PYTHONPATH: .
         run: pytest -q tests/aether tests/reverse
+      - name: Ensure tests did not modify checked-in Aether state
+        run: git diff --exit-code -- aether/memory aether/state
       # Triggered only by the dedicated dispatch acceptance gate commit; validates the exact pushed SHA on a temporary immutable ref.
       - name: Run one-time exact-SHA remote dispatch acceptance
         if: github.event_name == 'push' && contains(github.event.head_commit.message, 'dispatch acceptance gate')

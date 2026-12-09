@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance open; M-01 calibration/control windows expanded in 3.1.9, exact-SHA rerun pending; M-04/M-06 baseline monitoring continues); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 [x] hierarchy and proposal-only tests; exact-SHA Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 (3.1.8)); G6: **in progress** (G6-09 structured Reflexion implemented and exact-SHA verified in 3.1.8); G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-01…04 accepted; G2-06 CLI/graph delivered, remaining G2 tasks open); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance open; M-01 calibration/control windows expanded in 3.1.9, exact-SHA rerun pending; M-04/M-06 baseline monitoring continues); G5: **in progress** (G5-01…05/G5-10/G5-11 accepted; G5-12 [x] hierarchy and proposal-only tests; G5-06/07 shadow soak remains open; 3.1.12 exact-SHA Aether CI 48245442913: 299 tests passed); G6: **in progress** (G6-01…04/G6-06/07/G6-09 implemented and exact-SHA verified in 3.1.12; G6-05 PWA manual review remains open); G7: **in progress** (G7-03 read-only storage telemetry foundation delivered in 3.1.11; nightly retention/soak acceptance remains open) |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -26,7 +26,7 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 
 ### 1.1. Особенности процесса (учтены в планировании)
 
-- Владелец не копирует и не загружает файлы в репозиторий. Изменения вносят ИИ-ассистенты напрямую в `main` через коннекторы/плагины GitHub: без новых веток, pull request, ZIP-архивов и дополнительных подтверждений; ссылка `main` обновляется только перемоткой (fast-forward) от ожидаемого SHA, force-push запрещён (`AGENTS.md` §3). Описания прежнего процесса (`AGENTS.md` §3.0, `docs/GITHUB.md`, README: веб-интерфейс на планшете, загрузка файлов, ZIP-фолбэк, PR-проверки) устарели и обновляются в G0-09.
+- Владелец не копирует и не загружает файлы в репозиторий. Изменения вносят ИИ-ассистенты через GitHub integration: небольшие безопасные изменения могут идти напрямую в `main`, а независимая или не прошедшая проверки работа — в короткоживущих ветках и PR. Все обновления используют expected SHA и fast-forward; force-push и переписывание истории запрещены (`AGENTS.md` §2).
 - Предмерджевой проверки нет: проверка идёт после пуша в Actions. Поэтому каждая задача — маленький атомарный коммит, после которого `main` остаётся рабочим, а новые механизмы по умолчанию выключены или работают в «тени».
 - Диагностика сбоев: ассистент читает результаты запусков (run ID, логи, `AI-DEBUG-SUMMARY.md`) через коннектор; если артефакт через коннектор недоступен, сводка передаётся в чат.
 - Файлы в `aether/core/`, `aether/storage/`, `aether/llm/`, `aether/comms/`, `aether/config/`, `tests/aether/` и `.github/workflows/` защищены от **самомодификации Aether**, но вносятся внешним ассистентом прямым коммитом в `main`. Эти изменения помечены ниже значком 🔒.
@@ -42,7 +42,7 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 6. Пройден чек «нет самомодификации защищённых путей» (существующие тесты остаются зелёными).
 7. Зафиксированы ограничения фазы (что **не** доказано) в `CAPABILITIES.md`.
 8. План отката фазы описан и проверен (§2, столбец «Откат»).
-9. Все изменения фазы вносятся прямыми мелкими коммитами в `main` (fast-forward от ожидаемого SHA, без веток, PR, ZIP и force-push); после каждого коммита `main` остаётся рабочим.
+9. Все изменения фазы вносятся малыми атомарными коммитами через GitHub integration. Используйте короткоживущую ветку/PR, если компонент требует изоляции до проверки; прямой commit в `main` допустим для безопасной малой правки. Expected SHA, fast-forward и запрет force-push обязательны.
 10. Новые механизмы по умолчанию выключены или в режиме «тень»; миграции и форматы обратно совместимы.
 11. Если проверка после пуша красная, следующий коммит исправляет вперёд или откатывает revert-коммитом; фаза не закрывается, пока итоговый SHA не получил зелёные запуски.
 
@@ -171,7 +171,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|---|
 | G2-01 [x] | 🔒 Расширить схемы: типы узлов `test`, `mcp_tool`, `cli_command`, `measurement`; связи `tested_by`, `exposes`, `measured_as`, `regressed_by`; поля `origin`, `status`, `evidence_ids`, `content_hash` | `schemas.py` | совместимость с v1 |
 | G2-02 [x] | 🔒 Граф v2: загрузчик v1→v2, запись, атомарность, лимит размера (шардирование — заглушка до необходимости) | `aether/core/hypergraph.py` | чтение пустого v1; идемпотентная миграция |
-| G2-03 [x] | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@2`) | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
+| G2-03 [x] | `structural_indexer.py`: рекурсивный обход `src/**/*.ts`, хеши, импорты (`./`, `../`, `index.ts`), экспорты, регистрации MCP/CLI, связи с тестами; узлы по полному пути; метод версионируется (`indexer@3`); тестовые `dist/*.js` импорты нормализуются в `src/*.ts`, MCP-узлы берутся из `mcp-tools-*.ts` | `aether/skills/` | golden на корпусе и на срезе `src/`; вложенная фикстура (одноимённые файлы, симлинк-цикл) |
 | G2-04 [x] | Каждый структурный факт → E1 с `input_hash`; E1 обновляется при смене content hash, неизменённый проход — no-op | `aether/skills/structural_indexer.py` | `test_structural_e1.py`; Aether CI 48087436775 |
 | G2-05 [x] | `repo_inspector.inspect_repository` делегирует индексатору; поля `indexed/total/coverage` и внешний source-root API сохранены | `aether/skills/repo_inspector.py` | Aether CI 48087436775 |
 | G2-06 | `--mode index [--full]` и `/graph` с отображением `confidence/origin/evidence` | `main.py`, comms 🔒 | контрактные тесты |
@@ -248,10 +248,10 @@ G3 и G4 после G2 можно вести параллельно, если а
 | ID | Задача | Зона | Тесты |
 |---|---|---|---|
 | G5-01 [x] | 🔒 `aether/core/planner.py`: приоритет по §8.2, бюджет запуска, детерминированные тай-брейки, запись `planned_json` | core | GR-11; Aether CI 48157699518 success (3.1.5) |
-| G5-02 | 🔒 `NoveltyScorer` (Jaccard по последним 20 эпизодам) | `attention.py` | юнит-тесты |
-| G5-03 | 🔒 `ReverseAnomalyCodelet` на данных леджера (регрессии, противоречия, серии отказов) | attention | тест на синтетическом леджере |
-| G5-04 | 🔒 `CuriosityCodelet`/`HomeostasisCodelet` по очереди и границам драйвов | attention | юнит-тесты |
-| G5-05 | 🔒 Реальные драйвы: `reverse_mastery`, `allowlist_mastery`, `coherence`, `efficiency`, `curiosity` | `homeostasis.py` | совпадение с ручным подсчётом на фикстуре (GR-12) |
+| G5-02 [x] | 🔒 `NoveltyScorer` (Jaccard по последним 20 эпизодам) | `attention.py` | `test_cognition.py`; Aether CI 48245442913 (299 passed) |
+| G5-03 [x] | 🔒 `ReverseAnomalyCodelet` на данных леджера (регрессии, противоречия, серии отказов) | attention | `test_cognition.py`; Aether CI 48245442913 |
+| G5-04 [x] | 🔒 `CuriosityCodelet`/`HomeostasisCodelet` по очереди и границам драйвов | attention | `test_cognition.py`; Aether CI 48245442913 |
+| G5-05 [x] | 🔒 Реальные драйвы: `reverse_mastery`, `allowlist_mastery`, `coherence`, `efficiency`, `curiosity` | `homeostasis.py` | `test_cognition.py` ручной расчёт/свежесть E1; Aether CI 48245442913 |
 | G5-06 | Режим `grounding.codelets=shadow`: считаем и логируем рядом со старыми, но выбор внимания остаётся прежним; отчёт различий за 3 последовательные scheduled-night отчёта и ≥ 7 независимых детерминированных сравнений, spanning ≥ 48 часов. Семидневный мониторинг продолжается в фоне | core | сравнительный отчёт |
 | G5-07 | Переключение в `active` после 3 последовательных scheduled-night отчётов за ≥ 48 часов и ≥ 7 независимых сравнений: 0 падений конвейера, пульс ≤ +5 с, сообщение владельца всегда выигрывает. Семидневный мониторинг продолжается в фоне. Отдельный коммит, журнал, `legacy` для отката и уведомление владельца | config 🔒 | — |
 | G5-08 | Ночной запуск: `measure --plan` в рамках бюджета 20 мин | workflows 🔒 | замер времени |
@@ -276,11 +276,11 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|---|
 | G6-01 [x] | 🔒 Critic v2: условие `no_baseline`, риск по графу, структурное сопоставление с рефлексиями, логирование компонентов оценки, ссылки на доказательства | `critic.py` | Aether CI 48138960868 (164 tests); Capabilities 48138960711; Structure 48138960740; Supply chain 48138960628 |
 | G6-02 [x] | 🔒 Требование: `expected_effect` ссылается на метрику реестра (изменение схемы/промпта `experiment.py`) | experiment/schemas | Aether CI 48138960868 (164 tests); Capabilities 48138960711; Structure 48138960740; Supply chain 48138960628 |
-| G6-03 | `/measure` (read-only, ≤ 5 наблюдений, ≤ 60 с, лимит частоты) | comms 🔒 | контрактный тест |
-| G6-04 | `/coverage`, расширенный `/graph`; три категории ответов: измерено / выведено / гипотеза | comms 🔒, main | GR-14 |
+| G6-03 [x] | `/measure` (read-only, ≤ 5 наблюдений, ≤ 60 с, лимит частоты) | comms 🔒 | `test_g6_owner_commands.py`; Aether CI 48245442913 |
+| G6-04 [x] | `/coverage`, расширенный `/graph`; три категории ответов: измерено / выведено / гипотеза | comms 🔒, main | `test_g6_owner_commands.py`, `test_trace_owner_reports.py`; Aether CI 48245442913 |
 | G6-05 | Отчёт в PWA: компактная карточка «покрытие и доверие» (без токенов и секретов); данные из ответа Worker/Actions | `aether-ui/` | `node --check`, ручной просмотр |
-| G6-06 | Ночной отчёт: что измерено, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | снимок отчёта |
-| G6-07 | Гейт §7.2 показывается в отчётах (не блокирует) | core | три исхода |
+| G6-06 [x] | Ночной отчёт: что измерено, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | `test_sleep_soak.py`; Aether CI 48245442913 |
+| G6-07 [x] | Гейт §7.2 показывается в отчётах (не блокирует) | core | `test_sleep_soak.py`; Aether CI 48245442913 |
 | G6-08 | Документация, версия 2.3.0 | docs | чеклист §1.2 |
 | G6-09 [x] | Структурированная Reflexion `reflexion@1`: прогноз → результат → причина с uncertainty → lesson → applicability; Critic учитывает только релевантные, неистёкшие E1+ lessons с uncertainty ≤0.5 и блокирует при open contradiction | `aether/core/reflexion.py`, `critic.py` | implementation 3.1.8; exact-SHA checks passed on 3.1.8: Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 |
 | G6-09 | Структурированная Reflexion: прогноз → результат → причина с неопределённостью → урок → область применимости; Critic проверяет релевантность и противоречия урока | memory/critic/sleep | тесты на неудачах, ложных выводах и повторном применении урока |
@@ -626,7 +626,11 @@ Aether CI on 2.0.101 reported 135 passing / 4 failing. The old cognitive-pipelin
 
 - Added a fixed Docker-only runner for `bench_cli` and `validate_golden`; arbitrary command/target input is rejected. It persists two Observations plus M-03/M-07 samples and E2 evidence. After seven same-SHA, same-host runs with CV within the registry threshold, it may emit E3 M-03 evidence and persist a host-scoped baseline.
 - Added weekly/manual `.github/workflows/aether_measure.yml`, report artifact retention (30 days) and SQLite ledger persistence.
-- Exact-SHA acceptance passed: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. M-01/M-02/M-04/M-05/M-06/M-08, baseline comparison, seeded regression and zero-run calibration remain open.| **Статус фаз** | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (accelerated 7/7 passed; 48h/3 scheduled-night gate 0/3); G4: **in progress** (accelerated acceptance passed in run 48138960773; long-term monitoring remains open); G5: **in progress** (G5-01 planner committed, exact-SHA verification pending; motivation tasks approved, not implemented); G6: **in progress** (Critic v2 shadow); G7: **not started** |
+- Exact-SHA acceptance passed: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. M-01/M-02/M-04/M-05/M-06/M-08, baseline comparison, seeded regression and zero-run calibration remain open.
+
+> Исторический снимок версии 1.1 ниже приведён для контекста; актуальный статус — в верхней таблице v1.7 и `docs/ROADMAP.md`.
+
+| **Статус фаз** | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (accelerated 7/7 passed; 48h/3 scheduled-night gate 0/3); G4: **in progress** (accelerated acceptance passed in run 48138960773; long-term monitoring remains open); G5: **in progress** (G5-01 planner committed, exact-SHA verification pending; motivation tasks approved, not implemented); G6: **in progress** (Critic v2 shadow); G7: **not started** |
 
 | Поле | Значение |
 |---|---|

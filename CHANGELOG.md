@@ -1,3 +1,12 @@
+## 3.1.12 — Aether assessment remediation
+
+- Isolate Aether tests from checked-in SQLite, graph and cognitive state; verify state-tree hashes after pytest and add an independent CI diff guard.
+- Upgrade the structural indexer to map compiled test imports to source, index real MCP registry definitions, and persist evidence-derived verification timestamps. Add live repository assertions for MCP count and tested_by coverage.
+- Add SQLite schema v9 migration to deduplicate historical duplicate reflections and enforce unique outcome/content pairs.
+- Guard push-triggered sleep/measurement non-persistence and remove private repository access from the six-hour status digest.
+- Record TRACE T0-02…T0-04 decisions, archive non-normative research notes, remove obsolete test documentation, and reconcile README/architecture/capability status.
+- Evolution remains disabled; T0-05 runner-cost measurement and exact-SHA workflow verification remain open.
+
 ## 3.1.11 — G7 storage telemetry and G6 coverage UI foundations
 
 - Add a read-only, privacy-preserving storage snapshot for SQLite/WAL/SHM sizes, aggregate table counts and knowledge-graph counts; bound graph parsing and cover missing/corrupt files.

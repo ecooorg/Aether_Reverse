@@ -8,14 +8,14 @@ from pathlib import Path
 from aether.core.evidence import record_evidence
 from aether.core.hypergraph import load_graph, save_graph, _normalize_graph
 
-INDEXER_VERSION = "indexer@2"
+INDEXER_VERSION = "indexer@3"
 SKIP_DIRS = {".git", "node_modules", "dist", "dist-tests", "__pycache__"}
 MAX_DEPTH = 32
 IMPORT_RE = re.compile(r"""\b(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\s*)?['"]([^'"]+)['"]""")
 DYNAMIC_IMPORT_RE = re.compile(r"""\bimport\(\s*['"]([^'"]+)['"]\s*\)""")
 EXPORT_RE = re.compile(r"""\bexport\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)""")
 EXPORT_LIST_RE = re.compile(r"""\bexport\s*\{([^}]+)\}""")
-MCP_NAME_RE = re.compile(r"""\bname\s*:\s*['"]([a-zA-Z0-9_.-]+)['"]""")
+MCP_TOOL_RE = re.compile(r"""\bname\s*:\s*['"]([a-zA-Z0-9_.-]+)['"]""")
 CLI_CASE_RE = re.compile(r"""\bcase\s+['"]([a-z][a-z0-9-]*)['"]\s*:""")
 
 
@@ -58,6 +58,26 @@ def _resolve_import(source, specifier, source_root, module_paths):
     return None
 
 
+def _resolve_test_import(source, specifier, repository_root, source_root, module_paths):
+    """Resolve test imports against source files, including compiled dist/*.js paths."""
+    resolved = _resolve_import(source, specifier, source_root, module_paths)
+    if resolved is not None:
+        return resolved
+    if not specifier.startswith("."):
+        return None
+    candidate = (source.parent / specifier).resolve()
+    try:
+        relative = candidate.relative_to(repository_root / "dist")
+    except ValueError:
+        return None
+    if relative.suffix in {".js", ".mjs"}:
+        relative = relative.with_suffix(".ts")
+    elif not relative.suffix:
+        relative = relative.with_suffix(".ts")
+    normalized = relative.as_posix()
+    return normalized if normalized in module_paths else None
+
+
 def _exports(text):
     names = set(EXPORT_RE.findall(text))
     for group in EXPORT_LIST_RE.findall(text):
@@ -89,8 +109,8 @@ def _edge(source, relation, target, evidence_id):
 def _attach_e1(entity_kind, entity_id, payload):
     digest = _digest({"indexer": INDEXER_VERSION, "kind": entity_kind,
                       "id": entity_id, "payload": payload})
-    result = record_evidence(None, "E1", INDEXER_VERSION, digest, quality=1.0)
-    return result["id"]
+    result = record_evidence(None, "E1", INDEXER_VERSION, digest, quality=1.0, include_timestamp=True)
+    return result["id"], result["created_at"]
 
 
 def index_repository(root=None, source_root=None, graph=None):
@@ -106,19 +126,24 @@ def index_repository(root=None, source_root=None, graph=None):
     nodes, edges = {}, {}
 
     def add_node(node):
-        evidence_id = _attach_e1("node", node["id"], {
+        evidence_id, verified_at = _attach_e1("node", node["id"], {
             "content_hash": node.get("content_hash"), "path": node.get("path"),
             "type": node["type"], "name": node["name"],
         })
         node["evidence_ids"] = [evidence_id]
+        node.setdefault("first_seen", verified_at)
+        node["last_verified"] = verified_at
+        node["updated_at"] = verified_at
         nodes[node["id"]] = node
 
     def add_edge(source, relation, target):
-        evidence_id = _attach_e1("edge", "|".join((source, relation, target)), {
+        evidence_id, verified_at = _attach_e1("edge", "|".join((source, relation, target)), {
             "source_hash": nodes.get(source, {}).get("content_hash"),
             "target_hash": nodes.get(target, {}).get("content_hash"),
         })
-        edges[(source, relation, target)] = _edge(source, relation, target, evidence_id)
+        edge = _edge(source, relation, target, evidence_id)
+        edge["updated_at"] = verified_at
+        edges[(source, relation, target)] = edge
 
     for path in module_files:
         repo_path = path.relative_to(repository_root).as_posix()
@@ -149,18 +174,18 @@ def index_repository(root=None, source_root=None, graph=None):
         })
         imports = set(IMPORT_RE.findall(text) + DYNAMIC_IMPORT_RE.findall(text))
         for specifier in sorted(imports):
-            target = _resolve_import(path, specifier, sources, module_paths)
+            target = _resolve_test_import(path, specifier, repository_root, sources, module_paths)
             if target is not None:
                 target_id = "module:" + (sources / target).relative_to(repository_root).as_posix()
                 add_edge(target_id, "tested_by", node_id)
 
-    mcp_file = sources / "mcp-server.ts"
-    if mcp_file.is_file() and not mcp_file.is_symlink():
-        source_id = "module:" + mcp_file.relative_to(repository_root).as_posix()
-        for name in sorted(set(MCP_NAME_RE.findall(mcp_file.read_text(encoding="utf-8")))):
+    mcp_files = [path for path in module_files if path.name.startswith("mcp-tools-")]
+    for path in mcp_files:
+        source_id = "module:" + path.relative_to(repository_root).as_posix()
+        for name in sorted(set(MCP_TOOL_RE.findall(path.read_text(encoding="utf-8")))):
             tool_id = "mcp_tool:" + name
             add_node({"id": tool_id, "type": "mcp_tool", "name": name,
-                      "path": mcp_file.relative_to(repository_root).as_posix(),
+                      "path": path.relative_to(repository_root).as_posix(),
                       "origin": "structural", "status": "active", "sti": 0.0,
                       "indexer": INDEXER_VERSION})
             add_edge(source_id, "exposes", tool_id)
@@ -203,6 +228,9 @@ def index_repository(root=None, source_root=None, graph=None):
         save_graph(result)
     return {
         "indexer": INDEXER_VERSION, "modules": len(module_files), "tests": len(test_files),
-        "nodes": len(nodes), "hyperedges": len(edges), "changed": changed,
+        "nodes": len(nodes), "hyperedges": len(edges),
+        "mcp_tools": sum(1 for item in nodes.values() if item["type"] == "mcp_tool"),
+        "tested_by_edges": sum(1 for item in edges.values() if item["relation"] == "tested_by"),
+        "changed": changed,
         "coverage": 1.0 if module_files else 0.0, "graph": result,
     }

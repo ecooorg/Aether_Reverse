@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = ROOT / "aether/memory/memory.db"
-DEFAULT_GRAPH = ROOT / "aether/memory/knowledge_graph.json"
+DEFAULT_GRAPH = Path(os.getenv("AETHER_GRAPH_PATH", str(ROOT / "aether/memory/knowledge_graph.json")))
 MAX_GRAPH_BYTES = 4 * 1024 * 1024
 COUNT_TABLES = (
     "episodes", "reflections", "observations", "evidence",

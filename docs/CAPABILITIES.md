@@ -17,9 +17,9 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Aether GROUND implementation status — 2026-12-09
+## Aether GROUND implementation status — 2026-12-09 / product 3.1.12
 
-- Structural graph: `indexer@2` emits E1-backed nodes and hyperedges; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
+- Structural graph: `indexer@3` emits E1-backed nodes and hyperedges, maps compiled test imports to source modules, discovers MCP tools from registry files and timestamps structural evidence; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
 - Acceptance remains open: the seven-day shadow soak and repeated per-metric baselines are accumulating; the first quality-gate result is `insufficient_data`; the real 20+20 seeded positive control detected a +32.3% M-03 regression (run 48088689459); false-positive-rate validation and repeated baselines remain pending. No claim of G3/G4 phase closure is made.
 - Safety remains unchanged: shadow mode only; autonomous source evolution disabled.
@@ -28,7 +28,19 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 
 
-## Product status 2.0.97
+## Aether assessment remediation — 3.1.12 (exact-SHA verification pending)
+
+- Test isolation: session-scoped pytest setup redirects SQLite, graph, workspace and drive paths into temporary storage; teardown verifies checked-in memory/state hashes are unchanged; Aether CI repeats the protection with a git diff gate.
+- Structural graph: indexer v3 maps compiled test imports back to source modules, discovers real MCP definitions in registry files, and records evidence-derived verification timestamps. Contract tests compare the live count with the 78-tool MCP documentation and require tested_by edges.
+- Ledger: SQLite schema v9 deduplicates historical identical reflections and enforces uniqueness for future writes. Telemetry is stored in its dedicated table by the existing v8 migration; daily compaction remains idempotent.
+- Workflow boundary: push-triggered sleep/measurement runs remain checks without persistent state writes; static tests protect that contract. The six-hour digest no longer queries the private reverse-evolution-test repository.
+- TRACE: T0-02…T0-04 ADR decisions are documented; T0-05 runner-cost measurement and exact-SHA acceptance remain open.
+- Safety: `evolution_enabled=false`; no allowlist, protected-path, Critic-threshold or autonomy-level changes.
+
+
+
+
+## Historical product status snapshot (2.0.97)
 
 Aether private chat is deployed and owner-verified end to end: GitHub OAuth sign-in, protected message exchange, assistant response, and conversation-history persistence after page reload. Live Gemini direct authentication and the configured model cascade passed Actions smoke run **47848371504**. Reverse Doctor reported healthy runtime, memory/orchestration and 26 registered analysis providers. Autonomous source evolution remains disabled. A networkless Docker candidate sandbox, explicit remote CI dispatch/wait and an idempotent rollback script are implemented and covered by tests; Aether CI 47871161040 passed the Docker sandbox smoke test and 60 Aether/Reverse tests; the real workflow-token child probe 47871433766 passed. The four-workflow exact-SHA acceptance passed on commit `8cb0bb7ee192d02dfb825f7a5d6a626ac5efd3d9` (Aether CI 47872128813, Capabilities 47872135169, Structure 47872141040, Supply chain 47872146525). The manual GitHub rollback workflow's non-evolution refusal path passed under wrapper run 47874202217; the child workflow rejected the SHA and main remained unchanged. A real GitHub workflow-run revert after a deliberately failing evolution check passed in the isolated `reverse-evolution-test` repository (rollback run 48019109786; revert commit `4ddffbfdcd02a15bb35c47ab84893c7c51d5c8c8`). A live model-generated evolution trial remains pending and production autonomous evolution is not claimed.
 

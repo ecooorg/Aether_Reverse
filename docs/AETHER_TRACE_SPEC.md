@@ -9,7 +9,7 @@
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_SPEC.md` и `docs/AETHER_GROUNDING_ROADMAP.md` (версии GROUND 1.2) |
 | Парный документ | `docs/AETHER_TRACE_ROADMAP.md` (фазы T0–T8, ворота запуска эволюции, лестница автономии) |
 | Версии продукта | **2.3.x → 2.11.x** (после приёмки GROUND; целевая версия каждой фазы указана в дорожной карте) |
-| Статус | Не реализовано. Всё ниже — требования и проектные решения. Статус этапа ведётся только в `docs/ROADMAP.md` |
+| Статус | Нормативные требования; T1 provenance/prior-family/PSI foundations are implemented in shadow, and T0 decisions are recorded in `AETHER_TRACE_DECISIONS.md`. Acceptance status lives only in `docs/ROADMAP.md` |
 
 > **Обозначения.** `TR-xx` — требования, `T-Kx` — показатели scorecard, `H-Tx` — проверяемые гипотезы, `D-n` — решения владельца, `RT-n` — риски, `QT-n` — открытые вопросы, `PV-n`/`RP-n`/`PR-n` — инварианты. Идентификаторы `R-xx`, `F-xx` в репозитории принадлежат аудитам и с этапом не связаны.
 
@@ -374,9 +374,9 @@ live_cap_week = min(P_max(level), floor(verification_capacity_week / cost_per_ca
 ### 10.1. Таблицы (дополнение к БД GROUND; DDL вносится ассистентом в `aether/storage/db.py` с миграцией)
 
 ```sql
-ALTER TABLE observations ADD COLUMN provenance TEXT NOT NULL DEFAULT 'ANCHORED';
-ALTER TABLE evidence     ADD COLUMN provenance TEXT NOT NULL DEFAULT 'DERIVED';
--- рёбра графа: поле provenance в JSON; триггеры запрещают UPDATE provenance (PV-1)
+-- TRACE origin is stored on evidence; observations remain GROUND measurements.
+-- The immutable evidence.trace_origin column is added by the GROUND v5 migration.
+-- рёбра графа: поле trace_origin в JSON; изменение метки после создания запрещено (PV-1).
 
 CREATE TABLE IF NOT EXISTS prior_family(
   id TEXT PRIMARY KEY, name TEXT, params_json TEXT, active INTEGER DEFAULT 1, adr_ref TEXT);

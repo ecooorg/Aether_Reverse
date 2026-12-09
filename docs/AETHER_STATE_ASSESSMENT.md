@@ -83,7 +83,9 @@ T1 реализован, а решения T0 (формат меток, член
 ### 5. Дрейф документов
 
 - README всё ещё пишет «G1 в работе, G2–G7 не начаты» и «граф пуст».
-- В `EXECUTION_STATE.md` версия 2.0.110 при фактической 3.1.11, устаревшие «следующие шаги» и литералы `\n\n` в заголовке.
+- В `EXECUTION_STATE.md` версия 2.0.110 при фактической 3.1.11, устаревшие «следующие шаги» и литералы `
+
+` в заголовке.
 - В `docs/` лежат сырые диалоги с ИИ (`consciousness*.md`, `consciousness_opinion_2.md` на 32 КБ, `audit_aether.md`, `AETHER_MOTIVATION.md`). Ассистенты могут принять их за требования.
 - `aether/aether_test.md` устарел.
 
@@ -112,3 +114,23 @@ T1 реализован, а решения T0 (формат меток, член
 2. Записать решения T0 задним числом (дефект 4), затем перейти к T2.
 3. Исправить документы и дайджест (дефекты 5–6).
 4. Календарь ускорить: G7 требует не менее 14 ночей по расписанию, теневой период T3 — 14 суток, soak T8 — 28. Запуск эволюции возможен не раньше конца января 2027 года, вероятнее в феврале. Это очень долго и непродуктивно. Необходимо отвязать расписание тестирова6ия и экспериментов от суток и календаря, а привязать к циклам и этапам разработки.
+
+---
+
+## Remediation tracking — 2026-12-09
+
+Implementation is being delivered as product increment **3.1.12** on branch `aether/assessment-remediation-2026-12`. The findings above remain the original baseline assessment; current remediation status is:
+
+| Finding | Remediation | Status |
+|---|---|---|
+| 1. Tests mutate production state | Session-wide temporary DB/graph/workspace/drive paths, state-tree digest assertion, independent CI git-diff guard | Verified on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807` |
+| 2. Incomplete structural index | `indexer@3`: dist-to-src test import mapping, MCP registry extraction, E1-derived timestamps, live 78-tool/docs and tested_by coverage test | Implemented; exact-SHA CI pending |
+| 3. Ledger growth and duplicate records | Existing v8 telemetry separation and scheduled compaction retained; schema v9 deduplicates old reflections and enforces unique outcome/content; push non-persistence regression guard | Implemented; exact-SHA CI pending |
+| 4. TRACE T0 decisions and provenance naming | `AETHER_TRACE_DECISIONS.md` records T0-02…04 and explicitly distinguishes `trace_origin` from generic `provenance`; T0-05 runner-cost measurement remains open | Documentation delivered; verified on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807` |
+| 5. Documentation drift | README/ROADMAP alignment, single execution-status source, stage status reconciliation, research archive, changelog and version 3.1.12 | Implemented; verified on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807` |
+| 6. Private repository in six-hour digest | Digest now queries only `ecooorg/reverse`; private test repository references removed; YAML and boundary regression tests added | Implemented; digest pull-request validation passed |
+
+**Verification:** Aether CI 48245442913 (299 passed), Capabilities 48245443155, Structure 48245442946, Supply chain 48245442969, digest PR validation 48245442932 — all passed on `5152d5218c0a67196419df96fb5edfdcbe16f807`.
+
+**Safety:** `evolution_enabled=false`; no protected-path, allowlist, Critic-threshold, autonomy-level or owner-policy changes were made.
+

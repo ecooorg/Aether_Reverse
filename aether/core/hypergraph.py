@@ -8,7 +8,7 @@ from pathlib import Path
 from aether.storage.schemas import Hyperedge, Node
 
 ROOT = Path(__file__).resolve().parents[2]
-GRAPH = ROOT / "aether/memory/knowledge_graph.json"
+GRAPH = Path(os.getenv("AETHER_GRAPH_PATH", str(ROOT / "aether/memory/knowledge_graph.json")))
 MAX_GRAPH_BYTES = 2 * 1024 * 1024
 EMPTY_GRAPH = {"schema_version": 2, "nodes": [], "hyperedges": []}
 
