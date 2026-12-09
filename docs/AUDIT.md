@@ -1,3 +1,19 @@
+## Audit 78 — 2026-12-09 — Repeated GROUND G3/G4 accelerated acceptance
+
+**SHA:** `380b5fd2a4171af92b66a6d57c405ca09bb30dc5` (3.1.21).
+**Workflow:** Aether accelerated G3/G4 acceptance `48363706820`; artifact `aether-accelerated-g3-g4-48363706820`.
+
+- G3: 7/7 independent real-graph shadow evaluations; zero invariant violations.
+- G4: 28 controlled-suite repetitions; M-01…M-08 all calibrated.
+- Seeded positive control detected regression; same-code no-change control passed.
+- Acceptance errors: none.
+- State: `PROVISIONALLY_ACCEPTED`; full acceptance remains pending calendar soak and long-term baselines.
+- Calendar soak was not waived; evolution authorization was false.
+
+This is a second independent accelerated run after 48361501728. It strengthens repeatability evidence but does not replace scheduled-night/48-hour G3 soak or long-term G4 baseline monitoring. G5 remains shadow; `evolution_enabled=false`.
+
+---
+
 ## Audit 77 — 2026-12-09 — TRACE T2-03 candidate gate foundation
 
 **Version:** 3.1.21. **Status:** foundation implemented; T2-03 remains open pending integration with the actual candidate-application pipeline and end-to-end verification.
