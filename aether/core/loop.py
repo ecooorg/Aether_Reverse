@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from aether.core.attention import generate_codelets
+from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report
 from aether.core.homeostasis import update_drives
 from aether.core.memory import load_core_memory,apply_memory_actions,archival_memory_search
 from aether.core.hypergraph import load_graph,spreading_activation
@@ -51,7 +51,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     result={"status":"dry_run" if dry_run else "completed","core_memory":core_memory,
             "global_workspace":[x.model_dump() for x in winners[:settings["runtime"]["global_workspace_capacity"]]],
             "knowledge_context":graph_context,"archival_memory_hits":len(archival_context),
-            "reverse":reverse,"homeostasis":updated}
+            "reverse":reverse,"homeostasis":updated,"g5_codelet_shadow":codelet_shadow}
     if owner_message and stimulus:
         research=web_search(stimulus[:500])
         result["web_research_status"]=research.get("status","skipped")
