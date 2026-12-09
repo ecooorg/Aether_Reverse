@@ -1,4 +1,17 @@
-## Audit 88 — 2026-12-09 — Preparatory TRACE T4 Git-history `/why` adapter\n\n**Version:** 3.1.22.\n\n- Added a bounded, read-only Git-history inventory for one repository-relative target (maximum 64 commits), returned in chronological order.\n- Connected `/why <path>` in owner chat and `--mode retrodict --target <path>` in the Aether CLI to the Bayesian bisect evaluator.\n- Change-size weights and probe costs are explicitly labelled proxies. With zero registered good/bad benchmark observations, the report remains `undetermined`; no attribution, benchmark execution, worktree mutation or evolution authority is claimed.\n- Added temporary-repository tests for chronology, path traversal, limits and owner-command routing.\n\n**Verification pending:** this increment must pass exact-SHA Aether CI, Capabilities, Structure and Supply chain before it is accepted. `evolution_enabled=false` remains unchanged.\n\n---\n\n## Audit 87 — 2026-12-09 — Package 1 stabilization and integration review
+## Audit 88 — 2026-12-09 — Preparatory TRACE T4 Git-history `/why` adapter
+
+**Version:** 3.1.22.
+
+- Added a bounded, read-only Git-history inventory for one repository-relative target (maximum 64 commits), returned in chronological order.
+- Connected `/why <path>` in owner chat and `--mode retrodict --target <path>` in the Aether CLI to the Bayesian bisect evaluator.
+- Change-size weights and probe costs are explicitly labelled proxies. With zero registered good/bad benchmark observations, the report remains `undetermined`; no attribution, benchmark execution, worktree mutation or evolution authority is claimed.
+- Added temporary-repository tests for chronology, path traversal, limits and owner-command routing.
+
+**Verification pending:** this increment must pass exact-SHA Aether CI, Capabilities, Structure and Supply chain before it is accepted. `evolution_enabled=false` remains unchanged.
+
+---
+
+## Audit 87 — 2026-12-09 — Package 1 stabilization and integration review
 
 **Reviewed main HEAD:** `b5c0993d1ae29b74eefb6931453047a1b2ac756a`.
 
