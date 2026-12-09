@@ -90,12 +90,21 @@ jobs:
                   raise SystemExit("Sandbox process timeout failed: " + str(timed))
               print("Sandbox output cap and hard process timeout verified.")
           PY
+      - name: Fingerprint persistent Aether state before tests
+        run: |
+          set -euo pipefail
+          state_hash="$(find aether/memory aether/state -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)"
+          echo "AETHER_STATE_HASH_BEFORE=$state_hash" >> "$GITHUB_ENV"
       - name: Run Aether tests
         env:
           PYTHONPATH: .
         run: pytest -q tests/aether tests/reverse
-      - name: Ensure tests did not modify tracked persistent state
-        run: git diff --exit-code -- aether/memory aether/state
+      - name: Ensure tests did not modify persistent state
+        run: |
+          set -euo pipefail
+          state_hash="$(find aether/memory aether/state -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)"
+          test "$AETHER_STATE_HASH_BEFORE" = "$state_hash"
+          git diff --exit-code -- aether/memory aether/state
       # Triggered only by the dedicated dispatch acceptance gate commit; validates the exact pushed SHA on a temporary immutable ref.
       - name: Run one-time exact-SHA remote dispatch acceptance
         if: github.event_name == 'push' && contains(github.event.head_commit.message, 'dispatch acceptance gate')
