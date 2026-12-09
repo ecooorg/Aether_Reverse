@@ -119,7 +119,7 @@ export function merkleRootFromHashes(hashes: string[]): string {
         return hash(Buffer.from([2])).toString('hex');
     let level = hashes.map(value => hash(Buffer.concat([Buffer.from([0]), Buffer.from(value, 'hex')])));
     while (level.length > 1) {
-        const next: Buffer[] = [];
+        const next: typeof level = [];
         for (let index = 0; index < level.length; index += 2) {
             const left = level[index];
             const right = level[index + 1] ?? left;
