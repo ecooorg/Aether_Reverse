@@ -142,9 +142,9 @@ def _g5_codelet_soak_status():
         nightly_rows = recent_telemetry("g5_codelet_shadow_nightly_report", 100)
 
     by_run = {}
-    overhead_samples = []
     latest_drive_comparison = None
     owner_priority_violations = 0
+    owner_priority_checks = 0
     for row in comparison_rows:
         try:
             prefix = "G5 codelet shadow: "
@@ -152,41 +152,65 @@ def _g5_codelet_soak_status():
             if not content.startswith(prefix):
                 continue
             payload = json.loads(content[len(prefix):])
+            run_id = payload.get("run_id")
+            if (
+                not isinstance(run_id, str) or not run_id
+                or payload.get("mode") != "shadow"
+                or payload.get("selection_authority") != "legacy"
+            ):
+                continue
             created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
             if created.tzinfo is None:
                 created = created.replace(tzinfo=timezone.utc)
             created = created.astimezone(timezone.utc)
             overhead = payload.get("shadow_overhead_ms")
-            if isinstance(overhead, (int, float)) and not isinstance(overhead, bool) and math.isfinite(float(overhead)) and overhead >= 0:
-                overhead_samples.append(float(overhead))
-            if payload.get("owner_message") is True and payload.get("owner_priority_safe") is not True:
-                owner_priority_violations += 1
-            run_id = payload.get("run_id")
             if (
-                isinstance(run_id, str) and run_id
-                and payload.get("mode") == "shadow"
-                and payload.get("selection_authority") == "legacy"
-                and payload.get("determinism_verified") is True
+                isinstance(overhead, bool) or not isinstance(overhead, (int, float))
+                or not math.isfinite(float(overhead)) or overhead < 0
             ):
-                existing = by_run.get(run_id)
-                if existing is None or created > existing:
-                    by_run[run_id] = created
+                overhead = None
+            owner_check = payload.get("owner_message") is True
+            if owner_check:
+                owner_priority_checks += 1
+                if payload.get("owner_priority_safe") is not True:
+                    owner_priority_violations += 1
+            record = {
+                "created_at": created,
+                "determinism_verified": payload.get("determinism_verified") is True,
+                "shadow_overhead_ms": float(overhead) if overhead is not None else None,
+                "pulse_duration_ms": payload.get("pulse_duration_ms"),
+            }
+            existing = by_run.get(run_id)
+            if existing is None or created > existing["created_at"]:
+                by_run[run_id] = record
             if latest_drive_comparison is None and isinstance(payload.get("drive_comparison"), dict):
                 latest_drive_comparison = payload["drive_comparison"]
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
 
-    comparisons = sorted(by_run.values())
+    run_records = sorted(by_run.values(), key=lambda item: item["created_at"])
+    comparisons = [item["created_at"] for item in run_records if item["determinism_verified"]]
     span_hours = (
         (comparisons[-1] - comparisons[0]).total_seconds() / 3600
         if len(comparisons) >= 2 else 0.0
     )
-    overhead_gate = len(overhead_samples) >= 7 and max(overhead_samples, default=math.inf) <= 5000
-    comparison_gate = (
-        len(comparisons) >= 7 and span_hours >= 48.0
-        and overhead_gate and owner_priority_violations == 0
+    overhead_samples = [
+        item["shadow_overhead_ms"] for item in run_records
+        if item["shadow_overhead_ms"] is not None
+    ]
+    determinism_failures = sum(not item["determinism_verified"] for item in run_records)
+    overhead_gate = (
+        len(run_records) >= 7
+        and len(overhead_samples) == len(run_records)
+        and max(overhead_samples, default=math.inf) <= 5000
     )
-
+    comparison_gate = (
+        len(run_records) >= 7
+        and len(comparisons) == len(run_records)
+        and span_hours >= 48.0
+        and overhead_gate
+        and owner_priority_violations == 0
+    )
     by_night = {}
     now = datetime.now(timezone.utc)
     for row in nightly_rows:
@@ -265,6 +289,8 @@ def _g5_codelet_soak_status():
         "mode": "shadow",
         "comparison_count": len(comparisons),
         "independent_run_count": len(by_run),
+        "determinism_failures": determinism_failures,
+        "owner_priority_checks": owner_priority_checks,
         "comparison_run_ids": [
             run_id for run_id, _created in sorted(by_run.items(), key=lambda item: item[1])
         ],
