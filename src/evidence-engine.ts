@@ -42,6 +42,14 @@ export interface AuthorizationRecord {
     declaredBy: string;
     declaredAt: string;
 }
+export interface SessionIntegrity {
+    valid: boolean;
+    checkedEntries: number;
+    errors: string[];
+    signature?: string;
+    algorithm?: 'hmac-sha256';
+    terminalHash?: string;
+}
 export interface ResearchSession {
     authorization?: AuthorizationRecord;
     session_id: string;
@@ -52,11 +60,7 @@ export interface ResearchSession {
     hypotheses: HypothesisRecord[];
     evidence: EvidenceRecord[];
     links: Record<string, string[]>;
-    integrity?: {
-        valid: boolean;
-        checkedEntries: number;
-        errors: string[];
-    };
+    integrity?: SessionIntegrity;
 }
 const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 type Hyp = HypothesisRecord;
