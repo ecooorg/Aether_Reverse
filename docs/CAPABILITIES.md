@@ -28,13 +28,13 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 
 
-## Aether assessment remediation — 3.1.12 (exact-SHA verification pending)
+## Aether assessment remediation — 3.1.12 (merged PR #55; exact-SHA verified)
 
 - Test isolation: session-scoped pytest setup redirects SQLite, graph, workspace and drive paths into temporary storage; teardown verifies checked-in memory/state hashes are unchanged; Aether CI repeats the protection with a git diff gate.
 - Structural graph: indexer v3 maps compiled test imports back to source modules, discovers real MCP definitions in registry files, and records evidence-derived verification timestamps. Contract tests compare the live count with the 78-tool MCP documentation and require tested_by edges.
 - Ledger: SQLite schema v9 deduplicates historical identical reflections and enforces uniqueness for future writes. Telemetry is stored in its dedicated table by the existing v8 migration; daily compaction remains idempotent.
 - Workflow boundary: push-triggered sleep/measurement runs remain checks without persistent state writes; static tests protect that contract. The six-hour digest no longer queries the private reverse-evolution-test repository.
-- TRACE: T0-02…T0-04 ADR decisions are documented; T0-05 runner-cost measurement and exact-SHA acceptance remain open.
+- TRACE: T0-02…T0-04 ADR decisions are documented; T0-05 runner-cost measurement remains open; exact-SHA acceptance passed on PR #55.
 - Safety: `evolution_enabled=false`; no allowlist, protected-path, Critic-threshold or autonomy-level changes.
 
 
