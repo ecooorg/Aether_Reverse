@@ -88,3 +88,36 @@ def test_drive_derivation_is_bounded_and_keeps_competencies_separate():
     assert result["reverse_mastery"] == 0.7
     assert result["allowlist_mastery"] == 0.9
     assert result["mode"] == "shadow"
+
+
+
+def test_g5_07_active_codelets_require_soak_and_preserve_owner_priority():
+    from aether.core.attention import (
+        generate_codelets, generate_shadow_codelets, select_codelet_winners,
+    )
+    legacy = generate_codelets(owner_message=True)
+    shadow = generate_shadow_codelets(owner_message=True)
+    blocked, blocked_report = select_codelet_winners(
+        legacy, shadow, mode="active", soak_eligible=False, owner_message=True,
+    )
+    assert blocked == legacy
+    assert blocked_report["selection_authority"] == "legacy"
+    active, active_report = select_codelet_winners(
+        legacy, shadow, mode="active", soak_eligible=True, owner_message=True,
+    )
+    assert active == shadow
+    assert active_report["selection_authority"] == "shadow"
+    assert active_report["activation_gate"] == "passed"
+
+
+def test_g5_07_active_mode_falls_back_if_owner_would_lose():
+    from aether.core.attention import select_codelet_winners
+    owner = Signal(source="OwnerCodelet", content="owner", urgency=1,
+                   novelty=1, drive_alignment=1)
+    other = Signal(source="OtherCodelet", content="other", urgency=0.1,
+                   novelty=0.1, drive_alignment=0.1)
+    blocked, report = select_codelet_winners(
+        [owner], [other], mode="active", soak_eligible=True, owner_message=True,
+    )
+    assert blocked == [owner]
+    assert report["activation_gate"] == "blocked"
