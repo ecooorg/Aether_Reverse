@@ -17,8 +17,9 @@ from aether.bridge.profiles import get_profile
 from aether.bridge.measurement import run_profile
 from aether.bridge.controlled import run_controlled_suite
 from aether.core.planner import plan_measurements
+from aether.core.retrodict import build_git_history_report
 
-OWNER_COMMANDS = {"/status", "/sleep", "/experiment", "/graph", "/ledger", "/measure", "/coverage"}
+OWNER_COMMANDS = {"/status", "/sleep", "/experiment", "/graph", "/ledger", "/measure", "/coverage", "/why"}
 
 def coverage_owner_response(report):
     """Serialize only aggregate coverage metadata for the private Owner Console."""
@@ -60,6 +61,17 @@ def ledger_report(limit=20):
         "limit": bounded_limit,
         "observations": observations,
     }
+
+def retrodict_report(request="", limit=32):
+    """Return a bounded, read-only Git-history and Bayesian retrodiction report."""
+    target = str(request or "").strip()
+    if not target:
+        return {"status": "rejected", "errors": ["why_requires_repository_relative_target"]}
+    try:
+        return build_git_history_report(target, limit=limit)
+    except ValueError as exc:
+        return {"status": "rejected", "errors": [str(exc)[:200]]}
+
 
 def index_report(include_graph=False):
     """Refresh the deterministic structural index and return a bounded summary."""
@@ -335,7 +347,7 @@ def coverage_report(limit=20):
 
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
-    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index","reproducibility"],default="status")
+    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index","reproducibility","retrodict"],default="status")
     parser.add_argument("--issue-number",type=int)
     parser.add_argument("--stimulus",default="")
     parser.add_argument("--sender",default=os.getenv("AETHER_EVENT_SENDER",""))
@@ -421,6 +433,8 @@ def main():
         print(json.dumps({"status":"rejected","reason":"sender.login must equal repository_owner"}))
         return 2
     command,stimulus=parse_command(args.stimulus)
+    if args.mode == "retrodict" and command == "/message" and not args.issue_number:
+        command, stimulus = "/why", args.target
     issue=None
     conversation_context=""
     if args.conversation_context_file:
@@ -487,6 +501,8 @@ def main():
         result=coverage_report(args.limit)
     elif command=="/measure":
         result=measure_command_report(stimulus)
+    elif command=="/why":
+        result=retrodict_report(stimulus,args.limit)
     else:
         result=pulse(stimulus,bool(args.issue_number) or args.owner_message,args.dry_run,conversation_context,private_message=args.owner_message)
     result["command"]=command
@@ -501,6 +517,8 @@ def main():
         elif command=="/measure":
             observation=(result.get("observation") or {}).get("id", "нет")
             result["owner_response"]=f"Read-only измерение: {result.get('status')}. Observation: {observation}."
+        elif command=="/why":
+            result["owner_response"]=(f"TRACE /why: найдено коммитов — {result.get('commit_count', 0)}; измерений — {result.get('measurement_count', 0)}. " + ("Атрибуция пока не определена; нужны зарегистрированные результаты benchmark." if result.get("status") == "undetermined" else f"Статус: {result.get('status')}."))
         elif command=="/sleep":
             result["owner_response"]="Цикл консолидации памяти завершён. Подробности доступны в разделе «Активность»."
         elif command=="/experiment":

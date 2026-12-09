@@ -67,3 +67,23 @@ def test_coverage_report_includes_system_di_and_undetermined_counts(tmp_path, mo
     assert summary["undetermined_claims"] == 1
     assert 0 <= summary["high_di_fraction"] <= 1
     assert 0 <= summary["mean_psi"] <= 1
+
+
+
+def test_owner_why_report_uses_bounded_git_history_adapter(monkeypatch):
+    from aether.comms.github_issues import parse_command
+
+    monkeypatch.setattr(
+        aether_main, "build_git_history_report",
+        lambda target, limit=32: {
+            "status": "undetermined", "target_path": target,
+            "commit_count": 3, "measurement_count": 0,
+            "runtime_blocking": False, "evolution_authority": False,
+        },
+    )
+    command, stimulus = parse_command("/why src/analysis-sample.ts")
+    assert command == "/why"
+    report = aether_main.retrodict_report(stimulus, limit=5)
+    assert report["target_path"] == "src/analysis-sample.ts"
+    assert report["commit_count"] == 3
+    assert report["evolution_authority"] is False
