@@ -67,8 +67,7 @@ def _g3_shadow_report():
 
 def _g3_soak_status():
     """Read only scheduled-night reports; push-triggered runs never count as soak."""
-    with connect() as db:
-        rows = recent_telemetry("g3_shadow_report", 30)
+    rows = recent_telemetry("g3_shadow_report", 30)
 
     by_night = {}
     for row in rows:
@@ -597,8 +596,7 @@ def g7_reproducibility_report():
         }
 
         previous = None
-        with connect() as db:
-            history = recent_telemetry("g7_reproducibility_run", 50)
+        history = recent_telemetry("g7_reproducibility_run", 50)
         for item in history:
             try:
                 saved = json.loads(item["content"] or "{}")

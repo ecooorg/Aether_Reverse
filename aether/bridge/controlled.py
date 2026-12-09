@@ -173,7 +173,6 @@ def run_controlled_suite(root=None):
     ]
     recorded = []
     for name, command, summary, metric_id, unit, args, observation_target, observation_hash in definitions:
-        profile = _profile_for_controlled_observation(name)
         passed = error is None
         observation = Observation(
             id="obs_" + uuid.uuid4().hex, run_id=run_id, profile=name, command=command,

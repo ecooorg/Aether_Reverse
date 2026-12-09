@@ -3,7 +3,6 @@ import argparse
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 from aether.bridge.measurement import code_fingerprint
@@ -138,10 +137,6 @@ def _samples(metric_id, code_id, host_class):
 
 
 def g4_accelerated():
-    from aether.bridge.measurement import _host
-    from aether.bridge.controlled import run_controlled_suite
-    from aether.core.metrics import summarize_samples
-
     code_id = code_fingerprint(ROOT)
     registry = load_metric_registry()
     controlled_repetitions = max(

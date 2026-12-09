@@ -1,5 +1,4 @@
 import json
-import sqlite3
 from datetime import datetime, timezone
 
 from aether.core.telemetry import collect_storage_snapshot, MAX_GRAPH_BYTES

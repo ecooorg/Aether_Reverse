@@ -1,6 +1,4 @@
 from datetime import datetime, timedelta, timezone
-import json
-import sys
 
 from aether import main as main_module
 from aether.comms.github_issues import parse_command
