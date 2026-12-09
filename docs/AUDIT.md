@@ -1,4 +1,4 @@
-## Audit 72 — 2026-12-09 — Aether state integrity, graph coverage, ledger growth and documentation boundaries
+## Audit 72 — 2026-12-09 — Aether state integrity, graph coverage, ledger growth and documentation boundaries\n\n**Finding ID:** `AETHER-01` — **Status:** closed in 3.1.12.
 
 The state assessment identified six areas requiring remediation. The working branch for product 3.1.12 implements the following fix-forward:
 
@@ -11,7 +11,7 @@ The state assessment identified six areas requiring remediation. The working bra
 
 No protected-path policy, evolution allowlist, Critic threshold, autonomy level or workflow write permission was relaxed. `evolution_enabled` remains false.
 
-**Verification:** implementation is on the 3.1.12 remediation branch. Exact-SHA Aether CI, Capabilities, Structure, Supply chain and the changed digest workflow's dispatch verification remain pending; no green result is claimed.
+**Verification:** all checks passed on exact PR head `5152d5218c0a67196419df96fb5edfdcbe16f807`: Aether CI 48245442913 (299 passed), Capabilities 48245443155, Structure 48245442946, Supply chain 48245442969, digest PR validation 48245442932. Aether CI reports 299 passing tests, including the checked-in state integrity guard; the digest's pull-request validation ran successfully and skipped issue publication as intended.
 
 ## Audit 71 — 2026-12-09 — M-01 calibration fixture alignment
 
