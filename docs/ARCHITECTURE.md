@@ -4,11 +4,15 @@ Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation req
 
 Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.12). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
-## G6/G7 observability foundations (3.1.12)
+## G6/G7 observability and reproducibility foundations (3.1.12)
 
-The Owner Console can render a structured private coverage envelope as a trust card, separating measured, derived and hypothesis categories and surfacing stale graph items, open contradictions and blind modules. The parser is present; the matching private /coverage response contract is being delivered by the parallel G6 owner-command workstream and must pass its exact-SHA checks before this card is considered fully connected.
+The private Owner Console `/coverage` response now emits a structured `AETHER_COVERAGE@1` envelope. The UI parser renders measured, derived and hypothesis counts, stale evidence, open contradictions and blind modules without inserting untrusted HTML. `/measure`, `/coverage` and expanded `/graph` are private, bounded and rate-limited. G6 §7.2 quality-gate output is report-only and cannot block runtime.
 
-Aether's G7 storage telemetry module provides a read-only snapshot of SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, and graph file size/node/edge counts. It bounds graph parsing to 4 MiB and never exports stored conversation, episode, evidence or graph content. It is implemented and tested but is not yet wired into the nightly reporting pipeline; G7 phase acceptance remains open.
+G7 storage telemetry snapshots SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, graph file size/node/edge counts and GitHub Actions artifact usage. Parsing is bounded and no stored conversation, episode, evidence or graph content is exported. The nightly workflow now captures two independent sets of five read-only measurement profiles on the same workflow SHA and compares graph invariants, stable observation digests, host class and code fingerprint. Timings and raw payloads are excluded. Incomplete coverage is fail-closed; documented profile-scope limitations are not misclassified as missing coverage. The implementation is delivered; scheduled-night evidence and phase acceptance remain pending.
+
+## TRACE T1 provenance and uncertainty foundations (3.1.12)
+
+Evidence records now carry immutable `trace_origin` labels and immutable parent-evidence references (SQLite schema v5/v6). Existing records migrate from GROUND classes; derived records inherit the least-trusted parent provenance and cannot promote simulated ancestry. The five prior-family estimates (nominal, conservative, correlated, no-model, logit-pool) expose confidence intervals, PSI and DI proxies. `/graph` and `/coverage` report `undetermined`; Critic v2 attaches leave-one-source-out PSI/robustness as shadow metadata; the planner computes EIG/cost in a separate shadow ranking while preserving legacy execution order. A seven-day soak evaluator requires zero provenance violations and nominal/GROUND agreement. It never enables active mode; owner review and a separate commit are required. DI/PSI remain proxies and require later calibration in T4.
 
 ## GROUND evidence, measurement and Critic v2 shadow implementation (2.0.106)
 
