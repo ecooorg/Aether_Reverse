@@ -184,20 +184,21 @@ def record_evidence(observation_id, evidence_class, method, input_hash, quality=
                 or None in fingerprints
             ):
                 raise ValueError("E3_requires_same_host_repo_and_code_fingerprint")
-        duplicate = db.execute("SELECT id FROM evidence WHERE method=? AND input_hash=? LIMIT 1",
+        duplicate = db.execute("SELECT id,created_at FROM evidence WHERE method=? AND input_hash=? LIMIT 1",
                                (method, input_hash)).fetchone()
         if duplicate:
-            return {"status": "duplicate", "id": duplicate["id"]}
+            return {"status": "duplicate", "id": duplicate["id"], "created_at": duplicate["created_at"]}
         identity = "|".join((evidence_class, method, input_hash, observation_id or "structural"))
         evidence_id = "ev_" + hashlib.sha256(identity.encode()).hexdigest()[:24]
+        created_at = _time().isoformat()
         db.execute("""INSERT INTO evidence(
                           id,observation_id,class,method,input_hash,quality,session_id,created_at,
                           trace_origin,parent_evidence_ids_json
                       ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
                    (evidence_id, observation_id, evidence_class, method, input_hash,
-                    float(quality), session_id, _time().isoformat(), trace_origin,
+                    float(quality), session_id, created_at, trace_origin,
                     json.dumps(parent_ids, separators=(",", ":"))))
-    return {"status": "recorded", "id": evidence_id}
+    return {"status": "recorded", "id": evidence_id, "created_at": created_at}
 
 
 def evidence_for_edge(evidence_ids):
