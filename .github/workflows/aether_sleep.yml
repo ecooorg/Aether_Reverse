@@ -542,7 +542,7 @@ jobs:
                   raise RuntimeError("g5_nightly_report_for_run_missing")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"pipeline_success={str(pipeline_success).lower()}\\n")
+              output.write(f"pipeline_success={str(pipeline_success).lower()}\n")
           print(f"G5 complete-pipeline acceptance: {pipeline_success}")
           print(f"48-hour pipeline failures: {failures['48h']}")
           print(f"Seven-day pipeline failures: {failures['7d']}")
@@ -576,18 +576,18 @@ jobs:
           )
           print(json.dumps({"result": result, "soak": status}, ensure_ascii=False, sort_keys=True))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"action={result['action']}\\n")
-              output.write(f"changed={str(result['changed']).lower()}\\n")
+              output.write(f"action={result['action']}\n")
+              output.write(f"changed={str(result['changed']).lower()}\n")
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a", encoding="utf-8") as stream:
-                  stream.write("### G5-07 guarded mode decision\\n")
-                  stream.write(f"- Action: **{result['action']}** ({result['from']} → {result['to']})\\n")
-                  stream.write(f"- Soak eligible: {status.get('eligible')}\\n")
-                  stream.write(f"- Independent comparisons: {status.get('comparison_count')} / 7 over {status.get('comparison_span_hours')} h\\n")
-                  stream.write(f"- Scheduled nights: {status.get('selected_nights')} ({status.get('night_span_hours')} h)\\n")
-                  stream.write(f"- Max shadow overhead: {status.get('max_shadow_overhead_ms')} ms / 5000 ms\\n")
-                  stream.write(f"- Seven-day monitor: {status.get('seven_day_monitor')}\\n")
+                  stream.write("### G5-07 guarded mode decision\n")
+                  stream.write(f"- Action: **{result['action']}** ({result['from']} → {result['to']})\n")
+                  stream.write(f"- Soak eligible: {status.get('eligible')}\n")
+                  stream.write(f"- Independent comparisons: {status.get('comparison_count')} / 7 over {status.get('comparison_span_hours')} h\n")
+                  stream.write(f"- Scheduled nights: {status.get('selected_nights')} ({status.get('night_span_hours')} h)\n")
+                  stream.write(f"- Max shadow overhead: {status.get('max_shadow_overhead_ms')} ms / 5000 ms\n")
+                  stream.write(f"- Seven-day monitor: {status.get('seven_day_monitor')}\n")
           PY
           if [ "${{ steps.g5-activation.outputs.changed }}" = "true" ]; then
             git config user.name "github-actions[bot]"
