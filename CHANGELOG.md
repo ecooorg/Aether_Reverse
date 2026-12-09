@@ -675,6 +675,15 @@
 - Add regression tests for cascade selection, fallback and secret-safe diagnostics.
 - Bump package metadata and PWA cache version.
 
+## Unreleased — Parallel development and test-gated integration policy (2026-12-09)
+
+- Replace serial, test-blocked execution with broad dependency-aware parallel implementation across all approved stages.
+- Require every AI assistant to start with a durable multi-workstream plan, including later-stage work that can be safely developed now, and to keep selecting the next unblocked task.
+- Run tests and GitHub Actions continuously in the background; use results to determine component integration readiness, not whether unrelated development may continue.
+- Keep unverified components isolated, disabled, proposal-only or in shadow; connect them only after their own contract and affected integration/safety checks pass.
+- Continue independent work when a check fails, while blocking activation of the affected surface and fixing that workstream.
+- Preserve the rule that autonomous evolution remains disabled until its separately documented launch criteria and owner authorization are met.
+
 # Changelog
 
 \n\n## 2.0.26 — Rebuilt Aether chat from scratch\n\n- Replace the previous dashboard-style conversation with a minimal mobile-first chat screen.\n- Keep the message composer in the app's fixed-height flex layout so it remains visible without scrolling past the message history.\n- Make the chat the only primary screen; move workflow runs behind a secondary Activity button.\n- Render large structured bot reports as short human-readable notices with optional collapsed details.\n- Preserve the GitHub owner-confirmed comment handoff; no credentials are embedded in the browser.\n- Bump package metadata and PWA cache version.\n\n# Changelog
