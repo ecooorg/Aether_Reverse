@@ -284,7 +284,7 @@ Research Session
     +-- Final Evidence Report
 ```
 
-Research sessions append hash-chained events, evidence and hypotheses. The chain is tamper-evident at the entry level; optional HMAC-SHA256 signing of the terminal hash was delivered in patch I. Merkle roots, public-key detached signatures and third-party verification are not implemented (ROADMAP carry-over debt register, R-14).
+Research sessions append hash-chained events, evidence and hypotheses. The chain is tamper-evident at the entry level; optional HMAC-SHA256 signing of the terminal hash was delivered in patch I. Signature verification binds the declared terminal hash to the recomputed chain head, rejects unsupported algorithms and malformed signatures, and signing refuses an invalid chain. Merkle roots, public-key detached signatures and third-party verification are not implemented (ROADMAP carry-over debt register, R-14).
 
 ## Research cycle supported by the core (session ledger implemented, orchestration remains agent-led)
 
