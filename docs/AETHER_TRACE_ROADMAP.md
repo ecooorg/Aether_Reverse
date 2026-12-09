@@ -247,7 +247,9 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T4-07 | Scorecard v1 (T-K1…T-K4) в ночном отчёте; исходы H-T2 и H-T6 | `aether_audit.yml` | T-K1…T-K4 |
 | T4-08 | Версия 2.7.0 и документация | docs | §1.1 |
 
-**Подготовка T4.** T4-01, T4-03 и Git-history `/why` adapter доступны в shadow; T4-02 benchmarks, measured observations, calibration, production ledger integration and launch gates remain open. T4 phase remains not started.\n\n**Выход.** [ ] TR-17, TR-18 закрыты; [ ] T-K1 ≥ 0.85 (нижняя граница ≥ 0.80), T-K2 ≤ 0.08, T-K3 ρ ≥ 0.60, T-K4 выполнен или записано опровержение с применённым запасным поведением; [ ] метки `SIMULATED` на синтетических результатах и отчёт о переносе на реальные случаи (RT-10).
+**Подготовка T4.** T4-01, T4-03 и Git-history `/why` adapter доступны в shadow; T4-02 benchmarks, measured observations, calibration, production ledger integration and launch gates remain open. T4 phase remains not started.
+
+**Выход.** [ ] TR-17, TR-18 закрыты; [ ] T-K1 ≥ 0.85 (нижняя граница ≥ 0.80), T-K2 ≤ 0.08, T-K3 ρ ≥ 0.60, T-K4 выполнен или записано опровержение с применённым запасным поведением; [ ] метки `SIMULATED` на синтетических результатах и отчёт о переносе на реальные случаи (RT-10).
 
 ---
 
