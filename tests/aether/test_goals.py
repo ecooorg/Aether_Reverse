@@ -48,7 +48,7 @@ def test_research_goal_requires_parent_and_owner_approval(tmp_path, monkeypatch)
     with pytest.raises(ValueError, match="research_goal_requires_higher_level_parent"):
         create_goal(_goal("orphan-research", "research"))
     create_goal(_goal("owner-2", "owner"), owner_authorized=True)
-    research = propose_research_goal(
+    propose_research_goal(
         "research-2", "Study uncertainty", "A measured uncertainty remains.",
         0.7, 0.4, 300, "Stop after a single evidence-backed report.",
         "Read-only analysis.", ("owner-2",),
