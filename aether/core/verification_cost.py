@@ -22,7 +22,7 @@ def summarize_verification_cycles(rows):
             if (
                 isinstance(seconds, bool) or not isinstance(seconds, (int, float))
                 or not math.isfinite(float(seconds)) or seconds <= 0
-                or isinstance(runner_minutes, bool) or not isinstance(wall_minutes, (int, float))
+                or isinstance(wall_minutes, bool) or not isinstance(wall_minutes, (int, float))
                 or not math.isfinite(float(wall_minutes)) or wall_minutes <= 0
                 or not isinstance(candidate_sha, str) or len(candidate_sha) != 40
             ):
