@@ -13,7 +13,6 @@ import os
 import platform
 import random
 import statistics
-import sys
 import time
 from pathlib import Path
 

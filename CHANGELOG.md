@@ -1,5 +1,6 @@
-## 3.1.16 — T0 runner-cost probe and delivery verification
+## 3.1.17 — T0 runner-cost probe and delivery verification
 
+- Remove an unused import found by the first CI preflight run; keep the exact-enumeration probe Ruff-clean.
 - Add a deterministic, dependency-free exact-enumeration probe for 200 seeded toy histories (up to 12 binary variables) and publish runner timing, p95, digest and a reserved 1,000-trial projection as a CI artifact.
 - Add regression tests proving Git ancestry verification fails closed when `git fetch` or `FETCH_HEAD` resolution fails.
 - Run repository preflight and exact-SHA remote acceptance from Aether CI; add a one-time full Linux/macOS/Windows, Node 22/24 capability matrix acceptance trigger.
