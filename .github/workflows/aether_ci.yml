@@ -58,6 +58,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from tempfile import TemporaryDirectory
+          import os
           import textwrap
           from aether.core.evolution import _run
 
