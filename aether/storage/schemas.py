@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any, Literal
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Signal(BaseModel):
@@ -111,18 +111,33 @@ class Observation(BaseModel):
 
 
 class Evidence(BaseModel):
-    """Provenance record; evidence quality is bounded and class is explicit."""
+    """Provenance record; GROUND strength and TRACE origin are separate axes."""
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     id: str = Field(min_length=1, max_length=128)
     observation_id: str | None = Field(default=None, min_length=1, max_length=128)
     evidence_class: Literal["E0", "E1", "E2", "E3", "E4"] = Field(alias="class")
+    trace_origin: Literal["ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"] | None = None
     method: str = Field(min_length=1, max_length=128)
     input_hash: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
     quality: float = Field(ge=0, le=1)
     session_id: str | None = Field(default=None, max_length=128)
     created_at: datetime
+
+    @model_validator(mode="before")
+    @classmethod
+    def infer_trace_origin(cls, value):
+        if not isinstance(value, dict) or value.get("trace_origin") is not None:
+            return value
+        payload = dict(value)
+        evidence_class = payload.get("class", payload.get("evidence_class", "E0"))
+        payload["trace_origin"] = (
+            "SIMULATED" if evidence_class == "E0"
+            else "DERIVED" if evidence_class == "E1"
+            else "ANCHORED"
+        )
+        return payload
 
 
 class Profile(BaseModel):

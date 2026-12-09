@@ -199,6 +199,19 @@ GROUNDING_SCHEMA_V4 = (
     "CREATE INDEX IF NOT EXISTS idx_goals_kind_status ON goal_records(kind, status)",
 )
 
+GROUNDING_SCHEMA_V5 = (
+    "ALTER TABLE evidence ADD COLUMN trace_origin TEXT NOT NULL DEFAULT 'SIMULATED' "
+    "CHECK (trace_origin IN ('ANCHORED','DERIVED','SIMULATED','COUNTERFACTUAL'))",
+    """UPDATE evidence SET trace_origin = CASE
+         WHEN class = 'E1' THEN 'DERIVED'
+         WHEN class IN ('E2','E3','E4') THEN 'ANCHORED'
+         ELSE 'SIMULATED' END""",
+    """CREATE TRIGGER IF NOT EXISTS evidence_trace_origin_immutable
+       BEFORE UPDATE OF trace_origin ON evidence
+       BEGIN SELECT RAISE(ABORT, 'trace_origin_immutable'); END""",
+    "CREATE INDEX IF NOT EXISTS idx_evidence_trace_origin ON evidence(trace_origin)",
+)
+
 
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
@@ -259,6 +272,20 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version
                    SET version = 4, applied_at = CURRENT_TIMESTAMP
+                   WHERE id = 1"""
+            )
+        if version < 5:
+            columns = {
+                row["name"] for row in db.execute("PRAGMA table_info(evidence)").fetchall()
+            }
+            if "trace_origin" not in columns:
+                db.execute(GROUNDING_SCHEMA_V5[0])
+                db.execute(GROUNDING_SCHEMA_V5[1])
+            for statement in GROUNDING_SCHEMA_V5[2:]:
+                db.execute(statement)
+            db.execute(
+                """UPDATE schema_version
+                   SET version = 5, applied_at = CURRENT_TIMESTAMP
                    WHERE id = 1"""
             )
         db.commit()

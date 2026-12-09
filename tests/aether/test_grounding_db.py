@@ -41,7 +41,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
             )
         }
 
-    assert version == 4
+    assert version == 5
     assert tuple(memory) == ("preserve this memory", "legacy-test")
     assert {
         "episodes",
@@ -77,7 +77,7 @@ def test_grounding_migration_is_idempotent(tmp_path, monkeypatch):
             )
 
     assert len(versions) == 1
-    assert versions[0]["version"] == 4
+    assert versions[0]["version"] == 5
     with storage_db.connect() as connection:
         assert connection.execute(
             "SELECT COUNT(*) AS n FROM measurement_runs WHERE run_id = ?",
@@ -185,3 +185,36 @@ def test_measurement_ledger_compaction_reports_size_limit(tmp_path, monkeypatch)
     )
     assert result["status"] == "size_limit_exceeded"
     assert result["db_size_bytes"] > result["max_db_bytes"]
+
+
+def test_trace_origin_migration_maps_existing_evidence_and_is_immutable(tmp_path, monkeypatch):
+    database = tmp_path / "v4-evidence.db"
+    legacy = sqlite3.connect(database)
+    legacy.execute("CREATE TABLE schema_version (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, applied_at TEXT)")
+    legacy.execute("INSERT INTO schema_version(id,version) VALUES(1,4)")
+    legacy.execute("""CREATE TABLE evidence (
+        id TEXT PRIMARY KEY, observation_id TEXT, class TEXT, method TEXT,
+        input_hash TEXT, quality REAL, session_id TEXT, created_at TEXT
+    )""")
+    legacy.executemany(
+        "INSERT INTO evidence(id,class,method,input_hash,quality) VALUES(?,?,?,?,?)",
+        [
+            ("ev-e0", "E0", "llm@1", "sha256:" + "a" * 64, 0.2),
+            ("ev-e1", "E1", "indexer@2", "sha256:" + "b" * 64, 0.8),
+            ("ev-e2", "E2", "reverse@1", "sha256:" + "c" * 64, 0.9),
+        ],
+    )
+    legacy.commit()
+    legacy.close()
+    monkeypatch.setattr(storage_db, "DB_PATH", database)
+
+    with storage_db.connect() as connection:
+        rows = connection.execute("SELECT id,trace_origin FROM evidence ORDER BY id").fetchall()
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 5
+        with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
+            connection.execute("UPDATE evidence SET trace_origin='ANCHORED' WHERE id='ev-e0'")
+        with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
+            connection.execute("UPDATE evidence SET trace_origin=trace_origin WHERE id='ev-e1'")
+    assert [(row["id"], row["trace_origin"]) for row in rows] == [
+        ("ev-e0", "SIMULATED"), ("ev-e1", "DERIVED"), ("ev-e2", "ANCHORED")
+    ]

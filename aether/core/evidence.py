@@ -85,9 +85,19 @@ def edge_key(edge):
 
 
 def record_evidence(observation_id, evidence_class, method, input_hash, quality=1.0,
-                    session_id=None, observation_ids=None, metric_id=None, cv=None, session_verified=False):
+                    session_id=None, observation_ids=None, metric_id=None, cv=None,
+                    session_verified=False, trace_origin=None):
     if evidence_class not in WEIGHTS:
         raise ValueError("unknown_evidence_class")
+    inferred_origin = (
+        "SIMULATED" if evidence_class == "E0"
+        else "DERIVED" if evidence_class == "E1"
+        else "ANCHORED"
+    )
+    if trace_origin is None:
+        trace_origin = inferred_origin
+    if trace_origin not in {"ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"}:
+        raise ValueError("unknown_trace_origin")
     if not isinstance(method, str) or not method or len(method) > 128:
         raise ValueError("invalid_evidence_method")
     if not isinstance(input_hash, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", input_hash):
@@ -151,10 +161,11 @@ def record_evidence(observation_id, evidence_class, method, input_hash, quality=
             return {"status": "duplicate", "id": duplicate["id"]}
         identity = "|".join((evidence_class, method, input_hash, observation_id or "structural"))
         evidence_id = "ev_" + hashlib.sha256(identity.encode()).hexdigest()[:24]
-        db.execute("""INSERT INTO evidence(id,observation_id,class,method,input_hash,quality,session_id,created_at)
-                      VALUES(?,?,?,?,?,?,?,?)""",
+        db.execute("""INSERT INTO evidence(
+                          id,observation_id,class,method,input_hash,quality,session_id,created_at,trace_origin
+                      ) VALUES(?,?,?,?,?,?,?,?,?)""",
                    (evidence_id, observation_id, evidence_class, method, input_hash,
-                    float(quality), session_id, _time().isoformat()))
+                    float(quality), session_id, _time().isoformat(), trace_origin))
     return {"status": "recorded", "id": evidence_id}
 
 
@@ -164,10 +175,10 @@ def evidence_for_edge(evidence_ids):
         return []
     marks = ",".join("?" for _ in ids)
     with connect() as db:
-        rows = db.execute(f"""SELECT e.id,e.class,e.method,e.input_hash,e.quality,e.created_at,o.coverage_json
+        rows = db.execute(f"""SELECT e.id,e.class,e.trace_origin,e.method,e.input_hash,e.quality,e.created_at,o.coverage_json
                               FROM evidence e LEFT JOIN observations o ON o.id=e.observation_id
                               WHERE e.id IN ({marks})""", ids).fetchall()
-    return [{"id": r["id"], "class": r["class"], "method": r["method"],
+    return [{"id": r["id"], "class": r["class"], "origin": r["trace_origin"], "method": r["method"],
              "input_hash": r["input_hash"], "quality": r["quality"],
              "created_at": r["created_at"],
              "coverage": json.loads(r["coverage_json"]) if r["coverage_json"] else {}}

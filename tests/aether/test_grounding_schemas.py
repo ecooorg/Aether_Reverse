@@ -234,3 +234,19 @@ def test_graph_v2_schema_retains_legacy_node_and_relation_vocabulary():
             "confidence": 0.9,
         })
         assert edge.relation == relation
+
+
+def test_evidence_model_infers_trace_origin_without_changing_ground_class():
+    base = {
+        "id": "ev-origin-test",
+        "method": "indexer@2",
+        "input_hash": "sha256:" + "d" * 64,
+        "quality": 0.8,
+        "created_at": "2026-12-09T00:00:00Z",
+    }
+    derived = Evidence.model_validate({**base, "class": "E1"})
+    anchored = Evidence.model_validate({**base, "id": "ev-anchor", "class": "E2"})
+    simulated = Evidence.model_validate({**base, "id": "ev-sim", "class": "E0"})
+    assert derived.trace_origin == "DERIVED"
+    assert anchored.trace_origin == "ANCHORED"
+    assert simulated.trace_origin == "SIMULATED"
