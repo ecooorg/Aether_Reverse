@@ -18,6 +18,10 @@ SQLite schema v11 requires SHA-256 reflection hashes on every insert and adds SH
 
 TRACE T0-02…T0-05 decisions are recorded in `AETHER_TRACE_DECISIONS.md`; T0-05's bounded 200-history synthetic runner-cost measurement is complete. T0-07 verification-cycle cost and T0-08/09 remain open. A preparatory T4-01 helper generates bounded SIMULATED binary-effect histories and exactly enumerates 2ⁿ posterior states; its normalized entropy-reduction DI is explicitly an uncalibrated proxy. It is isolated from production evidence, exact-SHA tested by Aether CI 48371910949 on `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`, and does not start T4 or authorize evolution. A separate T4-03 shadow evaluator implements culprit/h₀ posterior updates across three prior families, total-variation PSI, non-monotonicity detection and EIG/cost next-probe ranking; exact-SHA Aether CI 48373259249 passed on `aa16df2f006c4f745a5d0359aee94ed988e53f08`. It recommends probes but executes no measurements. Autonomous evolution remains disabled.
 
+## Reverse Patch Q compatibility contradiction foundation
+
+`analyzeKnowledgeContradictions` compares only explicit structured assertions that share a normalized exclusive `claimKey` and `scopeKey` but declare different `claimValue`s. It reports the conflicting values, source fact IDs and platform families as advisory findings; it never selects a winner, changes confidence or interprets free-form prose. Existing in-tree knowledge facts do not yet carry these structured keys, so the full cross-family KB consistency check, environment registry, L0–L3 report and stability policy remain incomplete. Patch Q remains partial.
+
 ## G6/G7 observability foundations (3.1.13)
 
 The Owner Console's private `/coverage` response and PWA trust card are connected. The card separates measured, derived and hypothesis counts, and surfaces stale graph items, open contradictions and blind modules. The response is aggregate-only; it does not expose private evidence or conversation content. Automated contract and parser tests are in place; manual PWA acceptance remains open.
