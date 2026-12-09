@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, решения D-n, инварианты PV/RP/PR) |
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, версии до 2.3.x) |
 | Версии | **2.4.0 … 2.11.0** |
-| Статус фаз | T0: **in progress** (T0-01…T0-06 delivered; T0-07…T0-09 remain open); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (rollback parity delivered early as T2-07; remaining safety-envelope tasks open); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
+| Статус фаз | T0: **in progress** (T0-01…T0-06 delivered; T0-07 phase timing and cost report are instrumented but await a real full-cycle observation; T0-08…T0-09 remain open); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (T2-01/02 foundations delivered; T2-03 integrated in the isolated candidate pipeline, exact-SHA negative/positive acceptance pending; T2-04+ remain open; rollback parity delivered early as T2-07); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` — только при наличии кода, автоматической проверки и записанного run ID. Правила поставки — `AGENTS.md` §2 и §11.
 
@@ -148,7 +148,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T0-04 [x] | ADR: прокси DI, модель исходов для EIG, определение «когерентной интеграции» (QT-4) | `docs/AETHER_TRACE_DECISIONS.md` | TR-04, H-T1 |
 | T0-05 [x] | ADR: бенчмарк засеянных историй и игрушечных миров; измерение стоимости раннера и объёмов выборок (QT-3) | ADR с цифрами и Actions artifact 48351150085 | TR-17 |
 | T0-06 [x] | Инвентаризация конвейера эволюции: три реализации списка путей, `max_changed_files`, префикс `evo(reverse):`; общий набор тестовых путей (положительные и отрицательные) | Файл набора путей | RP-3 |
-| T0-07 | Измерить стоимость цикла верификации кандидата (запуски и минуты); предложить `verification_runs_per_week` | Отчёт | D-5 |
+| T0-07 | Измерить полный цикл верификации кандидата (генерация, baseline, preregistration, Critic, candidate sandbox, exact-SHA remote gates); предложить `verification_runs_per_week` только после наблюдений и решения D-5 | `aether/core/verification_cost.py` + Safety Ledger | D-5 |
 | T0-08 | Записать D-1…D-6 (или безопасные умолчания) в журнал решений | Журнал решений | §15 спецификации |
 | T0-09 | Зафиксировать целевые значения T-K1…T-K9 и протоколы измерений; опубликовать «нулевой» отчёт scorecard (все «не измерено») | Отчёт | TR-23 |
 
@@ -187,7 +187,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 |---|---|---|---|
 | T2-01 [x] | Таблицы `predictions`, `evolution_ledger`, `incidents`, `autonomy_state`, `taint`, `audit_findings` (миграция) | 🔒 `storage` | Миграция, чтение прежних данных |
 | T2-02 [x] | Предрегистрация: хеш-цепочка, правило предка (PR-2) | 🔒 `core` | Временные git-репозитории |
-| T2-03 | Critic требует предрегистрацию, метрику из реестра и PSI не выше S3 | 🔒 `critic.py` | Негативные кандидаты |
+| T2-03 | Candidate pipeline requires immutable preregistration intent, metric registry, exact candidate SHA, PSI ≤ S3 and independent Critic before sandbox validation; Safety Ledger records each transition | 🔒 `evolution.py`, `trace_critic.py`, `independent_critic.py` | Exact-SHA positive/negative candidate acceptance matrix |
 | T2-04 | Период наблюдения: `probation_until` (≥ 3 цикла и ≥ 72 ч), ночной контроль по детектору GROUND, автооткат через `workflow_dispatch` точного SHA | 🔒 `core`, `aether_rollback.yml` | Дрил на сидированной регрессии: откат ≤ 1 цикла |
 | T2-05 | Лимит темпа: формула §5.4, `verification_runs_per_week` из D-5 | 🔒 `core`, config | Кандидат сверх лимита отклоняется до генерации |
 | T2-06 | Заражение при откате; очередь переизмерения; снятие метки новым `ANCHORED` | 🔒 `core` | Цепочка «наблюдение → ребро → рефлексия» |
@@ -200,7 +200,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T2-13 | `AGENTS.md`: правило «не менять файлы под наблюдением», трейлер `Ring-Change` (по D-1); `docs/AETHER_EVOLUTION.md` | docs | Проверка ссылок |
 | T2-14 | Документация, версия 2.5.0 | docs | §1.1 |
 
-**T2-03 gate foundation — 3.1.21.** Added `load_prediction_record` for immutable prediction records and `evaluate_preregistered_candidate_gate`: it verifies the prediction hash chain, confirms metric IDs/kinds/directions against the live registry, requires the preregistration commit to be an ancestor of the candidate SHA, and evaluates evidence at S3 (PSI ≤0.10 plus confidence/robustness requirements). The helper is read-only and always returns `candidate_execution_authorized=false` and `evolution_authority=false`. T2-03 remains open until integrated with the actual candidate-application pipeline and verified end-to-end; no candidate is generated or applied by this increment.\n\n**T2-01/T2-02 implementation checkpoint — 3.1.15.** Safety-ledger tables are provided by the idempotent GROUND v7 migration (verified from v6 while preserving evidence); prediction preregistration now validates registered metrics, appends immutable SHA-256 chained records and enforces PR-2 with `git merge-base --is-ancestor`. This is preparation only: no candidate is applied, T2-03 Critic integration remains open, and evolution stays disabled. Exact-SHA acceptance on `380b5fd2a4171af92b66a6d57c405ca09bb30dc5`: Aether CI 48363706666 (343 tests), Capabilities 48363707165, Structure 48363706664, Supply chain 48363706757 and Aether measurement 48363706770 passed.
+**T2-03 gate foundation — 3.1.21 (integrated in 3.1.24).** Added `load_prediction_record` for immutable prediction records and `evaluate_preregistered_candidate_gate`: it verifies the prediction hash chain, confirms metric IDs/kinds/directions against the live registry, requires the preregistration commit to be an ancestor of the candidate SHA, and evaluates evidence at S3 (PSI ≤0.10 plus confidence/robustness requirements). The helper is read-only and always returns `candidate_execution_authorized=false` and `evolution_authority=false`. T2-03 pipeline integration is delivered in 3.1.24: the immutable intent is checked before generation, the exact prepared candidate SHA is bound to the Safety Ledger, and the preregistration/S3 PSI plus independent Critic gates run before candidate sandbox validation. Exact-SHA positive/negative end-to-end acceptance remains pending; evolution stays disabled.\n\n**T2-01/T2-02 implementation checkpoint — 3.1.15.** Safety-ledger tables are provided by the idempotent GROUND v7 migration (verified from v6 while preserving evidence); prediction preregistration now validates registered metrics, appends immutable SHA-256 chained records and enforces PR-2 with `git merge-base --is-ancestor`. This is preparation only: at the 3.1.15 checkpoint no candidate was applied and T2-03 integration remained open; pipeline integration was delivered in 3.1.24, while exact-SHA acceptance remains pending and evolution stays disabled. Exact-SHA acceptance on `380b5fd2a4171af92b66a6d57c405ca09bb30dc5`: Aether CI 48363706666 (343 tests), Capabilities 48363707165, Structure 48363706664, Supply chain 48363706757 and Aether measurement 48363706770 passed.
 
 **Выход.** [ ] TR-06…TR-15 закрыты; [ ] T-K7 в тестовом окружении: 100 % отклонение плохих, прохождение безопасных; [ ] `evolution_enabled` по-прежнему `false`; [ ] паритет RP зелёный в CI.
 **Особое внимание.** Скрипт отката сегодня требует ровно один изменённый файл и пути вида `src/analysis-*.ts` и т.д.; любое расширение разрешённого списка до этой фазы запрещено.
@@ -424,3 +424,13 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | Версия | Дата | Изменения |
 |---|---|---|
 | 1.0 | 2026-12-07 | Первая редакция. Ориентируется на GROUND 1.2 (прямая поставка в `main`, вложенные каталоги разрешены) |
+
+
+## T2-03 candidate-pipeline integration checkpoint — 3.1.24
+
+- `experiment.propose_hypothesis` requires a preregistered minimum effect and falsifiable stop rule, derives the registered noise threshold and correctness metrics, hashes the intent, records the current base SHA and binds the Critic evidence IDs before invoking `run_evolution` and candidate generation.
+- The generated patch is staged only in the detached candidate worktree. A prepared Git commit SHA is created from the exact candidate tree; T2-03 checks the prediction chain, registered metrics, ancestor relationship, evidence IDs and S3 PSI against that SHA.
+- A separate deterministic Critic independently rechecks the preregistered intent, path policy, metric registry, evidence and uncertainty. Neither Critic grants execution or evolution authority.
+- The Safety Ledger records `proposed`, `shadow_validated`, `applied`, `rolled_back` or `rejected` transitions and binds the diff digest and exact candidate SHA. The prepared commit SHA is the SHA later offered for publication; the tree is rechecked before push.
+- T0-07 phase timings are persisted in the ledger and summarized by the Aether `--mode verification-cost` report. No full-cycle sample can be claimed until a real candidate cycle is observed; `evolution_enabled=false` prevents that run today.
+- `aether --mode launch-gates` produces a read-only aggregate. G6 PWA and G7 retention remain owner/manual evidence gates; the report never changes modes or launch authority.

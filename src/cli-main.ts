@@ -103,6 +103,7 @@ Commands:
   unified-report                 Build unified report from JSON profile on stdin
   environment-registry          Read-only inventory of installed compatibility runtimes
   unified-preservation --input FILE  Aggregate oracle-backed L0-L3 evidence across platforms
+  compatibility-knowledge           Print the sourced four-platform compatibility KB
   analyzers                     List adapters and providers
   doctor                        Check local runtime and store readiness
   mcp                           Start the MCP stdio server
@@ -327,6 +328,11 @@ async function main() {
             };
             const out = await analyzeLegacyMac(file, auth);
             console.log(JSON.stringify(out, null, 2));
+            break;
+        }
+        case 'compatibility-knowledge': {
+            const { buildCompatibilityKnowledgeBase } = await import('./compatibility-knowledge-base.js');
+            out = buildCompatibilityKnowledgeBase();
             break;
         }
         case 'environment-registry': {

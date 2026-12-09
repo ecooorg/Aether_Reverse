@@ -2,7 +2,7 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.21). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.24). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## TRACE
 
@@ -473,3 +473,12 @@ The calibration regression fixture now supplies the full 21-observation M-01 win
 - G6 Owner Console exposes provenance-separated coverage, TRACE PSI/undetermined claims and A3 coverage diagnostics; reaching a coverage threshold is not an authorization signal.
 - G7 aggregates read-only storage snapshots into database/graph growth deltas and surfaces them in nightly Actions summaries.
 - TRACE T1-11 provides a seven-unique-cycle development-readiness signal without replacing the T1-09 calendar soak. TRACE T2-01/02 provide safety ledgers, immutable prediction hash chaining and PR-2 ancestry verification; no evolution execution is enabled.
+
+
+## Aether safety/readiness increment (3.1.24)
+
+The isolated evolution candidate pipeline now requires a canonical preregistered intent hash before generation, verifies the exact prepared candidate commit SHA through the T2-03 S3 evidence gate and an independent deterministic Critic, and records the lifecycle in the Safety Ledger. Candidate validation remains inside the credential-free Docker sandbox. The final prepared commit is rechecked against its staged tree before publication. This integration is not a launch approval; the default `evolution_enabled=false` remains authoritative.
+
+TRACE T0-07 phase timings are stored with Safety Ledger verdicts and exposed through the verification-cost report. A full-cycle sample is not yet available because no evolution candidate may run while the feature is disabled. The `launch-gates` CLI report evaluates recorded GROUND/TRACE evidence without mutating configuration. The PWA dashboard reads only public GitHub Actions, roadmap and configuration data.
+
+The compatibility knowledge aggregator combines all built-in sourced Windows, Linux, Mac and Android tables and structured cross-family claims. The Evidence Integrity API adds domain-separated Merkle roots and Ed25519 signing/verification alongside the existing HMAC path. These are code-level foundations; key lifecycle, trust anchoring, full KB coverage and real oracle trials remain open.

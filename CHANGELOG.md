@@ -1,3 +1,13 @@
+## Aether safety and readiness — 2026-12-09 (3.1.24)
+
+- Integrate TRACE T2-03 into the isolated candidate pipeline: canonical pre-registration intent hash before generation, exact prepared candidate SHA, immutable prediction-chain and metric checks, S3 PSI gate and independent deterministic Critic before sandbox validation.
+- Record candidate lifecycle transitions and exact patch/tree evidence in the Safety Ledger; recheck the prepared commit tree before any permitted publication.
+- Add T0-07 phase timing persistence and `--mode verification-cost` reporting. No full-cycle measurement is claimed until a real candidate cycle is observed.
+- Add read-only `--mode launch-gates` aggregation for GROUND/TRACE evidence, with explicit manual/owner/calendar pending states.
+- Aggregate sourced Windows/Linux/Mac/Android compatibility tables and explicit structured claims; expose the in-tree KB through `compatibility-knowledge`.
+- Add domain-separated Merkle roots and Ed25519 evidence signing/verification alongside HMAC; add independent candidate Critic and a public-data-only Evolution Readiness PWA page.
+- Keep `evolution_enabled=false`; end-to-end launch gates, calendar acceptance, owner approval, key lifecycle and full Compatibility KB/oracle coverage remain open.
+
 ## Patch Q — environment registry and unified preservation — 2026-12-09 (3.1.23)
 
 - Add a read-only Environment Registry snapshot across installed Windows/Linux/Mac/Android compatibility adapters; hash binary paths and image references instead of disclosing them.

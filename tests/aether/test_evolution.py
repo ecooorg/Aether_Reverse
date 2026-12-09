@@ -520,3 +520,90 @@ def test_commit_evolution_refuses_stale_fetch_head_when_fetch_fails(tmp_path, mo
             tmp_path, ["src/analysis-demo.ts"], "test candidate", expected,
             {"security": {"evolution_enabled": True, "max_changed_files": 1}},
         )
+
+
+def test_evolution_refuses_missing_t2_preregistration_before_model_generation(monkeypatch):
+    import aether.core.evolution as evolution
+
+    hypothesis = ConsciousHypothesis(
+        target_component="src/analysis-binary.ts",
+        intervention="reduce repeated work",
+        expected_effect="lower latency",
+        metric_id="M-03",
+        risk_factors=[],
+    )
+    monkeypatch.setattr(evolution, "load_settings", lambda: {
+        "security": {"evolution_enabled": True, "critic_min_score": 0.70, "protected_paths": ["aether/core/", "aether/storage/", ".github/workflows/"], "allowed_evolution_paths": ["src/**/analysis-*.ts"], "max_changed_files": 1}
+    })
+    monkeypatch.setattr(evolution, "_only_mutable_state_is_dirty", lambda: [])
+    called = {"generate": False}
+    monkeypatch.setattr(evolution, "generate", lambda *args, **kwargs: called.update(generate=True))
+    result = evolution.run_evolution(
+        hypothesis, {"approved": True, "approval_score": 0.95, "evidence_refs": ["ev-a"]}
+    )
+    assert result["status"] == "rejected_t2_03"
+    assert result["reason"] == "preregistration_binding_required"
+    assert called["generate"] is False
+
+
+def test_commit_evolution_pushes_the_exact_t2_prepared_candidate_sha(monkeypatch, tmp_path):
+    import subprocess
+    from types import SimpleNamespace
+    import aether.core.git_sync as git_sync
+
+    repo = tmp_path / "prepared-candidate"
+    repo.mkdir()
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    git("init")
+    git("config", "user.name", "test")
+    git("config", "user.email", "test@example.invalid")
+    target = repo / "src" / "analysis-demo.ts"
+    target.parent.mkdir()
+    target.write_text("export const value = 1;\n", encoding="utf-8")
+    git("add", "src/analysis-demo.ts")
+    git("commit", "-m", "base")
+    base_sha = git("rev-parse", "HEAD")
+    target.write_text("export const value = 2;\n", encoding="utf-8")
+    git("add", "src/analysis-demo.ts")
+    tree_sha = git("write-tree")
+    prepared_sha = git(
+        "commit-tree", tree_sha, "-p", base_sha, "-m", "evo(reverse): prepared candidate"
+    )
+
+    remote = {"sha": base_sha}
+    real_run = git_sync._run
+    def fake_run(args, cwd, timeout=30):
+        if args[:1] == ["ls-remote"]:
+            return SimpleNamespace(
+                returncode=0, stdout=remote["sha"] + "\trefs/heads/main\n", stderr=""
+            )
+        if args[:1] == ["push"]:
+            remote["sha"] = args[2].split(":", 1)[0]
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        return real_run(args, cwd=cwd, timeout=timeout)
+
+    monkeypatch.setattr(git_sync, "_run", fake_run)
+    settings = {
+        "security": {
+            "evolution_enabled": True,
+            "max_changed_files": 1,
+            "protected_paths": ["aether/core/", "aether/storage/"],
+            "allowed_evolution_paths": ["src/**/analysis-*.ts"],
+        }
+    }
+    result = git_sync.commit_evolution(
+        repo,
+        ["src/analysis-demo.ts"],
+        "prepared candidate",
+        base_sha,
+        settings,
+        expected_tree_sha=tree_sha,
+        prepared_commit_sha=prepared_sha,
+    )
+    assert result == prepared_sha
+    assert remote["sha"] == prepared_sha
+    assert git("rev-parse", "HEAD") == base_sha

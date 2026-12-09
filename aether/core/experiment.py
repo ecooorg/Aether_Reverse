@@ -1,4 +1,6 @@
 import json
+import subprocess
+from pathlib import Path
 
 from aether.config_loader import load_settings
 from aether.core.critic import critic_v2, mental_simulation
@@ -9,7 +11,7 @@ from aether.storage.db import recent_reflections
 from aether.storage.schemas import ConsciousHypothesis
 
 
-def propose_hypothesis(goal, dry_run=False):
+def propose_hypothesis(goal, dry_run=False, reset_budget=True):
     if not goal.strip():
         return {"status": "missing_goal", "note": "Use /experiment followed by a concrete research goal."}
     if dry_run:
@@ -18,7 +20,8 @@ def propose_hypothesis(goal, dry_run=False):
         return {"status": "unavailable", "note": "Configure GEMINI_API_KEY_8 or GEMINI_API_KEY_9 to propose a ConsciousHypothesis."}
 
     settings = load_settings()
-    reset_pulse_budget()
+    if reset_budget:
+        reset_pulse_budget()
     metric_ids = sorted(load_metric_registry())
     schema = {
         "type": "OBJECT",
@@ -28,12 +31,18 @@ def propose_hypothesis(goal, dry_run=False):
             "expected_effect": {"type": "STRING"},
             "metric_id": {"type": "STRING", "enum": metric_ids},
             "risk_factors": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "min_effect": {"type": "NUMBER", "minimum": 0, "maximum": 1},
+            "stop_rule": {"type": "STRING"},
         },
-        "required": ["target_component", "intervention", "expected_effect", "metric_id", "risk_factors"],
+        "required": [
+            "target_component", "intervention", "expected_effect", "metric_id",
+            "risk_factors", "min_effect", "stop_rule",
+        ],
     }
     prompt = (
         "You are Aether's experiment planner. Return one low-dimensional, falsifiable hypothesis. "
         "Choose exactly one registered metric_id and explain the expected effect in terms of that metric. "
+        "Set min_effect as a fractional minimum effect from 0 to 1 and give a concrete, falsifiable stop_rule. "
         "Choose only a single source file matching the explicit allowed evolution paths. "
         "Never target Aether, tests, docs, package metadata or GitHub workflows. "
         "Do not claim that the proposed change was applied.\n"
@@ -59,6 +68,57 @@ def propose_hypothesis(goal, dry_run=False):
             and critic_mode == "active"
             and critic_shadow.get("approved", False)
         ):
+            from aether.core.trace_preregistration import candidate_intent_hash, register_prediction
+            evidence_ids = critic_shadow.get("evidence_refs", [])
+            if not isinstance(evidence_ids, list) or not evidence_ids:
+                return {
+                    "status": "proposal_only",
+                    "hypothesis": hypothesis.model_dump(),
+                    "critic": critic_shadow,
+                    "reason": "trace_preregistration_requires_evidence",
+                    "note": "No candidate was generated or applied.",
+                }
+            metric = load_metric_registry().get(hypothesis.metric_id)
+            if (
+                not metric
+                or hypothesis.min_effect is None
+                or not hypothesis.stop_rule
+            ):
+                return {
+                    "status": "proposal_only",
+                    "hypothesis": hypothesis.model_dump(),
+                    "critic": critic_shadow,
+                    "reason": "trace_preregistration_fields_missing",
+                    "note": "No candidate was generated or applied.",
+                }
+            repo_root = Path(__file__).resolve().parents[2]
+            base_sha = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            correctness_ids = sorted(
+                key for key, item in load_metric_registry().items()
+                if item.get("kind") == "correctness"
+            )
+            preregistration = register_prediction(
+                candidate_hash=candidate_intent_hash(hypothesis),
+                target_path=hypothesis.target_component,
+                metric_ids=[hypothesis.metric_id],
+                direction=metric["direction"],
+                min_effect=hypothesis.min_effect,
+                noise_floor=metric["noise_threshold"],
+                correctness_metric_ids=correctness_ids,
+                stop_rule=hypothesis.stop_rule,
+                commit_sha=base_sha,
+                repo_root=repo_root,
+            )
+            critic_shadow["trace_preregistration"] = {
+                "prediction_id": preregistration["prediction_id"],
+                "evidence_ids": sorted(set(evidence_ids)),
+            }
             from aether.core.evolution import run_evolution
             return run_evolution(hypothesis, critic_shadow)
 

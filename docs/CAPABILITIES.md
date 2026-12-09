@@ -1,3 +1,12 @@
+## Aether safety and readiness increment — 3.1.24
+
+- T2-03 is integrated into the isolated candidate pipeline: canonical preregistered intent, exact prepared candidate SHA, immutable prediction-chain/metric checks, S3 PSI and independent Critic run before candidate sandbox validation. Safety Ledger transitions bind the patch digest and candidate SHA. Exact-SHA positive/negative acceptance is pending.
+- T0-07 phase timings cover generation, baseline validation, candidate validation and exact-SHA remote checks. `--mode verification-cost` summarizes only observed complete cycles; no complete cycle is claimed while `evolution_enabled=false`.
+- `--mode launch-gates` aggregates available GROUND/TRACE evidence and reports manual/owner/calendar gates as pending. It is read-only and never grants launch authority.
+- `compatibility-knowledge` aggregates built-in Windows/Linux/Mac/Android sourced tables. Structured contradictions use explicit claim/scope/value metadata only.
+- Evidence Integrity adds domain-separated Merkle roots and Ed25519 sign/verify APIs alongside HMAC. Independent Critic rechecks candidates without trusting the primary Critic score.
+- The PWA Evolution Readiness dashboard displays public Actions, roadmap and the `evolution_enabled` invariant; it does not read private SQLite state or secrets.
+
 ## TRACE T4 preparation — 3.1.22
 
 - Read-only `/why <path>` / `--mode retrodict` inventories up to 64 matching Git commits in chronological order and feeds a change-size prior into the Bayesian bisect evaluator.
@@ -10,10 +19,10 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 | ID | Item | Why it cannot move now without new scope |
 |---|---|---|
-| N-03 / R-14 | Merkle root, Ed25519, `reverse export` / `verify` | Needs new crypto design, key UX, and capability tests; HMAC chain exists but is not public-key export. |
+| N-03 / R-14 | `reverse export` / `verify` CLI, trusted-key lifecycle and external key anchoring | Domain-separated Merkle root and Ed25519 sign/verify APIs are implemented with tamper tests; CLI export/verify, trust-store UX, key rotation/revocation and exact-SHA acceptance remain open. |
 | N-04 / R-08,R-18,H-09 | Full live-agent harness + single-file binary | Large packaging and eval-corpus work; lite `evaluateAgentPrompts` only. |
 | N-02 | Full MCP parity (Windows/Linux/Mac preservation/capture tools) | Library exports exist for many helpers; duplicating every Android-style MCP tool is product scope, not a bugfix. |
-| Q full checklist | KB contradiction engine, env registry, unified L0–L3 report, stability policy | Unified envelope + inventory + knowledge facts shipped; structured same-scope contradiction analysis is advisory-only; four initial built-in facts carry explicit claim/scope/value keys. Tests passed on exact code SHA `092e37706768454603fedd1609ba0d404baabcc4` (Aether CI 48375770642, Capabilities 48375770422); full cross-family KB coverage and stability policy remain open; persistent environment lifecycle, full environment-image provenance and family-complete oracle evidence remain open. Q is **partial**. |
+| Q full checklist | KB contradiction engine, env registry, unified L0–L3 report, stability policy | Four-family sourced-table aggregator and explicit structured-claim contradiction analysis are implemented; Environment Registry and conservative unified L0–L3 report exist. Exact-SHA verification of this increment is pending. Full fact coverage, stability policy, persistent environment lifecycle, image-content provenance and family-complete oracle trials remain open. Q is **partial**. |
 | Matrix limitations | No disassembler, no CVE DB, Windows CPU%, Validation limits, Merkle/signatures, macOS hard limits, optional providers | OS/API or missing corpus; documented as 🚧 in the matrix, not ❌. |
 | D-04 residual | bwrap runtime effectiveness | Binary presence is detected; full user-namespace self-test for bwrap is best-effort and host-dependent. |
 
@@ -22,7 +31,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Aether GROUND implementation status — 2026-12-09 / product 3.1.21
+## Aether GROUND implementation status — 2026-12-09 / product 3.1.24
 
 - Structural graph: `indexer@3` emits E1-backed nodes and hyperedges, maps compiled test imports to source modules, discovers MCP tools from registry files and timestamps structural evidence; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
@@ -603,5 +612,5 @@ Corrected the calibration-window test fixture to contain 28 chronological sample
 - G6 private Owner Console reports provenance classes, PSI/undetermined claims and A3 coverage diagnostics; Pages deployment passed. Manual owner acceptance remains open.
 - G7 nightly telemetry aggregates up to 100 valid storage snapshots and reports SQLite/graph byte deltas without exporting stored content. Calendar retention/size soak remains open.
 - TRACE T1-11 requires seven unique completed runs, zero PV violations and nominal agreement with GROUND; calendar T1-09 remains separate.
-- TRACE T2-01/02 safety tables and immutable SHA-256 prediction preregistration with PR-2 ancestry check are implemented. T2-03 Critic integration remains open; candidates are not applied and evolution remains disabled.
+- TRACE T2-01/02 safety tables and immutable SHA-256 prediction preregistration with PR-2 ancestry check are implemented. T2-03 is integrated into the isolated candidate pipeline with exact prepared SHA, S3 PSI, independent Critic and Safety Ledger binding; end-to-end acceptance remains pending and evolution remains disabled.
 - Aether CI passed 333 tests on the implementation SHA; final release SHA verification pending.

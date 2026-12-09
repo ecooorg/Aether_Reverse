@@ -47,8 +47,11 @@ export interface SessionIntegrity {
     checkedEntries: number;
     errors: string[];
     signature?: string;
-    algorithm?: 'hmac-sha256';
+    algorithm?: 'hmac-sha256' | 'ed25519';
     terminalHash?: string;
+    merkleRoot?: string;
+    publicKey?: string;
+    keyId?: string;
 }
 export interface ResearchSession {
     authorization?: AuthorizationRecord;
