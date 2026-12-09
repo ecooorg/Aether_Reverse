@@ -2,9 +2,9 @@ name: Aether CI
 
 on:
   push:
-    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "scripts/preflight.sh"]
+    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh"]
   pull_request:
-    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "scripts/preflight.sh"]
+    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh"]
   workflow_dispatch:
 
 permissions:
