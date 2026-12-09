@@ -7,6 +7,7 @@ from pathlib import Path
 
 from aether.core.evidence import record_evidence
 from aether.core.hypergraph import load_graph, save_graph, _normalize_graph
+from aether.storage.db import connect
 
 INDEXER_VERSION = "indexer@3"
 SKIP_DIRS = {".git", "node_modules", "dist", "dist-tests", "__pycache__"}
@@ -162,6 +163,7 @@ def index_repository(root=None, source_root=None, graph=None):
                 target_id = "module:" + (sources / target).relative_to(repository_root).as_posix()
                 add_edge(node_id, "imports", target_id)
 
+    direct_test_targets = {}
     for path in test_files:
         repo_path = path.relative_to(repository_root).as_posix()
         text = path.read_text(encoding="utf-8")
@@ -178,6 +180,23 @@ def index_repository(root=None, source_root=None, graph=None):
             if target is not None:
                 target_id = "module:" + (sources / target).relative_to(repository_root).as_posix()
                 add_edge(target_id, "tested_by", node_id)
+                direct_test_targets.setdefault(node_id, set()).add(target_id)
+
+    import_adjacency = {}
+    for edge in edges.values():
+        if edge["sources"] and edge["relation"] == "imports":
+            import_adjacency.setdefault(edge["sources"][0], set()).update(edge["targets"])
+    for test_id, direct_targets in direct_test_targets.items():
+        visited = set(direct_targets)
+        pending = list(sorted(direct_targets))
+        while pending:
+            current_id = pending.pop()
+            for dependency_id in sorted(import_adjacency.get(current_id, set())):
+                if dependency_id in visited:
+                    continue
+                visited.add(dependency_id)
+                pending.append(dependency_id)
+                add_edge(dependency_id, "exercised_by", test_id)
 
     mcp_files = [path for path in module_files if path.name.startswith("mcp-tools-")]
     for path in mcp_files:
@@ -201,6 +220,17 @@ def index_repository(root=None, source_root=None, graph=None):
                       "origin": "structural", "status": "active", "sti": 0.0,
                       "indexer": INDEXER_VERSION})
             add_edge(source_id, "exposes", command_id)
+
+    degree = {node_id: 0 for node_id in nodes}
+    for edge in edges.values():
+        for node_id in set(edge["sources"] + edge["targets"]):
+            if node_id in degree:
+                degree[node_id] += 1
+    max_degree = max(degree.values(), default=0)
+    for node_id, node in nodes.items():
+        centrality = degree[node_id] / max_degree if max_degree else 0.0
+        evidence_depth = min(1.0, len(node.get("evidence_ids", [])) / 3.0)
+        node["sti"] = round(0.8 * centrality + 0.2 * evidence_depth, 6)
 
     current = graph if graph is not None else load_graph()
     kept_nodes = [
@@ -226,11 +256,20 @@ def index_repository(root=None, source_root=None, graph=None):
     changed = result != _normalize_graph(current)
     if graph is None and changed:
         save_graph(result)
+    if graph is None:
+        referenced = {evidence_id for item in result.get("nodes", []) + result.get("hyperedges", [])
+                      for evidence_id in item.get("evidence_ids", [])}
+        with connect() as db:
+            db.execute("CREATE TEMP TABLE current_indexer_evidence(id TEXT PRIMARY KEY)")
+            db.executemany("INSERT OR IGNORE INTO current_indexer_evidence(id) VALUES(?)", [(item,) for item in referenced])
+            db.execute("""DELETE FROM evidence WHERE class='E1' AND method LIKE 'indexer@%' AND method<>?
+                         AND id NOT IN (SELECT id FROM current_indexer_evidence)""", (INDEXER_VERSION,))
     return {
         "indexer": INDEXER_VERSION, "modules": len(module_files), "tests": len(test_files),
         "nodes": len(nodes), "hyperedges": len(edges),
         "mcp_tools": sum(1 for item in nodes.values() if item["type"] == "mcp_tool"),
         "tested_by_edges": sum(1 for item in edges.values() if item["relation"] == "tested_by"),
+        "exercised_by_edges": sum(1 for item in edges.values() if item["relation"] == "exercised_by"),
         "changed": changed,
         "coverage": 1.0 if module_files else 0.0, "graph": result,
     }

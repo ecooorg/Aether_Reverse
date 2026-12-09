@@ -227,3 +227,28 @@ def test_shadow_report_requires_independent_determinism_replay():
     assert report["determinism_verified"] is True
     unverified = shadow_codelet_report(legacy, shadow, capacity=3)
     assert unverified["determinism_verified"] is False
+
+
+
+def test_allowlist_mastery_credits_transitive_exercise_at_half_weight():
+    from datetime import datetime, timezone
+    from aether.core.homeostasis import derive_drives
+
+    now = datetime(2026, 12, 9, tzinfo=timezone.utc)
+    graph = {
+        "nodes": [
+            {"id": "module:src/analysis-direct.ts", "type": "module", "path": "src/analysis-direct.ts", "origin": "structural", "evidence_ids": ["e1"]},
+            {"id": "module:src/benchmark-indirect.ts", "type": "module", "path": "src/benchmark-indirect.ts", "origin": "structural", "evidence_ids": ["e2"]},
+            {"id": "module:src/providers-none.ts", "type": "module", "path": "src/providers-none.ts", "origin": "structural", "evidence_ids": ["e3"]},
+        ],
+        "hyperedges": [
+            {"sources": ["module:src/analysis-direct.ts"], "targets": ["test:direct"], "relation": "tested_by", "status": "active", "evidence_ids": ["edge1"]},
+            {"sources": ["module:src/benchmark-indirect.ts"], "targets": ["test:indirect"], "relation": "exercised_by", "status": "active", "evidence_ids": ["edge2"]},
+        ],
+    }
+    evidence = {key: {"class": "E1", "created_at": now.isoformat()} for key in ("e1", "e2", "e3")}
+    report = derive_drives(graph=graph, evidence_by_id=evidence,
+        allowlist_paths=["src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts"], now=now)
+    assert report["allowlist_mastery"] == 0.5
+    assert report["sample_counts"]["allowlisted_direct_tested_modules"] == 1
+    assert report["sample_counts"]["allowlisted_transitively_exercised_modules"] == 1

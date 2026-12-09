@@ -79,6 +79,8 @@ def test_coverage_report_separates_measured_derived_and_hypothesis(tmp_path, mon
     assert report["coverage_classification"]["derived"]["nodes"] == 1
     assert report["coverage_classification"]["hypothesis"]["nodes"] == 1
     assert report["modules_with_test_evidence"] == 1
+    assert report["modules_with_transitive_test_coverage"] == 0
+    assert report["evolution_coverage"]["a3_ready"] is False
     assert report["stale_nodes"] == 1
     assert report["open_contradictions"] == 1
 

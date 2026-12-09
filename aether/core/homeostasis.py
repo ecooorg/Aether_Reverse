@@ -137,12 +137,18 @@ def derive_drives(observations=None, graph=None, allowlist_ratio=None,
         node for node in modules if node.get("path")
         and any(fnmatch.fnmatchcase(node["path"], pattern) for pattern in patterns)
     ]
-    allowlisted_mastered = [
-        node for node in allowlisted
-        if _has_e1(node, evidence_by_id, now)
-        and _has_behavioral_evidence(node, graph, evidence_by_id, now)
-    ]
-    computed_allowlist = len(allowlisted_mastered) / max(1, len(allowlisted))
+    directly_tested_ids = {source for edge in graph.get("hyperedges", [])
+        if edge.get("relation") == "tested_by" and edge.get("status", "active") == "active" and edge.get("evidence_ids")
+        for source in edge.get("sources", [])}
+    transitively_exercised_ids = {source for edge in graph.get("hyperedges", [])
+        if edge.get("relation") == "exercised_by" and edge.get("status", "active") == "active" and edge.get("evidence_ids")
+        for source in edge.get("sources", [])}
+    allowlisted_coverage = [(node, 1.0 if node.get("id") in directly_tested_ids else
+        0.5 if node.get("id") in transitively_exercised_ids else 0.0)
+        for node in allowlisted if _has_e1(node, evidence_by_id, now)]
+    computed_allowlist = sum(weight for _node, weight in allowlisted_coverage) / max(1, len(allowlisted))
+    allowlisted_mastered = [node for node in allowlisted if _has_e1(node, evidence_by_id, now)
+        and _has_behavioral_evidence(node, graph, evidence_by_id, now)]
     if allowlist_ratio is not None:
         computed_allowlist = _bounded(allowlist_ratio, computed_allowlist)
 
@@ -199,6 +205,9 @@ def derive_drives(observations=None, graph=None, allowlist_ratio=None,
             "modules": len(modules), "mastered_modules": len(mastered),
             "allowlisted_modules": len(allowlisted),
             "allowlisted_mastered_modules": len(allowlisted_mastered),
+            "allowlisted_direct_tested_modules": sum(node.get("id") in directly_tested_ids for node in allowlisted),
+            "allowlisted_transitively_exercised_modules": sum(node.get("id") not in directly_tested_ids and node.get("id") in transitively_exercised_ids for node in allowlisted),
+            "allowlisted_weighted_coverage": round(computed_allowlist, 6),
             "open_contradictions": contradiction_count,
             "high_confidence_edges": high_confidence_edges,
             "queued_tasks": queue_length, "recent_observations": len(observations),

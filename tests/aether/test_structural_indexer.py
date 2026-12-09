@@ -33,6 +33,9 @@ def test_indexer_is_deterministic_and_resolves_nested_index_imports(tmp_path):
     tested_edges = [edge for edge in first["graph"]["hyperedges"] if edge["relation"] == "tested_by"]
     assert len(tested_edges) == 1
     assert tested_edges[0]["sources"] == ["module:src/main.ts"]
+    exercised = [edge for edge in first["graph"]["hyperedges"] if edge["relation"] == "exercised_by"]
+    assert any(edge["sources"] == ["module:src/nested/index.ts"] for edge in exercised)
+    assert len({node["sti"] for node in first["graph"]["nodes"] if node["type"] == "module"}) > 1
     assert all(nodes[key].get("last_verified") and nodes[key].get("updated_at")
                for key in nodes if nodes[key]["origin"] == "structural")
 
@@ -90,6 +93,7 @@ def test_repository_indexer_matches_documented_mcp_count_and_links_test_coverage
     )
     assert result["mcp_tools"] == int(match.group(1)) == 78
     assert result["tested_by_edges"] > 0
+    assert result["exercised_by_edges"] > 0
     ids = {node["id"] for node in result["graph"]["nodes"]}
     assert "mcp_tool:reverse" not in ids
     assert all(

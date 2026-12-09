@@ -24,6 +24,7 @@ def coverage_owner_response(report):
     """Serialize only aggregate coverage metadata for the private Owner Console."""
     payload = {
         "coverage_classification": report.get("coverage_classification", {}),
+        "evolution_coverage": report.get("evolution_coverage", {}),
         "stale_nodes": report.get("stale_nodes", 0),
         "stale_edges": report.get("stale_edges", 0),
         "open_contradictions": report.get("open_contradictions", 0),
@@ -247,14 +248,17 @@ def coverage_report(limit=20):
     nodes = graph.get("nodes", [])
     edges = graph.get("hyperedges", [])
     modules = [node for node in nodes if node.get("type") == "module"]
-    tested_ids = {
-        source
-        for edge in edges
-        if edge.get("relation") == "tested_by"
-        and edge.get("status", "active") == "active"
-        and edge.get("evidence_ids")
-        for source in edge.get("sources", [])
-    }
+    tested_ids = {source for edge in edges if edge.get("relation") == "tested_by"
+                  and edge.get("status", "active") == "active" and edge.get("evidence_ids")
+                  for source in edge.get("sources", [])}
+    exercised_ids = {source for edge in edges if edge.get("relation") == "exercised_by"
+                      and edge.get("status", "active") == "active" and edge.get("evidence_ids")
+                      for source in edge.get("sources", [])}
+    evolution_modules = [node for node in modules if node.get("path", "").rsplit("/", 1)[-1].startswith(("analysis-", "benchmark-", "providers-"))]
+    evolution_direct = sum(node.get("id") in tested_ids for node in evolution_modules)
+    evolution_transitive = sum(node.get("id") not in tested_ids and node.get("id") in exercised_ids for node in evolution_modules)
+    evolution_uncovered = len(evolution_modules) - evolution_direct - evolution_transitive
+    evolution_weighted = (evolution_direct + 0.5 * evolution_transitive) / max(1, len(evolution_modules))
     blind = sorted(
         modules,
         key=lambda node: (
@@ -298,6 +302,11 @@ def coverage_report(limit=20):
             for node in modules
         ),
         "modules_with_test_evidence": len(set(node.get("id") for node in modules) & tested_ids),
+        "modules_with_transitive_test_coverage": len((set(node.get("id") for node in modules) - tested_ids) & exercised_ids),
+        "evolution_coverage": {"eligible_modules": len(evolution_modules), "directly_tested": evolution_direct,
+            "transitively_exercised": evolution_transitive, "uncovered": evolution_uncovered,
+            "weighted_coverage": round(evolution_weighted, 6), "a3_target": 0.90,
+            "a3_ready": evolution_weighted >= 0.90, "mutation_score": None, "mutation_score_status": "not_measured"},
         "stale_nodes": sum(node.get("status") == "stale" for node in nodes),
         "stale_edges": sum(edge.get("status") == "stale" for edge in edges),
         "open_contradictions": int(contradictions),

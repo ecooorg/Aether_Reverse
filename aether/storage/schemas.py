@@ -56,7 +56,7 @@ class Hyperedge(BaseModel):
     sources: list[str] = Field(min_length=1, max_length=1024)
     relation: Literal[
         "depends_on", "calls", "imports", "implements", "breaks_when",
-        "optimized_by", "related_to", "tested_by", "exposes", "measured_as",
+        "optimized_by", "related_to", "tested_by", "exercised_by", "exposes", "measured_as",
         "bottlenecks", "regressed_by", "focuses_on", "prefers",
     ]
     targets: list[str] = Field(min_length=1, max_length=1024)
