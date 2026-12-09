@@ -2,7 +2,7 @@ import json
 import time
 from pathlib import Path
 from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report, select_codelet_winners
-from aether.core.homeostasis import derive_drives
+from aether.core.homeostasis import derive_drives, compare_drive_estimates
 from aether.core.homeostasis import update_drives
 from aether.core.memory import load_core_memory,apply_memory_actions,archival_memory_search
 from aether.core.hypergraph import load_graph,spreading_activation
@@ -137,6 +137,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         (time.perf_counter() - shadow_started) * 1000, 3
     )
     updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
+    codelet_shadow["drive_comparison"] = compare_drive_estimates(updated, drive_shadow)
     terms={word.casefold().strip(".,!?;:()[]{}") for word in stimulus.split() if len(word)>2}
     seeds=[node["id"] for node in graph.get("nodes",[])
            if node.get("id","").casefold() in terms or node.get("name","").casefold() in terms]
