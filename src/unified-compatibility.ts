@@ -372,6 +372,7 @@ export interface UnifiedPreservationReport {
  * unavailable oracle therefore caps the cross-platform claim at L0. L3 also
  * requires an explicit expectedScenarioCount for every assessed family; the
  * declared scope is never inferred from the number of observed comparisons.
+ * This makes an apparently complete sample insufficient unless declared.
  */
 export function buildUnifiedPreservationReport(input: {
     authorization: LegacyAuthorization;
