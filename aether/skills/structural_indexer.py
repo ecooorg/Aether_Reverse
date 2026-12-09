@@ -15,7 +15,7 @@ IMPORT_RE = re.compile(r"""\b(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\
 DYNAMIC_IMPORT_RE = re.compile(r"""\bimport\(\s*['"]([^'"]+)['"]\s*\)""")
 EXPORT_RE = re.compile(r"""\bexport\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)""")
 EXPORT_LIST_RE = re.compile(r"""\bexport\s*\{([^}]+)\}""")
-MCP_TOOL_RE = re.compile(r"""^\s*name\s*:\s*[\'"]([a-zA-Z0-9_.-]+)[\'"]\s*,?\s*$""", re.MULTILINE)
+MCP_TOOL_RE = re.compile(r"""\bname\s*:\s*['"]([a-zA-Z0-9_.-]+)['"]""")
 CLI_CASE_RE = re.compile(r"""\bcase\s+['"]([a-z][a-z0-9-]*)['"]\s*:""")
 
 
@@ -109,7 +109,7 @@ def _edge(source, relation, target, evidence_id):
 def _attach_e1(entity_kind, entity_id, payload):
     digest = _digest({"indexer": INDEXER_VERSION, "kind": entity_kind,
                       "id": entity_id, "payload": payload})
-    result = record_evidence(None, "E1", INDEXER_VERSION, digest, quality=1.0)
+    result = record_evidence(None, "E1", INDEXER_VERSION, digest, quality=1.0, include_timestamp=True)
     return result["id"], result["created_at"]
 
 
