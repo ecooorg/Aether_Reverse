@@ -282,6 +282,17 @@ GROUNDING_SCHEMA_V8 = (
     "CREATE INDEX IF NOT EXISTS idx_telemetry_outcome_created ON telemetry_reports(outcome, created_at)",
 )
 
+
+GROUNDING_SCHEMA_V9 = (
+    """DELETE FROM reflections
+       WHERE id NOT IN (
+           SELECT MIN(id) FROM reflections
+           GROUP BY COALESCE(outcome, ''), content
+       )""",
+    """CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_outcome_content
+       ON reflections(COALESCE(outcome, ''), content)""",
+)
+
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
     db.execute("BEGIN IMMEDIATE")
@@ -403,6 +414,12 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version SET version=8, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
             )
+        if version < 9:
+            for statement in GROUNDING_SCHEMA_V9:
+                db.execute(statement)
+            db.execute(
+                """UPDATE schema_version SET version=9, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
+            )
         db.commit()
     except Exception:
         db.rollback()
@@ -458,10 +475,16 @@ def reflect(content, outcome="observed"):
             ).fetchone()
             if duplicate:
                 return {"status": "duplicate", "id": duplicate["id"]}
-            db.execute(
-                "INSERT INTO reflections(content, outcome) VALUES(?, ?)",
+            cursor = db.execute(
+                "INSERT OR IGNORE INTO reflections(content, outcome) VALUES(?, ?)",
                 (content, outcome),
             )
+            if cursor.rowcount == 0:
+                duplicate = db.execute(
+                    "SELECT id FROM reflections WHERE outcome IS ? AND content=? LIMIT 1",
+                    (outcome, content),
+                ).fetchone()
+                return {"status": "duplicate", "id": duplicate["id"] if duplicate else None}
     return {"status": "recorded", "outcome": outcome}
 
 
