@@ -59,11 +59,18 @@ def reverse_anomaly_summary(ledger=None):
             streak += 1
         else:
             break
+    severity = min(
+        1.0,
+        0.25 * len(failures)
+        + 0.2 * streak
+        + 0.35 * len(contradictions),
+    )
     return {
         "observation_count": len(observations),
         "failure_count": len(failures),
         "open_contradiction_count": len(contradictions),
         "failure_streak": streak,
+        "severity": round(severity, 6),
         "anomaly": bool(failures or contradictions),
     }
 
