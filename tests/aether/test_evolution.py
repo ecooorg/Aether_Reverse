@@ -544,3 +544,66 @@ def test_evolution_refuses_missing_t2_preregistration_before_model_generation(mo
     assert result["status"] == "rejected_t2_03"
     assert result["reason"] == "preregistration_binding_required"
     assert called["generate"] is False
+
+
+def test_commit_evolution_pushes_the_exact_t2_prepared_candidate_sha(monkeypatch, tmp_path):
+    import subprocess
+    from types import SimpleNamespace
+    import aether.core.git_sync as git_sync
+
+    repo = tmp_path / "prepared-candidate"
+    repo.mkdir()
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    git("init")
+    git("config", "user.name", "test")
+    git("config", "user.email", "test@example.invalid")
+    target = repo / "src" / "analysis-demo.ts"
+    target.parent.mkdir()
+    target.write_text("export const value = 1;\n", encoding="utf-8")
+    git("add", "src/analysis-demo.ts")
+    git("commit", "-m", "base")
+    base_sha = git("rev-parse", "HEAD")
+    target.write_text("export const value = 2;\n", encoding="utf-8")
+    git("add", "src/analysis-demo.ts")
+    tree_sha = git("write-tree")
+    prepared_sha = git(
+        "commit-tree", tree_sha, "-p", base_sha, "-m", "evo(reverse): prepared candidate"
+    )
+
+    remote = {"sha": base_sha}
+    real_run = git_sync._run
+    def fake_run(args, cwd, timeout=30):
+        if args[:1] == ["ls-remote"]:
+            return SimpleNamespace(
+                returncode=0, stdout=remote["sha"] + "\trefs/heads/main\n", stderr=""
+            )
+        if args[:1] == ["push"]:
+            remote["sha"] = args[2].split(":", 1)[0]
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        return real_run(args, cwd=cwd, timeout=timeout)
+
+    monkeypatch.setattr(git_sync, "_run", fake_run)
+    settings = {
+        "security": {
+            "evolution_enabled": True,
+            "max_changed_files": 1,
+            "protected_paths": ["aether/core/", "aether/storage/"],
+            "allowed_evolution_paths": ["src/**/analysis-*.ts"],
+        }
+    }
+    result = git_sync.commit_evolution(
+        repo,
+        ["src/analysis-demo.ts"],
+        "prepared candidate",
+        base_sha,
+        settings,
+        expected_tree_sha=tree_sha,
+        prepared_commit_sha=prepared_sha,
+    )
+    assert result == prepared_sha
+    assert remote["sha"] == prepared_sha
+    assert git("rev-parse", "HEAD") == base_sha
