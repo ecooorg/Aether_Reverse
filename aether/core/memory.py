@@ -1,10 +1,11 @@
 import json
+import os
 from pathlib import Path
 from aether.storage.db import remember,recall
 from aether.config_loader import load_settings
 
 ROOT=Path(__file__).resolve().parents[2]
-WORKSPACE=ROOT/"aether/state/workspace.json"
+WORKSPACE=Path(os.getenv("AETHER_WORKSPACE_PATH", str(ROOT/"aether/state/workspace.json")))
 SECTIONS={"persona","owner_context","active_focus"}
 
 
