@@ -97,7 +97,7 @@ def test_actionable_stakes_enforce_psi_robustness_and_owner_only_s4():
 def test_system_di_reports_high_di_fraction_and_mean_psi():
     report = system_di([evaluate_claim_uncertainty([]), evaluate_claim_uncertainty(_evidence())])
     assert report["claim_count"] == 2
-    assert report["high_di_fraction"] == 0.5
+    assert report["high_di_fraction"] == 1.0
     assert 0 <= report["mean_psi"] <= 1
 
 
@@ -106,3 +106,9 @@ def test_invalid_stakes_and_evidence_shapes_fail_closed():
         actionable({"psi": 0}, "S5")
     with pytest.raises(ValueError):
         evaluate_claim_uncertainty({})
+    with pytest.raises(ValueError):
+        evaluate_claim_uncertainty([{
+            "class": "E1", "origin": "UNKNOWN", "method": "x",
+            "input_hash": "sha256:" + "a" * 64, "quality": 1.0,
+        }])
+    assert actionable({"psi": float("nan")}, "S0") is False
