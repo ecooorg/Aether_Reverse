@@ -1,3 +1,4 @@
+import sqlite3
 import subprocess
 from pathlib import Path
 
@@ -117,7 +118,7 @@ def test_register_prediction_persists_immutable_chained_records(tmp_path, monkey
     assert preregistration.verify_prediction_chain(chain) is True
     with db.connect() as connection:
         assert connection.execute("SELECT COUNT(*) FROM predictions").fetchone()[0] == 2
-        with pytest.raises(Exception, match="predictions_immutable"):
+        with pytest.raises(sqlite3.IntegrityError, match="predictions_immutable"):
             connection.execute(
                 "UPDATE predictions SET stop_rule='tampered' WHERE id='pred-1'"
             )
