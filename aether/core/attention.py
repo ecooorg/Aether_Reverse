@@ -123,6 +123,29 @@ def shadow_codelet_report(legacy_candidates, shadow_candidates, capacity=3):
     }
 
 
+
+def select_codelet_winners(legacy_candidates, shadow_candidates, mode="shadow",
+                           soak_eligible=False, owner_message=False, capacity=3):
+    """Keep legacy attention unless the explicit G5-07 mode and every soak gate pass."""
+    report = shadow_codelet_report(legacy_candidates, shadow_candidates, capacity)
+    owner_safe = not owner_message or (
+        report["owner_wins_legacy"] and report["owner_wins_shadow"]
+    )
+    if mode == "active" and soak_eligible is True and owner_safe:
+        return list(shadow_candidates)[:capacity], {
+            **report,
+            "mode": "active",
+            "selection_authority": "shadow",
+            "activation_gate": "passed",
+        }
+    return list(legacy_candidates)[:capacity], {
+        **report,
+        "mode": "shadow",
+        "selection_authority": "legacy",
+        "activation_gate": "blocked" if mode == "active" else "not_requested",
+    }
+
+
 def generate_codelets(stimulus="", owner_message=False, drives=None, reverse_status=None):
     drives, status = drives or {}, reverse_status or {}
     candidates = [
