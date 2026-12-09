@@ -64,7 +64,7 @@ def test_trace_t2_ledgers_enforce_prediction_and_status_constraints(tmp_path, mo
         )
         connection.execute(
             """INSERT INTO incidents(id,kind,severity,evolution_id,opened_at)
-               VALUES('inc-1','test','warning','ev-1','2026-12-09T00:00:00Z')"""
+               VALUES('inc-1','test','medium','ev-1','2026-12-09T00:00:00Z')"""
         )
         connection.execute(
             """INSERT INTO taint(id,evolution_id,object_type,object_id,created_at)
