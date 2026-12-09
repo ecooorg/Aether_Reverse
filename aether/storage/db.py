@@ -314,6 +314,16 @@ GROUNDING_SCHEMA_V10 = (
        END""",
 )
 
+GROUNDING_SCHEMA_V11 = (
+    """CREATE TRIGGER IF NOT EXISTS reflections_content_hash_required
+       BEFORE INSERT ON reflections
+       WHEN NEW.content_hash IS NULL OR length(NEW.content_hash) != 64
+         OR NEW.content_hash GLOB '*[^0-9a-f]*'
+       BEGIN
+         SELECT RAISE(ABORT, 'reflection_content_hash_required');
+       END""",
+)
+
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
     db.execute("BEGIN IMMEDIATE")
@@ -457,6 +467,12 @@ def _migrate(db):
                 db.execute(statement)
             db.execute(
                 """UPDATE schema_version SET version=10, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
+            )
+        if version < 11:
+            for statement in GROUNDING_SCHEMA_V11:
+                db.execute(statement)
+            db.execute(
+                """UPDATE schema_version SET version=11, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
             )
         db.commit()
     except Exception:

@@ -19,7 +19,7 @@ def test_trace_t2_v7_creates_safety_ledgers_with_l0_default(tmp_path, monkeypatc
         } <= tables
         assert connection.execute(
             "SELECT version FROM schema_version WHERE id=1"
-        ).fetchone()[0] == 10
+        ).fetchone()[0] == 11
         autonomy = connection.execute(
             "SELECT level,reason FROM autonomy_state WHERE id=1"
         ).fetchone()
@@ -100,7 +100,7 @@ def test_trace_t2_migration_from_v6_preserves_existing_evidence(tmp_path, monkey
     with db.connect() as connection:
         assert connection.execute(
             "SELECT version FROM schema_version WHERE id=1"
-        ).fetchone()[0] == 10
+        ).fetchone()[0] == 11
         row = connection.execute("SELECT trace_origin FROM evidence WHERE id='ev-keep'").fetchone()
         assert row["trace_origin"] == "DERIVED"
         assert connection.execute("SELECT level FROM autonomy_state WHERE id=1").fetchone()[0] == "L0"

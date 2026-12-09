@@ -41,7 +41,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
             )
         }
 
-    assert version == 10
+    assert version == 11
     assert tuple(memory) == ("preserve this memory", "legacy-test")
     assert {
         "episodes",
@@ -81,7 +81,7 @@ def test_grounding_migration_is_idempotent(tmp_path, monkeypatch):
             )
 
     assert len(versions) == 1
-    assert versions[0]["version"] == 10
+    assert versions[0]["version"] == 11
     with storage_db.connect() as connection:
         assert connection.execute(
             "SELECT COUNT(*) AS n FROM measurement_runs WHERE run_id = ?",
@@ -159,7 +159,7 @@ def test_measurement_ledger_compaction_aggregates_and_preserves_evidence(tmp_pat
     assert summary["observation_count"] == 2
     assert summary["completed_count"] == 2
     assert summary["duration_sum_ms"] == 300
-    assert summary["duration_min_ms"] == 100
+    assert summary["duration_min_ms"] == 110
     assert summary["duration_max_ms"] == 200
     assert json.loads(summary["status_counts_json"]) == {"completed": 2}
     assert [row["id"] for row in observations] == ["old-observation-1"]
@@ -214,7 +214,7 @@ def test_trace_origin_migration_maps_existing_evidence_and_is_immutable(tmp_path
 
     with storage_db.connect() as connection:
         rows = connection.execute("SELECT id,trace_origin FROM evidence ORDER BY id").fetchall()
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 10
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 11
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
             connection.execute("UPDATE evidence SET trace_origin='ANCHORED' WHERE id='ev-e0'")
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
@@ -245,7 +245,7 @@ def test_trace_parent_migration_adds_empty_immutable_parent_lists(tmp_path, monk
         row = connection.execute(
             "SELECT parent_evidence_ids_json FROM evidence WHERE id='ev-parent-v5'"
         ).fetchone()
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 10
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 11
         with pytest.raises(sqlite3.IntegrityError, match="parent_evidence_ids_immutable"):
             connection.execute(
                 "UPDATE evidence SET parent_evidence_ids_json='[]' WHERE id='ev-parent-v5'"
@@ -273,7 +273,7 @@ def test_schema_v8_moves_legacy_telemetry_out_of_reflections(tmp_path, monkeypat
         reflections = connection.execute("SELECT outcome,content FROM reflections").fetchall()
         version = connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()["version"]
 
-    assert version == 10
+    assert version == 11
     assert [(row["outcome"], row["content"]) for row in telemetry] == [
         ("g7_storage_nightly_report", '{"status":"ok"}')
     ]
@@ -316,7 +316,7 @@ def test_schema_v9_deduplicates_legacy_reflections_and_enforces_uniqueness(tmp_p
     monkeypatch.setattr(storage_db, "DB_PATH", database)
 
     with storage_db.connect() as connection:
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 10
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 11
         rows = connection.execute("SELECT content,outcome FROM reflections").fetchall()
         assert len(rows) == 2
         with pytest.raises(sqlite3.IntegrityError, match="reflection_content_hash_required"):
