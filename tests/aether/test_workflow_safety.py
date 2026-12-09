@@ -31,6 +31,6 @@ def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback
     assert "pipeline_failure_runs_7d" in sleep
     assert "id: g5-activation" in sleep
     assert "steps.g5-finalize-final.outcome == 'success'" in sleep
-    assert "aether/core/g5_activation.py" in sleep
+    assert "from aether.core.g5_activation import apply_g5_activation" in sleep
     assert "chore(aether): guarded G5 codelet mode transition" in sleep
     assert "grounding.codelets: legacy" in sleep
