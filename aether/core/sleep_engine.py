@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections
 from aether.skills.repo_inspector import inspect_repository
-from aether.core.hypergraph import load_graph
-from aether.core.telemetry import collect_storage_snapshot, spreading_activation
+from aether.core.hypergraph import load_graph, spreading_activation
+from aether.core.telemetry import collect_storage_snapshot
 from aether.core.evidence import evaluate_graph, evidence_for_edge, check_graph_invariants
 from aether.llm.gemini_client import generate, has_api_key, reset_pulse_budget
 from aether.config_loader import load_settings
