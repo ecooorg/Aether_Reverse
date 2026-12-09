@@ -95,6 +95,21 @@ jobs:
           print(f"- Consecutive nights: {soak.get('consecutive_nights', False)}")
           print(f"- Span: {soak.get('span_hours', 0.0):.1f}/48 hours")
           print(f"- 48-hour gate eligible: **{soak.get('eligible', False)}**")
+          g5 = report.get("g5_codelet_soak") or {}
+          print("### G5 motivation/codelet shadow")
+          print(f"- Comparisons: {g5.get('comparison_count', 0)} / 7")
+          print(f"- Comparison span: {g5.get('comparison_span_hours', 0.0):.1f} / 48 hours")
+          print(f"- Scheduled nights: {g5.get('scheduled_nights', 0)} / 3")
+          print(f"- Consecutive nights: {g5.get('consecutive_nights', False)}")
+          print(f"- Eligible: **{g5.get('eligible', False)}** (legacy attention remains authoritative)")
+          g6 = report.get("g6_grounding_report") or {}
+          measured = g6.get("measured") or {}
+          stale = g6.get("stale") or {}
+          print("### G6 evidence coverage")
+          print(f"- Measurements: {measured.get('observations', 0)} ({measured.get('completed', 0)} completed / {measured.get('failed', 0)} failed)")
+          print(f"- Stale: {stale.get('nodes', 0)} nodes / {stale.get('edges', 0)} edges")
+          print(f"- Open contradictions: {g6.get('open_contradictions', 0)}")
+          print("- Blind modules: " + ", ".join(item.get("id", "unknown") for item in g6.get("blind_modules", [])))
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f"confidence_discrepancies={shadow.get('confidence_discrepancies', 0)}\n")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
