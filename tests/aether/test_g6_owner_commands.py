@@ -86,3 +86,26 @@ def test_coverage_report_separates_measured_derived_and_hypothesis(tmp_path, mon
 def test_standalone_g6_commands_are_in_owner_command_allowlist():
     from aether.main import OWNER_COMMANDS
     assert {"/measure", "/coverage"} <= OWNER_COMMANDS
+
+
+def test_coverage_owner_response_matches_private_console_envelope_and_is_aggregate_only():
+    import json
+    from aether.main import coverage_owner_response
+
+    response = coverage_owner_response({
+        "coverage_classification": {
+            "measured": {"nodes": 10, "edges": 8, "observations": 4},
+            "derived": {"nodes": 3, "edges": 2},
+            "hypothesis": {"nodes": 1, "edges": 0},
+        },
+        "stale_nodes": 2,
+        "stale_edges": 1,
+        "open_contradictions": 1,
+        "blind_modules": [{"id": "module:blind"}],
+        "private_text": "must not be serialized",
+    })
+    assert response.startswith("AETHER_COVERAGE@1\\n")
+    payload = json.loads(response.split("\\\\n", 1)[1])
+    assert payload["coverage_classification"]["measured"]["observations"] == 4
+    assert payload["blind_modules"] == [{"id": "module:blind"}]
+    assert "private_text" not in payload
