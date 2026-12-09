@@ -228,7 +228,7 @@ def run_evolution(hypothesis,critic_result):
         ancestry = verify_prediction_ancestor(prediction.get("commit_sha"), head, ROOT)
         if ancestry.get("is_ancestor") is not True:
             return {"status":"rejected_t2_03","reason":"preregistration_not_current_head_ancestor","ancestry":ancestry}
-    except (TypeError, ValueError, OSError, RuntimeError, KeyError):
+    except Exception:
         return {"status":"rejected_t2_03","reason":"preregistration_binding_invalid"}
 
     schema={"type":"OBJECT","properties":{"patch":{"type":"STRING"}},"required":["patch"]}

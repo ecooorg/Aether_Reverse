@@ -174,11 +174,14 @@ def evaluate_launch_gates(repo_root=None):
         {"pipeline_integration": "implemented_fail_closed", "candidate_trials": "not_yet_recorded"},
     )
 
-    with connect() as db:
-        trace_rows = db.execute(
-            """SELECT content FROM telemetry_reports
-               WHERE outcome='trace_cycle_readiness' ORDER BY created_at DESC LIMIT 100"""
-        ).fetchall()
+    try:
+        with connect() as db:
+            trace_rows = db.execute(
+                """SELECT content FROM telemetry_reports
+                   WHERE outcome='trace_cycle_readiness' ORDER BY created_at DESC LIMIT 100"""
+            ).fetchall()
+    except Exception:
+        trace_rows = []
     cycle_reports = []
     for row in trace_rows:
         try:
@@ -201,10 +204,17 @@ def evaluate_launch_gates(repo_root=None):
         "documented", "seeded-history enumeration probe has a prior exact-SHA measurement; it is not a full candidate-cycle measurement",
         {"historical_run": "48351150085"},
     )
+    try:
+        from aether.core.verification_cost import verification_cycle_cost_report
+        cost_report = verification_cycle_cost_report()
+    except Exception:
+        cost_report = {"status": "undetermined", "sample_count": 0}
     gates["TRACE-T0-07"] = _item(
-        "pending",
-        "full candidate-cycle cost report is generated only from observed end-to-end candidate cycles",
-        {"report": "available via verification_cycle_cost_report"},
+        "passed" if cost_report.get("status") == "measured" else "pending",
+        "at least one complete candidate verification cycle has been measured"
+        if cost_report.get("status") == "measured"
+        else "full candidate-cycle cost requires an observed end-to-end candidate cycle",
+        cost_report,
     )
     gates["TRACE-T1-calendar"] = _item(
         "pending", "seven-day calendar soak and owner acceptance are not inferred from development-cycle tests"
