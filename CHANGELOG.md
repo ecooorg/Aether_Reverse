@@ -1,3 +1,10 @@
+## 3.1.21 — TRACE T2-03 preregistered candidate gate foundation
+
+- Add a read-only prediction-record loader for the immutable T2-02 hash-chained preregistration ledger.
+- Add a fail-closed T2-03 candidate gate requiring a verified prediction chain, currently registered metric definitions and directions, preregistration ancestry of the candidate commit, and the S3 PSI/robustness gate.
+- Add regression tests for successful shadow evaluation, missing/invalid preregistration, unregistered metrics, ancestry failures and PSI/undetermined rejection.
+- The helper reports gate readiness only; it does not apply candidates, grant execution authority, or enable evolution. Integration into the future candidate-application pipeline remains open.
+
 ## 3.1.20 — GROUND G2-06 CLI acceptance and TRACE evidence reconciliation
 
 - Add an end-to-end CLI dispatch regression test for owner `/graph`, including bounded query/limit and confidence, origin, evidence references and shadow uncertainty metadata.

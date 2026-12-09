@@ -33,3 +33,113 @@ def test_trace_critic_invalid_stakes_fail_closed(monkeypatch):
     report = trace_critic.evaluate_critic_trace_gate([], stakes="S9")
     assert report["actionable"] is False
     assert report["status"] == "undetermined"
+
+
+def test_t2_03_candidate_gate_requires_verified_preregistration_and_ancestor(monkeypatch):
+    record = {
+        "metric_ids": ["M-03"],
+        "correctness_metric_ids": ["M-07", "M-08"],
+        "direction": "lower",
+        "commit_sha": "a" * 40,
+    }
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_chain",
+        lambda: {"status": "verified", "verified": True},
+    )
+    monkeypatch.setattr(trace_critic, "load_prediction_record", lambda _id: record)
+    monkeypatch.setattr(
+        trace_critic, "load_metric_registry",
+        lambda: {
+            "M-03": {"kind": "performance", "direction": "lower"},
+            "M-07": {"kind": "correctness", "direction": "target"},
+            "M-08": {"kind": "correctness", "direction": "target"},
+        },
+    )
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_ancestor",
+        lambda *_args: {"status": "verified", "is_ancestor": True},
+    )
+    monkeypatch.setattr(
+        trace_critic, "evaluate_critic_trace_gate",
+        lambda *_args, **_kwargs: {"actionable": True, "uncertainty": {"psi": 0.05}},
+    )
+
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, ["ev-1"]
+    )
+    assert report["candidate_gate_passed"] is True
+    assert report["prediction_chain_verified"] is True
+    assert report["preregistration_is_ancestor"] is True
+    assert report["trace_gate"]["uncertainty"]["psi"] == 0.05
+    assert report["candidate_execution_authorized"] is False
+    assert report["evolution_authority"] is False
+
+
+def test_t2_03_candidate_gate_fails_closed_on_unverified_chain_or_bad_metric(monkeypatch):
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_chain",
+        lambda: {"status": "invalid", "verified": False},
+    )
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, ["ev-1"]
+    )
+    assert report["candidate_gate_passed"] is False
+    assert report["reason"] == "prediction_chain_not_verified"
+
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_chain",
+        lambda: {"status": "verified", "verified": True},
+    )
+    monkeypatch.setattr(
+        trace_critic, "load_prediction_record",
+        lambda _id: {
+            "metric_ids": ["M-99"], "correctness_metric_ids": [],
+            "direction": "lower", "commit_sha": "a" * 40,
+        },
+    )
+    monkeypatch.setattr(trace_critic, "load_metric_registry", lambda: {})
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, ["ev-1"]
+    )
+    assert report["candidate_gate_passed"] is False
+    assert report["reason"] == "preregistered_metric_unavailable"
+    assert report["evolution_authority"] is False
+
+
+def test_t2_03_candidate_gate_rejects_non_ancestor_and_psi_failure(monkeypatch):
+    record = {
+        "metric_ids": ["M-03"], "correctness_metric_ids": [],
+        "direction": "lower", "commit_sha": "a" * 40,
+    }
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_chain",
+        lambda: {"status": "verified", "verified": True},
+    )
+    monkeypatch.setattr(trace_critic, "load_prediction_record", lambda _id: record)
+    monkeypatch.setattr(
+        trace_critic, "load_metric_registry",
+        lambda: {"M-03": {"kind": "performance", "direction": "lower"}},
+    )
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_ancestor",
+        lambda *_args: {"status": "rejected", "is_ancestor": False},
+    )
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, ["ev-1"]
+    )
+    assert report["reason"] == "preregistration_not_candidate_ancestor"
+
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_ancestor",
+        lambda *_args: {"status": "verified", "is_ancestor": True},
+    )
+    monkeypatch.setattr(
+        trace_critic, "evaluate_critic_trace_gate",
+        lambda *_args, **_kwargs: {"actionable": False, "reason": "prior_sensitivity_undetermined"},
+    )
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, ["ev-1"]
+    )
+    assert report["candidate_gate_passed"] is False
+    assert report["reason"] == "prior_sensitivity_undetermined"
+    assert report["candidate_execution_authorized"] is False

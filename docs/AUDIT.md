@@ -1,3 +1,19 @@
+## Audit 77 — 2026-12-09 — TRACE T2-03 candidate gate foundation
+
+**Version:** 3.1.21. **Status:** foundation implemented; T2-03 remains open pending integration with the actual candidate-application pipeline and end-to-end verification.
+
+The increment adds:
+- a read-only loader for immutable T2-02 prediction records;
+- fail-closed verification of the prediction hash chain;
+- live registry checks for registered performance metrics, correctness metrics and metric direction;
+- Git ancestry verification that the preregistration commit precedes the candidate commit;
+- S3 trace evaluation using the existing PSI limit (0.10), confidence and leave-one-evidence-out robustness checks;
+- negative and positive contract tests for the gate.
+
+The helper never applies a candidate and always returns `candidate_execution_authorized=false` and `evolution_authority=false`. No runtime behavior was switched to active. Exact-SHA CI is pending.
+
+---
+
 ## Audit 76 — 2026-12-09 — GROUND accelerated G3/G4 exact-SHA acceptance
 
 **SHA:** `919cca3cc1dea905410edc7e74a5dc4785559e6a` (3.1.20).

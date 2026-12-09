@@ -119,3 +119,18 @@ def test_t2_preregistration_rejects_unsafe_paths_and_malformed_chain_limit(tmp_p
         )
     with pytest.raises(ValueError, match="invalid_prediction_chain_limit"):
         prereg.verify_prediction_chain(limit=10001)
+
+
+def test_load_prediction_record_returns_only_read_only_verified_shape(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    commit_sha = _repository(repo)
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "memory.db")
+    registered = _register(repo, commit_sha)
+
+    record = prereg.load_prediction_record(registered["prediction_id"])
+    assert record["id"] == registered["prediction_id"]
+    assert record["metric_ids"] == ["M-03"]
+    assert record["correctness_metric_ids"] == ["M-07", "M-08"]
+    assert record["commit_sha"] == commit_sha
+    assert prereg.load_prediction_record("../invalid") is None
+    assert prereg.load_prediction_record("pred_missing") is None

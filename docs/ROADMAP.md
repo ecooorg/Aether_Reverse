@@ -24,11 +24,11 @@ The owner-approved execution model is continuous parallel development. Roadmap o
 
 ## Status at a glance
 
-State as of **3.1.20** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is recorded; T3–T8 have not started. Autonomous source evolution remains disabled.
+State as of **3.1.21** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is recorded; T3–T8 have not started. Autonomous source evolution remains disabled.
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **3.1.20** | TRACE T1, G5/G6/G7 foundations and TRACE T2-02; exact-SHA verification pending |
+| What is the product version? | **3.1.21** | TRACE T1, G5/G6/G7 foundations and TRACE T2-02; exact-SHA verification pending |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed; complete 3-night/48-hour soak. G4 accelerated 28-run control passed; complete calendar/long-term baselines |
 | G5-06/07 | Implementation delivered; calendar acceptance open | ≥7 independent deterministic comparisons over ≥48h, 3 clean scheduled nights, zero gate failures; mode stays shadow without a valid owner-comment reference |

@@ -1,4 +1,10 @@
 """TRACE T1 leave-one-evidence-out Critic gate; shadow-only and non-authoritative."""
+from aether.core.metrics import load_metric_registry
+from aether.core.trace_preregistration import (
+    load_prediction_record,
+    verify_prediction_ancestor,
+    verify_prediction_chain,
+)
 from aether.core.evidence import evidence_for_edge
 from aether.core.trace_uncertainty import actionable, evaluate_claim_uncertainty
 
@@ -59,3 +65,67 @@ def evaluate_critic_trace_gate(evidence_ids, stakes="S2", metric_preregistered=F
             "runtime_blocking": False,
             "evolution_authority": False,
         }
+
+
+def evaluate_preregistered_candidate_gate(
+    prediction_id, candidate_commit_sha, evidence_ids, repo_root=None
+):
+    """Evaluate T2-03 prerequisites without applying or authorizing a candidate."""
+    rejected = {
+        "status": "rejected",
+        "candidate_gate_passed": False,
+        "candidate_execution_authorized": False,
+        "evolution_authority": False,
+    }
+    try:
+        chain = verify_prediction_chain()
+        if chain.get("verified") is not True:
+            return {**rejected, "reason": "prediction_chain_not_verified"}
+        prediction = load_prediction_record(prediction_id)
+        if not isinstance(prediction, dict):
+            return {**rejected, "reason": "prediction_not_found"}
+        metric_ids = prediction.get("metric_ids")
+        correctness_ids = prediction.get("correctness_metric_ids")
+        if not isinstance(metric_ids, list) or not metric_ids:
+            return {**rejected, "reason": "prediction_metrics_invalid"}
+        if not isinstance(correctness_ids, list):
+            return {**rejected, "reason": "prediction_correctness_metrics_invalid"}
+        registry = load_metric_registry()
+        selected = [registry.get(metric_id) for metric_id in metric_ids]
+        correctness = [registry.get(metric_id) for metric_id in correctness_ids]
+        if any(item is None for item in selected):
+            return {**rejected, "reason": "preregistered_metric_unavailable"}
+        if any(item is None or item.get("kind") != "correctness" for item in correctness):
+            return {**rejected, "reason": "preregistered_correctness_metric_unavailable"}
+        if any(item.get("direction") != prediction.get("direction") for item in selected):
+            return {**rejected, "reason": "preregistered_metric_direction_changed"}
+        ancestry = verify_prediction_ancestor(
+            prediction.get("commit_sha"), candidate_commit_sha, repo_root
+        )
+        if ancestry.get("is_ancestor") is not True:
+            return {
+                **rejected,
+                "reason": "preregistration_not_candidate_ancestor",
+                "ancestry": ancestry,
+            }
+        if not isinstance(evidence_ids, list) or not evidence_ids:
+            return {**rejected, "reason": "candidate_evidence_missing"}
+        trace = evaluate_critic_trace_gate(
+            evidence_ids, stakes="S3", metric_preregistered=True
+        )
+        passed = trace.get("actionable") is True
+        return {
+            "status": "candidate_gate_passed" if passed else "rejected",
+            "candidate_gate_passed": passed,
+            "reason": "all_t2_03_checks_passed" if passed else trace.get("reason", "trace_psi_gate_failed"),
+            "prediction_id": prediction_id,
+            "metric_ids": metric_ids,
+            "correctness_metric_ids": correctness_ids,
+            "prediction_chain_verified": True,
+            "preregistration_is_ancestor": True,
+            "trace_gate": trace,
+            "candidate_execution_authorized": False,
+            "evolution_authority": False,
+        }
+    except (TypeError, ValueError, OSError, RuntimeError, KeyError):
+        return {**rejected, "reason": "candidate_gate_input_or_evidence_invalid"}

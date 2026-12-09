@@ -227,3 +227,35 @@ def verify_prediction_ancestor(prediction_commit_sha, candidate_commit_sha, repo
     if result.returncode == 1:
         return {"status": "rejected", "is_ancestor": False, "reason": "prediction_not_ancestor"}
     return {"status": "undetermined", "is_ancestor": False, "reason": "git_check_failed"}
+
+
+def load_prediction_record(prediction_id):
+    """Read one immutable prediction record without exposing mutable database state."""
+    if not isinstance(prediction_id, str) or not prediction_id.startswith("pred_"):
+        return None
+    with connect() as db:
+        row = db.execute(
+            "SELECT * FROM predictions WHERE id = ?", (prediction_id,)
+        ).fetchone()
+    if row is None:
+        return None
+    try:
+        metric_ids = json.loads(row["metric_ids_json"] or "[]")
+        correctness_ids = json.loads(row["correctness_ids_json"] or "[]")
+        if not isinstance(metric_ids, list) or not metric_ids:
+            return None
+        if not isinstance(correctness_ids, list):
+            return None
+        return {
+            "id": row["id"],
+            "candidate_hash": row["candidate_hash"],
+            "target_path": row["target_path"],
+            "metric_ids": metric_ids,
+            "direction": row["direction"],
+            "correctness_metric_ids": correctness_ids,
+            "commit_sha": row["commit_sha"],
+            "hash": row["hash"],
+            "prev_hash": row["prev_hash"],
+        }
+    except (TypeError, ValueError, KeyError):
+        return None
