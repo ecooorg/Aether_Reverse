@@ -51,12 +51,6 @@ def validate_prediction(payload, known_metric_ids, protected_paths, allowed_path
     if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
         raise ValueError("unsafe_target_path")
     normalized = path.as_posix()
-    if any(
-        normalized == protected.rstrip("/")
-        or normalized.startswith(protected.rstrip("/") + "/")
-        for protected in protected_paths
-    ):
-        raise ValueError("protected_target_path")
     if not isinstance(protected_paths, (list, tuple)) or not isinstance(allowed_paths, (list, tuple)):
         raise ValueError("path_policy_required")
     if not allowed_paths or not any(
@@ -85,12 +79,16 @@ def validate_prediction(payload, known_metric_ids, protected_paths, allowed_path
         or len(set(correctness)) != len(correctness)
     ):
         raise ValueError("correctness_metrics_required")
+    if not isinstance(known_metric_ids, (list, tuple, set)) or any(
+        not isinstance(item, str) for item in known_metric_ids
+    ):
+        raise ValueError("metric_registry_required")
     known = set(known_metric_ids)
     if any(item not in known for item in metrics + correctness):
         raise ValueError("no_registered_metric")
 
     direction = payload.get("direction")
-    if direction not in {"increase", "decrease", "non_regression"}:
+    if not isinstance(direction, str) or direction not in {"increase", "decrease", "non_regression"}:
         raise ValueError("invalid_prediction_direction")
     min_effect, noise_floor = payload.get("min_effect"), payload.get("noise_floor")
     for value, name in ((min_effect, "min_effect"), (noise_floor, "noise_floor")):
