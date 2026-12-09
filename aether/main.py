@@ -11,7 +11,7 @@ from aether.core.memory import load_core_memory,archival_memory_search
 from aether.core.hypergraph import load_graph
 from aether.core.evidence import resolve_contradiction
 from aether.skills.structural_indexer import index_repository
-from aether.storage.db import budget_snapshot,read_measurement_ledger
+from aether.storage.db import budget_snapshot,read_measurement_ledger,connect
 from aether.bridge.profiles import get_profile
 from aether.bridge.measurement import run_profile
 from aether.bridge.controlled import run_controlled_suite
