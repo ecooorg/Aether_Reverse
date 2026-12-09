@@ -324,7 +324,8 @@ def sleep_cycle(dry_run=False, experiment=False):
     return {
         "status": "dry_run" if dry_run else "completed",
         "g3_soak": soak_status,
-        "g5_codelet_soak": g5_soak_status,\n        "g6_grounding_report": g6_report,
+        "g5_codelet_soak": g5_soak_status,
+        "g6_grounding_report": g6_report,
         "episodes": episodes,
         "reflections": reflections,
         "inspection": inspection,
