@@ -1,3 +1,7 @@
+## Research tooling — 2026-12-09
+
+- Add a shadow-only TRACE Bayesian bisect evaluator with culprit/h0 posterior updates, three prior families, PSI, non-monotonic-noise handling and EIG/cost probe ranking; add regression tests. No measurements are executed and no candidate authority is granted.
+
 ## Verification — 2026-12-09
 
 - Accept preparatory TRACE T4-01 toy-world engine on exact SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`: Aether CI 48371910949, Capabilities 48371911163, Structure 48371911051 and Supply chain 48371910987 passed; workflow-dispatch probe 48372303434 passed.
