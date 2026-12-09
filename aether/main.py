@@ -119,6 +119,121 @@ def graph_report(query="", limit=20):
     }
 
 
+
+
+def measure_command_report(request=""):
+    """Run one fixed read-only profile, bounded by a five-observation hourly quota."""
+    parts = str(request or "").strip().split()
+    profile_name = parts[0] if parts else "health"
+    target = parts[1] if len(parts) > 1 else None
+    if len(parts) > 2:
+        return {"status": "rejected", "errors": ["measure_accepts_profile_and_optional_target_only"]}
+    allowed = {"health", "analyzers", "source_inventory", "dependencies"}
+    if profile_name not in allowed:
+        return {"status": "rejected", "errors": ["profile_not_allowed_for_owner_measure_command"]}
+    if target and (
+        target.startswith("/") or "\\" in target
+        or any(part in {"", ".", ".."} for part in target.split("/"))
+    ):
+        return {"status": "rejected", "errors": ["invalid_relative_target"]}
+    try:
+        profile = get_profile(profile_name)
+    except KeyError:
+        return {"status": "rejected", "errors": ["unknown_profile"]}
+    if profile.mode != "read-only" or profile.timeout_seconds > 60:
+        return {"status": "rejected", "errors": ["profile_exceeds_read_only_measurement_policy"]}
+    now = datetime.now(timezone.utc)
+    recent = read_measurement_ledger(100)
+    recent_count = 0
+    for item in recent:
+        try:
+            started = datetime.fromisoformat(str(item.get("started_at", "")).replace("Z", "+00:00"))
+            if started.tzinfo is None:
+                started = started.replace(tzinfo=timezone.utc)
+            if now - started.astimezone(timezone.utc) <= timedelta(hours=1):
+                recent_count += 1
+        except (TypeError, ValueError):
+            continue
+    if recent_count >= 5:
+        return {"status": "rate_limited", "limit": 5, "window_minutes": 60,
+                "recent_observations": recent_count}
+    result = run_profile(profile_name, target=target)
+    result["measurement_class"] = "measured"
+    result["rate_limit"] = {"limit": 5, "window_minutes": 60,
+                            "recent_observations_before_run": recent_count}
+    return result
+
+
+def coverage_report(limit=20):
+    """Summarize evidence-backed graph coverage with explicit provenance categories."""
+    bounded_limit = max(1, min(int(limit), 100))
+    graph = load_graph()
+    nodes = graph.get("nodes", [])
+    edges = graph.get("hyperedges", [])
+    modules = [node for node in nodes if node.get("type") == "module"]
+    tested_ids = {
+        source
+        for edge in edges
+        if edge.get("relation") == "tested_by"
+        and edge.get("status", "active") == "active"
+        and edge.get("evidence_ids")
+        for source in edge.get("sources", [])
+    }
+    blind = sorted(
+        modules,
+        key=lambda node: (
+            bool(node.get("evidence_ids")),
+            node.get("id", ""),
+        ),
+    )[:bounded_limit]
+    observations = read_measurement_ledger(100)
+    with connect() as db:
+        contradictions = db.execute(
+            "SELECT COUNT(*) AS n FROM contradictions WHERE status='open'"
+        ).fetchone()["n"]
+        evidence_counts = {
+            row["class"]: row["n"]
+            for row in db.execute(
+                "SELECT class,COUNT(*) AS n FROM evidence GROUP BY class"
+            ).fetchall()
+        }
+    return {
+        "status": "completed",
+        "coverage_classification": {
+            "measured": {
+                "nodes": sum(node.get("origin") == "measured" for node in nodes),
+                "edges": sum(edge.get("origin") == "measured" for edge in edges),
+                "observations": len(observations),
+            },
+            "derived": {
+                "nodes": sum(node.get("origin") == "structural" for node in nodes),
+                "edges": sum(edge.get("origin") == "structural" for edge in edges),
+            },
+            "hypothesis": {
+                "nodes": sum(node.get("origin") == "hypothesis" for node in nodes),
+                "edges": sum(edge.get("origin") == "hypothesis" for edge in edges),
+            },
+        },
+        "modules": len(modules),
+        "structural_e1_backed": sum(
+            node.get("origin") == "structural" and bool(node.get("evidence_ids"))
+            for node in modules
+        ),
+        "modules_with_test_evidence": len(set(node.get("id") for node in modules) & tested_ids),
+        "stale_nodes": sum(node.get("status") == "stale" for node in nodes),
+        "stale_edges": sum(edge.get("status") == "stale" for edge in edges),
+        "open_contradictions": int(contradictions),
+        "evidence_by_class": evidence_counts,
+        "blind_modules": [
+            {"id": node.get("id"), "path": node.get("path"),
+             "evidence_count": len(node.get("evidence_ids", [])),
+             "origin": node.get("origin", "unknown")}
+            for node in blind
+        ],
+        "limit": bounded_limit,
+    }
+
+
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
     parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index"],default="status")
@@ -263,6 +378,10 @@ def main():
                 result = {"status":"rejected","errors":["invalid_or_unavailable_ledger_request"]}
     elif command=="/graph":
         result=graph_report(stimulus,args.limit)
+    elif command=="/coverage":
+        result=coverage_report(args.limit)
+    elif command=="/measure":
+        result=measure_command_report(stimulus)
     else:
         result=pulse(stimulus,bool(args.issue_number) or args.owner_message,args.dry_run,conversation_context,private_message=args.owner_message)
     result["command"]=command
@@ -272,6 +391,11 @@ def main():
             result["owner_response"]=f"Aether работает. Узлов графа: {graph.get('nodes',0)}; гиперрёбер: {graph.get('hyperedges',0)}."
         elif command=="/graph":
             result["owner_response"]=f"Отчёт графа готов. Узлов: {len(result.get('nodes',[]))}; гиперрёбер: {len(result.get('edges',[]))}."
+        elif command=="/coverage":
+            result["owner_response"]=f"Сводка покрытия готова: модулей {result.get('modules', 0)}, структурно подтверждено E1: {result.get('structural_e1_backed', 0)}, открытых противоречий: {result.get('open_contradictions', 0)}."
+        elif command=="/measure":
+            observation=(result.get("observation") or {}).get("id", "нет")
+            result["owner_response"]=f"Read-only измерение: {result.get('status')}. Observation: {observation}."
         elif command=="/sleep":
             result["owner_response"]="Цикл консолидации памяти завершён. Подробности доступны в разделе «Активность»."
         elif command=="/experiment":
