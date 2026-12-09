@@ -33,7 +33,7 @@ State as of **3.1.21** (2026-12-09). Product patches A–P are complete; Q remai
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed twice (runs 48361501728, 48363706820); complete 3-night/48-hour soak. G4 accelerated 28-run control passed twice; complete calendar/long-term baselines |
 | G5-06/07 | Implementation delivered; calendar acceptance open | ≥7 independent deterministic comparisons over ≥48h, 3 clean scheduled nights, zero gate failures; mode stays shadow without a valid owner-comment reference |
 | G6/G7 | In progress | G6 trust/coverage card deployed; manual PWA acceptance open. G7 storage-growth trend aggregation delivered; retention/size soak open |
-| TRACE T0 | In progress | T0-05 200-history runner-cost measurement recorded; T0-07 verification-cycle cost and T0-08/09 remain open |
+| TRACE T0 | In progress | T0-05 200-history runner-cost measurement recorded; T0-07 preliminary remote-gate baseline 4.67 runner-minutes measured, full candidate-cycle cost remains open; T0-08/09 remain open |
 | TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 safety-ledger + preregistration foundations implemented; T2-03 read-only candidate gate foundation delivered in 3.1.21, pipeline integration remains open; T1-09 calendar gate and T2-04+ remain open |
 | TRACE T3–T8 | Not started | Preserve the approved phase order and launch gates |
 | Evolution | Disabled | Keep `evolution_enabled=false`; no launch authorization |
