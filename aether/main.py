@@ -328,7 +328,7 @@ def main():
             except (OSError,ValueError,RuntimeError):
                 result={"status":"unavailable","errors":["ledger_read_failed"]}
         print(json.dumps(result,indent=2,ensure_ascii=False))
-        return 0 if result.get("status") in {"completed","partial","planned","dry_run"} else 2
+        return 0 if result.get("status") in {"completed","planned","dry_run"} else 2
     if args.issue_number and not authorized(args.sender,args.owner,args.actor):
         print(json.dumps({"status":"rejected","reason":"sender.login must equal repository_owner"}))
         return 2
