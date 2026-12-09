@@ -319,7 +319,7 @@ def test_schema_v9_deduplicates_legacy_reflections_and_enforces_uniqueness(tmp_p
         assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 10
         rows = connection.execute("SELECT content,outcome FROM reflections").fetchall()
         assert len(rows) == 2
-        with pytest.raises(sqlite3.IntegrityError):
+        with pytest.raises(sqlite3.IntegrityError, match="reflection_content_hash_required"):
             connection.execute(
                 "INSERT INTO reflections(content,outcome) VALUES(?,?)",
                 ("Sleep consolidation indexed 130 Reverse source files", "consolidated"),

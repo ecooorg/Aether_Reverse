@@ -305,6 +305,13 @@ GROUNDING_SCHEMA_V10 = (
         PRIMARY KEY (day, outcome)
     )""",
     "CREATE INDEX IF NOT EXISTS idx_daily_telemetry_outcome_day ON daily_telemetry_summaries(outcome, day)",
+    """CREATE TRIGGER IF NOT EXISTS reflections_content_hash_required
+       BEFORE INSERT ON reflections
+       WHEN NEW.content_hash IS NULL OR length(NEW.content_hash) != 64
+         OR NEW.content_hash GLOB '*[^0-9a-f]*'
+       BEGIN
+         SELECT RAISE(ABORT, 'reflection_content_hash_required');
+       END""",
 )
 
 def _migrate(db):
