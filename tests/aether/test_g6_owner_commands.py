@@ -109,3 +109,27 @@ def test_coverage_owner_response_matches_private_console_envelope_and_is_aggrega
     assert payload["coverage_classification"]["measured"]["observations"] == 4
     assert payload["blind_modules"] == [{"id": "module:blind"}]
     assert "private_text" not in payload
+
+
+
+def test_coverage_owner_response_includes_bounded_trace_trust_and_a3_coverage():
+    from aether.main import coverage_owner_response
+
+    response = coverage_owner_response({
+        "coverage_classification": {"measured": {}, "derived": {}, "hypothesis": {}},
+        "evolution_coverage": {
+            "eligible_modules": 10, "directly_tested": 6,
+            "transitively_exercised": 2, "uncovered": 2,
+            "weighted_coverage": 0.7, "a3_ready": False,
+        },
+        "trace_uncertainty": {
+            "mean_psi": 0.25, "undetermined_claims": 3, "claim_count": 12,
+        },
+        "blind_modules": [],
+    })
+    payload = json.loads(response.split("\\n", 1)[1])
+    assert payload["trace_uncertainty"] == {
+        "mean_psi": 0.25, "undetermined_claims": 3, "claims": 12,
+    }
+    assert payload["evolution_coverage"]["weighted_coverage"] == 0.7
+    assert payload["evolution_coverage"]["a3_ready"] is False
