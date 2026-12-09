@@ -1,3 +1,7 @@
+## CI maintenance — 2026-12-09
+
+- Run the full Ruff `F` rule family in preflight and trigger Aether CI for preflight and Reverse evidence-integrity source/test changes.
+
 ## Maintenance — 2026-12-09
 
 - Harden optional evidence HMAC verification by binding the declared terminal hash to the recomputed chain head, validating algorithm/encoding and refusing to sign invalid chains; add regression coverage.
