@@ -6,6 +6,8 @@ from aether.storage.db import connect, reflect, checkpoint, recent_episodes, rec
 from aether.skills.repo_inspector import inspect_repository
 from aether.core.hypergraph import load_graph, spreading_activation
 from aether.core.telemetry import collect_storage_snapshot
+from aether.bridge.measurement import code_fingerprint
+from aether.core.metrics import evaluate_quality_gate
 from aether.core.evidence import evaluate_graph, evidence_for_edge, check_graph_invariants
 from aether.llm.gemini_client import generate, has_api_key, reset_pulse_budget
 from aether.config_loader import load_settings
@@ -220,6 +222,49 @@ def _g5_codelet_soak_status():
 
 
 
+def _g6_quality_gate_report():
+    """Display the §7.2 quality gate without blocking runtime behavior."""
+    try:
+        with connect() as db:
+            row = db.execute(
+                "SELECT host_json FROM observations WHERE status='completed' "
+                "ORDER BY started_at DESC LIMIT 1"
+            ).fetchone()
+        if not row:
+            return {"status": "not_evaluated", "reason": "no_completed_observation",
+                    "mode": "report_only", "runtime_blocking": False}
+        try:
+            host_class = json.loads(row["host_json"] or "{}").get("host_class")
+        except (TypeError, ValueError):
+            host_class = None
+        if not host_class:
+            return {"status": "not_evaluated", "reason": "host_class_unavailable",
+                    "mode": "report_only", "runtime_blocking": False}
+        fingerprint = code_fingerprint()
+        result = evaluate_quality_gate(fingerprint, host_class)
+        gate = result.get("gate") or {}
+        return {
+            "status": gate.get("status", "undetermined"),
+            "blocking_regressions": gate.get("blocking_regressions", []),
+            "noisy_metrics": gate.get("noisy_metrics", []),
+            "insufficient_metrics": gate.get("insufficient_metrics", []),
+            "missing_correctness_metrics": gate.get("missing_correctness_metrics", []),
+            "host_class": host_class,
+            "code_fingerprint": fingerprint,
+            "mode": "report_only",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+    except Exception as exc:
+        return {
+            "status": "unavailable",
+            "reason": type(exc).__name__,
+            "mode": "report_only",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+
+
 def _g6_grounding_report():
     """Compact owner-facing snapshot: measured facts, stale areas and blind modules."""
     from aether.storage.db import read_measurement_ledger
@@ -271,6 +316,7 @@ def _g6_grounding_report():
             "hypothesis": sum(node.get("origin") == "hypothesis" for node in nodes),
         },
         "mode": "read_only",
+        "quality_gate": _g6_quality_gate_report(),
     }
 
 
