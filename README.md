@@ -134,7 +134,7 @@ pytest -q tests/aether tests/reverse
 
 **Evolution safety posture.** Evolution is limited to a narrow allowlist of analysis, benchmark and provider source files, one changed file per candidate, a protected ring that Aether can never modify (its own core, storage, configuration, workflows and tests), a Critic score threshold, an isolated sandbox and remote gates that must pass for the exact candidate commit. It remains off until a failing-check rollback drill and a model-generated candidate trial succeed. See [Evolution protocol](docs/AETHER_EVOLUTION.md) and [Operations](docs/AETHER_OPERATIONS.md) (required secrets, variables and permissions).
 
-**What Aether does not yet do.** In the committed state its knowledge graph is empty, its drives follow fixed rules rather than measurements, and its bridge to Reverse is limited to health checks. Closing that gap is the purpose of the GROUND stage below.
+**Current implementation status.** GROUND and TRACE capabilities are being delivered incrementally in shadow mode. The graph, measurements, evidence coverage and remaining acceptance gates are tracked only in [the roadmap](docs/ROADMAP.md); this README intentionally does not duplicate milestone status.
 
 ## Owner Console
 
@@ -150,14 +150,14 @@ Status always lives in [docs/ROADMAP.md](docs/ROADMAP.md) (*Status at a glance*)
 | Reverse patches M, N, O, P | Legacy Windows, Linux, Classic Mac / early macOS, Android | done |
 | Reverse patch Q | Unified compatibility report, newer-generation inventory, knowledge query | partial; residuals in CAPABILITIES.md |
 | Aether integration (2.0.x) | Memory, graph, chat, evolution safeguards | delivered; evolution disabled |
-| **GROUND** (G0–G7) | Real measurements through Reverse, observation ledger, graph built from verifiable evidence, real drives and a Critic that reads data | G0 **done**; G1 **in progress**; G2–G7 **not started**. See [spec](docs/AETHER_GROUNDING_SPEC.md) and [roadmap](docs/AETHER_GROUNDING_ROADMAP.md) |
-| **TRACE** (T0–T8) | Calibrated retrodiction of Aether's own history, evolution safety envelope, controlled launch of autonomous evolution, staged widening, optional legacy-analysis posteriors | **planned**, specified in [spec](docs/AETHER_TRACE_SPEC.md) and [roadmap](docs/AETHER_TRACE_ROADMAP.md); concept in [TRACE.md](docs/TRACE.md) |
+| **GROUND** (G0–G7) | Real measurements through Reverse, observation ledger, evidence-backed graph, drives and Critic | G0/G1 **done**; G2–G7 **in progress** at different acceptance levels. See [the roadmap](docs/ROADMAP.md) for current truth, plus [spec](docs/AETHER_GROUNDING_SPEC.md). |
+| **TRACE** (T0–T8) | Calibrated retrodiction, provenance, prior sensitivity and safe evolution gates | T0 decisions and T1 components are **partially implemented in shadow**; later phases remain gated. See [the roadmap](docs/ROADMAP.md), [decision record](docs/AETHER_TRACE_DECISIONS.md), [spec](docs/AETHER_TRACE_SPEC.md) and [phase plan](docs/AETHER_TRACE_ROADMAP.md). |
 
 Done: **P** (closed at 1.5.22). Partial: **Patch Q** (unified compatibility report and newer-generation inventory; residuals remain in CAPABILITIES.md). GROUND G0 is done; G1 is in progress; G2–G7 and TRACE remain planned until their documented acceptance gates pass.\n\nThe headline goal of TRACE is measurable: when Aether explains where a state or a regression of its own came from, its stated probabilities match observed frequencies on seeded histories, and it says "undetermined" when the traces do not decide. The stage documents define the scorecard.
 
 ## How changes are delivered
 
-AI assistants change the repository directly on `main` through the connected GitHub integration: small atomic commits, fast-forward updates guarded by the expected SHA, no branches, pull requests or ZIP archives, and no manual copying by the owner. There is therefore no pre-merge review; safety comes from tests, structure checks, disabled-by-default or shadow-mode features, backward-compatible migrations and fast fix-forward or revert after a red run. The owner works from GitHub's website and has no local terminal, so every check that matters is encoded in tests and workflows. The full rules for assistants are in [AGENTS.md](AGENTS.md).
+AI assistants use short-lived branches and pull requests for isolated workstreams. Independent implementation continues in parallel while tests and GitHub Actions run in the background; a failed check blocks integration of the affected component, not unrelated work. Main remains stable, and new runtime behavior stays disabled or shadow-only until its own gates pass. The full rules are in [AGENTS.md](AGENTS.md).
 
 Verification workflows: **Capabilities** (build, tests and the capability suite; one Linux job per push, full Linux/macOS/Windows matrix by hand), **Structure**, **Supply chain**, **Aether CI** (Python tests, Docker sandbox build and smoke test) and the manual **Nightly Full Verification** and **Mutation testing**.
 
