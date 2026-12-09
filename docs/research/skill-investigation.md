@@ -1,3 +1,5 @@
+> Non-normative research note. Repository policy and current workflow contracts are defined by `AGENTS.md`, `docs/ROADMAP.md` and the relevant specifications. This note is an investigation checklist, not an authorization to modify targets.
+
 # Reverse investigation skill
 
 Use Reverse tools for facts; do not invent measurements.

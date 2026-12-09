@@ -1,3 +1,18 @@
+## Audit 73 — 2026-12-09 — Aether state, ledger, coverage and delivery hardening
+
+**Source:** `AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`. **Status:** implementation delivered; exact-SHA verification pending.
+
+1. **N1 — G5 state boundary.** The runtime mode and owner authorization reference now live in `aether/state/g5_codelet_activation.json`; protected `settings.yaml` is read-only and provides only the default. A valid GitHub owner-comment permalink is required; an unreferenced legacy boolean cannot authorize activation. The workflow commits only the state journal. Current mode remains `shadow`.
+2. **N2 — bounded ledger.** Schema v10 stores reflection SHA-256 hashes and indexes the hash, not full content. Telemetry retains the newest ten reports per outcome and aggregates older payloads into daily counts. Indexer E1 rows from superseded versions are pruned only when the current graph no longer references them. Existing measurement compaction remains evidence-preserving.
+3. **N3 — transitive coverage.** The indexer emits `exercised_by` edges through import dependencies. `/coverage` reports direct, transitive and uncovered allowlist modules, with transitive coverage weighted at 0.5. Mutation score remains explicitly `not_measured`; A3 is not declared ready.
+4. **N4 — graph/ranking variance.** STI is deterministically derived from graph degree and evidence depth. Planner weights for constant candidate features are zeroed and the remaining weights renormalized. E1-only edge confidence is not artificially raised.
+5. **N5 — preflight.** `scripts/preflight.sh` is wired into Aether CI and runs format, structure, compile, Ruff, pytest and size checks. `AGENTS.md` requires preflight and a focused rollback-to-last-green procedure after a failed correction.
+6. **N6 — quality defects.** Git ancestry verification now checks `fetch` and `FETCH_HEAD` return codes. Runtime and development Python requirements are separated; direct dependencies and test/lint tools are pinned.
+7. **N7 — documentation.** The roadmap status dashboard is condensed and the previous status evidence archived. Duplicate assessment copy is removed; the investigation skill is marked non-normative under `docs/research/`.
+8. **N8 — verification.** Exact-SHA run IDs and T0-05 runner-cost measurement remain open until the corresponding Actions runs and measured duration are available. No calendar gate is waived.
+
+No protected-path policy, evolution allowlist, Critic threshold or autonomy level was relaxed. `evolution_enabled=false` remains mandatory.
+
 ## Audit 72 — 2026-12-09 — Aether state integrity, graph coverage, ledger growth and documentation boundaries
 
 **Finding ID:** `AETHER-01` — **Status:** closed in 3.1.12.
