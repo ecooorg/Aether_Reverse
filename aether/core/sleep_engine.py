@@ -174,11 +174,39 @@ def _g5_codelet_soak_status():
                 owner_priority_checks += 1
                 if payload.get("owner_priority_safe") is not True:
                     owner_priority_violations += 1
+            overlap = payload.get("overlap")
+            capacity = payload.get("capacity")
+            drive_comparison = payload.get("drive_comparison")
+            drive_delta = (
+                drive_comparison.get("mean_absolute_delta")
+                if isinstance(drive_comparison, dict) else None
+            )
+            pulse_duration = payload.get("pulse_duration_ms")
             record = {
                 "created_at": created,
                 "determinism_verified": payload.get("determinism_verified") is True,
                 "shadow_overhead_ms": float(overhead) if overhead is not None else None,
-                "pulse_duration_ms": payload.get("pulse_duration_ms"),
+                "pulse_duration_ms": (
+                    float(pulse_duration)
+                    if isinstance(pulse_duration, (int, float))
+                    and not isinstance(pulse_duration, bool)
+                    and math.isfinite(float(pulse_duration))
+                    and pulse_duration >= 0 else None
+                ),
+                "selection_changed": payload.get("selection_changed") is True,
+                "overlap_ratio": (
+                    max(0.0, min(1.0, float(overlap) / float(capacity)))
+                    if isinstance(overlap, (int, float)) and not isinstance(overlap, bool)
+                    and isinstance(capacity, (int, float)) and not isinstance(capacity, bool)
+                    and capacity > 0 else None
+                ),
+                "drive_mean_absolute_delta": (
+                    float(drive_delta)
+                    if isinstance(drive_delta, (int, float))
+                    and not isinstance(drive_delta, bool)
+                    and math.isfinite(float(drive_delta))
+                    and drive_delta >= 0 else None
+                ),
             }
             existing = by_run.get(run_id)
             if existing is None or created > existing["created_at"]:
@@ -199,6 +227,13 @@ def _g5_codelet_soak_status():
         if item["shadow_overhead_ms"] is not None
     ]
     determinism_failures = sum(not item["determinism_verified"] for item in run_records)
+    pulse_samples = [item["pulse_duration_ms"] for item in run_records if item["pulse_duration_ms"] is not None]
+    overlap_samples = [item["overlap_ratio"] for item in run_records if item["overlap_ratio"] is not None]
+    drive_delta_samples = [
+        item["drive_mean_absolute_delta"] for item in run_records
+        if item["drive_mean_absolute_delta"] is not None
+    ]
+    selection_change_count = sum(item["selection_changed"] for item in run_records)
     overhead_gate = (
         len(run_records) >= 7
         and len(overhead_samples) == len(run_records)
@@ -297,6 +332,11 @@ def _g5_codelet_soak_status():
         "comparison_gate": comparison_gate,
         "overhead_sample_count": len(overhead_samples),
         "overhead_gate": overhead_gate,
+        "max_pulse_duration_ms": round(max(pulse_samples), 3) if pulse_samples else None,
+        "selection_change_count": selection_change_count,
+        "selection_change_rate": round(selection_change_count / len(run_records), 6) if run_records else None,
+        "mean_overlap_ratio": round(sum(overlap_samples) / len(overlap_samples), 6) if overlap_samples else None,
+        "mean_drive_absolute_delta": round(sum(drive_delta_samples) / len(drive_delta_samples), 6) if drive_delta_samples else None,
         "max_shadow_overhead_ms": round(max(overhead_samples), 3) if overhead_samples else None,
         "owner_priority_violations": owner_priority_violations,
         "latest_drive_comparison": latest_drive_comparison,
