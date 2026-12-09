@@ -12,7 +12,6 @@ def test_experiment_dry_run_does_not_call_model():
 
 def test_active_experiment_preregisters_before_entering_candidate_pipeline(monkeypatch):
     import json
-    from types import SimpleNamespace
     import aether.core.experiment as experiment
     from aether.core.trace_preregistration import candidate_intent_hash
 
