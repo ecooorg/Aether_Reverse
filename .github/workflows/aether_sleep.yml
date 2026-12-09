@@ -185,6 +185,45 @@ jobs:
           print("- Profile: source_inventory (read-only)")
           print("- Execution authority: bounded measurement only; no evolution")
           PY
+      - name: Finalize G5 nightly pipeline evidence
+        if: always() && steps.install-aether.outcome == 'success'
+        env:
+          RUN_ID: ${{ github.run_id }}
+          BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
+          INSTALL_OUTCOME: ${{ steps.install-aether.outcome }}
+          SLEEP_OUTCOME: ${{ steps.sleep.outcome }}
+          MEASUREMENTS_OUTCOME: ${{ steps.measurements.outcome }}
+          G5_PLAN_OUTCOME: ${{ steps.g5-plan.outcome }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from aether.storage.db import connect
+          run_id = str(os.environ["RUN_ID"])
+          required = ("BUILD_OUTCOME", "INSTALL_OUTCOME", "SLEEP_OUTCOME",
+                      "MEASUREMENTS_OUTCOME", "G5_PLAN_OUTCOME")
+          pipeline_success = all(os.environ.get(key) == "success" for key in required)
+          with connect() as db:
+              rows = db.execute(
+                  "SELECT id,content FROM reflections WHERE outcome=? ORDER BY id DESC LIMIT 20",
+                  ("g5_codelet_shadow_nightly_report",),
+              ).fetchall()
+              for row in rows:
+                  try:
+                      payload = json.loads(row["content"] or "{}")
+                  except (TypeError, ValueError):
+                      continue
+                  if payload.get("run_id") == run_id:
+                      payload["pipeline_success"] = pipeline_success
+                      db.execute(
+                          "UPDATE reflections SET content=? WHERE id=?",
+                          (json.dumps(payload, sort_keys=True), row["id"]),
+                      )
+                      break
+              else:
+                  raise RuntimeError("g5_nightly_report_for_run_missing")
+          print(f"G5 nightly pipeline accepted: {pipeline_success}")
+          PY
       - name: Persist Aether state and archival memory only
         id: persist
         if: always() && steps.install-aether.outcome == 'success'
