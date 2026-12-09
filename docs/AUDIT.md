@@ -31,7 +31,7 @@ Closed-but-unmerged PRs are not counted as merged. Their applicable replacement 
 
 ### Remaining blocker — T0-07
 
-The 280-second / 4.67-runner-minute figure remains a preliminary Linux remote-gate lower bound, not the complete candidate-verification cycle. The real candidate-application pipeline is not integrated: candidate generation, isolated baseline/candidate comparison, production metric evaluation and an end-to-end candidate rollback drill are therefore not available for a truthful full-cycle measurement. T0-07 remains open, and the conservative cap of 2 candidate-verification runs/week remains unchanged.
+The 280-second / 4.67-runner-minute figure remains a preliminary Linux remote-gate lower bound, not the complete candidate-verification cycle. An isolated candidate-application pipeline exists in `aether/core/evolution.py` behind `evolution_enabled=false`; it performs detached-worktree baseline/candidate build and test runs in the networkless sandbox and dispatches exact-SHA remote checks. It has not been exercised with `evolution_enabled=true` or a real model-generated candidate. The T2-03 preregistered Critic gate is not yet wired into that application path, and registered production-metric evaluation plus the full candidate-to-remote-rollback sequence have not been demonstrated and timed as one cycle. Therefore the complete cycle cost cannot yet be measured truthfully. T0-07 remains open, and the conservative cap of 2 candidate-verification runs/week remains unchanged.
 
 **Safety:** `evolution_enabled=false`; no autonomy level, allowlist, protected path, Critic threshold or execution authority was changed. No candidate was applied.
 
