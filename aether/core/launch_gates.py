@@ -160,9 +160,11 @@ def evaluate_launch_gates(repo_root=None):
         chain = verify_prediction_chain()
     except Exception:
         chain = {"verified": False, "reason": "prediction_chain_unavailable"}
-    gates["TRACE-T2-LEDGER"] = _item(
+    for phase in ("TRACE-T0-01", "TRACE-T0-02", "TRACE-T0-03", "TRACE-T0-04"):
+        gates[phase] = _item("documented", "historical T0 acceptance is recorded in the stage roadmap")
+    gates["TRACE-T2-01/02"] = _item(
         "passed" if chain.get("verified") is True else "pending",
-        "immutable preregistration chain verifies" if chain.get("verified") is True
+        "immutable preregistration and Safety Ledger chain verifies" if chain.get("verified") is True
         else "prediction chain missing or invalid",
         chain,
     )
@@ -204,7 +206,17 @@ def evaluate_launch_gates(repo_root=None):
         "full candidate-cycle cost report is generated only from observed end-to-end candidate cycles",
         {"report": "available via verification_cycle_cost_report"},
     )
-    for phase in ("TRACE-T0-08", "TRACE-T0-09", "TRACE-T1-calendar", "TRACE-T2-04+", "TRACE-T3", "TRACE-T4", "TRACE-T5", "TRACE-T6", "TRACE-T7", "TRACE-T8"):
+    gates["TRACE-T1-calendar"] = _item(
+        "pending", "seven-day calendar soak and owner acceptance are not inferred from development-cycle tests"
+    )
+    gates["TRACE-T0-08"] = _item("not_started", "full verification-cost budget decision remains open")
+    gates["TRACE-T0-09"] = _item("not_started", "verification-run cadence and owner budget remain open")
+    gates["TRACE-T2-04+"] = _item("not_started", "remaining T2 safety-envelope tasks are not accepted")
+    gates["TRACE-T3"] = _item("not_started", "Evolution Launch Gates phase acceptance is not complete")
+    gates["TRACE-T4"] = _item(
+        "not_started", "T4-01/T4-03 are preparatory components only; retrodiction benchmarks and full /why acceptance remain open"
+    )
+    for phase in ("TRACE-T5", "TRACE-T6", "TRACE-T7", "TRACE-T8"):
         gates[phase] = _item("not_started", "phase-specific acceptance harness or calendar evidence not yet registered")
 
     evolution_enabled = settings.get("security", {}).get("evolution_enabled") is True

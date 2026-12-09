@@ -201,9 +201,23 @@ def run_evolution(hypothesis,critic_result):
     if not isinstance(prediction_id, str) or not isinstance(evidence_ids, list) or not evidence_ids:
         return {"status":"rejected_t2_03","reason":"preregistration_binding_invalid"}
     try:
+        from aether.core.evidence import evidence_for_edge
         from aether.core.trace_preregistration import (
             candidate_intent_hash, load_prediction_record, verify_prediction_ancestor,
+            verify_prediction_chain,
         )
+        chain = verify_prediction_chain()
+        if chain.get("verified") is not True:
+            return {"status":"rejected_t2_03","reason":"prediction_chain_not_verified","chain":chain}
+        if (
+            len(evidence_ids) > 128
+            or any(not isinstance(item, str) or not item for item in evidence_ids)
+            or len(set(evidence_ids)) != len(evidence_ids)
+        ):
+            return {"status":"rejected_t2_03","reason":"preregistration_evidence_ids_invalid"}
+        registered_evidence = evidence_for_edge(sorted(evidence_ids))
+        if len(registered_evidence) != len(evidence_ids):
+            return {"status":"rejected_t2_03","reason":"preregistration_evidence_not_found"}
         prediction = load_prediction_record(prediction_id)
         if not isinstance(prediction, dict):
             return {"status":"rejected_t2_03","reason":"prediction_not_found"}
