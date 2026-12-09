@@ -678,3 +678,27 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 6. **Безопасность.** Параллельная реализация не означает параллельное включение. Legacy-путь сохраняет полномочия до прохождения gate; `grounding.codelets` и новые драйвы остаются shadow до отдельного acceptance; `security.evolution_enabled=false` сохраняется.
 
 Для каждой задачи в рабочем плане указываются артефакт, зависимости, состояние реализации, проверки, runtime activation gate и следующий шаг. Галочка acceptance ставится только после фактического прохождения относящихся проверок и фиксации run ID.
+
+
+## 19. Активный параллельный план реализации (2026-12-09)
+
+Этот план — рабочая карта незавершённых задач, а не изменение их статусов. Все проверки выполняются в фоне; независимые workstreams продолжаются. Текущие статусы G5/G6/G7 остаются в §8–10 и основном ROADMAP.md.
+
+| Workstream | Пакет работ | Зависимости | Что делаем сейчас | Условие подключения / доказательство |
+|---|---|---|---|---|
+| A — G5 scoring | G5-02 NoveltyScorer; G5-03 anomaly signals; G5-04 Curiosity/Homeostasis codelets | G5-01 planner, ledger schema | Довести детерминированные алгоритмы, bounded inputs, edge cases и отдельные unit tests | Тесты novelty, regressions, contradictions, failure streaks и owner-priority |
+| B — G5 drives | G5-05 реальные драйвы и GR-12 | graph provenance, evidence classes, measurement ledger | Вычислять все пять драйвов из свежих доказательств, очереди и бюджета; сравнить с ручными fixtures | Точные fixture-значения, freshness, stale/missing evidence, no-hypothesis promotion |
+| C — G5 shadow + activation | G5-06/07 | A+B | Собирать независимые deterministic comparisons, ночные отчёты, soak history и pulse-cost deltas; сохранить legacy selection до gate | ≥7 независимых сравнений, ≥3 последовательных scheduled nights и ≥48h; 0 pipeline failures; pulse overhead ≤5s; owner message всегда выигрывает. Activation отдельным изменением и уведомлением владельца |
+| D — G5 nightly planner | G5-08 | planner + measurement registry | Встроить measure --plan в sleep workflow, 20-minute wall-clock budget, idempotent resume, отчет planned vs executed | Реальный scheduled run в бюджете, observation IDs и честный partial/timeout |
+| E — G6 owner read-only surface | G6-03/04 | ledger, graph, evidence contracts | /measure, /coverage, расширенный /graph; общие Pydantic/JSON contracts, строгие лимиты и ошибки | Контрактные тесты в приватном чате и Issues; ≤5 наблюдений, ≤60s, rate-limit |
+| F — G6 reporting/UI | G6-05/06/07 | E, existing PWA/Worker contracts | Карточка coverage/trust, nightly blind-module report, non-blocking gate status | UI/static tests; отчёт отделяет measured/derived/hypothesis и не раскрывает secrets/tokens |
+| G — G7 foundations | G7-01…06, G7-09 | G5/G6 telemetry | Уже сейчас строить bounded retention, soak aggregation, same-SHA reproducibility reports, storage-growth telemetry, provenance audit corpus и no-action tests | Сами инструменты могут быть реализованы сейчас; фазовые acceptance галочки — только после календарных данных и фактических runs |
+| H — TRACE preparation | T0 и безопасные независимые подготовительные артефакты | GROUND evidence contracts | Подготовить trace schemas, threat-model fixtures, replay/report tooling и safety test vectors без candidate application | Любое execution/evolution остаётся disabled; TRACE gates и owner authorization обязательны |
+
+### Правило очередности
+
+- В одной сессии вести минимум два независимых workstreams, когда это возможно: один основной G5 компонент и один G6/G7/TRACE foundation.
+- Сначала закрывать контракты и тесты вместе с кодом, но не ждать их завершения для работы над другими компонентами.
+- Не подключать код, если его собственный gate красный; вместо ожидания продолжать другие workstreams и чинить отказ параллельно.
+- Не использовать draft/PR или наличие кода как доказательство acceptance. В статусных таблицах [x] появляется только после exact-SHA green checks и необходимых soak runs.
+- Не включать grounding.codelets=active, Critic behavior changes или source evolution автоматически. security.evolution_enabled=false сохраняется.
