@@ -253,7 +253,7 @@ def coverage_report(limit=20):
 
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
-    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index"],default="status")
+    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index","reproducibility"],default="status")
     parser.add_argument("--issue-number",type=int)
     parser.add_argument("--stimulus",default="")
     parser.add_argument("--sender",default=os.getenv("AETHER_EVENT_SENDER",""))
@@ -283,6 +283,12 @@ def main():
                 result = {"status": "unavailable", "errors": ["structural_index_failed"]}
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0 if result.get("status") == "completed" else 2
+    if args.mode == "reproducibility":
+        from aether.core.sleep_engine import g7_reproducibility_report
+        result = g7_reproducibility_report()
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        # A missing comparison is expected until a second independent same-SHA run exists.
+        return 0
     if args.mode in {"measure","ledger"}:
         if args.issue_number:
             if not authorized(args.sender,args.owner,args.actor):

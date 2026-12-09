@@ -315,3 +315,64 @@ def test_g6_quality_gate_reports_undetermined_without_measurements(tmp_path, mon
     report = sleep_engine._g6_quality_gate_report()
     assert report["status"] == "not_evaluated"
     assert report["runtime_blocking"] is False
+
+
+
+def test_g7_reproducibility_waits_for_independent_same_sha_run(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "g7-repro.db")
+    monkeypatch.setattr(sleep_engine, "code_fingerprint", lambda: "b" * 40)
+    monkeypatch.setattr(sleep_engine, "_g3_shadow_report", lambda: {
+        "nodes": 12, "hyperedges": 20, "e1_backed_structural_nodes": 12,
+        "evidence_backed_edges": 20, "confidence_discrepancies": 0,
+        "invariants": {"valid": True},
+    })
+    now = datetime.now(timezone.utc)
+    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
+    monkeypatch.setenv("GITHUB_RUN_ID", "run-g7-1")
+    monkeypatch.setenv("AETHER_G7_RUN_STARTED_AT", (now - timedelta(minutes=5)).isoformat())
+    observations = [{
+        "repo_sha": "a" * 40, "profile": "health", "target": None,
+        "started_at": now.isoformat(), "status": "completed",
+        "payload_digest": "digest-health", "limitations": [],
+        "host": {"host_class": "gh-linux-x64"},
+    }]
+    monkeypatch.setattr(db_module, "read_measurement_ledger", lambda _limit: observations)
+    first = sleep_engine.g7_reproducibility_report()
+    assert first["status"] == "awaiting_independent_run"
+    assert first["comparison"]["evolution_authority"] is False
+    assert first["runtime_blocking"] is False
+
+    monkeypatch.setenv("GITHUB_RUN_ID", "run-g7-2")
+    second = sleep_engine.g7_reproducibility_report()
+    assert second["status"] == "reproducible"
+    assert second["prior_run_id"] == "run-g7-1"
+    assert second["comparison"]["differences"] == []
+    assert second["evolution_authority"] is False
+
+
+def test_g7_reproducibility_rejects_incomplete_measurement_coverage(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "g7-incomplete.db")
+    monkeypatch.setattr(sleep_engine, "code_fingerprint", lambda: "b" * 40)
+    monkeypatch.setattr(sleep_engine, "_g3_shadow_report", lambda: {
+        "nodes": 1, "hyperedges": 0, "e1_backed_structural_nodes": 1,
+        "evidence_backed_edges": 0, "confidence_discrepancies": 0,
+        "invariants": {"valid": True},
+    })
+    now = datetime.now(timezone.utc)
+    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
+    monkeypatch.setenv("GITHUB_RUN_ID", "run-g7-incomplete")
+    monkeypatch.setenv("AETHER_G7_RUN_STARTED_AT", (now - timedelta(minutes=5)).isoformat())
+    rows = [{
+        "repo_sha": "a" * 40, "profile": "health", "target": None,
+        "started_at": now.isoformat(), "status": "completed",
+        "payload_digest": "digest-health", "limitations": ["partial"],
+        "host": {"host_class": "gh-linux-x64"},
+    }]
+    monkeypatch.setattr(db_module, "read_measurement_ledger", lambda _limit: rows)
+    report = sleep_engine.g7_reproducibility_report()
+    assert report["status"] == "awaiting_independent_run"
+    assert report["run"]["observations"][0]["coverage_complete"] is False

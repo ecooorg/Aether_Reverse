@@ -151,6 +151,9 @@ jobs:
           if not invariants.get("valid"):
               print("Invariant findings: " + ", ".join(invariants.get("errors", [])))
           PY
+      - name: Mark G7 reproducibility measurement window
+        if: always() && steps.install-aether.outcome == 'success'
+        run: echo "AETHER_G7_RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Record shadow measurement observations
         id: measurements
         if: always() && steps.install-aether.outcome == 'success'
@@ -215,6 +218,29 @@ jobs:
           print("- Budget: 5 runs / 1200 seconds")
           print("- Profile: source_inventory (read-only)")
           print("- Execution authority: bounded measurement only; no evolution")
+          PY
+      - name: Compare G7 same-SHA reproducibility evidence
+        id: g7-reproducibility
+        if: always() && steps.install-aether.outcome == 'success' && steps.measurements.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -m aether.main --mode reproducibility | tee /tmp/aether-g7-reproducibility.json
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/aether-g7-reproducibility.json").read_text(encoding="utf-8"))
+          comparison = report.get("comparison") or {}
+          run = report.get("run") or {}
+          graph = run.get("graph") or {}
+          print("### G7 same-SHA reproducibility (read-only)")
+          print(f"- Status: **{report.get('status', 'undetermined')}**")
+          print(f"- Run: {report.get('run_id', 'unavailable')}; prior independent run: {report.get('prior_run_id') or 'not yet available'}")
+          print(f"- Graph: {graph.get('nodes', 0)} nodes / {graph.get('hyperedges', 0)} hyperedges")
+          print(f"- Observation profiles: {len(run.get('observations', []))}")
+          print(f"- Comparison differences: {len(comparison.get('differences', []))}")
+          print("- Timings compared: false; private payloads exported: false")
+          print("- Runtime blocking: false; evolution authority: false")
           PY
       - name: Finalize G5 nightly pipeline evidence
         if: always() && steps.install-aether.outcome == 'success'

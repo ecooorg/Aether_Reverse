@@ -320,6 +320,147 @@ def _g6_grounding_report():
     }
 
 
+
+def g7_reproducibility_report():
+    """Persist a privacy-safe run envelope and compare it with an independent same-SHA run."""
+    from aether.core.reproducibility import compare_reproducibility_runs
+    from aether.storage.db import read_measurement_ledger
+
+    repo_sha = os.getenv("GITHUB_SHA", "").strip().lower()
+    run_id = str(os.getenv("GITHUB_RUN_ID", "")).strip()
+    fingerprint = code_fingerprint()
+    if len(repo_sha) != 40 or not run_id:
+        return {
+            "status": "undetermined",
+            "reason": "repository_sha_or_run_id_unavailable",
+            "evolution_authority": False,
+            "runtime_blocking": False,
+        }
+
+    try:
+        window_raw = os.getenv("AETHER_G7_RUN_STARTED_AT", "")
+        window_start = datetime.fromisoformat(window_raw.replace("Z", "+00:00")) if window_raw else (
+            datetime.now(timezone.utc) - timedelta(minutes=30)
+        )
+        if window_start.tzinfo is None:
+            window_start = window_start.replace(tzinfo=timezone.utc)
+        rows = read_measurement_ledger(100)
+        current_rows = []
+        for row in rows:
+            if str(row.get("repo_sha", "")).lower() != repo_sha:
+                continue
+            try:
+                started = datetime.fromisoformat(str(row.get("started_at", "")).replace("Z", "+00:00"))
+                if started.tzinfo is None:
+                    started = started.replace(tzinfo=timezone.utc)
+            except (TypeError, ValueError):
+                continue
+            if started < window_start:
+                continue
+            current_rows.append((started, row))
+
+        latest = {}
+        for started, row in current_rows:
+            profile = str(row.get("profile") or "")
+            target = str(row.get("target") or "")
+            key = profile + (":" + target if target else "")
+            if not profile:
+                continue
+            if key not in latest or started > latest[key][0]:
+                latest[key] = (started, row)
+        selected = [latest[key][1] for key in sorted(latest)]
+        hosts = {
+            str((row.get("host") or {}).get("host_class") or "")
+            for row in selected
+        }
+        host_class = next(iter(hosts)) if len(hosts) == 1 else ""
+        shadow = _g3_shadow_report()
+        invariants = shadow.get("invariants") or {}
+        run = {
+            "run_id": run_id,
+            "repo_sha": repo_sha,
+            "code_fingerprint": fingerprint,
+            "host_class": host_class,
+            "graph": {
+                "nodes": int(shadow.get("nodes", 0)),
+                "hyperedges": int(shadow.get("hyperedges", 0)),
+                "e1_backed_nodes": int(shadow.get("e1_backed_structural_nodes", 0)),
+                "e1_backed_edges": int(shadow.get("evidence_backed_edges", 0)),
+                "invariants_valid": invariants.get("valid") is True,
+                "confidence_discrepancies": int(shadow.get("confidence_discrepancies", 0)),
+            },
+            "observations": [
+                {
+                    "profile": str(row.get("profile") or "") + (
+                        ":" + str(row.get("target")) if row.get("target") else ""
+                    ),
+                    "status": str(row.get("status") or ""),
+                    "payload_digest": str(row.get("payload_digest") or ""),
+                    "coverage_complete": (
+                        row.get("status") == "completed"
+                        and bool(row.get("payload_digest"))
+                        and not row.get("limitations")
+                    ),
+                }
+                for row in selected
+            ],
+        }
+
+        previous = None
+        with connect() as db:
+            history = db.execute(
+                "SELECT content FROM reflections WHERE outcome=? ORDER BY id DESC LIMIT 50",
+                ("g7_reproducibility_run",),
+            ).fetchall()
+        for item in history:
+            try:
+                saved = json.loads(item["content"] or "{}")
+                candidate = saved.get("run") if isinstance(saved, dict) else None
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(candidate, dict):
+                continue
+            if all(candidate.get(key) == run.get(key) for key in (
+                "repo_sha", "code_fingerprint", "host_class"
+            )) and candidate.get("run_id") != run_id:
+                previous = candidate
+                break
+
+        if previous is None:
+            comparison = {
+                "status": "undetermined",
+                "reason": "independent_same_sha_run_not_yet_available",
+                "errors": {"first": ["prior_same_identity_run_missing"], "second": []},
+                "differences": [],
+                "timings_compared": False,
+                "evolution_authority": False,
+            }
+            status = "awaiting_independent_run"
+        else:
+            comparison = compare_reproducibility_runs(previous, run)
+            status = comparison.get("status", "undetermined")
+
+        report = {
+            "status": status,
+            "run_id": run_id,
+            "prior_run_id": previous.get("run_id") if previous else None,
+            "comparison": comparison,
+            "run": run,
+            "mode": "read_only",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+        reflect(json.dumps(report, sort_keys=True, separators=(",", ":")), "g7_reproducibility_run")
+        return report
+    except Exception as exc:
+        return {
+            "status": "undetermined",
+            "reason": type(exc).__name__,
+            "mode": "read_only",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+
 def sleep_cycle(dry_run=False, experiment=False):
     reset_pulse_budget()
     with connect() as db:
