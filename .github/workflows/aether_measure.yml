@@ -159,3 +159,7 @@ jobs:
             echo "Unable to persist measurement ledger after three safe retries." >&2
             exit 1
           fi
+
+      - name: Verify push event did not modify persistent Aether state
+        if: github.event_name == 'push'
+        run: git diff --exit-code -- aether/memory aether/state
