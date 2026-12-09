@@ -83,7 +83,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         stimulus, owner_message, drives, reverse,
         recent_episodes=shadow_episodes, ledger=shadow_ledger, queue=shadow_queue,
     )
-    codelet_mode = settings["grounding"].get("codelets", "shadow")
+    codelet_mode = settings.get("grounding", {}).get("codelets", "shadow")
     soak_eligible = False
     if codelet_mode == "active":
         from aether.core.sleep_engine import _g5_codelet_soak_status
