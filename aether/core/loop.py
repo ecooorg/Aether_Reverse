@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from pathlib import Path
 from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report, select_codelet_winners
@@ -13,7 +14,7 @@ from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
 from aether.skills.web_search import web_search
 
 ROOT=Path(__file__).resolve().parents[2]
-DRIVES_PATH=Path(__import__("os").getenv("AETHER_DRIVES_PATH", str(ROOT/"aether/state/homeostasis.json")))
+DRIVES_PATH=Path(os.getenv("AETHER_DRIVES_PATH", str(ROOT/"aether/state/homeostasis.json")))
 
 def _reverse_prompt_context(reverse):
     """Expose only bounded enum/numeric metadata as trusted text; quarantine raw CLI output."""
