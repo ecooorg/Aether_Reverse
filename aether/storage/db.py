@@ -220,6 +220,16 @@ GROUNDING_SCHEMA_V6 = (
 )
 
 
+GROUNDING_SCHEMA_V7 = (
+    """CREATE TABLE IF NOT EXISTS telemetry_reports (
+        id INTEGER PRIMARY KEY,
+        outcome TEXT NOT NULL,
+        content TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_telemetry_outcome_created ON telemetry_reports(outcome, created_at)",
+)
+
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
     db.execute("BEGIN IMMEDIATE")
@@ -307,6 +317,32 @@ def _migrate(db):
                    SET version = 6, applied_at = CURRENT_TIMESTAMP
                    WHERE id = 1"""
             )
+        if version < 7:
+            for statement in GROUNDING_SCHEMA_V7:
+                db.execute(statement)
+            db.execute(
+                """INSERT INTO telemetry_reports(outcome,content,created_at)
+                   SELECT outcome,content,COALESCE(created_at,CURRENT_TIMESTAMP)
+                   FROM reflections
+                   WHERE outcome IN (
+                       'g3_shadow_report','g5_codelet_shadow_nightly_report',
+                       'g6_grounding_nightly_report','g7_storage_nightly_report',
+                       'g7_reproducibility_run'
+                   )"""
+            )
+            db.execute(
+                """DELETE FROM reflections
+                   WHERE outcome IN (
+                       'g3_shadow_report','g5_codelet_shadow_nightly_report',
+                       'g6_grounding_nightly_report','g7_storage_nightly_report',
+                       'g7_reproducibility_run'
+                   )"""
+            )
+            db.execute(
+                """UPDATE schema_version
+                   SET version = 7, applied_at = CURRENT_TIMESTAMP
+                   WHERE id = 1"""
+            )
         db.commit()
     except Exception:
         db.rollback()
@@ -339,12 +375,43 @@ def remember(content, source="internal"):
         )
 
 
+TELEMETRY_OUTCOMES = {
+    "g3_shadow_report",
+    "g5_codelet_shadow_nightly_report",
+    "g6_grounding_nightly_report",
+    "g7_storage_nightly_report",
+    "g7_reproducibility_run",
+}
+
+
 def reflect(content, outcome="observed"):
     with connect() as db:
-        db.execute(
-            "INSERT INTO reflections(content, outcome) VALUES(?, ?)",
-            (content, outcome),
-        )
+        if outcome in TELEMETRY_OUTCOMES:
+            db.execute(
+                "INSERT INTO telemetry_reports(content, outcome) VALUES(?, ?)",
+                (content, outcome),
+            )
+        else:
+            duplicate = db.execute(
+                "SELECT id FROM reflections WHERE outcome=? AND content=? LIMIT 1",
+                (outcome, content),
+            ).fetchone()
+            if duplicate:
+                return {"status": "duplicate", "id": duplicate["id"]}
+            db.execute(
+                "INSERT INTO reflections(content, outcome) VALUES(?, ?)",
+                (content, outcome),
+            )
+    return {"status": "recorded", "outcome": outcome}
+
+
+def recent_telemetry(outcome, limit=50):
+    bounded = max(1, min(int(limit), 500))
+    with connect() as db:
+        return db.execute(
+            "SELECT content,created_at FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT ?",
+            (outcome, bounded),
+        ).fetchall()
 
 
 def recall(query, limit=10):
