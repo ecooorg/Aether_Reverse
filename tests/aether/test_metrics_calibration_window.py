@@ -89,3 +89,13 @@ def test_noisy_profiles_use_twenty_one_latest_samples_without_relaxing_cv(tmp_pa
         assert result["status"] == "calibrated"
         assert result["n"] == 21
         assert result["median"] == 100
+
+
+
+def test_m01_registry_uses_expanded_calibration_and_control_windows():
+    from aether.core.metrics import load_metric_registry
+
+    metric = load_metric_registry()["M-01"]
+    assert metric["min_runs"] == 21
+    assert metric["control_min_runs"] == 14
+    assert metric["max_cv"] == 0.10

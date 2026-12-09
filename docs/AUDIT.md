@@ -1,3 +1,11 @@
+## Audit 70 — 2026-12-09 — M-01 build-time noise and control-window depth
+
+Accelerated G3/G4 run `48161753794` completed all seven independent G3 checks, but G4 correctly rejected the run: M-01 calibration used only 7 of 21 available observations and returned `CV=0.12028` against the unchanged `max_cv=0.10`; the 10+10 no-change control's candidate arm had `CV=0.11021`. The other seven metric baselines calibrated and the seeded positive control detected the regression. This is genuine measurement noise, not a CI dispatch or test harness failure.
+
+Fix-forward 3.1.9 raises M-01 calibration `min_runs` to 21 and the M-01 same-code control arm floor to 14, retaining `max_cv=0.10`. The accelerated runner derives the required controlled-suite repetitions from the registry and takes the trailing configured 14+14 observations for M-01. This increases evidence depth only; it does not relax thresholds or bypass the quality gate. Tests cover configured window sizing and the unchanged CV threshold.
+
+**Verification:** pending exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 run.
+
 ## Audit 69 — 2026-12-08 — G5-01 budgeted measurement planner
 
 Added deterministic planning for active structural source modules. Priority uses the specified weights for staleness, confidence gap, STI, graph centrality and cost efficiency; ties resolve by node ID. The planner respects run/time budgets, skips queued/running nodes, persists `planned_json` and measurement queue entries, and executes only the read-only `source_inventory` profile. CLI supports `--mode measure --plan` and preview-only `--dry-run`. No candidate generation, source mutation or evolution enablement is included.

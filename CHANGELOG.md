@@ -1,3 +1,10 @@
+## 3.1.9 — G4 M-01 noise-aware sampling window
+
+- Increase M-01 calibration from the default seven observations to 21 real observations; retain the unchanged `max_cv=0.10` noise threshold.
+- Increase the M-01 same-code negative-control arms from 10+10 to 14+14 real observations. The accelerated acceptance runner derives the controlled repetition count from the registry and records the actual arm sizes.
+- Add tests for the configurable same-code window and the M-01 registry contract. No threshold relaxation, synthetic samples, or calendar-soak waiver.
+- Exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 acceptance pending.
+
 ## 3.1.8 — structured Reflexion and race-free exact-SHA acceptance
 
 - Add `reflexion@1` records containing prediction, observed result, cause hypothesis/uncertainty, lesson, applicability, E1+ evidence references, outcome and expiry.

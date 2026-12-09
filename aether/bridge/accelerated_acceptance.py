@@ -101,12 +101,19 @@ def _run_test_metric():
     return result
 
 
-def _same_code_arms(values):
-    """Use 20 real no-change observations as two disjoint 10-run arms."""
-    if len(values) < 20:
+def _same_code_arms(values, control_min_runs=10):
+    """Use a predeclared number of real no-change observations in disjoint arms."""
+    if (
+        isinstance(control_min_runs, bool)
+        or not isinstance(control_min_runs, int)
+        or control_min_runs < 3
+    ):
+        raise ValueError("invalid_same_code_control_min_runs")
+    required = 2 * control_min_runs
+    if len(values) < required:
         return None
-    window = values[-20:]
-    return window[:10], window[10:]
+    window = values[-required:]
+    return window[:control_min_runs], window[control_min_runs:]
 
 def _same_code_analysis(metric, baseline, candidate):
     """Use the explicit no-change control sample floor, not the live candidate floor."""
@@ -136,6 +143,11 @@ def g4_accelerated():
     from aether.core.metrics import summarize_samples
 
     code_id = code_fingerprint(ROOT)
+    registry = load_metric_registry()
+    controlled_repetitions = max(
+        RUNS,
+        max(2 * item.get("control_min_runs", item["min_runs"]) for item in registry.values()),
+    )
     # Warm all measured paths once; warmups are deliberately excluded from the ledger.
     from aether.bridge.controlled import _run_sandbox
     warmup = _run_sandbox(ROOT, seeded_regression=False)
@@ -158,7 +170,7 @@ def g4_accelerated():
     # M-03 gets 20 independent full controlled-suite observations so a 10+10
     # no-change control covers the registered 20 zero-run requirement.
     controlled_runs = []
-    for index in range(20):
+    for index in range(controlled_repetitions):
         result = _run_controlled()
         controlled_runs.append({
             "run": index + 1,
@@ -213,11 +225,12 @@ def g4_accelerated():
 
     # Negative controls: 20 same-code observations split into disjoint 10+10 arms
     # for every registry metric; no versions or measurements are fabricated.
-    registry = load_metric_registry()
     same_code_controls = {}
     for metric_id, host in metric_host_classes.items():
         values = _samples(metric_id, code_id, host) if host else []
-        arms = _same_code_arms(values)
+        arms = _same_code_arms(
+            values, control_min_runs=registry[metric_id]["control_min_runs"]
+        )
         if arms:
             same_code_controls[metric_id] = _same_code_analysis(
                 registry[metric_id], arms[0], arms[1]
@@ -240,6 +253,9 @@ def g4_accelerated():
         "code_fingerprint": code_id,
         "host_classes": metric_host_classes,
         "controlled_repetitions": len(controlled_runs),
+        "same_code_control_arm_sizes": {
+            key: registry[key]["control_min_runs"] for key in same_code_controls
+        },
         "controlled_runs": controlled_runs,
         "profile_repetitions": {key: len(value) for key, value in profile_results.items()},
         "read_only_warmups_per_profile": warmup_counts,

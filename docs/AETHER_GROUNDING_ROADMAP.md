@@ -3,12 +3,12 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Версия документа | 1.5 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA gate hardened; см. §17) |
+| Версия документа | 1.6 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA gate hardened; см. §17) |
 | Дата | 2026-12-08 |
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance and M-04/M-06 baselines remain open); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 code/tests implemented in 3.1.7; exact-SHA acceptance gate being hardened); G6: **in progress** (G6-09 structured Reflexion implemented in 3.1.8, exact-SHA pending); G7: **not started** |
+| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance open; M-01 calibration/control windows expanded in 3.1.9, exact-SHA rerun pending; M-04/M-06 baseline monitoring continues); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 code/tests implemented in 3.1.7; exact-SHA verified in 3.1.8); G6: **in progress** (G6-09 structured Reflexion implemented and exact-SHA verified in 3.1.8); G7: **not started** |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -220,8 +220,8 @@ G3 и G4 после G2 можно вести параллельно, если а
 |---|---|---|---|
 | G4-01 [x] | Корпус v1: `bench/` (CPU-, I/O-, startup-сценарии), `expected/` (golden для `validate`) | `tests/aether/corpus/` 🔒 | детерминизм |
 | G4-02 [x] | 🔒 `aether/config/metrics.yaml`: M-01…M-08, шумовые пороги, число прогонов, CV | config | валидация схемы |
-| G4-03 | `bench_cli`, `validate_golden` и M-01 `ci_build` выполняются в фиксированной Docker-песочнице; M-02 `ci_test` — фиксированный CI test-suite runner | `aether/bridge/` | реальные CI наблюдения; профильный набор ещё требует полной приёмки |
-| G4-04 [x] | Медиана/MAD/ДИ, CV, host/code-fingerprint-scoped `baselines`, статус `noisy`; baseline `min_runs=21` для M-04/M-06, `control_min_runs=10` только для same-code negative control; live candidate comparison остаётся 21/arm | bridge/core 🔒 | G4 run 48138960773: 8/8 baselines calibrated; M-04/M-06 n=21; CV thresholds unchanged |
+| G4-03 | `bench_cli`, `validate_golden` и M-01 `ci_build` выполняются в фиксированной Docker-песочнице; M-02 `ci_test` — фиксированный CI test-suite runner | `aether/bridge/` | run 48161753794 выявил M-01 CV 12.03%; 3.1.9: 21-sample calibration + 14+14 no-change control; exact-SHA rerun pending |
+| G4-04 [x] | Медиана/MAD/ДИ, CV, host/code-fingerprint-scoped `baselines`, статус `noisy`; baseline `min_runs=21` для M-01/M-04/M-06; M-01 same-code `control_min_runs=14`, M-04/M-06=10; live candidate comparison остаётся на полном `min_runs` | bridge/core 🔒 | M-01 expanded-window tests in 3.1.9; exact-SHA G4 rerun pending |
 | G4-05 [x] | Детектор регрессий; E3 требует `min_runs` реестра (M-03: 7) на одном host/repo/code fingerprint и CV в пороге | core 🔒 | E3 provenance/min_runs tests; Aether CI 48157699518 success (3.1.5) |
 | G4-06 [x] | 🔒 `aether_measure.yml`: ежедневное расписание + `workflow_dispatch`, Docker sandbox, артефакты 30 дней, ledger persistence и общий concurrency lock | workflows | measurement run 48087436811 success |
 | G4-07 [x] | Серия повторных zero-change запусков; CV/noise calibration по каждому metric/host; пороги не ослаблять без отчёта | config 🔒 | G4 run 48138960773: 20 real no-change observations split 10+10; same-code gate passed |
@@ -659,3 +659,6 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 
 
 **Product 3.1.8 checkpoint — G6-09 and acceptance reliability.** Structured Reflexion stores forecast, observed result, cause hypothesis, uncertainty, lesson, applicability, evidence references and expiry. Critic reuses only exact-target/metric, evidence-backed, low-uncertainty, unexpired failure lessons; open contradictions hard-block approval. The exact-SHA remote dispatch test now uses a temporary immutable branch to avoid races with nightly state commits. Exact-SHA verification pending.
+
+
+**Product 3.1.9 — M-01 noise-aware acceptance window.** Run 48161753794 passed G3 7/7 but correctly blocked G4: M-01's 7-sample calibration CV was 12.03% and the candidate no-change control arm CV was 11.02%, both above the unchanged 10% ceiling. 3.1.9 expands M-01 calibration to 21 real observations and same-code controls to 14+14 real observations; accelerated controlled repetitions are derived from registry requirements. This is additional sampling, not a threshold relaxation. Exact-SHA rerun pending.

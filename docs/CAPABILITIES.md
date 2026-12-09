@@ -558,3 +558,8 @@ Persistent `goal_records` support Owner, System, Development and Research goals.
 ## G6-09 structured Reflexion and exact-SHA gate — 3.1.8 (verification pending)
 
 `reflexion@1` stores prediction, observed result, cause hypothesis and uncertainty, lesson, applicability, E1+ evidence IDs, outcome and expiry. Critic uses only active, unexpired lessons matching the exact component/metric, with evidence and uncertainty ≤0.5; open graph contradictions hard-block approval. Remote acceptance now creates a temporary immutable branch at the tested SHA, dispatches required workflows against that ref, then deletes it, avoiding races with nightly state commits.
+
+
+## G4 M-01 noise-aware sampling — product 3.1.9 (verification pending)
+
+M-01 calibration now requires 21 real observations; the same-code negative control uses two disjoint 14-observation arms. The accelerated runner computes its controlled repetitions from the metric registry. The CV ceiling remains 10%; noisy measurements continue to block acceptance. Exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 verification pending.

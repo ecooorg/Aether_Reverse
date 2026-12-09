@@ -158,3 +158,10 @@ Implemented a deterministic, budgeted read-only measurement planner in `aether/c
 - 3.1.8 creates a temporary `aether-acceptance-<sha>` ref at the exact candidate commit, dispatches the four required workflows against that immutable ref, queries by branch and exact `headSha`, then removes the ref. The parent workflow locates the remote acceptance run by its unique run-name containing the input SHA.
 - Structured Reflexion `reflexion@1` records forecast, observed result, cause hypothesis/uncertainty, lesson, applicability, evidence refs, outcome and expiry. E1+ evidence is required. Critic retrieves only active, unexpired, matching component/metric lessons with uncertainty ≤0.5; open graph contradictions are hard rejections.
 - Tests added for Reflexion persistence/retrieval, evidence class, expiry/scope/uncertainty filters, Critic integration and immutable-ref dispatch. Exact-SHA CI pending.
+
+
+## Product 3.1.9 — G4 M-01 noise fix-forward — 2026-12-09
+
+- Accelerated run 48161753794: G3 passed 7/7 independent real-graph evaluations (162/162 structural nodes E1-backed, 390/390 evidence-backed edges, zero invariant findings). G4 rejected the run as it should: M-01 calibration selected 7 samples with CV 0.12028 (>0.10); the 10+10 no-change control's candidate arm CV was 0.11021. Other seven baselines calibrated; seeded positive control detected regression. No thresholds were changed.
+- Product 3.1.9 expands M-01 calibration to 21 observations and no-change controls to 14+14 observations. The accelerated runner derives controlled repetitions from registry control floors. Tests cover window size and registry settings. Exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 rerun pending.
+- G3 calendar soak remains 0/3; no push/manual run counts. `grounding.engine=shadow`; `evolution_enabled=false`.

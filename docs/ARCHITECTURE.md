@@ -423,3 +423,8 @@ Fixed `bench_cli` and `validate_golden` profiles execute only the reviewed corpu
 ## G4 measurement correctness (2.0.105)
 
 Measurement observations now take `duration_ms` from the bounded subprocess runner itself. The measured interval covers process launch, execution, output draining and completion, but excludes target validation, repository fingerprinting, and the separate Node-version probe. Source-inventory digest stability is evaluated over canonical semantic JSON with per-run identifiers, timestamps, hostnames and evidence artifact paths removed. Content, findings, coverage and stable evidence attributes remain part of the digest. Accelerated evidence is stored in an isolated workflow ledger and cannot overwrite production state.
+
+
+## G4 M-01 measurement-noise handling (3.1.9)
+
+M-01 build-time calibration uses 21 real samples and its same-code false-positive control uses 14+14 real observations. The maximum CV remains 0.10; insufficient or noisy data continues to block the quality gate. The accelerated runner derives the number of controlled-suite runs from the registry. This is evidence-depth hardening only; it does not authorize source changes or evolution. Exact-SHA acceptance pending.
