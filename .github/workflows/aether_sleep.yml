@@ -415,6 +415,7 @@ jobs:
           PY
           cat /tmp/aether-ledger.json
       - name: Enforce nightly acceptance after state persistence
+        id: nightly-acceptance
         if: always() && github.event_name != 'push'
         env:
           BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
@@ -448,3 +449,167 @@ jobs:
           test "$G5_PLAN_OUTCOME" = success
           test "${LEDGER_COUNT:-0}" -ge 5
           [[ "$HOST_CLASS" == gh-linux-x64-* ]]
+
+      - name: Finalize G5 evidence after complete nightly acceptance
+        id: g5-finalize-final
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
+        env:
+          RUN_ID: ${{ github.run_id }}
+          BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
+          INSTALL_OUTCOME: ${{ steps.install-aether.outcome }}
+          SLEEP_OUTCOME: ${{ steps.sleep.outcome }}
+          G3_OUTCOME: ${{ steps.g3-shadow.outcome }}
+          MEASUREMENTS_OUTCOME: ${{ steps.measurements.outcome }}
+          G5_PLAN_OUTCOME: ${{ steps.g5-plan.outcome }}
+          PERSIST_OUTCOME: ${{ steps.persist.outcome }}
+          LEDGER_OUTCOME: ${{ steps.ledger.outcome }}
+          ACCEPTANCE_OUTCOME: ${{ steps.nightly-acceptance.outcome }}
+          LEDGER_COUNT: ${{ steps.ledger.outputs.count }}
+          HOST_CLASS: ${{ steps.ledger.outputs.host_class }}
+          COMPLETED_OBSERVATIONS: ${{ steps.measurements.outputs.completed }}
+          G3_INVARIANTS_VALID: ${{ steps.g3-shadow.outputs.invariants_valid }}
+          STRUCTURAL_E1_COMPLETE: ${{ steps.g3-shadow.outputs.structural_e1_complete }}
+          CONFIDENCE_DISCREPANCIES: ${{ steps.g3-shadow.outputs.confidence_discrepancies }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from datetime import datetime, timedelta, timezone
+          from aether.storage.db import connect
+
+          run_id = str(os.environ["RUN_ID"])
+          now = datetime.now(timezone.utc)
+          failures = {}
+          for hours, key in ((48, "48h"), (24 * 7, "7d")):
+              cutoff = (now - timedelta(hours=hours)).isoformat(timespec="seconds").replace("+00:00", "Z")
+              found = []
+              for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
+                  query = subprocess.run(
+                      ["gh", "api", "--paginate", "--jq",
+                       '.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .id',
+                       f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100&created=>{cutoff}"],
+                      capture_output=True, text=True, timeout=30, check=False,
+                  )
+                  if query.returncode != 0:
+                      found.append(workflow + ":actions_api_unavailable")
+                  else:
+                      found.extend(workflow + ":" + line.strip()
+                                   for line in query.stdout.splitlines() if line.strip())
+              failures[key] = sorted(set(found))
+
+          required = (
+              "BUILD_OUTCOME", "INSTALL_OUTCOME", "SLEEP_OUTCOME", "G3_OUTCOME",
+              "MEASUREMENTS_OUTCOME", "G5_PLAN_OUTCOME", "PERSIST_OUTCOME",
+              "LEDGER_OUTCOME", "ACCEPTANCE_OUTCOME",
+          )
+          outcomes_ok = all(os.environ.get(key) == "success" for key in required)
+          metrics_ok = (
+              os.environ.get("G3_INVARIANTS_VALID") == "true"
+              and os.environ.get("STRUCTURAL_E1_COMPLETE") == "true"
+              and os.environ.get("CONFIDENCE_DISCREPANCIES") == "0"
+              and os.environ.get("COMPLETED_OBSERVATIONS") == "5"
+              and int(os.environ.get("LEDGER_COUNT") or "0") >= 5
+              and (os.environ.get("HOST_CLASS") or "").startswith("gh-linux-x64-")
+          )
+          pipeline_success = outcomes_ok and metrics_ok and not failures["48h"]
+
+          with connect() as db:
+              rows = db.execute(
+                  "SELECT id,content FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT 30",
+                  ("g5_codelet_shadow_nightly_report",),
+              ).fetchall()
+              for row in rows:
+                  try:
+                      payload = json.loads(row["content"] or "{}")
+                  except (TypeError, ValueError):
+                      continue
+                  if payload.get("run_id") == run_id:
+                      payload["pipeline_success"] = pipeline_success
+                      payload["pipeline_failure_runs"] = failures["48h"]
+                      payload["pipeline_failure_runs_7d"] = failures["7d"]
+                      payload["pipeline_outcomes"] = {
+                          key: os.environ.get(key, "missing") for key in required
+                      }
+                      payload["acceptance_metrics_ok"] = metrics_ok
+                      db.execute(
+                          "UPDATE telemetry_reports SET content=? WHERE id=?",
+                          (json.dumps(payload, sort_keys=True), row["id"]),
+                      )
+                      break
+              else:
+                  raise RuntimeError("g5_nightly_report_for_run_missing")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"pipeline_success={str(pipeline_success).lower()}\\n")
+          print(f"G5 complete-pipeline acceptance: {pipeline_success}")
+          print(f"48-hour pipeline failures: {failures['48h']}")
+          print(f"Seven-day pipeline failures: {failures['7d']}")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aether/state aether/memory
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(aether): finalize G5 soak evidence"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+      - name: Apply G5 activation or legacy rollback after scheduled soak
+        id: g5-activation
+        if: always() && github.event_name == 'schedule' && steps.g5-finalize-final.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from aether.core.g5_activation import apply_g5_activation
+          from aether.core.sleep_engine import _g5_codelet_soak_status
+
+          status = _g5_codelet_soak_status()
+          result = apply_g5_activation(
+              Path("aether/config/settings.yaml"),
+              Path("aether/state/g5_codelet_activation.json"),
+              status,
+              os.environ.get("GITHUB_RUN_ID", "unknown"),
+          )
+          print(json.dumps({"result": result, "soak": status}, ensure_ascii=False, sort_keys=True))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"action={result['action']}\\n")
+              output.write(f"changed={str(result['changed']).lower()}\\n")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as stream:
+                  stream.write("### G5-07 guarded mode decision\\n")
+                  stream.write(f"- Action: **{result['action']}** ({result['from']} → {result['to']})\\n")
+                  stream.write(f"- Soak eligible: {status.get('eligible')}\\n")
+                  stream.write(f"- Independent comparisons: {status.get('comparison_count')} / 7 over {status.get('comparison_span_hours')} h\\n")
+                  stream.write(f"- Scheduled nights: {status.get('selected_nights')} ({status.get('night_span_hours')} h)\\n")
+                  stream.write(f"- Max shadow overhead: {status.get('max_shadow_overhead_ms')} ms / 5000 ms\\n")
+                  stream.write(f"- Seven-day monitor: {status.get('seven_day_monitor')}\\n")
+          PY
+          if [ "${{ steps.g5-activation.outputs.changed }}" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add aether/config/settings.yaml aether/state/g5_codelet_activation.json
+            git commit -m "chore(aether): guarded G5 codelet mode transition"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+      - name: Notify owner about G5 activation or rollback
+        if: always() && steps.g5-activation.outcome == 'success' && (steps.g5-activation.outputs.action == 'activate' || steps.g5-activation.outputs.action == 'rollback')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          issue=$(gh issue list --state open --search "Aether Direct Channel in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            if [ "${{ steps.g5-activation.outputs.action }}" = "activate" ]; then
+              gh issue comment "$issue" --body "G5-07 activated shadow codelets after the verified soak. Owner authorization was present; three consecutive scheduled-night reports, seven independent deterministic comparisons spanning at least 48 hours, zero recent pipeline failures, the ≤5 s shadow overhead limit and runtime owner-priority guard were verified. The seven-day monitor continues in the background. Rollback mode: `grounding.codelets: legacy`."
+            else
+              gh issue comment "$issue" --body "G5-07 automatically rolled codelet selection back to legacy because the live soak gate is no longer eligible. The activation journal is in `aether/state/g5_codelet_activation.json`."
+            fi
+          else
+            echo "No Aether Direct Channel issue is open; notification details are in the Actions summary."
+          fi
