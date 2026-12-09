@@ -1,3 +1,12 @@
+## 3.1.12 — G5/G6/G7 delivery and TRACE T1 foundations
+
+- Deliver G5-02…08 bounded novelty/anomaly codelets, evidence-backed shadow drives, soak gates and the nightly bounded measurement plan; retain legacy attention authority until calendar acceptance.
+- Deliver G6 private `/measure`, `/coverage`, expanded `/graph`, structured Owner Console coverage/trust envelope, nightly blind/stale/contradiction reports and a report-only §7.2 quality gate.
+- Wire G7 read-only storage telemetry and same-SHA reproducibility reporting; compare two independent five-profile measurement sets, fail closed on incomplete coverage, and exclude raw payloads/timings.
+- Deliver TRACE T1 immutable evidence origins and parent lineage (SQLite schema v5/v6), five prior-family estimates, confidence intervals, PSI/DI, S0–S4 actionability, `undetermined` reporting, Critic shadow metadata, EIG/cost shadow ranking and a seven-day activation soak evaluator.
+- Add regression coverage for legacy behavior without a `trace:` block; active TRACE and autonomous source evolution remain disabled.
+- Exact-SHA Aether CI, Capabilities, Structure and npm-integrity checks passed for the merged implementation PRs. G5/G7/TRACE calendar acceptance remains pending.
+
 ## 3.1.11 — G7 storage telemetry and G6 coverage UI foundations
 
 - Add a read-only, privacy-preserving storage snapshot for SQLite/WAL/SHM sizes, aggregate table counts and knowledge-graph counts; bound graph parsing and cover missing/corrupt files.
