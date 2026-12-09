@@ -190,8 +190,17 @@ def test_derived_evidence_from_anchored_parent_is_derived(tmp_path, monkeypatch)
     from aether.core import evidence
 
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "trace-parent-anchored.db")
+    with db.connect() as connection:
+        connection.execute(
+            "INSERT INTO measurement_runs(run_id,status) VALUES(?,?)",
+            ("run-parent", "completed"),
+        )
+        connection.execute(
+            "INSERT INTO observations(id,run_id,status,host_json) VALUES(?,?,?,?)",
+            ("obs-parent", "run-parent", "completed", "{}"),
+        )
     anchored = evidence.record_evidence(
-        None, "E1", "indexer@anchored", "sha256:" + "4" * 64,
+        "obs-parent", "E2", "reverse@anchored", "sha256:" + "4" * 64,
         trace_origin="ANCHORED",
     )
     derived = evidence.record_evidence(
