@@ -612,5 +612,5 @@ Corrected the calibration-window test fixture to contain 28 chronological sample
 - G6 private Owner Console reports provenance classes, PSI/undetermined claims and A3 coverage diagnostics; Pages deployment passed. Manual owner acceptance remains open.
 - G7 nightly telemetry aggregates up to 100 valid storage snapshots and reports SQLite/graph byte deltas without exporting stored content. Calendar retention/size soak remains open.
 - TRACE T1-11 requires seven unique completed runs, zero PV violations and nominal agreement with GROUND; calendar T1-09 remains separate.
-- TRACE T2-01/02 safety tables and immutable SHA-256 prediction preregistration with PR-2 ancestry check are implemented. T2-03 Critic integration remains open; candidates are not applied and evolution remains disabled.
+- TRACE T2-01/02 safety tables and immutable SHA-256 prediction preregistration with PR-2 ancestry check are implemented. T2-03 is integrated into the isolated candidate pipeline with exact prepared SHA, S3 PSI, independent Critic and Safety Ledger binding; end-to-end acceptance remains pending and evolution remains disabled.
 - Aether CI passed 333 tests on the implementation SHA; final release SHA verification pending.
