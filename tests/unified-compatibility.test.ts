@@ -4,7 +4,6 @@ import {
     analyzeKnowledgeContradictions,
     type KnowledgeFact,
 } from '../dist/unified-compatibility.js';
-
 function fact(id: string, family: KnowledgeFact['family'], claimValue?: string, scopeKey = 'target-a'): KnowledgeFact {
     return {
         id,
@@ -18,7 +17,6 @@ function fact(id: string, family: KnowledgeFact['family'], claimValue?: string, 
         ...(claimValue ? { claimKey: 'abi', scopeKey, claimValue } : {}),
     };
 }
-
 test('structured compatibility contradictions are advisory and never choose a winner', () => {
     const report = analyzeKnowledgeContradictions([
         fact('win-x64', 'windows', 'x64'),
@@ -33,7 +31,6 @@ test('structured compatibility contradictions are advisory and never choose a wi
     assert.deepEqual(report.contradictions[0].values.map(value => value.value), ['arm64', 'x64']);
     assert.equal('winner' in report.contradictions[0], false);
 });
-
 test('same claim values and distinct scopes are not reported as contradictions', () => {
     const report = analyzeKnowledgeContradictions([
         fact('a', 'windows', 'x64', 'target-a'),
@@ -42,7 +39,6 @@ test('same claim values and distinct scopes are not reported as contradictions',
     ]);
     assert.equal(report.contradictions.length, 0);
 });
-
 test('unstructured prose remains explicitly outside contradiction analysis', () => {
     const report = analyzeKnowledgeContradictions();
     assert.equal(report.status, 'advisory');
@@ -50,7 +46,6 @@ test('unstructured prose remains explicitly outside contradiction analysis', () 
     assert.equal(report.unstructuredFacts, report.examinedFacts);
     assert.ok(report.limitations.some(item => item.includes('prose is not interpreted')));
 });
-
 test('contradiction analysis rejects duplicate IDs and invalid confidence', () => {
     const duplicate = fact('same', 'windows', 'x64');
     assert.throws(() => analyzeKnowledgeContradictions([duplicate, duplicate]), /duplicate/);
