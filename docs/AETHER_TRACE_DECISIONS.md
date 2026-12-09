@@ -74,7 +74,22 @@ PSI для бинарного утверждения — максимальна�
 | Оценка с резервом 25% | 9.6054 s / 0.1601 runner-minutes |
 | SHA-256 набора seed-результатов | `d5466bda997159c9a1e2f9f2360c91215d0e05e84947efb64fa05ffdeae0a979` |
 
-Это измерение точного перебора для ограниченного синтетического workload, а не стоимость полного production retrodiction pipeline и не фактически списанные минуты биллинга Actions. T4-02 должен повторить измерение на реальном алгоритме ретродикции и проверить масштабирование порциями. Поэтому D-5 остаётся предварительным: потолок 2 candidate-verification runs/week сохраняется; бюджет полного verification cycle определяется отдельно в T0-07.\n\n## Совместимость имён и данных
+Это измерение точного перебора для ограниченного синтетического workload, а не стоимость полного production retrodiction pipeline и не фактически списанные минуты биллинга Actions. T4-02 должен повторить измерение на реальном алгоритме ретродикции и проверить масштабирование порциями. Поэтому D-5 остаётся предварительным: потолок 2 candidate-verification runs/week сохраняется; бюджет полного verification cycle определяется отдельно в T0-07.\n\n## T0-07 — preliminary remote-gate cost baseline
+
+**Exact-SHA measurement:** code SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`, 2026-12-09. Raw GitHub job start/end durations were summed across the required Linux verification jobs; skipped matrix jobs are excluded.
+
+| Gate | Run ID | Runner time |
+|---|---:|---:|
+| Aether CI (Reverse Node tests, Aether Python suite, Docker sandbox, preflight, T0-05 probe) | 48371910949 | 126 s |
+| Capabilities + artifact job | 48371911163 | 81 s |
+| Structure + artifact job | 48371911051 | 26 s |
+| Supply chain + artifact job | 48371910987 | 43 s |
+| Workflow-dispatch probe | 48372303434 | 4 s |
+| **Total** | | **280 s / 4.67 runner-minutes** |
+
+This is a measured lower-bound remote-gate baseline for one Linux code-verification cycle, not billed Actions minutes. It excludes the full OS × Node matrix, model-generated candidate creation, isolated baseline/candidate build-and-test comparison, production metric evaluation and rollback drill. Therefore T0-07 remains **open**; do not extrapolate this value into a full candidate-verification budget. The conservative limit of 2 candidate-verification runs/week remains unchanged until the full cycle is measured.
+
+## Совместимость имён и данных
 
 - `evidence.trace_origin` — неизменяемая метка происхождения; она добавляется миграцией GROUND v5 и является источником истины для evidence.
 - `observations` остаются измерениями GROUND и не получают отдельную TRACE origin-колонку; origin определяется на создаваемом evidence.
@@ -90,6 +105,7 @@ PSI для бинарного утверждения — максимальна�
 | T0-03 | Семейство и начальные PSI-пороги записаны; эмпирическая калибровка остаётся T4 |
 | T0-04 | DI/EIG и определение когерентной интеграции записаны |
 | T0-05 | Принцип корпуса и измерение стоимости раннера записаны; задача выполнена. Стоимость полного verification cycle остаётся отдельной задачей T0-07 |
+| T0-07 | Измерен предварительный remote-gate baseline: 280 s / 4.67 runner-minutes; полный candidate verification cycle остаётся открытым; лимит 2 runs/week сохранён |
 
 Фиксация ADR не закрывает T0 целиком: соответствие реализации и стоимость runner проверены/измерены для ограниченного синтетического workload; T0-07…T0-09, полная синхронизация scorecard и остальные acceptance criteria остаются открытыми. T0-05 не следует повторно считать незавершённой задачей. Никакой статус фазы не повышается только на основании этого документа.
 
