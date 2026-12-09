@@ -210,7 +210,7 @@ def test_trace_origin_migration_maps_existing_evidence_and_is_immutable(tmp_path
 
     with storage_db.connect() as connection:
         rows = connection.execute("SELECT id,trace_origin FROM evidence ORDER BY id").fetchall()
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 5
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 6
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
             connection.execute("UPDATE evidence SET trace_origin='ANCHORED' WHERE id='ev-e0'")
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
