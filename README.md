@@ -1,5 +1,7 @@
 # Reverse and Aether
 
+The CLI exposes `environment-registry` for a read-only compatibility-runtime inventory and `unified-preservation --input FILE` for conservative cross-family L0–L3 oracle reporting.
+
 This repository contains two cooperating systems.
 
 **Reverse** is a compact, local-first analysis core for software investigation and optimization experiments. It ships a CLI and a standalone Model Context Protocol (MCP) stdio server, and focuses on deterministic observations, repeatable interleaved benchmarks, behavior checks and typed, hash-chained research evidence. It does not embed an AI planner and does not reimplement specialist reverse-engineering tools.

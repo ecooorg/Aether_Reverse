@@ -1,3 +1,10 @@
+## Patch Q — environment registry and unified preservation — 2026-12-09 (3.1.23)
+
+- Add a read-only Environment Registry snapshot across installed Windows/Linux/Mac/Android compatibility adapters; hash binary paths and image references instead of disclosing them.
+- Add a unified preservation report whose L0–L3 level is the weakest family level; any missing family or unavailable oracle caps the aggregate at L0.
+- Add CLI commands `environment-registry` and `unified-preservation --input FILE`, plus API exports and regression tests.
+- This is a foundation, not Patch Q closure: persistent environment lifecycle, content-addressed images, full KB coverage and real family-specific oracle trials remain open.
+
 ## TRACE research tooling — 2026-12-09 (3.1.22)
 
 - Add a bounded read-only Git-history adapter for `/why <path>` and `--mode retrodict`, with chronological commit inventory and explicitly labelled change-size proxy priors for Bayesian bisect.

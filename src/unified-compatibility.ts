@@ -5,6 +5,8 @@
  */
 import type { LegacyAuthorization, TargetProfile, ProfileField } from './legacy-types.js';
 import { assertAuthorizationPresent } from './legacy-gate.js';
+import type { ReplayComparison } from './behavior-capture.js';
+import { computePreservationLevel, type OracleSpec, type PreservationLevel, type PreservationReport } from './preservation-migration.js';
 export type UnifiedFamily = 'windows' | 'linux' | 'mac' | 'android' | 'unknown';
 export interface UnifiedProfileField<T> {
     family: UnifiedFamily;
@@ -330,4 +332,119 @@ export function analyzeKnowledgeContradictions(facts: KnowledgeFact[] = KNOWLEDG
 }
 export function listKnowledgeFamilies(): UnifiedFamily[] {
     return ['windows', 'linux', 'mac', 'android'];
+}
+export type UnifiedPreservationFamily = Exclude<UnifiedFamily, 'unknown'>;
+export interface UnifiedPreservationFamilyInput {
+    family: UnifiedPreservationFamily;
+    oracle: OracleSpec | null;
+    comparisons: ReplayComparison[];
+    /** Number of scenarios declared in the family scope; required to claim L3. */
+    expectedScenarioCount?: number;
+    environments?: string[];
+}
+export interface UnifiedPreservationFamilyResult {
+    family: UnifiedPreservationFamily;
+    assessed: boolean;
+    level: PreservationLevel;
+    report: PreservationReport | null;
+}
+export interface UnifiedPreservationReport {
+    authorization: LegacyAuthorization;
+    level: PreservationLevel;
+    familyReports: UnifiedPreservationFamilyResult[];
+    coverage: {
+        familiesTotal: number;
+        familiesAssessed: number;
+        scenarioCount: number;
+        scenariosEqual: number;
+        environments: string[];
+    };
+    residualRisk: string[];
+    limitations: string[];
+}
+/**
+ * Aggregate preservation evidence across all supported platform families.
+ * The unified level is the weakest family level; a missing family or an
+ * unavailable oracle therefore caps the cross-platform claim at L0. L3 also
+ * requires an explicit expectedScenarioCount for every assessed family; the
+ * declared scope is never inferred from the number of observed comparisons.
+ * This makes an apparently complete sample insufficient unless declared.
+ */
+export function buildUnifiedPreservationReport(input: {
+    authorization: LegacyAuthorization;
+    families: UnifiedPreservationFamilyInput[];
+}): UnifiedPreservationReport {
+    assertAuthorizationPresent(input.authorization, 'build_unified_preservation_report');
+    if (!Array.isArray(input.families))
+        throw new TypeError('unified_preservation_families_must_be_array');
+    const supported: UnifiedPreservationFamily[] = ['windows', 'linux', 'mac', 'android'];
+    const supplied = new Map<UnifiedPreservationFamily, UnifiedPreservationFamilyInput>();
+    for (const item of input.families) {
+        if (!item || !supported.includes(item.family) || !Array.isArray(item.comparisons))
+            throw new TypeError('unified_preservation_family_invalid');
+        if (supplied.has(item.family))
+            throw new TypeError('unified_preservation_family_duplicate');
+        if (item.expectedScenarioCount !== undefined
+            && (!Number.isInteger(item.expectedScenarioCount) || item.expectedScenarioCount < 1))
+            throw new TypeError('unified_preservation_expected_scenario_count_invalid');
+        const scenarioIds = item.comparisons.map(comparison => comparison.scenarioId);
+        if (scenarioIds.some(id => typeof id !== 'string' || !id.trim())
+            || new Set(scenarioIds).size !== scenarioIds.length)
+            throw new TypeError('unified_preservation_scenario_id_invalid_or_duplicate');
+        supplied.set(item.family, item);
+    }
+    const rank: Record<PreservationLevel, number> = { L0: 0, L1: 1, L2: 2, L3: 3 };
+    const familyReports: UnifiedPreservationFamilyResult[] = supported.map(family => {
+        const item = supplied.get(family);
+        if (!item)
+            return { family, assessed: false, level: 'L0', report: null };
+        const report = computePreservationLevel({
+            authorization: input.authorization,
+            oracle: item.oracle,
+            comparisons: item.comparisons,
+            environments: item.environments,
+        });
+        if (report.level === 'L3' && item.expectedScenarioCount === undefined) {
+            report.level = 'L2';
+            report.residualRisk.push('L3 withheld: expectedScenarioCount must declare the complete scenario scope.');
+            report.limitations.push('An explicit expectedScenarioCount is required before claiming L3.');
+        }
+        if (item.expectedScenarioCount !== undefined
+            && item.comparisons.length < item.expectedScenarioCount) {
+            if (report.level === 'L3')
+                report.level = 'L2';
+            const coverage = item.comparisons.length + '/' + item.expectedScenarioCount;
+            report.residualRisk.push('Scenario coverage incomplete: ' + coverage + ' declared scenarios.');
+            report.limitations.push('L3 requires every declared scenario to be represented and equal.');
+        }
+        return { family, assessed: true, level: report.level, report };
+    });
+    const level = familyReports.reduce<PreservationLevel>((weakest, item) => rank[item.level] < rank[weakest] ? item.level : weakest, 'L3');
+    const reports = familyReports.flatMap(item => item.report ? [item.report] : []);
+    const residualRisk = reports.flatMap(report => report.residualRisk);
+    const limitations = reports.flatMap(report => report.limitations);
+    for (const item of familyReports) {
+        if (!item.assessed) {
+            residualRisk.push(item.family + ': no preservation evidence supplied; unified level is capped at L0.');
+            limitations.push(item.family + ': family was not assessed.');
+        }
+    }
+    return {
+        authorization: input.authorization,
+        level,
+        familyReports,
+        coverage: {
+            familiesTotal: supported.length,
+            familiesAssessed: reports.length,
+            scenarioCount: reports.reduce((sum, report) => sum + report.coverage.scenarioCount, 0),
+            scenariosEqual: reports.reduce((sum, report) => sum + report.coverage.scenariosEqual, 0),
+            environments: [...new Set(reports.flatMap(report => report.coverage.environments))].sort(),
+        },
+        residualRisk: [...new Set(residualRisk)],
+        limitations: [...new Set([
+                'Unified preservation level is the minimum level across Windows, Linux, Mac and Android.',
+                'No family may exceed L0 without an available, provenance-backed oracle.',
+                ...limitations,
+            ])],
+    };
 }

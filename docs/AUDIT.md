@@ -1,3 +1,15 @@
+## Audit 89 — 2026-12-09 — Patch Q Environment Registry and unified L0–L3 preservation foundation
+
+**Version:** 3.1.23.
+
+- Added a read-only registry snapshot for installed execution adapters across Windows, Linux, Mac and Android families. Binary paths and operator image references are SHA-256 digested; raw paths are not returned. Collection never executes target programs.
+- Added a cross-family preservation aggregator that evaluates the four supported families and reports the weakest L0–L3 level. Missing family evidence or an unavailable oracle caps the unified level at L0.
+- Added `environment-registry` and `unified-preservation --input FILE` CLI commands, public exports and tests for privacy, determinism, no-execution behavior, missing-family caps and weakest-family aggregation.
+
+**Verification pending:** exact-SHA Capabilities, Structure, Supply chain and unit tests. Patch Q remains partial; persistent environment lifecycle, image-content provenance, broad KB coverage, live-agent evaluation and signature export remain open. `evolution_enabled=false`.
+
+---
+
 ## Audit 88 — 2026-12-09 — Preparatory TRACE T4 Git-history `/why` adapter
 
 **Version:** 3.1.22.
