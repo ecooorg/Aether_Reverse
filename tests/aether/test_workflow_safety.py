@@ -49,3 +49,13 @@ def test_exact_sha_sleep_acceptance_dispatch_remains_available():
     assert "_repo_sha(ROOT)" in planner
     assert "measurement_target = Path(path).parent.as_posix()" in planner
     assert "target_must_be_directory" not in planner
+
+
+
+def test_preflight_is_the_aether_ci_python_and_repository_gate():
+    workflow = (ROOT / ".github/workflows/aether_ci.yml").read_text(encoding="utf-8")
+    script = (ROOT / "scripts/preflight.sh").read_text(encoding="utf-8")
+    assert "pip install -r aether/requirements-dev.txt" in workflow
+    assert "bash scripts/preflight.sh" in workflow
+    for command in ("pytest -q tests/aether tests/reverse", "ruff check", "node tests/check-structure.mjs", "npm run format:check", "npm run size:check"):
+        assert command in script

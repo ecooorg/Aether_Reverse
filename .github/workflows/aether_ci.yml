@@ -31,9 +31,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: aether/requirements.txt
+          cache-dependency-path: |
+            aether/requirements.txt
+            aether/requirements-dev.txt
       - name: Install Aether dependencies
-        run: pip install -r aether/requirements.txt
+        run: pip install -r aether/requirements-dev.txt
       - name: Validate Aether chat JavaScript
         run: node --check aether-api/worker.js && node --check aether-ui/app.js && node --check aether-ui/sw.js
       - name: Validate Python and YAML
@@ -90,10 +92,10 @@ jobs:
                   raise SystemExit("Sandbox process timeout failed: " + str(timed))
               print("Sandbox output cap and hard process timeout verified.")
           PY
-      - name: Run Aether tests
+      - name: Run repository preflight
         env:
           PYTHONPATH: .
-        run: pytest -q tests/aether tests/reverse
+        run: bash scripts/preflight.sh
       - name: Ensure tests did not modify checked-in Aether state
         run: git diff --exit-code -- aether/memory aether/state
       # Triggered only by the dedicated dispatch acceptance gate commit; validates the exact pushed SHA on a temporary immutable ref.
