@@ -117,7 +117,7 @@ def generate_shadow_codelets(stimulus="", owner_message=False, drives=None,
     return compete(candidates, 3)
 
 
-def shadow_codelet_report(legacy_candidates, shadow_candidates, capacity=3):
+def shadow_codelet_report(legacy_candidates, shadow_candidates, capacity=3, determinism_verified=False):
     """Compare candidate rankings only; the caller must retain legacy winners."""
     legacy = sorted(legacy_candidates, key=lambda item: (-salience(item), item.source))[:capacity]
     shadow = sorted(shadow_candidates, key=lambda item: (-salience(item), item.source))[:capacity]
@@ -131,7 +131,7 @@ def shadow_codelet_report(legacy_candidates, shadow_candidates, capacity=3):
     )[:capacity]]
     return {
         "mode": "shadow",
-        "determinism_verified": legacy_ids == legacy_repeat and shadow_ids == shadow_repeat,
+        "determinism_verified": determinism_verified is True and legacy_ids == legacy_repeat and shadow_ids == shadow_repeat,
         "legacy_winners": legacy_ids,
         "shadow_winners": shadow_ids,
         "overlap": len(set(legacy_ids) & set(shadow_ids)),
