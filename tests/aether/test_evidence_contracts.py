@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -148,7 +149,7 @@ def test_record_evidence_persists_immutable_trace_origin(tmp_path, monkeypatch):
     assert rows[0]["origin"] == "DERIVED"
     assert rows[0]["class"] == "E1"
     with db.connect() as connection:
-        with pytest.raises(Exception, match="trace_origin_immutable"):
+        with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
             connection.execute(
                 "UPDATE evidence SET trace_origin='ANCHORED' WHERE id=?",
                 (recorded["id"],),
