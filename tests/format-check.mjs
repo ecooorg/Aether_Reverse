@@ -24,7 +24,6 @@ const printer = ts.createPrinter({
     removeComments: false
 });
 const problems = [];
-const formattedOutputs = new Map();
 for (const relative of files) {
     const file = path.join(root, relative);
     const text = await readFile(file, 'utf8');
@@ -32,17 +31,12 @@ for (const relative of files) {
         file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS
     );
     const formatted = printer.printFile(source);
-    const normalized = formatted.endsWith('\n') ? formatted : `${formatted}\n`;
-    if (text !== normalized) {
+    if (text !== (formatted.endsWith('\n') ? formatted : `${formatted}\n`)) {
         problems.push(relative);
-        formattedOutputs.set(relative, normalized);
     }
 }
 if (problems.length) {
     console.error(`TypeScript formatting drift in ${problems.length} file(s):\n${problems.join('\n')}`);
-    for (const [relative, formatted] of formattedOutputs) {
-        console.error(`FORMAT_BASE64:${relative}:${Buffer.from(formatted, 'utf8').toString('base64')}`);
-    }
     process.exitCode = 1;
 } else {
     console.log(`TypeScript format check passed (${files.length} files).`);

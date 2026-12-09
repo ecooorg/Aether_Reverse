@@ -144,8 +144,6 @@ test('evidence HMAC signatures bind the verified terminal hash and refuse invali
         await rm(home, { recursive: true, force: true });
     }
 });
-
-
 test('evidence Merkle root and Ed25519 signature verify without exposing private key', async () => {
     const previous = process.env.REVERSE_HOME;
     const home = await mkdtemp(path.join(os.tmpdir(), 'reverse-evidence-ed25519-'));
@@ -166,8 +164,10 @@ test('evidence Merkle root and Ed25519 signature verify without exposing private
         assert.equal(verifySessionEd25519(tampered).status, 'partial');
     }
     finally {
-        if (previous === undefined) delete process.env.REVERSE_HOME;
-        else process.env.REVERSE_HOME = previous;
+        if (previous === undefined)
+            delete process.env.REVERSE_HOME;
+        else
+            process.env.REVERSE_HOME = previous;
         await rm(home, { recursive: true, force: true });
     }
 });

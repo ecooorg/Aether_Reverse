@@ -448,7 +448,6 @@ export function buildUnifiedPreservationReport(input: {
             ])],
     };
 }
-
 /** Return the reviewed structured claims without exposing mutable internal arrays. */
 export function listKnowledgeFacts(): KnowledgeFact[] {
     return KNOWLEDGE.map(item => ({ ...item }));

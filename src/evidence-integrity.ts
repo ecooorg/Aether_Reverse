@@ -107,11 +107,9 @@ export function verifySessionSignature(session: ResearchSession, key = process.e
         }
     });
 }
-
-
 /** Domain-separated SHA-256 Merkle root over validated evidence-entry hashes. */
 export function merkleRootFromHashes(hashes: string[]): string {
-    if (!Array.isArray(hashes) || hashes.length > 100_000
+    if (!Array.isArray(hashes) || hashes.length > 100000
         || hashes.some(hash => typeof hash !== 'string' || !SHA256_HEX.test(hash))) {
         throw new TypeError('invalid_evidence_merkle_leaves');
     }
@@ -130,7 +128,6 @@ export function merkleRootFromHashes(hashes: string[]): string {
     }
     return level[0].toString('hex');
 }
-
 function ed25519Payload(session: ResearchSession, terminalHash: string, merkleRoot: string): Buffer {
     return Buffer.from(JSON.stringify({
         schema: 'reverse-evidence-signature@1',
@@ -139,7 +136,6 @@ function ed25519Payload(session: ResearchSession, terminalHash: string, merkleRo
         merkleRoot
     }), 'utf8');
 }
-
 /** Sign the verified session root with Ed25519; only the public key is embedded. */
 export function signSessionEd25519(session: ResearchSession, privateKeyPem: string): ResearchSession {
     const chain = verifyHashChain(session);
@@ -178,7 +174,8 @@ export function signSessionEd25519(session: ResearchSession, privateKeyPem: stri
                 keyId
             }
         };
-    } catch {
+    }
+    catch {
         return {
             ...session,
             integrity: {
@@ -189,7 +186,6 @@ export function signSessionEd25519(session: ResearchSession, privateKeyPem: stri
         };
     }
 }
-
 /** Verify Merkle membership root, terminal chain hash, key fingerprint and Ed25519 signature. */
 export function verifySessionEd25519(session: ResearchSession) {
     const chain = verifyHashChain(session);
@@ -220,28 +216,24 @@ export function verifySessionEd25519(session: ResearchSession) {
         const wellFormed = typeof signature === 'string' && /^[a-f0-9]{128}$/.test(signature);
         if (chain.valid && merkleMatches && keyIdMatches && wellFormed
             && integrity?.terminalHash === actualTerminal) {
-            signatureValid = cryptoVerify(
-                null,
-                ed25519Payload(session, actualTerminal, merkleRoot),
-                publicKey,
-                Buffer.from(signature, 'hex')
-            );
+            signatureValid = cryptoVerify(null, ed25519Payload(session, actualTerminal, merkleRoot), publicKey, Buffer.from(signature, 'hex'));
         }
         if (!signatureValid)
             errors.push('Ed25519 signature missing, malformed or invalid.');
-    } catch {
+    }
+    catch {
         errors.push('Ed25519 integrity metadata is malformed.');
     }
     const valid = chain.valid && merkleMatches && keyIdMatches && signatureValid
         && integrity?.terminalHash === actualTerminal && integrity?.algorithm === 'ed25519';
     return result(session.session_id, 'verify_evidence_integrity', [{
-        chainValid: chain.valid,
-        merkleMatches,
-        terminalHashMatches: integrity?.terminalHash === actualTerminal,
-        keyIdMatches,
-        signatureValid,
-        algorithm: 'ed25519'
-    }], {
+            chainValid: chain.valid,
+            merkleMatches,
+            terminalHashMatches: integrity?.terminalHash === actualTerminal,
+            keyIdMatches,
+            signatureValid,
+            algorithm: 'ed25519'
+        }], {
         status: valid ? 'completed' : 'partial',
         limitations: errors,
         coverage: {

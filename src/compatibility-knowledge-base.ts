@@ -6,9 +6,7 @@ import { allLinuxCompatTables } from './legacy-linux-tables.js';
 import { allBuiltinMacCompatTables } from './legacy-mac-tables.js';
 import { allAndroidCompatTables } from './legacy-android-tables.js';
 import { analyzeKnowledgeContradictions, listKnowledgeFacts, type KnowledgeFact } from './unified-compatibility.js';
-
 export type CompatibilityFamily = 'windows' | 'linux' | 'mac' | 'android';
-
 export interface CompatibilityKnowledgeRecord {
     id: string;
     family: CompatibilityFamily;
@@ -21,22 +19,27 @@ export interface CompatibilityKnowledgeRecord {
     signature?: string;
     data?: Record<string, unknown>;
 }
-
 export interface CompatibilityKnowledgeBaseReport {
     schemaVersion: '1.0';
     tableCount: number;
     entryCount: number;
     familyCounts: Record<CompatibilityFamily, number>;
-    tables: Array<{ family: CompatibilityFamily; name: string; tableVersion: string }>;
+    tables: Array<{
+        family: CompatibilityFamily;
+        name: string;
+        tableVersion: string;
+    }>;
     records: CompatibilityKnowledgeRecord[];
     structuredClaims: KnowledgeFact[];
     contradictions: ReturnType<typeof analyzeKnowledgeContradictions>;
     validationErrors: string[];
     limitations: string[];
 }
-
 /** Return every built-in sourced table in stable platform/table order. */
-export function allSourcedCompatibilityTables(): Array<{ family: CompatibilityFamily; table: SourcedDataTable }> {
+export function allSourcedCompatibilityTables(): Array<{
+    family: CompatibilityFamily;
+    table: SourcedDataTable;
+}> {
     return [
         ...allBuiltinCompatTables().map(table => ({ family: 'windows' as const, table })),
         ...allLinuxCompatTables().map(table => ({ family: 'linux' as const, table })),
@@ -44,7 +47,6 @@ export function allSourcedCompatibilityTables(): Array<{ family: CompatibilityFa
         ...allAndroidCompatTables().map(table => ({ family: 'android' as const, table })),
     ];
 }
-
 /**
  * Build a deterministic KB snapshot. Only explicitly structured claim keys are
  * compared for contradictions; prose is retained as source material, never parsed.
@@ -58,7 +60,6 @@ export function buildCompatibilityKnowledgeBase(): CompatibilityKnowledgeBaseRep
     };
     const records: CompatibilityKnowledgeRecord[] = [];
     const structuredClaims = listKnowledgeFacts();
-
     for (const { family, table } of sourced) {
         const validation = validateSourcedDataTable(table);
         if (!validation.ok)
@@ -81,11 +82,9 @@ export function buildCompatibilityKnowledgeBase(): CompatibilityKnowledgeBaseRep
                 ...(entry.data ? { data: { ...entry.data } } : {}),
             });
             const data = entry.data;
-            if (
-                data && typeof data.claimKey === 'string'
+            if (data && typeof data.claimKey === 'string'
                 && typeof data.scopeKey === 'string'
-                && typeof data.claimValue === 'string'
-            ) {
+                && typeof data.claimValue === 'string') {
                 structuredClaims.push({
                     id: entry.id, family, fact: entry.fact, source: entry.source,
                     license: entry.license, retrievedAt: entry.retrievedAt,
@@ -95,7 +94,6 @@ export function buildCompatibilityKnowledgeBase(): CompatibilityKnowledgeBaseRep
             }
         }
     }
-
     return {
         schemaVersion: '1.0',
         tableCount: sourced.length,
