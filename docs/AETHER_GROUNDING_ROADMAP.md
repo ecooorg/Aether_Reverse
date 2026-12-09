@@ -626,7 +626,11 @@ Aether CI on 2.0.101 reported 135 passing / 4 failing. The old cognitive-pipelin
 
 - Added a fixed Docker-only runner for `bench_cli` and `validate_golden`; arbitrary command/target input is rejected. It persists two Observations plus M-03/M-07 samples and E2 evidence. After seven same-SHA, same-host runs with CV within the registry threshold, it may emit E3 M-03 evidence and persist a host-scoped baseline.
 - Added weekly/manual `.github/workflows/aether_measure.yml`, report artifact retention (30 days) and SQLite ledger persistence.
-- Exact-SHA acceptance passed: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. M-01/M-02/M-04/M-05/M-06/M-08, baseline comparison, seeded regression and zero-run calibration remain open.\n\n> Исторический снимок версии 1.1 ниже приведён для контекста; актуальный статус — в верхней таблице v1.7 и `docs/ROADMAP.md`.\n\n| **Статус фаз** | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (accelerated 7/7 passed; 48h/3 scheduled-night gate 0/3); G4: **in progress** (accelerated acceptance passed in run 48138960773; long-term monitoring remains open); G5: **in progress** (G5-01 planner committed, exact-SHA verification pending; motivation tasks approved, not implemented); G6: **in progress** (Critic v2 shadow); G7: **not started** |
+- Exact-SHA acceptance passed: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. M-01/M-02/M-04/M-05/M-06/M-08, baseline comparison, seeded regression and zero-run calibration remain open.
+
+> Исторический снимок версии 1.1 ниже приведён для контекста; актуальный статус — в верхней таблице v1.7 и `docs/ROADMAP.md`.
+
+| **Статус фаз** | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (accelerated 7/7 passed; 48h/3 scheduled-night gate 0/3); G4: **in progress** (accelerated acceptance passed in run 48138960773; long-term monitoring remains open); G5: **in progress** (G5-01 planner committed, exact-SHA verification pending; motivation tasks approved, not implemented); G6: **in progress** (Critic v2 shadow); G7: **not started** |
 
 | Поле | Значение |
 |---|---|
