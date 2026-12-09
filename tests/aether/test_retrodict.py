@@ -67,6 +67,10 @@ def test_bayesian_bisect_rejects_invalid_inputs():
         evaluate_bayesian_bisect(4, [{"commit_index": 4, "outcome": "bad"}])
     with pytest.raises(ValueError, match="outcome"):
         evaluate_bayesian_bisect(4, [{"commit_index": 1, "outcome": "maybe"}])
+    with pytest.raises(ValueError, match="outcome"):
+        evaluate_bayesian_bisect(4, [{"commit_index": 1, "outcome": []}])
+    with pytest.raises(ValueError, match="false_positive"):
+        evaluate_bayesian_bisect(4, [{"commit_index": 1, "outcome": "bad", "false_positive": 0.5}])
     with pytest.raises(ValueError, match="sensitivity"):
         evaluate_bayesian_bisect(4, [{"commit_index": 1, "outcome": "bad", "sensitivity": 0.5}])
     with pytest.raises(ValueError, match="cost"):
