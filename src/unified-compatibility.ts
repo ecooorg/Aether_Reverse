@@ -221,31 +221,37 @@ export function queryKnowledgeBase(input: {
         ],
     };
 }
+export interface KnowledgeContradictionValue {
+    value: string;
+    factIds: string[];
+    families: UnifiedFamily[];
+}
+export interface KnowledgeContradiction {
+    claimKey: string;
+    scopeKey: string;
+    values: KnowledgeContradictionValue[];
+    factIds: string[];
+}
+export interface KnowledgeContradictionReport {
+    status: 'advisory';
+    contradictions: KnowledgeContradiction[];
+    examinedFacts: number;
+    unstructuredFacts: number;
+    limitations: string[];
+}
+interface ContradictionGroup {
+    claimKey: string;
+    scopeKey: string;
+    values: Map<string, { factIds: Set<string>; families: Set<UnifiedFamily> }>;
+}
 /**
  * Find conflicts only among explicitly structured, same-scope exclusive claims.
  * No natural-language inference or automatic winner selection is performed.
  */
-export function analyzeKnowledgeContradictions(
-    facts: KnowledgeFact[] = KNOWLEDGE,
-): {
-    status: 'advisory';
-    contradictions: Array<{
-        claimKey: string;
-        scopeKey: string;
-        values: Array<{ value: string; factIds: string[]; families: UnifiedFamily[] }>;
-        factIds: string[];
-    }>;
-    examinedFacts: number;
-    unstructuredFacts: number;
-    limitations: string[];
-} {
+export function analyzeKnowledgeContradictions(facts: KnowledgeFact[] = KNOWLEDGE): KnowledgeContradictionReport {
     if (!Array.isArray(facts))
         throw new TypeError('knowledge_facts_must_be_array');
-    const groups = new Map<string, {
-        claimKey: string;
-        scopeKey: string;
-        values: Map<string, { factIds: Set<string>; families: Set<UnifiedFamily> }>;
-    }>();
+    const groups = new Map<string, ContradictionGroup>();
     let unstructuredFacts = 0;
     const ids = new Set<string>();
     for (const fact of facts) {
@@ -277,10 +283,10 @@ export function analyzeKnowledgeContradictions(
         value.factIds.add(fact.id);
         value.families.add(fact.family);
     }
-    const contradictions = [...groups.values()]
+    const contradictions: KnowledgeContradiction[] = [...groups.values()]
         .filter(group => group.values.size > 1)
         .map(group => {
-            const values = [...group.values.entries()]
+            const values: KnowledgeContradictionValue[] = [...group.values.entries()]
                 .sort(([left], [right]) => left.localeCompare(right))
                 .map(([value, evidence]) => ({
                     value,
