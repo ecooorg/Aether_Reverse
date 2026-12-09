@@ -498,7 +498,10 @@ def test_g5_soak_counts_unique_replayed_pulse_runs_and_requires_fresh_three_nigh
             payload = {
                 "mode": "shadow", "determinism_verified": True,
                 "selection_authority": "legacy", "run_id": f"independent-{hours_ago}",
-                "shadow_overhead_ms": 125.0,
+                "shadow_overhead_ms": 125.0, "pulse_duration_ms": 900.0,
+                "selection_changed": hours_ago in (0, 8),
+                "overlap": 2, "capacity": 3,
+                "drive_comparison": {"mean_absolute_delta": 0.25},
             }
             db.execute(
                 "INSERT INTO episodes(content,source,created_at) VALUES(?,?,?)",
@@ -528,6 +531,11 @@ def test_g5_soak_counts_unique_replayed_pulse_runs_and_requires_fresh_three_nigh
     assert status["comparison_count"] == 7
     assert status["independent_run_count"] == 7
     assert status["night_span_hours"] >= 48
+    assert status["selection_change_count"] == 2
+    assert status["selection_change_rate"] == round(2 / 7, 6)
+    assert status["mean_overlap_ratio"] == round(2 / 3, 6)
+    assert status["mean_drive_absolute_delta"] == 0.25
+    assert status["max_pulse_duration_ms"] == 900.0
     assert status["eligible"] is True
 
 
