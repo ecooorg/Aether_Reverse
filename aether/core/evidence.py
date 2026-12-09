@@ -95,12 +95,17 @@ def record_evidence(observation_id, evidence_class, method, input_hash, quality=
         else "ANCHORED"
     )
     allowed_origins = {"ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"}
-    if trace_origin is not None and trace_origin not in allowed_origins:
-        raise ValueError("unknown_trace_origin")
-    parent_ids = sorted(set(parent_evidence_ids or []))
-    if len(parent_ids) > 128 or any(
-        not isinstance(item, str) or not item or len(item) > 128 for item in parent_ids
+    if trace_origin is not None and (
+        not isinstance(trace_origin, str) or trace_origin not in allowed_origins
     ):
+        raise ValueError("unknown_trace_origin")
+    raw_parent_ids = parent_evidence_ids or []
+    if not isinstance(raw_parent_ids, (list, tuple, set)):
+        raise ValueError("invalid_parent_evidence_ids")
+    if any(not isinstance(item, str) or not item or len(item) > 128 for item in raw_parent_ids):
+        raise ValueError("invalid_parent_evidence_ids")
+    parent_ids = sorted(set(raw_parent_ids))
+    if len(parent_ids) > 128:
         raise ValueError("invalid_parent_evidence_ids")
     if not isinstance(method, str) or not method or len(method) > 128:
         raise ValueError("invalid_evidence_method")
