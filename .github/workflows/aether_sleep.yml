@@ -151,6 +151,9 @@ jobs:
           if not invariants.get("valid"):
               print("Invariant findings: " + ", ".join(invariants.get("errors", [])))
           PY
+      - name: Mark G7 reproducibility measurement window
+        if: always() && steps.install-aether.outcome == 'success'
+        run: echo "AETHER_G7_RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Record shadow measurement observations
         id: measurements
         if: always() && steps.install-aether.outcome == 'success'
@@ -193,6 +196,12 @@ jobs:
           for report in /tmp/aether-measure-health.json /tmp/aether-measure-corpus.json /tmp/aether-measure-mini-project.json /tmp/aether-measure-dependencies.json /tmp/aether-measure-binary.json; do
             if [ -f "$report" ]; then cat "$report"; fi
           done
+      - name: Capture first G7 reproducibility run
+        id: g7-run-a
+        if: always() && steps.install-aether.outcome == 'success' && steps.measurements.outcome == 'success'
+        env:
+          AETHER_G7_RUN_ID: ${{ github.run_id }}-a
+        run: python -m aether.main --mode reproducibility > /tmp/aether-g7-run-a.json
       - name: Run bounded G5 read-only measurement plan
         id: g5-plan
         if: always() && steps.install-aether.outcome == 'success' && steps.sleep.outcome == 'success'
@@ -215,6 +224,64 @@ jobs:
           print("- Budget: 5 runs / 1200 seconds")
           print("- Profile: source_inventory (read-only)")
           print("- Execution authority: bounded measurement only; no evolution")
+          PY
+      - name: Mark second G7 reproducibility measurement window
+        if: always() && steps.install-aether.outcome == 'success' && steps.g5-plan.outcome == 'success'
+        run: echo "AETHER_G7_RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+      - name: Repeat five read-only G7 measurement profiles
+        id: g7-measurements-b
+        if: always() && steps.install-aether.outcome == 'success' && steps.g5-plan.outcome == 'success'
+        run: |
+          set +e
+          python -m aether.main --mode measure --profile health > /tmp/aether-g7-health-b.json
+          python -m aether.main --mode measure --profile source_inventory --target tests/aether/corpus > /tmp/aether-g7-corpus-b.json
+          python -m aether.main --mode measure --profile source_inventory --target tests/aether/corpus/mini-project > /tmp/aether-g7-mini-b.json
+          python -m aether.main --mode measure --profile dependencies > /tmp/aether-g7-dependencies-b.json
+          python -m aether.main --mode measure --profile binary_header --target tests/aether/corpus/generated/sample.elf > /tmp/aether-g7-binary-b.json
+          set -e
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = [
+              "/tmp/aether-g7-health-b.json",
+              "/tmp/aether-g7-corpus-b.json",
+              "/tmp/aether-g7-mini-b.json",
+              "/tmp/aether-g7-dependencies-b.json",
+              "/tmp/aether-g7-binary-b.json",
+          ]
+          completed = 0
+          for name in files:
+              try:
+                  payload = json.loads(Path(name).read_text(encoding="utf-8"))
+              except (OSError, ValueError):
+                  continue
+              completed += payload.get("status") == "completed"
+          print(f"Second independent measurement set: {completed}/5 completed")
+          if completed != 5:
+              raise SystemExit("g7_second_measurement_set_incomplete")
+          PY
+      - name: Compare G7 same-SHA reproducibility evidence
+        id: g7-reproducibility
+        if: always() && steps.install-aether.outcome == 'success' && steps.g7-measurements-b.outcome == 'success'
+        env:
+          AETHER_G7_RUN_ID: ${{ github.run_id }}-b
+        run: |
+          python -m aether.main --mode reproducibility | tee /tmp/aether-g7-reproducibility.json
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/aether-g7-reproducibility.json").read_text(encoding="utf-8"))
+          comparison = report.get("comparison") or {}
+          run = report.get("run") or {}
+          graph = run.get("graph") or {}
+          print("### G7 same-SHA reproducibility (read-only)")
+          print(f"- Status: **{report.get('status', 'undetermined')}**")
+          print(f"- Run: {report.get('run_id', 'unavailable')}; prior independent run: {report.get('prior_run_id') or 'not yet available'}")
+          print(f"- Graph: {graph.get('nodes', 0)} nodes / {graph.get('hyperedges', 0)} hyperedges")
+          print(f"- Observation profiles: {len(run.get('observations', []))}")
+          print(f"- Comparison differences: {len(comparison.get('differences', []))}")
+          print("- Timings compared: false; private payloads exported: false")
+          print("- Runtime blocking: false; evolution authority: false")
           PY
       - name: Finalize G5 nightly pipeline evidence
         if: always() && steps.install-aether.outcome == 'success'
