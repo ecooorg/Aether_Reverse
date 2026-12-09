@@ -289,6 +289,12 @@ TRACE_SCHEMA_V7 = (
         coverage_json TEXT NOT NULL DEFAULT '{}',
         created_at TEXT NOT NULL
     )""",
+    """CREATE TRIGGER IF NOT EXISTS predictions_immutable
+       BEFORE UPDATE ON predictions
+       BEGIN SELECT RAISE(ABORT, 'predictions_immutable'); END""",
+    """CREATE TRIGGER IF NOT EXISTS predictions_no_delete
+       BEFORE DELETE ON predictions
+       BEGIN SELECT RAISE(ABORT, 'predictions_immutable'); END""",
     "CREATE INDEX IF NOT EXISTS idx_predictions_candidate_created ON predictions(candidate_hash, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_evolution_status_created ON evolution_ledger(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_incidents_severity_opened ON incidents(severity, opened_at)",
