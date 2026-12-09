@@ -279,6 +279,20 @@ def sleep_cycle(dry_run=False, experiment=False):
             "G3 shadow report: " + json.dumps(shadow_report, sort_keys=True, ensure_ascii=False),
             "g3_shadow_report",
         )
+        # Persist shadow diagnostics before the canonical consolidation record so
+        # existing consumers still observe "consolidated" as the latest outcome.
+        g5_soak_status = _g5_codelet_soak_status()
+        g6_report = _g6_grounding_report()
+        trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
+        nightly_payload = {
+            "trigger": trigger,
+            "comparison_count": g5_soak_status["comparison_count"],
+            "comparison_span_hours": g5_soak_status["comparison_span_hours"],
+            "comparison_gate": g5_soak_status["comparison_gate"],
+            "selection_authority": "legacy",
+        }
+        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
+        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
         reflect(
             f"Sleep consolidation indexed {inspection['total']} Reverse source files "
             f"using {inspection.get('indexer')}; graph changed={inspection.get('changed')}.",
@@ -309,18 +323,6 @@ def sleep_cycle(dry_run=False, experiment=False):
     soak_status = _g3_soak_status()
     g5_soak_status = _g5_codelet_soak_status()
     g6_report = _g6_grounding_report()
-    if not dry_run:
-        trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
-        nightly_payload = {
-            "trigger": trigger,
-            "comparison_count": g5_soak_status["comparison_count"],
-            "comparison_span_hours": g5_soak_status["comparison_span_hours"],
-            "comparison_gate": g5_soak_status["comparison_gate"],
-            "selection_authority": "legacy",
-        }
-        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
-        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
-        g5_soak_status = _g5_codelet_soak_status()
     return {
         "status": "dry_run" if dry_run else "completed",
         "g3_soak": soak_status,
