@@ -24,7 +24,7 @@ The owner-approved execution model is continuous parallel development. Roadmap o
 
 ## Status at a glance
 
-State as of **3.1.21** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is recorded; T3–T8 have not started. Autonomous source evolution remains disabled.
+State as of **3.1.21** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is recorded; preparatory T4-01 toy-world enumeration is implemented but the T3–T8 phases remain not started. Autonomous source evolution remains disabled.
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
