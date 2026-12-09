@@ -34,3 +34,10 @@ def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback
     assert "from aether.core.g5_activation import apply_g5_activation" in sleep
     assert "chore(aether): guarded G5 codelet mode transition" in sleep
     assert "grounding.codelets: legacy" in sleep
+
+
+def test_exact_sha_sleep_acceptance_dispatch_remains_available():
+    ci = (ROOT / ".github/workflows/aether_ci.yml").read_text(encoding="utf-8")
+    assert "sleep acceptance dispatch" in ci
+    assert "aether_sleep.yml/dispatches" in ci
+    assert "Nightly sleep completed successfully for the exact dispatch SHA." in ci
