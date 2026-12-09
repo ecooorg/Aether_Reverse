@@ -1,3 +1,8 @@
+## Reverse compatibility — 2026-12-09
+
+- Add advisory structured contradiction analysis for explicit same-scope exclusive compatibility claims; never infer contradictions from prose or auto-select a winner.
+- Correct Patch Q documentation: A–P complete, Q remains partial; current in-tree knowledge facts remain prose-only and full consistency coverage is still open.
+
 ## Verification — 2026-12-09
 
 - Accept preparatory TRACE T4-03 Bayesian-bisect shadow evaluator on exact SHA `aa16df2f006c4f745a5d0359aee94ed988e53f08`; Aether CI 48373259249 passed, including Python tests and full Ruff `F`/Pyflakes preflight.
