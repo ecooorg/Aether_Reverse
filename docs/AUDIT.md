@@ -1,3 +1,11 @@
+## Audit 81 — 2026-12-09 — Preflight Pyflakes coverage and CI trigger parity
+
+- Expanded preflight Ruff from the two selected rules F401/F841 to the full `F` rule family (Pyflakes-equivalent checks) across Aether and its Python tests.
+- Added the preflight script and Reverse evidence-engine/signature source and regression test paths to Aether CI push/PR filters, so the full Python + Node operational workflow runs for these changes.
+- Ruff remains pinned in `aether/requirements-dev.txt`; no new dependency was added.
+
+---
+
 ## Audit 80 — 2026-12-09 — Evidence signature terminal binding
 
 **Scope:** Reverse evidence-integrity hardening; HMAC remains optional and public-key export is still a separate R-14 residual.
