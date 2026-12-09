@@ -54,13 +54,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: aether/requirements.txt
+          cache-dependency-path: aether/requirements.lock
       - name: Install Aether dependencies
-        run: pip install -r aether/requirements.txt
+        run: pip install -r aether/requirements.lock
       - name: Build credential-free Aether evolution sandbox image
         run: |
           if grep -Eq '^  evolution_enabled:[[:space:]]*true$' aether/config/settings.yaml; then
-            tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
+            tar -cf - package.json package-lock.json aether/requirements.lock .github/docker/aether-evolution-sandbox.Dockerfile \
               | docker build --pull --tag aether-evolution-sandbox:node22-python312 \
                   --file .github/docker/aether-evolution-sandbox.Dockerfile -
           else

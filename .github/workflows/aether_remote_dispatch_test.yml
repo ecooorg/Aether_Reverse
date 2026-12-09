@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Aether workflow-dispatch dependencies
-        run: pip install -r aether/requirements.txt
+        run: pip install -r aether/requirements.lock
       - name: Validate exact main SHA and dispatch all required workflows
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
