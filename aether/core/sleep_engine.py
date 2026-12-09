@@ -327,7 +327,7 @@ def g7_reproducibility_report():
     from aether.storage.db import read_measurement_ledger
 
     repo_sha = os.getenv("GITHUB_SHA", "").strip().lower()
-    run_id = str(os.getenv("GITHUB_RUN_ID", "")).strip()
+    run_id = str(os.getenv("AETHER_G7_RUN_ID") or os.getenv("GITHUB_RUN_ID", "")).strip()
     fingerprint = code_fingerprint()
     if len(repo_sha) != 40 or not run_id:
         return {
