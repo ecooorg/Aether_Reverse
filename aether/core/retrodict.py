@@ -47,7 +47,7 @@ def _likelihoods(commit_count: int, observations: list[dict[str, Any]]) -> tuple
         if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < commit_count:
             raise ValueError("observation commit_index is invalid")
         outcome = item.get("outcome")
-        if outcome not in {"bad", "good"}:
+        if not isinstance(outcome, str) or outcome not in {"bad", "good"}:
             raise ValueError("observation outcome must be bad or good")
         sensitivity = _finite_number(item.get("sensitivity", 0.95), "sensitivity", 0.5, 1.0, lower_open=True)
         false_positive = _finite_number(item.get("false_positive", 0.05), "false_positive", 0.0, 0.5, lower_open=False)
