@@ -47,6 +47,10 @@ def test_trace_t2_ledgers_enforce_prediction_and_status_constraints(tmp_path, mo
             ) VALUES('pred-1','candidate','src/a.py','non_regression','rollback on regression',
                      '2026-12-09T00:00:00Z','a','b')"""
         )
+        with pytest.raises(sqlite3.IntegrityError, match="predictions_immutable"):
+            connection.execute("UPDATE predictions SET stop_rule='changed' WHERE id='pred-1'")
+        with pytest.raises(sqlite3.IntegrityError, match="predictions_immutable"):
+            connection.execute("DELETE FROM predictions WHERE id='pred-1'")
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute(
                 """INSERT INTO evolution_ledger(
