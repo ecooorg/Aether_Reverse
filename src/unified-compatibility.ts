@@ -54,6 +54,9 @@ const KNOWLEDGE: KnowledgeFact[] = [
         retrievedAt: '2026-11-13',
         scope: 'Windows 8+ PE binaries',
         confidence: 0.75,
+        claimKey: 'mitigation.cfg',
+        scopeKey: 'windows-8-plus-pe',
+        claimValue: 'guard-cf-flag',
     },
     {
         id: 'linux-symbol-version',
@@ -64,6 +67,9 @@ const KNOWLEDGE: KnowledgeFact[] = [
         retrievedAt: '2026-11-13',
         scope: 'Linux ELF DT_NEEDED / symbol versions',
         confidence: 0.65,
+        claimKey: 'abi.symbol-versioning',
+        scopeKey: 'linux-elf-glibc-musl',
+        claimValue: 'glibc-versioned-symbols',
     },
     {
         id: 'mac-hardened-runtime',
@@ -74,6 +80,9 @@ const KNOWLEDGE: KnowledgeFact[] = [
         retrievedAt: '2026-11-13',
         scope: 'macOS 10.14+ signed apps',
         confidence: 0.7,
+        claimKey: 'load-policy.hardened-runtime',
+        scopeKey: 'macos-10.14-plus-signed-apps',
+        claimValue: 'hardened-runtime-and-notarization',
     },
     {
         id: 'android-api23-runtime-perms',
@@ -84,6 +93,9 @@ const KNOWLEDGE: KnowledgeFact[] = [
         retrievedAt: '2026-11-13',
         scope: 'Android API 23+',
         confidence: 0.8,
+        claimKey: 'permission-grant-model',
+        scopeKey: 'android-api-23-plus',
+        claimValue: 'runtime-granted-dangerous-permissions',
     },
 ];
 function fieldValue<T>(f: ProfileField<T> | undefined): T | null {
