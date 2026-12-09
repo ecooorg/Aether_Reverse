@@ -13,7 +13,7 @@ def test_indexer_is_deterministic_and_resolves_nested_index_imports(tmp_path):
     _write(tmp_path, "src/nested/index.ts", "export const value = 1;\n")
     _write(tmp_path, "src/alpha/shared.ts", "export const alpha = true;\n")
     _write(tmp_path, "src/beta/shared.ts", "export const beta = true;\n")
-    _write(tmp_path, "tests/main.test.ts", "import { main } from '../src/main';\n")
+    _write(tmp_path, "tests/main.test.ts", "import { main } from '../dist/main.js';\n")
     (tmp_path / "src/nested/cycle").symlink_to(tmp_path / "src", target_is_directory=True)
     first = index_repository(root=tmp_path)
     second = index_repository(root=tmp_path)
