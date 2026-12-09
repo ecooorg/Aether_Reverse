@@ -98,12 +98,12 @@ def test_g5_07_active_codelets_require_soak_and_preserve_owner_priority():
     legacy = generate_codelets(owner_message=True)
     shadow = generate_shadow_codelets(owner_message=True)
     blocked, blocked_report = select_codelet_winners(
-        legacy, shadow, mode="active", soak_eligible=False, owner_message=True,
+        legacy, shadow, mode="active", soak_eligible=False, owner_message=True, activation_authorized=True,
     )
     assert blocked == legacy
     assert blocked_report["selection_authority"] == "legacy"
     active, active_report = select_codelet_winners(
-        legacy, shadow, mode="active", soak_eligible=True, owner_message=True,
+        legacy, shadow, mode="active", soak_eligible=True, owner_message=True, activation_authorized=True,
     )
     assert active == shadow
     assert active_report["selection_authority"] == "shadow"
@@ -117,7 +117,7 @@ def test_g5_07_active_mode_falls_back_if_owner_would_lose():
     other = Signal(source="OtherCodelet", content="other", urgency=0.1,
                    novelty=0.1, drive_alignment=0.1)
     blocked, report = select_codelet_winners(
-        [owner], [other], mode="active", soak_eligible=True, owner_message=True,
+        [owner], [other], mode="active", soak_eligible=True, owner_message=True, activation_authorized=True,
     )
     assert blocked == [owner]
     assert report["activation_gate"] == "blocked"
@@ -169,3 +169,18 @@ def test_drive_derivation_requires_fresh_e1_and_behavioral_evidence():
     assert result["reverse_mastery"] == 0.333333
     assert result["allowlist_mastery"] == 0.333333
     assert result["sample_counts"]["mastered_modules"] == 1
+
+
+def test_g5_07_active_mode_requires_explicit_owner_authorization():
+    from aether.core.attention import (
+        generate_codelets, generate_shadow_codelets, select_codelet_winners,
+    )
+    legacy = generate_codelets(owner_message=False)
+    shadow = generate_shadow_codelets(owner_message=False)
+    winners, report = select_codelet_winners(
+        legacy, shadow, mode="active", soak_eligible=True,
+        activation_authorized=False,
+    )
+    assert winners == legacy
+    assert report["selection_authority"] == "legacy"
+    assert report["activation_gate"] == "blocked"
