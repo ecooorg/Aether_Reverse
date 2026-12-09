@@ -214,6 +214,7 @@ def test_g5_soak_rejects_shadow_overhead_above_five_seconds(tmp_path, monkeypatc
                 "mode": "shadow",
                 "determinism_verified": True,
                 "run_id": f"overhead-run-{hours_ago}",
+                "selection_authority": "legacy",
                 "shadow_overhead_ms": 5100.0 if hours_ago == 0 else 125.0,
             }
             db.execute(
@@ -237,6 +238,7 @@ def test_g5_soak_rejects_nightly_pipeline_failure_even_with_clean_comparisons(tm
             payload = {
                 "mode": "shadow", "determinism_verified": True,
                 "run_id": f"pipeline-run-{hours_ago}",
+                "selection_authority": "legacy",
                 "shadow_overhead_ms": 100.0,
             }
             db.execute(
