@@ -36,11 +36,14 @@ test('same claim values and distinct scopes are not reported as contradictions',
     ]);
     assert.equal(report.contradictions.length, 0);
 });
-test('unstructured prose remains explicitly outside contradiction analysis', () => {
+test('built-in knowledge facts use structured scopes and remain non-contradictory', () => {
     const report = analyzeKnowledgeContradictions();
     assert.equal(report.status, 'advisory');
+    assert.equal(report.examinedFacts, 4);
+    assert.equal(report.unstructuredFacts, 0);
     assert.equal(report.contradictions.length, 0);
-    assert.equal(report.unstructuredFacts, report.examinedFacts);
+    const unstructured = analyzeKnowledgeContradictions([fact('prose-only', 'windows')]);
+    assert.equal(unstructured.unstructuredFacts, 1);
     assert.ok(report.limitations.some(item => item.includes('prose is not interpreted')));
 });
 test('contradiction analysis rejects duplicate IDs and invalid confidence', () => {
