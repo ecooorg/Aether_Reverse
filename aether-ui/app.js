@@ -45,6 +45,19 @@ function coverageEnvelope(content){
    hypothesis:{nodes:count(categories.hypothesis?.nodes),edges:count(categories.hypothesis?.edges)},
    staleNodes:count(data.stale_nodes),staleEdges:count(data.stale_edges),
    contradictions:count(data.open_contradictions),
+   traceUncertainty:{
+    meanPsi:Number.isFinite(Number(data.trace_uncertainty?.mean_psi))?Math.max(0,Math.min(1,Number(data.trace_uncertainty.mean_psi))):null,
+    undetermined:count(data.trace_uncertainty?.undetermined_claims),
+    claims:count(data.trace_uncertainty?.claims)
+   },
+   evolutionCoverage:{
+    eligible:count(data.evolution_coverage?.eligible_modules),
+    direct:count(data.evolution_coverage?.directly_tested),
+    transitive:count(data.evolution_coverage?.transitively_exercised),
+    uncovered:count(data.evolution_coverage?.uncovered),
+    weighted:Number.isFinite(Number(data.evolution_coverage?.weighted_coverage))?Math.max(0,Math.min(1,Number(data.evolution_coverage.weighted_coverage))):0,
+    a3Ready:data.evolution_coverage?.a3_ready===true
+   },
    blindModules:Array.isArray(data.blind_modules)?data.blind_modules.slice(0,5).map(item=>String(item.id||"unknown")):[]
   };
  }catch{return null}
@@ -68,7 +81,18 @@ function renderCoverageCard(data){
  if(data.blindModules.length){
   const blind=document.createElement("p");blind.className="coverage-blind";blind.textContent="Слепые модули: "+data.blindModules.join(", ");card.append(blind);
  }
- const note=document.createElement("small");note.textContent="Гипотезы отделены от измеренных и структурно выведенных данных; гипотезы не являются доказательствами.";
+ const trust=document.createElement("p");trust.className="coverage-state";
+ trust.textContent="TRACE PSI: "+(data.traceUncertainty.meanPsi===null?"недостаточно данных":data.traceUncertainty.meanPsi.toFixed(3))+
+  " · неопределённых утверждений: "+data.traceUncertainty.undetermined+"/"+data.traceUncertainty.claims;
+ card.append(trust);
+ const evolution=document.createElement("p");evolution.className="coverage-state";
+ evolution.textContent="Покрытие allowlist: "+Math.round(data.evolutionCoverage.weighted*100)+"% ("+
+  data.evolutionCoverage.direct+" прямых · "+data.evolutionCoverage.transitive+" косвенных · "+
+  data.evolutionCoverage.uncovered+" без покрытия). A3: "+
+  (data.evolutionCoverage.a3Ready?"порог покрытия достигнут":"порог покрытия не достигнут")+
+  "; это не разрешение на автономную эволюцию.";
+ card.append(evolution);
+ const note=document.createElement("small");note.textContent="Гипотезы отделены от измеренных и структурно выведенных данных; гипотезы не являются доказательствами. PSI и покрытие — диагностические показатели, не разрешения на действие.";
  card.append(note);return card;
 }
 function renderPrivateMessage(message){
