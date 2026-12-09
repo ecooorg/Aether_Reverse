@@ -81,3 +81,8 @@ def test_coverage_report_separates_measured_derived_and_hypothesis(tmp_path, mon
     assert report["modules_with_test_evidence"] == 1
     assert report["stale_nodes"] == 1
     assert report["open_contradictions"] == 1
+
+
+def test_standalone_g6_commands_are_in_owner_command_allowlist():
+    from aether.main import OWNER_COMMANDS
+    assert {"/measure", "/coverage"} <= OWNER_COMMANDS
