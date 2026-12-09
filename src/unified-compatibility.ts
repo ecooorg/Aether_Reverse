@@ -36,6 +36,12 @@ export interface KnowledgeFact {
     retrievedAt: string;
     scope: string;
     confidence: number;
+    /** Structured exclusive-property key; prose is never parsed for contradictions. */
+    claimKey?: string;
+    /** Canonical scope identifier in which claim values are mutually exclusive. */
+    scopeKey?: string;
+    /** Normalized asserted value for claimKey within scopeKey. */
+    claimValue?: string;
 }
 /** In-tree knowledge facts (M–P tables summarized + Q newer-gen notes). */
 const KNOWLEDGE: KnowledgeFact[] = [
@@ -212,6 +218,94 @@ export function queryKnowledgeBase(input: {
         limitations: [
             'In-tree knowledge base is a bounded summary store, not a full CVE/registry database.',
             'Each fact carries source and confidence; operator must treat summaries as non-normative.',
+        ],
+    };
+}
+/**
+ * Find conflicts only among explicitly structured, same-scope exclusive claims.
+ * No natural-language inference or automatic winner selection is performed.
+ */
+export function analyzeKnowledgeContradictions(
+    facts: KnowledgeFact[] = KNOWLEDGE,
+): {
+    status: 'advisory';
+    contradictions: Array<{
+        claimKey: string;
+        scopeKey: string;
+        values: Array<{ value: string; factIds: string[]; families: UnifiedFamily[] }>;
+        factIds: string[];
+    }>;
+    examinedFacts: number;
+    unstructuredFacts: number;
+    limitations: string[];
+} {
+    if (!Array.isArray(facts))
+        throw new TypeError('knowledge_facts_must_be_array');
+    const groups = new Map<string, {
+        claimKey: string;
+        scopeKey: string;
+        values: Map<string, { factIds: Set<string>; families: Set<UnifiedFamily> }>;
+    }>();
+    let unstructuredFacts = 0;
+    const ids = new Set<string>();
+    for (const fact of facts) {
+        if (!fact || typeof fact !== 'object' || typeof fact.id !== 'string' || !fact.id.trim())
+            throw new TypeError('knowledge_fact_id_invalid');
+        if (ids.has(fact.id))
+            throw new TypeError('knowledge_fact_id_duplicate');
+        ids.add(fact.id);
+        if (!Number.isFinite(fact.confidence) || fact.confidence < 0 || fact.confidence > 1)
+            throw new TypeError('knowledge_fact_confidence_invalid');
+        const claimKey = typeof fact.claimKey === 'string' ? fact.claimKey.trim().toLowerCase() : '';
+        const scopeKey = typeof fact.scopeKey === 'string' ? fact.scopeKey.trim().toLowerCase() : '';
+        const claimValue = typeof fact.claimValue === 'string' ? fact.claimValue.trim().toLowerCase() : '';
+        if (!claimKey || !scopeKey || !claimValue) {
+            unstructuredFacts++;
+            continue;
+        }
+        const groupKey = JSON.stringify([claimKey, scopeKey]);
+        let group = groups.get(groupKey);
+        if (!group) {
+            group = { claimKey, scopeKey, values: new Map() };
+            groups.set(groupKey, group);
+        }
+        let value = group.values.get(claimValue);
+        if (!value) {
+            value = { factIds: new Set(), families: new Set() };
+            group.values.set(claimValue, value);
+        }
+        value.factIds.add(fact.id);
+        value.families.add(fact.family);
+    }
+    const contradictions = [...groups.values()]
+        .filter(group => group.values.size > 1)
+        .map(group => {
+            const values = [...group.values.entries()]
+                .sort(([left], [right]) => left.localeCompare(right))
+                .map(([value, evidence]) => ({
+                    value,
+                    factIds: [...evidence.factIds].sort(),
+                    families: [...evidence.families].sort(),
+                }));
+            return {
+                claimKey: group.claimKey,
+                scopeKey: group.scopeKey,
+                values,
+                factIds: values.flatMap(value => value.factIds).sort(),
+            };
+        })
+        .sort((left, right) => (
+            left.claimKey.localeCompare(right.claimKey) || left.scopeKey.localeCompare(right.scopeKey)
+        ));
+    return {
+        status: 'advisory',
+        contradictions,
+        examinedFacts: facts.length,
+        unstructuredFacts,
+        limitations: [
+            'Only explicit claimKey/scopeKey/claimValue assertions are compared; prose is not interpreted.',
+            'Conflicts are reported without selecting a winner or changing confidence.',
+            'A shared scopeKey must identify mutually exclusive values for the same property.',
         ],
     };
 }
