@@ -42,6 +42,7 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
     prompt = (
         "You are Aether's experiment planner. Return one low-dimensional, falsifiable hypothesis. "
         "Choose exactly one registered metric_id and explain the expected effect in terms of that metric. "
+        "Set min_effect as a fractional minimum effect from 0 to 1 and give a concrete, falsifiable stop_rule. "
         "Choose only a single source file matching the explicit allowed evolution paths. "
         "Never target Aether, tests, docs, package metadata or GitHub workflows. "
         "Do not claim that the proposed change was applied.\n"
