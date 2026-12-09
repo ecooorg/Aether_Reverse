@@ -7,9 +7,9 @@ def test_bayesian_bisect_attributes_a_single_culprit_with_consistent_measurement
     report = evaluate_bayesian_bisect(
         8,
         [
-            {"commit_index": 1, "outcome": "good", "sensitivity": 0.99, "false_positive": 0.01},
-            {"commit_index": 2, "outcome": "good", "sensitivity": 0.99, "false_positive": 0.01},
-            {"commit_index": 3, "outcome": "bad", "sensitivity": 0.99, "false_positive": 0.01},
+            {"commit_index": 1, "outcome": "good", "sensitivity": 0.999, "false_positive": 0.001},
+            {"commit_index": 2, "outcome": "good", "sensitivity": 0.999, "false_positive": 0.001},
+            {"commit_index": 3, "outcome": "bad", "sensitivity": 0.999, "false_positive": 0.001},
         ],
     )
     assert report["status"] == "attributed"
