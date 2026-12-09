@@ -22,6 +22,7 @@ jobs:
       - name: Collect both repositories and build the digest
         env:
           GH_TOKEN: ${{ github.token }}
+          TEST_REPO_TOKEN: ${{ secrets.REVERSE_EVOLUTION_TEST_READ_TOKEN }}
           GH_REPO: ${{ github.repository }}
           GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -30,10 +31,15 @@ jobs:
           from pathlib import Path
 
           token = os.environ["GH_TOKEN"]
+          test_repo_token = os.environ.get("TEST_REPO_TOKEN", "").strip()
           repos = ["ecooorg/reverse", "ecooorg/reverse-evolution-test"]
-          headers = {"Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}", "X-GitHub-Api-Version": "2022-11-28"}
 
-          def api(path):
+          def api(path, auth_token=None):
+              headers = {
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {auth_token or token}",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              }
               req = urllib.request.Request("https://api.github.com/" + path.lstrip("/"), headers=headers)
               with urllib.request.urlopen(req, timeout=20) as response:
                   return json.load(response)
@@ -50,17 +56,21 @@ jobs:
           out = [f"# AETHER — сводка состояния", "", f"Сформировано: **{now}**  ", f"Запуск: {os.environ['GH_RUN_URL']}", "", "> Сводка только читает GitHub API и документацию. Она не запускает эволюцию, не меняет конфигурацию и не выполняет код из тестового репозитория.", ""]
           for repo in repos:
               out += [f"## {repo}", ""]
+              repo_token = test_repo_token if repo == "ecooorg/reverse-evolution-test" else token
+              if repo == "ecooorg/reverse-evolution-test" and not repo_token:
+                  out += ["Private test repository skipped: configure REVERSE_EVOLUTION_TEST_READ_TOKEN.", ""]
+                  continue
               try:
-                  meta = api(f"repos/{repo}")
+                  meta = api(f"repos/{repo}", repo_token)
                   branch = meta.get("default_branch", "main")
-                  commits = api(f"repos/{repo}/commits?per_page=6")
+                  commits = api(f"repos/{repo}/commits?per_page=6", repo_token)
                   out += [f"Ветка: `{branch}` · Последний SHA: `{commits[0]['sha'][:12]}`" if commits else f"Ветка: `{branch}`", "", "### Последние коммиты"]
                   for c in commits[:6]:
                       msg = c["commit"]["message"].splitlines()[0].replace("|", "\\|")
                       sha = c["sha"][:10]
                       url = c["html_url"]
                       out.append(f"- [{sha}]({url}) — {msg}")
-                  runs = api(f"repos/{repo}/actions/runs?per_page=12")
+                  runs = api(f"repos/{repo}/actions/runs?per_page=12", repo_token)
                   out += ["", "### GitHub Actions — последние запуски"]
                   for run in runs.get("workflow_runs", [])[:12]:
                       conclusion = run.get("conclusion") or run.get("status")
@@ -70,8 +80,13 @@ jobs:
                       out += ["", f"⚠️ Неуспешные запуски среди последних 12: **{len(failures)}**."]
                   else:
                       out += ["", "Среди последних 12 запусков нет завершившихся с ошибкой."]
+              except urllib.error.HTTPError as exc:
+                  if repo == "ecooorg/reverse-evolution-test" and exc.code in (403, 404):
+                      out += ["Private test repository access unavailable; check REVERSE_EVOLUTION_TEST_READ_TOKEN."]
+                  else:
+                      out += [f"⚠️ Не удалось получить данные репозитория: HTTP {exc.code}."]
               except Exception as exc:
-                  out += [f"⚠️ Не удалось получить данные репозитория: `{type(exc).__name__}: {exc}`"]
+                  out += [f"⚠️ Не удалось получить данные репозитория: {type(exc).__name__}: {exc}"]
               out.append("")
 
           out += ["## G5 — текущий статус по нормативной дорожной карте", ""]
