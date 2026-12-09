@@ -1,3 +1,22 @@
+## Audit 75 — 2026-12-09 — GROUND G2-06 acceptance
+
+**SHA:** `919cca3cc1dea905410edc7e74a5dc4785559e6a` (3.1.20).
+
+G2-06 is accepted. The CLI regression verifies that the owner `/graph` command dispatches a bounded query and limit and returns confidence, origin, evidence references and shadow uncertainty metadata. The existing `--mode index [--full]` behavior remains unchanged.
+
+| Workflow | Run ID | Result |
+|---|---:|---|
+| Aether CI | 48361501860 | success |
+| Capabilities | 48361501532 | success |
+| Structure | 48361501626 | success |
+| Supply chain | 48361501508 | success |
+
+GROUND G2 is complete. G3/G4 remain in progress; the accelerated G3/G4 acceptance run 48361501728 has passed its seven independent real-graph G3 shadow evaluations and is still executing the G4 repetitions/control sample. No G3 active transition is claimed; its three scheduled-night/48-hour soak remains a separate gate.
+
+Package 1 macOS full-matrix acceptance remains pending because the previous run cancelled both queued macOS jobs. T0-05 runner-cost measurement is recorded; T0-07 remains open. G5 remains shadow; `evolution_enabled=false`.
+
+---
+
 ## Audit 74 — 2026-12-09 — Package 1 stabilization and Package 2 G2-06 kickoff
 
 **Code SHA:** `65ed56e1b1213ed16400522259a3a3aa52bf4b59` (3.1.19).
@@ -27,7 +46,7 @@ Artifact `trace-t0-runner-cost-48351150085` (ID `16307612641`): 200 deterministi
 
 ### Package 2 — first bounded increment
 
-G2-06 already had the `--mode index [--full]` and `/graph` implementations. The missing CLI dispatch regression is being added in 3.1.20; acceptance is pending exact-SHA Actions.
+G2-06 already had the `--mode index [--full]` and `/graph` implementations. The CLI dispatch regression is accepted in 3.1.20 on SHA `919cca3cc1dea905410edc7e74a5dc4785559e6a`: Aether CI 48361501860, Capabilities 48361501532, Structure 48361501626 and Supply chain 48361501508 all passed.
 
 G5 activation journal remains `mode=shadow`, `owner_authorization_ref=null`. Autonomous evolution remains disabled.
 

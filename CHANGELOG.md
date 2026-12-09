@@ -1,7 +1,7 @@
 ## 3.1.20 — GROUND G2-06 CLI acceptance and TRACE evidence reconciliation
 
 - Add an end-to-end CLI dispatch regression test for owner `/graph`, including bounded query/limit and confidence, origin, evidence references and shadow uncertainty metadata.
-- Close the stale G2-06 checklist item: `--mode index [--full]` and owner `/graph` were already implemented; the missing acceptance proof is now covered by the explicit dispatch regression.
+- Close G2-06: `--mode index [--full]` and owner `/graph` are covered by the explicit dispatch regression; exact-SHA Aether CI 48361501860, Capabilities 48361501532, Structure 48361501626 and Supply chain 48361501508 passed on `919cca3cc1dea905410edc7e74a5dc4785559e6a`.
 - Reconcile TRACE T0-05 status with the recorded exact-enumeration runner artifact; T0-07 and later T0 tasks remain open.
 - Record package-one exact-SHA verification, while explicitly retaining the cancelled macOS jobs as pending; no all-platform acceptance claim is made.
 - G5 remains shadow and autonomous evolution remains disabled.
