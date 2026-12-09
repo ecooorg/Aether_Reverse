@@ -130,6 +130,78 @@ def _g3_soak_status():
     }
 
 
+
+def _g5_codelet_soak_status():
+    """Evaluate G5-06 shadow comparisons and scheduled-night soak without changing attention."""
+    with connect() as db:
+        comparison_rows = db.execute(
+            """SELECT content,created_at FROM episodes
+               WHERE source='g5_codelet_shadow'
+               ORDER BY id DESC LIMIT 200"""
+        ).fetchall()
+        nightly_rows = db.execute(
+            """SELECT content,created_at FROM reflections
+               WHERE outcome='g5_codelet_shadow_nightly_report'
+               ORDER BY id DESC LIMIT 30"""
+        ).fetchall()
+    comparisons = []
+    for row in comparison_rows:
+        try:
+            prefix = "G5 codelet shadow: "
+            if not (row["content"] or "").startswith(prefix):
+                continue
+            payload = json.loads(row["content"][len(prefix):])
+            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            if payload.get("mode") == "shadow" and payload.get("determinism_verified") is True:
+                comparisons.append(created.astimezone(timezone.utc))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+    comparisons.sort()
+    span_hours = (
+        (comparisons[-1] - comparisons[0]).total_seconds() / 3600
+        if len(comparisons) >= 2 else 0.0
+    )
+    comparison_gate = len(comparisons) >= 7 and span_hours >= 48.0
+    by_night = {}
+    for row in nightly_rows:
+        try:
+            payload = json.loads(row["content"] or "{}")
+            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            if payload.get("trigger") != "schedule":
+                continue
+            night = created.date().isoformat()
+            by_night.setdefault(night, {
+                "created_at": created.astimezone(timezone.utc),
+                "valid": payload.get("comparison_gate") is True,
+            })
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+    selected = sorted(by_night.values(), key=lambda item: item["created_at"])[-3:]
+    dates = [item["created_at"].date() for item in selected]
+    consecutive = (
+        len(dates) == 3
+        and (dates[1] - dates[0]).days == 1
+        and (dates[2] - dates[1]).days == 1
+    )
+    return {
+        "mode": "shadow",
+        "comparison_count": len(comparisons),
+        "comparison_span_hours": round(span_hours, 2),
+        "comparison_gate": comparison_gate,
+        "scheduled_nights": len(by_night),
+        "selected_nights": [item["created_at"].date().isoformat() for item in selected],
+        "consecutive_nights": consecutive,
+        "nightly_reports_valid": bool(selected) and all(item["valid"] for item in selected),
+        "eligible": comparison_gate and consecutive and all(item["valid"] for item in selected),
+        "selection_authority": "legacy",
+    }
+
+
+
 def sleep_cycle(dry_run=False, experiment=False):
     reset_pulse_budget()
     with connect() as db:
@@ -180,9 +252,21 @@ def sleep_cycle(dry_run=False, experiment=False):
             nightly_experiment = propose_hypothesis(goal, reset_budget=False)
         checkpoint()
     soak_status = _g3_soak_status()
+    g5_soak_status = _g5_codelet_soak_status()
+    if not dry_run:
+        trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
+        nightly_payload = {
+            "trigger": trigger,
+            "comparison_count": g5_soak_status["comparison_count"],
+            "comparison_span_hours": g5_soak_status["comparison_span_hours"],
+            "comparison_gate": g5_soak_status["comparison_gate"],
+            "selection_authority": "legacy",
+        }
+        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
+        g5_soak_status = _g5_codelet_soak_status()
     return {
         "status": "dry_run" if dry_run else "completed",
-        "g3_soak": soak_status,
+        "g3_soak": soak_status,\n        "g5_codelet_soak": g5_soak_status,
         "episodes": episodes,
         "reflections": reflections,
         "inspection": inspection,
