@@ -32,11 +32,52 @@ function render(comment){
  }else body.textContent=raw||"";
  box.append(meta,body);return box
 }
+function coverageEnvelope(content){
+ const marker="AETHER_COVERAGE@1\\n";
+ if(typeof content!=="string"||!content.startsWith(marker))return null;
+ try{
+  const data=JSON.parse(content.slice(marker.length));
+  const count=value=>Number.isFinite(Number(value))?Math.max(0,Math.floor(Number(value))):0;
+  const categories=data.coverage_classification||{};
+  return {
+   measured:{nodes:count(categories.measured?.nodes),edges:count(categories.measured?.edges),observations:count(categories.measured?.observations)},
+   derived:{nodes:count(categories.derived?.nodes),edges:count(categories.derived?.edges)},
+   hypothesis:{nodes:count(categories.hypothesis?.nodes),edges:count(categories.hypothesis?.edges)},
+   staleNodes:count(data.stale_nodes),staleEdges:count(data.stale_edges),
+   contradictions:count(data.open_contradictions),
+   blindModules:Array.isArray(data.blind_modules)?data.blind_modules.slice(0,5).map(item=>String(item.id||"unknown")):[]
+  };
+ }catch{return null}
+}
+function renderCoverageCard(data){
+ const card=document.createElement("section");card.className="coverage-card";
+ const title=document.createElement("h3");title.textContent="Покрытие и доверие";card.append(title);
+ const grid=document.createElement("div");grid.className="coverage-grid";
+ for(const [key,label] of [["measured","Измерено"],["derived","Выведено"],["hypothesis","Гипотезы"]]){
+  const item=document.createElement("div");item.className="coverage-metric";
+  const heading=document.createElement("b");heading.textContent=label;
+  const value=document.createElement("strong");value.textContent=String(data[key].nodes)+" узлов · "+String(data[key].edges)+" связей";
+  if(key==="measured"){const extra=document.createElement("small");extra.textContent=String(data.measured.observations)+" наблюдений";item.append(heading,value,extra)}
+  else item.append(heading,value);
+  grid.append(item);
+ }
+ card.append(grid);
+ const state=document.createElement("p");state.className="coverage-state";
+ state.textContent="Устарело: "+data.staleNodes+" узлов / "+data.staleEdges+" связей · открытых противоречий: "+data.contradictions;
+ card.append(state);
+ if(data.blindModules.length){
+  const blind=document.createElement("p");blind.className="coverage-blind";blind.textContent="Слепые модули: "+data.blindModules.join(", ");card.append(blind);
+ }
+ const note=document.createElement("small");note.textContent="Гипотезы отделены от измеренных и структурно выведенных данных; гипотезы не являются доказательствами.";
+ card.append(note);return card;
+}
 function renderPrivateMessage(message){
  const owner=message.role==="user",box=document.createElement("article");box.className="message"+(owner?" owner":"");
  const meta=document.createElement("div");meta.className="meta";const who=document.createElement("b"),when=document.createElement("span");
  who.textContent=owner?"Вы":"Aether";when.textContent=date(message.created_at)+(owner&&message.status==="queued"?" · отправлено":"");meta.append(who,when);
- const body=document.createElement("div");body.className="body";body.textContent=message.content||"";
+ const body=document.createElement("div");body.className="body";
+ const coverage=!owner?coverageEnvelope(message.content):null;
+ if(coverage)body.append(renderCoverageCard(coverage));else body.textContent=message.content||"";
  if(owner&&["queued","failed"].includes(message.status)){const state=document.createElement("small");state.className="technical";state.textContent=message.status==="queued"?"Aether обрабатывает сообщение…":"Сообщение не обработано. Попробуй отправить ещё раз.";body.append(document.createElement("br"),state)}
  box.append(meta,body);return box
 }
