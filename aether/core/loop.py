@@ -169,7 +169,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     )
     codelet_shadow["determinism_replay_overhead_ms"] = replay_overhead_ms
     codelet_shadow["run_id"] = (
-        f"{os.getenv('GITHUB_RUN_ID', 'local')}:{os.getenv('GITHUB_RUN_ATTEMPT', '1')}"
+        f"{os.getenv('GITHUB_RUN_ID', 'local')}:{os.getenv('GITHUB_RUN_ATTEMPT', '1')}:{time.time_ns()}"
     )
     codelet_shadow["trigger"] = os.getenv("GITHUB_EVENT_NAME", "manual")
     codelet_shadow["owner_message"] = bool(owner_message)
