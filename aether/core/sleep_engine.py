@@ -66,11 +66,7 @@ def _g3_shadow_report():
 def _g3_soak_status():
     """Read only scheduled-night reports; push-triggered runs never count as soak."""
     with connect() as db:
-        rows = db.execute(
-            """SELECT content, created_at FROM reflections
-               WHERE outcome='g3_shadow_report'
-               ORDER BY id DESC LIMIT 30"""
-        ).fetchall()
+        rows = recent_telemetry("g3_shadow_report", 30)
 
     by_night = {}
     for row in rows:
