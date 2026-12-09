@@ -49,7 +49,7 @@ jobs:
         id: install-aether
         run: pip install -r aether/requirements.txt
       - name: Generate deterministic binary header fixtures
-        if: steps.install-aether.outcome == 'success'
+        if: github.event_name != 'push' && steps.install-aether.outcome == 'success'
         run: python tests/aether/corpus/build_corpus.py
       - name: Build credential-free Aether evolution sandbox image
         run: |
@@ -61,6 +61,7 @@ jobs:
             echo "Autonomous evolution is disabled; sandbox image build skipped."
           fi
       - name: Consolidate memory and inspect Reverse
+        if: github.event_name != 'push'
         id: sleep
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -74,7 +75,7 @@ jobs:
         run: python -m aether.main --mode sleep | tee /tmp/aether-sleep-report.json
       - name: Publish G3 shadow graph and invariant summary
         id: g3-shadow
-        if: always() && steps.sleep.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.sleep.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -152,11 +153,11 @@ jobs:
               print("Invariant findings: " + ", ".join(invariants.get("errors", [])))
           PY
       - name: Mark G7 reproducibility measurement window
-        if: always() && steps.install-aether.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
         run: echo "AETHER_G7_RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Record shadow measurement observations
         id: measurements
-        if: always() && steps.install-aether.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
         run: |
           set +e
           python -m aether.main --mode measure --profile health > /tmp/aether-measure-health.json
@@ -198,13 +199,13 @@ jobs:
           done
       - name: Capture first G7 reproducibility run
         id: g7-run-a
-        if: always() && steps.install-aether.outcome == 'success' && steps.measurements.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success' && steps.measurements.outcome == 'success'
         env:
           AETHER_G7_RUN_ID: ${{ github.run_id }}-a
         run: python -m aether.main --mode reproducibility > /tmp/aether-g7-run-a.json
       - name: Run bounded G5 read-only measurement plan
         id: g5-plan
-        if: always() && steps.install-aether.outcome == 'success' && steps.sleep.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success' && steps.sleep.outcome == 'success'
         timeout-minutes: 20
         env:
           PYTHONPATH: .
@@ -226,11 +227,11 @@ jobs:
           print("- Execution authority: bounded measurement only; no evolution")
           PY
       - name: Mark second G7 reproducibility measurement window
-        if: always() && steps.install-aether.outcome == 'success' && steps.g5-plan.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success' && steps.g5-plan.outcome == 'success'
         run: echo "AETHER_G7_RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Repeat five read-only G7 measurement profiles
         id: g7-measurements-b
-        if: always() && steps.install-aether.outcome == 'success' && steps.g5-plan.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success' && steps.g5-plan.outcome == 'success'
         run: |
           set +e
           python -m aether.main --mode measure --profile health > /tmp/aether-g7-health-b.json
@@ -262,7 +263,7 @@ jobs:
           PY
       - name: Compare G7 same-SHA reproducibility evidence
         id: g7-reproducibility
-        if: always() && steps.install-aether.outcome == 'success' && steps.g7-measurements-b.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success' && steps.g7-measurements-b.outcome == 'success'
         env:
           AETHER_G7_RUN_ID: ${{ github.run_id }}-b
         run: |
@@ -284,7 +285,7 @@ jobs:
           print("- Runtime blocking: false; evolution authority: false")
           PY
       - name: Finalize G5 nightly pipeline evidence
-        if: always() && steps.install-aether.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
         env:
           RUN_ID: ${{ github.run_id }}
           BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
@@ -325,7 +326,7 @@ jobs:
           )
           with connect() as db:
               rows = db.execute(
-                  "SELECT id,content FROM reflections WHERE outcome=? ORDER BY id DESC LIMIT 20",
+                  "SELECT id,content FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT 20",
                   ("g5_codelet_shadow_nightly_report",),
               ).fetchall()
               for row in rows:
@@ -337,7 +338,7 @@ jobs:
                       payload["pipeline_success"] = pipeline_success
                       payload["pipeline_failure_runs"] = pipeline_failures
                       db.execute(
-                          "UPDATE reflections SET content=? WHERE id=?",
+                          "UPDATE telemetry_reports SET content=? WHERE id=?",
                           (json.dumps(payload, sort_keys=True), row["id"]),
                       )
                       break
@@ -349,7 +350,7 @@ jobs:
           PY
       - name: Persist Aether state and archival memory only
         id: persist
-        if: always() && steps.install-aether.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -361,7 +362,7 @@ jobs:
             git push origin HEAD:main
           fi
       - name: Publish morning report to the Aether Direct Channel when present
-        if: always() && steps.install-aether.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -372,7 +373,7 @@ jobs:
           fi
       - name: Verify the read-only ledger after persistence
         id: ledger
-        if: always() && steps.install-aether.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
         run: |
           python -m aether.main --mode ledger --limit 100 > /tmp/aether-ledger.json
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -414,7 +415,7 @@ jobs:
           PY
           cat /tmp/aether-ledger.json
       - name: Enforce nightly acceptance after state persistence
-        if: always()
+        if: always() && github.event_name != 'push'
         env:
           BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
           INSTALL_OUTCOME: ${{ steps.install-aether.outcome }}
