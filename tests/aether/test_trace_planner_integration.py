@@ -45,7 +45,7 @@ def test_build_plan_contains_trace_shadow_but_keeps_empty_legacy_plan(tmp_path, 
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "trace-plan.db")
     monkeypatch.setattr(planner, "load_graph", lambda: {"schema_version": 2, "nodes": [], "hyperedges": []})
     monkeypatch.setattr(planner, "load_metric_registry", lambda: {"M-05": {}})
-    monkeypatch.setattr(planner, "_repo_sha", lambda: "a" * 40)
+    monkeypatch.setattr(planner, "_repo_sha", lambda *_args: "a" * 40)
     monkeypatch.setattr(planner, "code_fingerprint", lambda: "b" * 40)
     report = planner.build_plan(now=__import__("datetime").datetime(2026, 12, 9, tzinfo=__import__("datetime").timezone.utc))
     assert report["selected"] == []
