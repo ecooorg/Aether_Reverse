@@ -413,7 +413,17 @@ def g7_reproducibility_report():
                     "coverage_complete": (
                         row.get("status") == "completed"
                         and bool(row.get("payload_digest"))
-                        and not row.get("limitations")
+                        and (row.get("coverage") or {}).get("complete") is not False
+                        and not any(
+                            isinstance((row.get("coverage") or {}).get(key), (int, float))
+                            and not isinstance((row.get("coverage") or {}).get(key), bool)
+                            and (row.get("coverage") or {}).get(key) < 1.0
+                            for key in ("ratio", "fraction", "coverage_ratio")
+                        )
+                        and not (
+                            isinstance((row.get("coverage") or {}).get("files_skipped"), int)
+                            and (row.get("coverage") or {}).get("files_skipped") > 0
+                        )
                         and measurement_set_complete
                     ),
                 }
