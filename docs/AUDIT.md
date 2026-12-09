@@ -1,3 +1,16 @@
+## Audit 86 — 2026-12-09 — Full exact-SHA matrix, rollback guard and sleep acceptance
+
+**Code SHA:** `092e37706768454603fedd1609ba0d404baabcc4`.
+
+- Aether CI 48375770642, Capabilities 48375770422, Structure 48375770487 and Supply chain 48375770559 passed.
+- Exact-SHA remote dispatch acceptance 48376122475 passed; the full Linux/Windows/macOS Node 22/24 matrix 48376603230 passed.
+- Safe rollback guard acceptance 48378044058 passed. Its negative child workflow 48378073766 exited by refusing to roll back the supplied non-evolution commit; this was the expected fail-closed result and no rollback was applied.
+- Exact-SHA sleep acceptance 48378128170 passed. It published G3 shadow graph/invariant summary, finalized G5 read-only nightly evidence, and captured two G7 same-SHA reproducibility windows across five read-only profiles.
+- The sleep workflow persisted only Aether state/memory commits `e13f410f229f80415fc4f09251b674faf23e7d3a` and `b6041635ce1f5c7a35475bf727ff336320304a6f`.
+- G5 activation remained skipped: `owner_authorization_ref=null`; three scheduled nights/≥48h and ≥7 independent comparisons are not met. G3 manual sleep does not count toward the three scheduled-night gate; G7's 14-night retention soak remains open. `mode=shadow` and `evolution_enabled=false` remain unchanged.
+
+---
+
 ## Audit 85 — 2026-12-09 — Structured compatibility contradiction analysis
 
 - Added `analyzeKnowledgeContradictions` for explicit exclusive claims sharing normalized `claimKey` and `scopeKey` but asserting different `claimValue`s.
@@ -5,7 +18,7 @@
 - Added regression tests for conflicting values, same-value duplicates, scope isolation, unstructured facts, duplicate IDs and invalid confidence.
 - Corrected a stale CAPABILITIES statement that said patches A–Q were all closed; the authoritative state is A–P complete and Q partial.
 
-This is a foundation only: current in-tree KB facts are prose-only and therefore remain unstructured; complete KB consistency, env registry, L0–L3 report and stability policy remain open. Exact-SHA Capabilities verification pending. `evolution_enabled=false`.
+This is a foundation only: four initial in-tree facts now carry explicit claim/scope/value keys and produce no current conflicts; the corpus remains a small bounded summary set, so complete multi-family KB consistency, env registry, L0–L3 report and stability policy remain open. Exact-SHA Aether CI 48375770642, Capabilities 48375770422, Structure 48375770487 and Supply chain 48375770559 passed on code SHA `092e37706768454603fedd1609ba0d404baabcc4`. `evolution_enabled=false`.
 
 ---
 
