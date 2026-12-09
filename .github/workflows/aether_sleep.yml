@@ -75,6 +75,8 @@ jobs:
       - name: Publish G3 shadow graph and invariant summary
         id: g3-shadow
         if: always() && steps.sleep.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json
@@ -118,6 +120,19 @@ jobs:
           print(f"- Database bytes (main + WAL + SHM): {db.get('total_bytes', 0)}")
           print(f"- Graph bytes: {graph.get('bytes', 0)}; nodes: {graph.get('nodes', 0)}; hyperedges: {graph.get('hyperedges', 0)}")
           print("- Payload: aggregate counts and sizes only; no stored content")
+          import subprocess
+          import os
+          artifact_query = subprocess.run(
+              ["gh", "api", "--paginate", "--jq",
+               ".artifacts[] | select(.expired == false) | .size_in_bytes",
+               f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?per_page=100"],
+              capture_output=True, text=True, timeout=20, check=False,
+          )
+          if artifact_query.returncode == 0:
+              sizes = [int(line) for line in artifact_query.stdout.splitlines() if line.strip().isdigit()]
+              print(f"- GitHub Actions artifacts: {len(sizes)} active / {sum(sizes)} bytes")
+          else:
+              print("- GitHub Actions artifacts: unavailable (API query failed; no size claim)")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f"confidence_discrepancies={shadow.get('confidence_discrepancies', 0)}\n")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
