@@ -253,3 +253,24 @@ def test_g5_soak_rejects_nightly_pipeline_failure_even_with_clean_comparisons(tm
     assert status["consecutive_nights"] is True
     assert status["nightly_reports_valid"] is False
     assert status["eligible"] is False
+
+
+def test_sleep_cycle_includes_read_only_g7_storage_snapshot(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "sleep.db")
+    with db_module.connect():
+        pass
+    snapshot = {
+        "schema": "aether_storage_snapshot@1",
+        "mode": "read_only",
+        "database": {"total_bytes": 1234},
+        "graph": {"bytes": 567, "nodes": 12, "hyperedges": 20},
+    }
+    monkeypatch.setattr(sleep_engine, "_g3_soak_status", lambda: {})
+    monkeypatch.setattr(sleep_engine, "_g5_codelet_soak_status", lambda: {})
+    monkeypatch.setattr(sleep_engine, "_g6_grounding_report", lambda: {})
+    monkeypatch.setattr(sleep_engine, "collect_storage_snapshot", lambda: snapshot)
+    monkeypatch.setattr(sleep_engine, "spreading_activation", lambda _seeds: [])
+    report = sleep_engine.sleep_cycle(dry_run=True)
+    assert report["g7_storage_snapshot"] == snapshot
