@@ -116,3 +116,41 @@ def test_g5_codelet_soak_does_not_count_push_nights(tmp_path, monkeypatch):
     status = _g5_codelet_soak_status()
     assert status["scheduled_nights"] == 0
     assert status["eligible"] is False
+
+
+
+def test_g6_grounding_report_surfaces_measured_stale_contradictions_and_blind_modules(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "memory.db")
+    monkeypatch.setattr(sleep_engine, "load_graph", lambda: {
+        "nodes": [
+            {"id": "module:blind", "type": "module", "path": "src/blind.ts",
+             "origin": "structural", "status": "active", "evidence_ids": []},
+            {"id": "module:tested", "type": "module", "path": "src/tested.ts",
+             "origin": "structural", "status": "active", "evidence_ids": ["ev-1"]},
+            {"id": "idea", "type": "concept", "origin": "hypothesis", "status": "stale",
+             "evidence_ids": []},
+        ],
+        "hyperedges": [
+            {"id": "edge", "sources": ["module:tested"], "targets": ["test:x"],
+             "relation": "tested_by", "origin": "measured", "status": "active",
+             "evidence_ids": ["ev-1"]},
+        ],
+    })
+    monkeypatch.setattr(
+        "aether.storage.db.read_measurement_ledger",
+        lambda limit: [{"id": "obs-1", "status": "completed"},
+                       {"id": "obs-2", "status": "failed"}],
+    )
+    with db_module.connect() as db:
+        db.execute(
+            "INSERT INTO contradictions(edge_key,existing_json,proposed_json,status) VALUES(?,?,?,'open')",
+            ("edge", "{}", "{}"),
+        )
+    report = sleep_engine._g6_grounding_report()
+    assert report["measured"] == {"observations": 2, "completed": 1, "failed": 1}
+    assert report["stale"]["nodes"] == 1
+    assert report["open_contradictions"] == 1
+    assert report["blind_modules"][0]["id"] == "module:blind"
+    assert report["provenance_categories"]["hypothesis"] == 1
