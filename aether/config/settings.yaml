@@ -32,7 +32,7 @@ grounding:
   enabled: true
   mode: shadow
   codelets: shadow
-  codelets_owner_authorized: false
+  codelets_owner_authorized: true
   engine: shadow
   critic_mode: shadow
   max_observations_per_sleep: 3
