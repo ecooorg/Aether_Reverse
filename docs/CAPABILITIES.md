@@ -19,7 +19,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 ## Aether GROUND implementation status — 2026-12-09 / product 3.1.12
 
-- Structural graph: `indexer@2` emits E1-backed nodes and hyperedges; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
+- Structural graph: `indexer@3` emits E1-backed nodes and hyperedges, maps compiled test imports to source modules, discovers MCP tools from registry files and timestamps structural evidence; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
 - Acceptance remains open: the seven-day shadow soak and repeated per-metric baselines are accumulating; the first quality-gate result is `insufficient_data`; the real 20+20 seeded positive control detected a +32.3% M-03 regression (run 48088689459); false-positive-rate validation and repeated baselines remain pending. No claim of G3/G4 phase closure is made.
 - Safety remains unchanged: shadow mode only; autonomous source evolution disabled.
