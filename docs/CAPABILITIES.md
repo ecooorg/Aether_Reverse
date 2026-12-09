@@ -17,7 +17,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Aether GROUND implementation status — 2026-12-09 / product 3.1.14
+## Aether GROUND implementation status — 2026-12-09 / product 3.1.15
 
 - Structural graph: `indexer@3` emits E1-backed nodes and hyperedges, maps compiled test imports to source modules, discovers MCP tools from registry files and timestamps structural evidence; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
@@ -590,3 +590,4 @@ Corrected the calibration-window test fixture to contain 28 chronological sample
 - Implemented a deterministic shadow evaluator for seven unique completed run IDs, requiring zero provenance violations and nominal agreement with GROUND. Repeated IDs do not count twice; conflicting duplicates and malformed evidence fail closed.
 - The gate separates development readiness from calendar soak, which remains operational monitoring. It never enables active mode, blocks runtime or grants evolution authority.
 - Exact-SHA Aether CI, Capabilities, Structure and Supply chain checks are pending.
+\n\n## Product 3.1.15 — G5/G6/G7 and TRACE T1/T2 foundations (verification pending)\n\n- G5 novelty scoring accepts only bounded sequence inputs, caps text at 4 KiB and evaluates the latest 1000 measured anomaly records.\n- G6 private Owner Console reports provenance classes, PSI/undetermined claims and A3 coverage diagnostics; Pages deployment passed. Manual owner acceptance remains open.\n- G7 nightly telemetry aggregates up to 100 valid storage snapshots and reports SQLite/graph byte deltas without exporting stored content. Calendar retention/size soak remains open.\n- TRACE T1-11 requires seven unique completed runs, zero PV violations and nominal agreement with GROUND; calendar T1-09 remains separate.\n- TRACE T2-01/02 safety tables and immutable SHA-256 prediction preregistration with PR-2 ancestry check are implemented. T2-03 Critic integration remains open; candidates are not applied and evolution remains disabled.\n- Aether CI passed 334 tests on the implementation SHA; final release SHA verification pending.\n

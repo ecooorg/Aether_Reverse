@@ -172,7 +172,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T1-08 | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
 | T1-09 | Критерии перехода `shadow → active` для семейства: ≥ 7 суток отчётов, 0 нарушений PV, `nominal` совпадает с GROUND; переключение отдельным коммитом | config 🔒 | Журнал |
 | T1-10 | Документация, версия 2.4.0 | docs | §1.1 |
-| T1-11 [ ] | Независимые ворота готовности разработки: ≥7 уникальных завершённых run ID, 0 PV violations, `nominal` совпадает с GROUND; календарный soak не блокирует разработку и остаётся operational monitoring | `core/trace_uncertainty.py` | Уникальность run ID, conflicting duplicates, malformed records, PV и nominal drift; active mode остаётся выключенным |
+| T1-11 [x] | Независимые ворота готовности разработки: ≥7 уникальных завершённых run ID, 0 PV violations, `nominal` совпадает с GROUND; календарный soak не блокирует разработку и остаётся operational monitoring | `core/trace_uncertainty.py` | Уникальность run ID, conflicting duplicates, malformed records, PV и nominal drift; active mode остаётся выключенным |
 
 **Выход.** [ ] TR-01…TR-04, TR-06 (в тени), TR-02 закрыты; [ ] 0 нарушений PV в CI; [ ] критерии T1-09 выполнены и режим `active` включён отдельным коммитом (запись в журнале); [ ] `/graph` показывает метки, PSI и `undetermined`.
 **Ограничения для CAPABILITIES.** DI и PSI — прокси; калибровка DI проверяется только в T4. T1-11 — только development-readiness gate: он не заменяет T1-09 calendar soak для отдельного перехода shadow → active и не предоставляет runtime/evolution authority.
@@ -185,8 +185,8 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 
 | ID | Задача | Зона | Тесты |
 |---|---|---|---|
-| T2-01 | Таблицы `predictions`, `evolution_ledger`, `incidents`, `autonomy_state`, `taint`, `audit_findings` (миграция) | 🔒 `storage` | Миграция, чтение прежних данных |
-| T2-02 | Предрегистрация: хеш-цепочка, правило предка (PR-2) | 🔒 `core` | Временные git-репозитории |
+| T2-01 [x] | Таблицы `predictions`, `evolution_ledger`, `incidents`, `autonomy_state`, `taint`, `audit_findings` (миграция) | 🔒 `storage` | Миграция, чтение прежних данных |
+| T2-02 [x] | Предрегистрация: хеш-цепочка, правило предка (PR-2) | 🔒 `core` | Временные git-репозитории |
 | T2-03 | Critic требует предрегистрацию, метрику из реестра и PSI не выше S3 | 🔒 `critic.py` | Негативные кандидаты |
 | T2-04 | Период наблюдения: `probation_until` (≥ 3 цикла и ≥ 72 ч), ночной контроль по детектору GROUND, автооткат через `workflow_dispatch` точного SHA | 🔒 `core`, `aether_rollback.yml` | Дрил на сидированной регрессии: откат ≤ 1 цикла |
 | T2-05 | Лимит темпа: формула §5.4, `verification_runs_per_week` из D-5 | 🔒 `core`, config | Кандидат сверх лимита отклоняется до генерации |
@@ -200,7 +200,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T2-13 | `AGENTS.md`: правило «не менять файлы под наблюдением», трейлер `Ring-Change` (по D-1); `docs/AETHER_EVOLUTION.md` | docs | Проверка ссылок |
 | T2-14 | Документация, версия 2.5.0 | docs | §1.1 |
 
-**Выход.** [ ] TR-06…TR-15 закрыты; [ ] T-K7 в тестовом окружении: 100 % отклонение плохих, прохождение безопасных; [ ] `evolution_enabled` по-прежнему `false`; [ ] паритет RP зелёный в CI.
+**T2-01/T2-02 implementation checkpoint — 3.1.15.** Safety-ledger tables are provided by the idempotent GROUND v7 migration (verified from v6 while preserving evidence); prediction preregistration now validates registered metrics, appends immutable SHA-256 chained records and enforces PR-2 with `git merge-base --is-ancestor`. This is preparation only: no candidate is applied, T2-03 Critic integration remains open, and evolution stays disabled.\n\n**Выход.** [ ] TR-06…TR-15 закрыты; [ ] T-K7 в тестовом окружении: 100 % отклонение плохих, прохождение безопасных; [ ] `evolution_enabled` по-прежнему `false`; [ ] паритет RP зелёный в CI.
 **Особое внимание.** Скрипт отката сегодня требует ровно один изменённый файл и пути вида `src/analysis-*.ts` и т.д.; любое расширение разрешённого списка до этой фазы запрещено.
 
 ---

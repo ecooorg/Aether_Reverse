@@ -24,17 +24,17 @@ The owner-approved execution model is continuous parallel development. Roadmap o
 
 ## Status at a glance
 
-State as of **3.1.14** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0/G1 are done; G2–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is open; T3–T8 have not started. Autonomous source evolution remains disabled.
+State as of **3.1.15** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0/G1 are done; G2–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is open; T3–T8 have not started. Autonomous source evolution remains disabled.
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **3.1.14** | TRACE T1 cycle readiness gate; exact-SHA verification pending |
+| What is the product version? | **3.1.15** | TRACE T1, G5/G6/G7 foundations and TRACE T2-02; exact-SHA verification pending |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | Complete G3 scheduled-night soak and G4 repeated metric baselines |
 | G5-06/07 | Implementation delivered; calendar acceptance open | ≥7 independent deterministic comparisons over ≥48h, 3 clean scheduled nights, zero gate failures; mode stays shadow without a valid owner-comment reference |
-| G6/G7 | In progress | G6-05 manual PWA acceptance; G7 retention/size soak |
+| G6/G7 | In progress | G6 trust/coverage card deployed; manual PWA acceptance open. G7 storage-growth trend aggregation delivered; retention/size soak open |
 | TRACE T0 | In progress | T0-05 runner-cost measurement; T0-02…04 decisions recorded |
-| TRACE T1/T2 | In progress, shadow/preparation | Continue safety and evidence work without enabling evolution |
+| TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 safety-ledger + preregistration foundations implemented; T1-09 calendar gate and T2-03+ remain open |
 | TRACE T3–T8 | Not started | Preserve the approved phase order and launch gates |
 | Evolution | Disabled | Keep `evolution_enabled=false`; no launch authorization |
 | Audit v2 | Implementation delivered; exact-SHA verification pending | Record exact workflow run IDs after the final code SHA passes |
@@ -1711,4 +1711,4 @@ Authoritative narrative: **Audit 27**. Summary:
 | 3.1.11 | G7 read-only storage-growth telemetry foundation; G6 private coverage/trust UI foundation; parallel development policy | PR #30 and #31 exact-SHA checks passed |
 | 3.1.12 | Aether assessment remediation: test-state isolation, indexer v3, reflection deduplication, digest boundary, TRACE T0 decisions and documentation reconciliation | PR #55 merged as `655891acff672f6cf74dd319c33fbc29c47dfecb`; exact-SHA checks passed: Aether 48245804697, Capabilities 48245804855, Structure 48245804675, Supply chain 48245804762, digest 48245804752 |
 | 3.1.13 | Aether audit v2 follow-up: state-journal authorization, telemetry retention, indexer evidence cleanup, preflight and dependency hardening | Delivered on main; exact-SHA verification pending |
-| 3.1.14 | TRACE T1 independent cycle-based development readiness gate; seven unique completed runs, zero PV violations and nominal agreement with GROUND; calendar soak remains operational monitoring | Exact-SHA Aether CI, Capabilities, Structure and Supply chain pending |
+| 3.1.14 | TRACE T1 independent cycle-based development readiness gate; seven unique completed runs, zero PV violations and nominal agreement with GROUND; calendar soak remains operational monitoring | Initial duplicate-fixture expectation corrected in 3.1.15 |\n| 3.1.15 | TRACE T1 regression fix; bounded G5 scoring; G6 PSI/A3 trust card; G7 storage-growth trend; TRACE T2 immutable preregistration and PR-2 ancestry check | Aether CI 332 passed on predecessor SHA; final exact-SHA checks pending |
