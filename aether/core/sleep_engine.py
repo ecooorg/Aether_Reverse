@@ -3,7 +3,7 @@ import math
 import os
 from datetime import datetime, timedelta, timezone
 
-from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections
+from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections, recent_telemetry, compact_measurement_ledger
 from aether.skills.repo_inspector import inspect_repository
 from aether.core.hypergraph import load_graph, spreading_activation
 from aether.core.telemetry import collect_storage_snapshot
@@ -66,11 +66,7 @@ def _g3_shadow_report():
 def _g3_soak_status():
     """Read only scheduled-night reports; push-triggered runs never count as soak."""
     with connect() as db:
-        rows = db.execute(
-            """SELECT content, created_at FROM reflections
-               WHERE outcome='g3_shadow_report'
-               ORDER BY id DESC LIMIT 30"""
-        ).fetchall()
+        rows = recent_telemetry("g3_shadow_report", 30)
 
     by_night = {}
     for row in rows:
@@ -143,11 +139,7 @@ def _g5_codelet_soak_status():
                WHERE source='g5_codelet_shadow'
                ORDER BY id DESC LIMIT 200"""
         ).fetchall()
-        nightly_rows = db.execute(
-            """SELECT content,created_at FROM reflections
-               WHERE outcome='g5_codelet_shadow_nightly_report'
-               ORDER BY id DESC LIMIT 30"""
-        ).fetchall()
+        nightly_rows = recent_telemetry("g5_codelet_shadow_nightly_report", 30)
     comparisons = []
     overhead_samples = []
     latest_drive_comparison = None
@@ -454,10 +446,7 @@ def g7_reproducibility_report():
 
         previous = None
         with connect() as db:
-            history = db.execute(
-                "SELECT content FROM reflections WHERE outcome=? ORDER BY id DESC LIMIT 50",
-                ("g7_reproducibility_run",),
-            ).fetchall()
+            history = recent_telemetry("g7_reproducibility_run", 50)
         for item in history:
             try:
                 saved = json.loads(item["content"] or "{}")
@@ -575,7 +564,13 @@ def sleep_cycle(dry_run=False, experiment=False):
             goal = focus[0] if focus else "Find one low-risk improvement in the allowlisted Reverse analysis modules."
             from aether.core.experiment import propose_hypothesis
             nightly_experiment = propose_hypothesis(goal, reset_budget=False)
+        ledger_compaction = compact_measurement_ledger(
+            retention_days=1, max_db_bytes=8 * 1024 * 1024
+        )
+        g7_storage_snapshot = collect_storage_snapshot()
         checkpoint()
+    else:
+        ledger_compaction = {"status": "skipped", "reason": "dry_run"}
     soak_status = _g3_soak_status()
     g5_soak_status = _g5_codelet_soak_status()
     g6_report = _g6_grounding_report()
@@ -587,6 +582,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         "g5_codelet_soak": g5_soak_status,
         "g6_grounding_report": g6_report,
         "g7_storage_snapshot": g7_storage_snapshot,
+        "ledger_compaction": ledger_compaction,
         "episodes": episodes,
         "reflections": reflections,
         "inspection": inspection,
