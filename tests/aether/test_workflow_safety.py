@@ -43,3 +43,5 @@ def test_exact_sha_sleep_acceptance_dispatch_remains_available():
     assert "Nightly sleep completed successfully for the exact dispatch SHA." in ci
     planner = (ROOT / "aether/core/planner.py").read_text(encoding="utf-8")
     assert "_repo_sha(ROOT)" in planner
+    assert "measurement_target = Path(path).parent.as_posix()" in planner
+    assert "target_must_be_directory" not in planner
