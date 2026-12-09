@@ -337,17 +337,18 @@ def test_reflection_content_hash_index_and_telemetry_retention(tmp_path, monkeyp
     monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "memory.db")
     with storage_db.connect() as db:
         db.execute("INSERT INTO reflections(content,outcome) VALUES(?,?)", ("old lesson", "lesson"))
-        result = storage_db.reflect("same lesson", "lesson")
-        assert result["status"] == "recorded"
-        assert db.execute(
-            "SELECT length(content_hash) FROM reflections WHERE content='same lesson'"
-        ).fetchone()[0] == 64
         for index in range(14):
             db.execute(
                 "INSERT INTO telemetry_reports(content,outcome,created_at) VALUES(?,?,?)",
                 (f"report-{index}", "g5_codelet_shadow_nightly_report",
                  f"2026-12-0{index % 8 + 1}T03:00:00Z"),
             )
+    result = storage_db.reflect("same lesson", "lesson")
+    assert result["status"] == "recorded"
+    with storage_db.connect() as db:
+        assert db.execute(
+            "SELECT length(content_hash) FROM reflections WHERE content='same lesson'"
+        ).fetchone()[0] == 64
     compacted = storage_db.compact_telemetry_reports(
         retain_per_outcome=5, now=datetime(2026, 12, 9, tzinfo=timezone.utc)
     )
