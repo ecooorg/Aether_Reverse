@@ -89,11 +89,6 @@ export { classifyGeneration } from './unified-compatibility.js';
 export type { UnifiedCompatibilityReport, UnifiedFamily, KnowledgeFact } from './unified-compatibility.js';
 export { inventoryNewerGeneration } from './newer-generation-inventory.js';
 export type { NewerGenerationInventory } from './newer-generation-inventory.js';
-
 export * from './unified-environment-registry.js';
 export { buildUnifiedPreservationReport } from './unified-compatibility.js';
-export type {
-    UnifiedPreservationReport,
-    UnifiedPreservationFamilyInput,
-    UnifiedPreservationFamilyResult,
-} from './unified-compatibility.js';
+export type { UnifiedPreservationReport, UnifiedPreservationFamilyInput, UnifiedPreservationFamilyResult, } from './unified-compatibility.js';

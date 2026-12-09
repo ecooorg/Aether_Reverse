@@ -333,9 +333,6 @@ export function analyzeKnowledgeContradictions(facts: KnowledgeFact[] = KNOWLEDG
 export function listKnowledgeFamilies(): UnifiedFamily[] {
     return ['windows', 'linux', 'mac', 'android'];
 }
-
-
-
 export type UnifiedPreservationFamily = Exclude<UnifiedFamily, 'unknown'>;
 export interface UnifiedPreservationFamilyInput {
     family: UnifiedPreservationFamily;
@@ -365,7 +362,6 @@ export interface UnifiedPreservationReport {
     residualRisk: string[];
     limitations: string[];
 }
-
 /**
  * Aggregate preservation evidence across all supported platform families.
  * The unified level is the weakest family level; a missing family or an
@@ -417,17 +413,12 @@ export function buildUnifiedPreservationReport(input: {
             && item.comparisons.length < item.expectedScenarioCount) {
             if (report.level === 'L3')
                 report.level = 'L2';
-            report.residualRisk.push(
-                'Scenario coverage incomplete: ' + item.comparisons.length + '/' + item.expectedScenarioCount + ' declared scenarios.',
-            );
+            report.residualRisk.push('Scenario coverage incomplete: ' + item.comparisons.length + '/' + item.expectedScenarioCount + ' declared scenarios.');
             report.limitations.push('L3 requires every declared scenario to be represented and equal.');
         }
         return { family, assessed: true, level: report.level, report };
     });
-    const level = familyReports.reduce<PreservationLevel>(
-        (weakest, item) => rank[item.level] < rank[weakest] ? item.level : weakest,
-        'L3',
-    );
+    const level = familyReports.reduce<PreservationLevel>((weakest, item) => rank[item.level] < rank[weakest] ? item.level : weakest, 'L3');
     const reports = familyReports.flatMap(item => item.report ? [item.report] : []);
     const residualRisk = reports.flatMap(report => report.residualRisk);
     const limitations = reports.flatMap(report => report.limitations);
@@ -450,9 +441,9 @@ export function buildUnifiedPreservationReport(input: {
         },
         residualRisk: [...new Set(residualRisk)],
         limitations: [...new Set([
-            'Unified preservation level is the minimum level across Windows, Linux, Mac and Android.',
-            'No family may exceed L0 without an available, provenance-backed oracle.',
-            ...limitations,
-        ])],
+                'Unified preservation level is the minimum level across Windows, Linux, Mac and Android.',
+                'No family may exceed L0 without an available, provenance-backed oracle.',
+                ...limitations,
+            ])],
     };
 }

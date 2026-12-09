@@ -3,14 +3,8 @@
  * Binary paths and operator-supplied image references are hashed, never emitted.
  */
 import { createHash } from 'node:crypto';
-import {
-    bootstrapExecutionEnvironments,
-    listExecutionEnvironments,
-    type EngineKind,
-    type ExecutionEnvironment,
-} from './execution-environment.js';
+import { bootstrapExecutionEnvironments, listExecutionEnvironments, type EngineKind, type ExecutionEnvironment, } from './execution-environment.js';
 import type { UnifiedFamily } from './unified-compatibility.js';
-
 export type EnvironmentAvailability = 'available' | 'unavailable' | 'probe_failed';
 export interface EnvironmentRegistryEntry {
     id: string;
@@ -91,14 +85,11 @@ async function inspectEnvironment(env: ExecutionEnvironment): Promise<Environmen
         };
     }
 }
-
 /**
  * Inventory installed compatibility adapters without running target programs.
  * An injected list is useful for deterministic tests and controlled callers.
  */
-export async function collectEnvironmentRegistry(
-    environments?: readonly ExecutionEnvironment[],
-): Promise<EnvironmentRegistryReport> {
+export async function collectEnvironmentRegistry(environments?: readonly ExecutionEnvironment[]): Promise<EnvironmentRegistryReport> {
     let selected = environments;
     if (!selected) {
         bootstrapExecutionEnvironments();

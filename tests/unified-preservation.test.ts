@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildUnifiedPreservationReport } from '../dist/unified-compatibility.js';
 import type { ReplayComparison } from '../dist/behavior-capture.js';
-
 const authorization = {
     basis: 'open_source' as const,
     licenseOrConsentReference: 'test-license',
@@ -42,7 +41,6 @@ function fullCoverage() {
         environments: [family + '-reference'],
     }));
 }
-
 test('unified preservation reaches L3 only when all four families have oracle-backed coverage', () => {
     const report = buildUnifiedPreservationReport({
         authorization,
@@ -55,7 +53,6 @@ test('unified preservation reaches L3 only when all four families have oracle-ba
     assert.equal(report.coverage.scenariosEqual, 8);
     assert.deepEqual(report.coverage.environments, ['android-reference', 'linux-reference', 'mac-reference', 'windows-reference']);
 });
-
 test('missing family or unavailable oracle caps unified preservation at L0', () => {
     const missing = buildUnifiedPreservationReport({
         authorization,
@@ -63,34 +60,23 @@ test('missing family or unavailable oracle caps unified preservation at L0', () 
     });
     assert.equal(missing.level, 'L0');
     assert.equal(missing.familyReports.find(item => item.family === 'android')?.assessed, false);
-
     const noOracle = fullCoverage();
     noOracle[2] = { ...noOracle[2], oracle: { ...oracle, available: false } };
     const unavailable = buildUnifiedPreservationReport({ authorization, families: noOracle });
     assert.equal(unavailable.level, 'L0');
     assert.equal(unavailable.familyReports.find(item => item.family === 'mac')?.level, 'L0');
 });
-
 test('unified preservation uses the weakest assessed family level', () => {
     const inputs = fullCoverage();
     inputs[0] = { ...inputs[0], comparisons: [comparison('windows-one')] };
     const report = buildUnifiedPreservationReport({ authorization, families: inputs });
     assert.equal(report.level, 'L2');
 });
-
 test('unified preservation rejects duplicate family rows and missing authorization', () => {
     const row = fullCoverage()[0];
-    assert.throws(
-        () => buildUnifiedPreservationReport({ authorization, families: [row, row] }),
-        /family_duplicate/,
-    );
-    assert.throws(
-        () => buildUnifiedPreservationReport({ authorization: null as never, families: fullCoverage() }),
-        /authorization/i,
-    );
+    assert.throws(() => buildUnifiedPreservationReport({ authorization, families: [row, row] }), /family_duplicate/);
+    assert.throws(() => buildUnifiedPreservationReport({ authorization: null as never, families: fullCoverage() }), /authorization/i);
 });
-
-
 test('unified L3 requires an explicit complete scenario scope', () => {
     const undeclared = fullCoverage().map(item => ({
         family: item.family,

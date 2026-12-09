@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { collectEnvironmentRegistry } from '../dist/unified-environment-registry.js';
 import type { ExecutionEnvironment } from '../dist/execution-environment.js';
-
 function fakeEnvironment(input: {
     name: string;
     kind: 'wine' | 'qemu' | 'adb';
@@ -36,9 +35,10 @@ function fakeEnvironment(input: {
         },
         executions: () => executions,
     };
-    return environment as unknown as ExecutionEnvironment & { executions: () => number };
+    return environment as unknown as ExecutionEnvironment & {
+        executions: () => number;
+    };
 }
-
 test('environment registry is sorted, deterministic and redacts host paths', async () => {
     const wine = fakeEnvironment({
         name: 'wine', kind: 'wine', binary: '/usr/local/bin/wine', available: true,
@@ -60,7 +60,6 @@ test('environment registry is sorted, deterministic and redacts host paths', asy
     assert.equal(wine.executions(), 0);
     assert.equal(adb.executions(), 0);
 });
-
 test('environment registry marks failed probes and rejects duplicate IDs', async () => {
     const failed = fakeEnvironment({
         name: 'qemu', kind: 'qemu', binary: null, available: false, fail: true,
@@ -68,8 +67,5 @@ test('environment registry marks failed probes and rejects duplicate IDs', async
     const report = await collectEnvironmentRegistry([failed]);
     assert.equal(report.entries[0].availability, 'probe_failed');
     assert.equal(report.summary.probeFailed, 1);
-    await assert.rejects(
-        () => collectEnvironmentRegistry([failed, failed]),
-        /duplicate_id/,
-    );
+    await assert.rejects(() => collectEnvironmentRegistry([failed, failed]), /duplicate_id/);
 });
