@@ -5,10 +5,10 @@
 | Документ | `docs/AETHER_TRACE_ROADMAP.md` |
 | Версия документа | 1.0 (проект) |
 | Дата | 2026-12-07 |
-| Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, решения D-n, инварианты PV/RP/PR) |
+| Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, инварианты PV/RP/PR); [журнал решений T0](AETHER_TRACE_DECISIONS.md) |
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, версии до 2.3.x) |
 | Версии | **2.4.0 … 2.11.0** |
-| Статус фаз | T0: **in progress** (T0-01 documentation links added; Actions verification pending); T1–T8: **not started**. Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
+| Статус фаз | T0: **in progress** (T0-01/T0-06 delivered; decisions T0-02…04 recorded, verification pending); T1: **shadow implementation in progress** (origin, prior family, PSI/DI, Critic leave-one-out, EIG); T2–T8: **not started**, except T2-07 delivered early. Calendar soak and exact-SHA acceptance remain open. Current status: `docs/ROADMAP.md`. |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` — только при наличии кода, автоматической проверки и записанного run ID. Правила поставки — `AGENTS.md` §2 и §11.
 
@@ -143,16 +143,16 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | ID | Задача | Результат | Закрывает |
 |---|---|---|---|
 | T0-01 [x] | Подключить `docs/TRACE.md` к документации (ссылки из `ARCHITECTURE.md` и `ROADMAP.md`); убедиться, что раздел об этапах Aether в `ROADMAP.md` существует и содержит строки GROUND и TRACE | Документы, зелёная проверка ссылок | TR-26 |
-| T0-02 | ADR: метки происхождения `ANCHORED/DERIVED/SIMULATED/COUNTERFACTUAL`, таблица соответствия классам E0–E4 | `docs/AETHER_TRACE_DECISIONS.md` | TR-01 |
-| T0-03 | ADR: члены семейства априоров, классы ставок и начальные пороги PSI, правило расширения семейства | ADR | TR-03, D-2 |
-| T0-04 | ADR: прокси DI, модель исходов для EIG, определение «когерентной интеграции» (QT-4) | ADR | TR-04, H-T1 |
+| T0-02 [x] | ADR: метки происхождения `ANCHORED/DERIVED/SIMULATED/COUNTERFACTUAL`, таблица соответствия классам E0–E4 и имя `trace_origin` | `docs/AETHER_TRACE_DECISIONS.md`; exact-SHA verification of inheritance pending | TR-01 |
+| T0-03 [x] | ADR: пять членов семейства априоров, классы ставок и начальные пороги PSI, правило расширения семейства | `docs/AETHER_TRACE_DECISIONS.md`; calibration remains open | TR-03, D-2 |
+| T0-04 [x] | ADR: прокси DI и бинарная модель EIG; определение «когерентной интеграции» (QT-4) остаётся открытым | `docs/AETHER_TRACE_DECISIONS.md` | TR-04, H-T1 |
 | T0-05 | ADR: бенчмарк засеянных историй и игрушечные миры; оценка стоимости раннера и объёмов выборок (QT-3) | ADR с цифрами | TR-17 |
 | T0-06 [x] | Инвентаризация конвейера эволюции: три реализации списка путей, `max_changed_files`, префикс `evo(reverse):`; общий набор тестовых путей (положительные и отрицательные) | Файл набора путей | RP-3 |
 | T0-07 | Измерить стоимость цикла верификации кандидата (запуски и минуты); предложить `verification_runs_per_week` | Отчёт | D-5 |
 | T0-08 | Записать D-1…D-6 (или безопасные умолчания) в журнал решений | Журнал решений | §15 спецификации |
 | T0-09 | Зафиксировать целевые значения T-K1…T-K9 и протоколы измерений; опубликовать «нулевой» отчёт scorecard (все «не измерено») | Отчёт | TR-23 |
 
-**Выход.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [ ] ADR зафиксированы в `main`; [ ] D-1…D-6 записаны; [ ] целевые значения scorecard заморожены; [ ] ссылки проходят проверку структуры.
+**Выход.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [x] ADR T0-02…04 recorded in `AETHER_TRACE_DECISIONS.md` (exact-SHA verification pending); [ ] D-1…D-6 записаны; [ ] целевые значения scorecard заморожены; [ ] ссылки проходят проверку структуры.
 
 ---
 
@@ -162,15 +162,15 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 
 | ID | Задача | Зона | Тесты |
 |---|---|---|---|
-| T1-01 | Метки происхождения: перечисление, столбцы, триггер на запрет `UPDATE` метки; миграция существующих данных GROUND (`ANCHORED`/`DERIVED` по методу) | 🔒 `storage`, `schemas` | PV-1; миграция идемпотентна; чтение данных прежней версии |
+| T1-01 | Shadow provenance enum, immutable `trace_origin` column and legacy class mapping implemented; lineage inheritance pending integration/verification | 🔒 `storage`, `schemas` | PV-1; idempotent migration; backward-compatible reads |
 | T1-02 | Наследование метки производными (PV-4) и запрет повышения уверенности из `SIMULATED` (PV-2) в Evidence Engine | 🔒 `core/evidence.py` | Property-тесты |
-| T1-03 | Семейство `M`: пять членов, `confidence_lo/hi`, `psi`; режим `shadow` | 🔒 `core` | Табличные формулы; монотонность; член `nominal` воспроизводит значения GROUND точно |
-| T1-04 | DI-прокси (утверждение, система), интервал по семейству | 🔒 `core` | Юнит-тесты |
+| T1-03 | Семейство `M`: пять членов, `confidence_lo/hi`, `psi`; режим `shadow` — implemented; calibration pending | 🔒 `core` | Table formulas; monotonicity; `nominal` reproduces GROUND exactly |
+| T1-04 | DI-прокси (claim, system), interval across the family — implemented; calibration pending | 🔒 `core` | Unit tests; scorecard T-K3 |
 | T1-05 | Классы ставок S0–S4 и `actionable(claim, stakes)`; поле `undetermined` в `/graph`, `/coverage`, отчётах | 🔒 `core`, `comms` | Контрактные тесты ответов |
-| T1-06 | Critic v2: учёт PSI и устойчивости (исключение одного источника доказательств за раз); режим `shadow` | 🔒 `critic.py` | Отклонение при PSI > S2 |
-| T1-07 | Планировщик: член `EIG/cost` в тени; отчёт «тень против активного» | 🔒 `planner.py` | Детерминизм плана |
+| T1-06 | Critic shadow gate: PSI and leave-one-evidence-out robustness — implemented; runtime decision remains legacy | 🔒 `critic.py` | Reject at PSI > S2; exact-SHA acceptance pending |
+| T1-07 | Planner: EIG/cost counterfactual ranking in shadow; runtime order remains legacy — implemented | 🔒 `planner.py` | Deterministic plan; exact-SHA acceptance pending |
 | T1-08 | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
-| T1-09 | Критерии перехода `shadow → active` для семейства: ≥ 7 суток отчётов, 0 нарушений PV, `nominal` совпадает с GROUND; переключение отдельным коммитом | config 🔒 | Журнал |
+| T1-09 | Seven-consecutive-day shadow soak evaluator implemented; no activation occurs automatically; actual calendar evidence and separate owner-reviewed commit remain pending | config 🔒 | 0 PV violations; `nominal` matches GROUND; separate decision |
 | T1-10 | Документация, версия 2.4.0 | docs | §1.1 |
 
 **Выход.** [ ] TR-01…TR-04, TR-06 (в тени), TR-02 закрыты; [ ] 0 нарушений PV в CI; [ ] критерии T1-09 выполнены и режим `active` включён отдельным коммитом (запись в журнале); [ ] `/graph` показывает метки, PSI и `undetermined`.
