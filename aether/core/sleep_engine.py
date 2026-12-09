@@ -1,9 +1,10 @@
 import json
 import math
 import os
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections, recent_telemetry, compact_measurement_ledger
+from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections, recent_telemetry, compact_measurement_ledger, compact_telemetry_reports
 from aether.skills.repo_inspector import inspect_repository
 from aether.core.hypergraph import load_graph, spreading_activation
 from aether.core.telemetry import collect_storage_snapshot
@@ -12,6 +13,7 @@ from aether.core.metrics import evaluate_quality_gate
 from aether.core.evidence import evaluate_graph, evidence_for_edge, check_graph_invariants
 from aether.llm.gemini_client import generate, has_api_key, reset_pulse_budget
 from aether.config_loader import load_settings
+from aether.core.g5_activation import load_g5_activation_state
 from aether.core.memory import load_core_memory
 
 
@@ -649,7 +651,12 @@ def g7_reproducibility_report():
 def sleep_cycle(dry_run=False, experiment=False):
     reset_pulse_budget()
     settings = load_settings()
-    codelet_mode = settings.get("grounding", {}).get("codelets", "shadow")
+    root = Path(__file__).resolve().parents[2]
+    activation_state = load_g5_activation_state(
+        root / "aether/config/settings.yaml",
+        root / "aether/state/g5_codelet_activation.json",
+    )
+    codelet_mode = activation_state["mode"]
     with connect() as db:
         episodes = db.execute("SELECT COUNT(*) n FROM episodes").fetchone()["n"]
         reflections = db.execute("SELECT COUNT(*) n FROM reflections").fetchone()["n"]
@@ -730,6 +737,8 @@ def sleep_cycle(dry_run=False, experiment=False):
         ledger_compaction = compact_measurement_ledger(
             retention_days=1, max_db_bytes=8 * 1024 * 1024
         )
+        telemetry_compaction = compact_telemetry_reports(retain_per_outcome=10)
+        ledger_compaction["telemetry"] = telemetry_compaction
         g7_storage_snapshot = collect_storage_snapshot()
         checkpoint()
     else:

@@ -1,4 +1,5 @@
 import json
+import hashlib
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -293,6 +294,19 @@ GROUNDING_SCHEMA_V9 = (
        ON reflections(COALESCE(outcome, ''), content)""",
 )
 
+GROUNDING_SCHEMA_V10 = (
+    """CREATE TABLE IF NOT EXISTS daily_telemetry_summaries (
+        day TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        report_count INTEGER NOT NULL,
+        first_created_at TEXT,
+        last_created_at TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (day, outcome)
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_daily_telemetry_outcome_day ON daily_telemetry_summaries(outcome, day)",
+)
+
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
     db.execute("BEGIN IMMEDIATE")
@@ -420,6 +434,23 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version SET version=9, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
             )
+        if version < 10:
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(reflections)").fetchall()}
+            if "content_hash" not in columns:
+                db.execute("ALTER TABLE reflections ADD COLUMN content_hash TEXT")
+            for row in db.execute("SELECT id,content FROM reflections WHERE content_hash IS NULL").fetchall():
+                digest = hashlib.sha256(str(row["content"]).encode("utf-8")).hexdigest()
+                db.execute("UPDATE reflections SET content_hash=? WHERE id=?", (digest, row["id"]))
+            db.execute("DROP INDEX IF EXISTS idx_reflections_outcome_content")
+            db.execute(
+                """CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_outcome_content_hash
+                   ON reflections(COALESCE(outcome, ''), content_hash)"""
+            )
+            for statement in GROUNDING_SCHEMA_V10:
+                db.execute(statement)
+            db.execute(
+                """UPDATE schema_version SET version=10, applied_at=CURRENT_TIMESTAMP WHERE id=1"""
+            )
         db.commit()
     except Exception:
         db.rollback()
@@ -469,20 +500,21 @@ def reflect(content, outcome="observed"):
                 (content, outcome),
             )
         else:
+            content_hash = hashlib.sha256(str(content).encode("utf-8")).hexdigest()
             duplicate = db.execute(
-                "SELECT id FROM reflections WHERE outcome=? AND content=? LIMIT 1",
-                (outcome, content),
+                "SELECT id FROM reflections WHERE outcome IS ? AND content_hash=? LIMIT 1",
+                (outcome, content_hash),
             ).fetchone()
             if duplicate:
                 return {"status": "duplicate", "id": duplicate["id"]}
             cursor = db.execute(
-                "INSERT OR IGNORE INTO reflections(content, outcome) VALUES(?, ?)",
-                (content, outcome),
+                "INSERT OR IGNORE INTO reflections(content, outcome, content_hash) VALUES(?, ?, ?)",
+                (content, outcome, content_hash),
             )
             if cursor.rowcount == 0:
                 duplicate = db.execute(
-                    "SELECT id FROM reflections WHERE outcome IS ? AND content=? LIMIT 1",
-                    (outcome, content),
+                    "SELECT id FROM reflections WHERE outcome IS ? AND content_hash=? LIMIT 1",
+                    (outcome, content_hash),
                 ).fetchone()
                 return {"status": "duplicate", "id": duplicate["id"] if duplicate else None}
     return {"status": "recorded", "outcome": outcome}
@@ -495,6 +527,60 @@ def recent_telemetry(outcome, limit=50):
             "SELECT content,created_at FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT ?",
             (outcome, bounded),
         ).fetchall()
+
+
+def compact_telemetry_reports(retain_per_outcome=10, now=None):
+    """Keep the newest N reports per type and roll older payloads into daily counts."""
+    if isinstance(retain_per_outcome, bool) or not isinstance(retain_per_outcome, int) or not 1 <= retain_per_outcome <= 500:
+        raise ValueError("invalid_telemetry_retention")
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    current = current.astimezone(timezone.utc)
+    updated_at = current.isoformat()
+    groups = {}
+    deleted_ids = []
+    with connect() as db:
+        rows = db.execute(
+            """WITH ranked AS (
+                   SELECT id,outcome,created_at,
+                          ROW_NUMBER() OVER(PARTITION BY outcome ORDER BY id DESC) AS position
+                   FROM telemetry_reports
+               )
+               SELECT id,outcome,created_at FROM ranked WHERE position > ?
+               ORDER BY outcome,created_at,id""",
+            (retain_per_outcome,),
+        ).fetchall()
+        for row in rows:
+            day = str(row["created_at"] or "unknown")[:10]
+            key = (day, row["outcome"])
+            bucket = groups.setdefault(key, {"count": 0, "timestamps": []})
+            bucket["count"] += 1
+            if row["created_at"]:
+                bucket["timestamps"].append(row["created_at"])
+            deleted_ids.append(row["id"])
+        for (day, outcome), bucket in groups.items():
+            timestamps = sorted(bucket["timestamps"])
+            db.execute(
+                """INSERT INTO daily_telemetry_summaries(
+                       day,outcome,report_count,first_created_at,last_created_at,updated_at
+                   ) VALUES(?,?,?,?,?,?)
+                   ON CONFLICT(day,outcome) DO UPDATE SET
+                       report_count=daily_telemetry_summaries.report_count+excluded.report_count,
+                       first_created_at=MIN(daily_telemetry_summaries.first_created_at,excluded.first_created_at),
+                       last_created_at=MAX(daily_telemetry_summaries.last_created_at,excluded.last_created_at),
+                       updated_at=excluded.updated_at""",
+                (day,outcome,bucket["count"],timestamps[0] if timestamps else None,
+                 timestamps[-1] if timestamps else None,updated_at),
+            )
+        if deleted_ids:
+            db.executemany("DELETE FROM telemetry_reports WHERE id=?", [(item,) for item in deleted_ids])
+    return {
+        "status": "compacted" if deleted_ids else "current",
+        "deleted_reports": len(deleted_ids),
+        "daily_summaries_updated": len(groups),
+        "retained_per_outcome": retain_per_outcome,
+    }
 
 
 def recall(query, limit=10):

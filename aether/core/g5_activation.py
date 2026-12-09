@@ -1,4 +1,4 @@
-"""Owner-authorized, evidence-gated G5 codelet mode transitions."""
+"""Owner-authorized, evidence-gated G5 mode transitions stored outside protected config."""
 from __future__ import annotations
 
 import json
@@ -6,23 +6,54 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+_MODE_RE = re.compile(r"(?m)^  codelets:\s*(shadow|active|legacy)\s*$")
+_OWNER_REF_RE = re.compile(
+    r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/\d+#issuecomment-\d+$"
+)
+
+
+def _read_journal(journal_path):
+    try:
+        value = json.loads(Path(journal_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        value = {}
+    return value if isinstance(value, dict) else {}
+
+
+def _default_mode(settings_path):
+    match = _MODE_RE.search(Path(settings_path).read_text(encoding="utf-8"))
+    if match is None:
+        raise ValueError("g5_codelet_default_missing_or_invalid")
+    return match.group(1)
+
+
+def load_g5_activation_state(settings_path, journal_path):
+    """Read effective mode and verifiable owner authorization; never edit protected settings."""
+    journal = _read_journal(journal_path)
+    mode = journal.get("mode", _default_mode(settings_path))
+    if mode not in {"shadow", "active", "legacy"}:
+        mode = "legacy"
+    reference = journal.get("owner_authorization_ref")
+    authorized = isinstance(reference, str) and _OWNER_REF_RE.fullmatch(reference) is not None
+    return {
+        "mode": mode,
+        "authorized": authorized,
+        "owner_authorization_ref": reference if authorized else None,
+    }
+
 
 def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=None):
-    """Activate only after the measured soak; fall back to legacy if its live gate fails."""
+    """Update only the state journal after the measured soak and referenced owner approval."""
     settings_path = Path(settings_path)
     journal_path = Path(journal_path)
-    text = settings_path.read_text(encoding="utf-8")
-    mode_match = re.search(r"(?m)^  codelets:\s*(shadow|active|legacy)\s*$", text)
-    authorization = re.search(r"(?m)^  codelets_owner_authorized:\s*(true|false)\s*$", text)
-    if mode_match is None or authorization is None:
-        raise ValueError("g5_codelet_settings_missing_or_invalid")
-
-    current_mode = mode_match.group(1)
-    authorized = authorization.group(1) == "true"
+    state = load_g5_activation_state(settings_path, journal_path)
+    current_mode = state["mode"]
+    authorization_ref = state["owner_authorization_ref"]
+    authorized = state["authorized"]
     eligible = isinstance(soak_status, dict) and soak_status.get("eligible") is True
+
     if current_mode == "active":
-        action = "keep_active" if eligible else "rollback"
-        target_mode = "active" if eligible else "legacy"
+        action, target_mode = ("keep_active", "active") if authorized and eligible else ("rollback", "legacy")
     elif authorized and eligible:
         action, target_mode = "activate", "active"
     elif not authorized:
@@ -32,14 +63,7 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
 
     changed = target_mode != current_mode
     if changed:
-        updated = text[:mode_match.start(1)] + target_mode + text[mode_match.end(1):]
-        settings_path.write_text(updated, encoding="utf-8")
-        try:
-            journal = json.loads(journal_path.read_text(encoding="utf-8"))
-            if not isinstance(journal, dict):
-                journal = {"events": []}
-        except (OSError, ValueError):
-            journal = {"events": []}
+        journal = _read_journal(journal_path)
         events = journal.get("events")
         if not isinstance(events, list):
             events = []
@@ -52,6 +76,7 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
             "to": target_mode,
             "run_id": str(run_id),
             "created_at": timestamp.astimezone(timezone.utc).isoformat(),
+            "owner_authorization_ref": authorization_ref,
             "soak": {
                 "comparison_count": soak_status.get("comparison_count", 0),
                 "comparison_span_hours": soak_status.get("comparison_span_hours", 0),
@@ -64,7 +89,11 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
             "rollback_mode": "legacy",
             "runtime_owner_priority_guard": True,
         })
-        journal["events"] = events[-20:]
+        journal.update({
+            "mode": target_mode,
+            "owner_authorization_ref": authorization_ref,
+            "events": events[-20:],
+        })
         journal_path.parent.mkdir(parents=True, exist_ok=True)
         journal_path.write_text(
             json.dumps(journal, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -77,4 +106,5 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
         "changed": changed,
         "authorized": authorized,
         "eligible": eligible,
+        "owner_authorization_ref": authorization_ref,
     }

@@ -10,6 +10,7 @@ from aether.core.hypergraph import load_graph,spreading_activation
 from aether.storage.db import remember, connect, recent_episodes, budget_snapshot
 from aether.bridge.reverse_adapter import run_reverse
 from aether.config_loader import load_settings
+from aether.core.g5_activation import load_g5_activation_state
 from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
 from aether.skills.web_search import web_search
 
@@ -107,10 +108,12 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         and candidate_signature(shadow_candidates) == candidate_signature(replay_shadow)
     )
     replay_overhead_ms = round((time.perf_counter() - replay_started) * 1000, 3)
-    codelet_mode = settings.get("grounding", {}).get("codelets", "shadow")
-    activation_authorized = (
-        settings.get("grounding", {}).get("codelets_owner_authorized") is True
+    activation_state = load_g5_activation_state(
+        ROOT / "aether/config/settings.yaml",
+        ROOT / "aether/state/g5_codelet_activation.json",
     )
+    codelet_mode = activation_state["mode"]
+    activation_authorized = activation_state["authorized"]
     soak_eligible = False
     if codelet_mode == "active" and activation_authorized:
         from aether.core.sleep_engine import _g5_codelet_soak_status

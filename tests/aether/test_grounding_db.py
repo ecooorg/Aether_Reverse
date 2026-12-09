@@ -41,7 +41,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
             )
         }
 
-    assert version == 9
+    assert version == 10
     assert tuple(memory) == ("preserve this memory", "legacy-test")
     assert {
         "episodes",
@@ -61,6 +61,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
         "prediction_records",
         "goal_records",
         "telemetry_reports",
+        "daily_telemetry_summaries",
         "prior_family", "predictions", "evolution_ledger", "incidents",
         "autonomy_state", "taint", "audit_findings", "retrodictions", "scorecard",
     } <= tables
@@ -80,7 +81,7 @@ def test_grounding_migration_is_idempotent(tmp_path, monkeypatch):
             )
 
     assert len(versions) == 1
-    assert versions[0]["version"] == 9
+    assert versions[0]["version"] == 10
     with storage_db.connect() as connection:
         assert connection.execute(
             "SELECT COUNT(*) AS n FROM measurement_runs WHERE run_id = ?",
@@ -327,3 +328,33 @@ def test_schema_v9_deduplicates_legacy_reflections_and_enforces_uniqueness(tmp_p
         "Sleep consolidation indexed 130 Reverse source files", "consolidated"
     )
     assert duplicate["status"] == "duplicate"
+
+
+
+def test_reflection_content_hash_index_and_telemetry_retention(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "memory.db")
+    with storage_db.connect() as db:
+        db.execute("INSERT INTO reflections(content,outcome) VALUES(?,?)", ("old lesson", "lesson"))
+        result = storage_db.reflect("same lesson", "lesson")
+        assert result["status"] == "recorded"
+        assert db.execute(
+            "SELECT length(content_hash) FROM reflections WHERE content='same lesson'"
+        ).fetchone()[0] == 64
+        for index in range(14):
+            db.execute(
+                "INSERT INTO telemetry_reports(content,outcome,created_at) VALUES(?,?,?)",
+                (f"report-{index}", "g5_codelet_shadow_nightly_report",
+                 f"2026-12-0{index % 8 + 1}T03:00:00Z"),
+            )
+    compacted = storage_db.compact_telemetry_reports(
+        retain_per_outcome=5, now=datetime(2026, 12, 9, tzinfo=timezone.utc)
+    )
+    assert compacted["deleted_reports"] == 9
+    with storage_db.connect() as db:
+        assert db.execute("SELECT COUNT(*) FROM telemetry_reports").fetchone()[0] == 5
+        assert db.execute("SELECT SUM(report_count) FROM daily_telemetry_summaries").fetchone()[0] == 9
+        indexes = {row["name"] for row in db.execute("PRAGMA index_list(reflections)")}
+    assert "idx_reflections_outcome_content_hash" in indexes
+    assert "idx_reflections_outcome_content" not in indexes

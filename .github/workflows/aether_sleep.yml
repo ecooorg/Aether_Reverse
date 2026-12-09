@@ -601,8 +601,8 @@ jobs:
           if [ "${{ steps.g5-activation.outputs.changed }}" = "true" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add aether/config/settings.yaml aether/state/g5_codelet_activation.json
-            git commit -m "chore(aether): guarded G5 codelet mode transition"
+            git add aether/state/g5_codelet_activation.json
+            git commit -m "chore(aether): persist guarded G5 mode transition"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main

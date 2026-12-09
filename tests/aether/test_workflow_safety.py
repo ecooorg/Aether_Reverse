@@ -32,8 +32,12 @@ def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback
     assert "id: g5-activation" in sleep
     assert "steps.g5-finalize-final.outcome == 'success'" in sleep
     assert "from aether.core.g5_activation import apply_g5_activation" in sleep
-    assert "chore(aether): guarded G5 codelet mode transition" in sleep
-    assert "grounding.codelets: legacy" in sleep
+    assert "chore(aether): persist guarded G5 mode transition" in sleep
+    assert "git add aether/state/g5_codelet_activation.json" in sleep
+    assert "git add aether/config/settings.yaml" not in sleep
+    activation = (ROOT / "aether/core/g5_activation.py").read_text(encoding="utf-8")
+    assert "owner_authorization_ref" in activation
+    assert "_OWNER_REF_RE" in activation
 
 
 def test_exact_sha_sleep_acceptance_dispatch_remains_available():

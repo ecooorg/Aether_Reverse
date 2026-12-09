@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 from datetime import datetime, timedelta, timezone
 
@@ -87,10 +88,18 @@ def record_reflexion(
             raise ValueError("unknown_reflexion_evidence")
         if any(row["class"] == "E0" for row in found):
             raise ValueError("reflexion_requires_evidence_class_e1_or_higher")
+        content = json.dumps(record, ensure_ascii=False, sort_keys=True)
+        content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
         cursor = db.execute(
-            "INSERT INTO reflections(content,outcome) VALUES(?,?)",
-            (json.dumps(record, ensure_ascii=False, sort_keys=True), "reflexion_lesson"),
+            "INSERT OR IGNORE INTO reflections(content,outcome,content_hash) VALUES(?,?,?)",
+            (content, "reflexion_lesson", content_hash),
         )
+        if cursor.rowcount == 0:
+            existing = db.execute(
+                "SELECT id FROM reflections WHERE outcome=? AND content_hash=?",
+                ("reflexion_lesson", content_hash),
+            ).fetchone()
+            return {"id": existing["id"] if existing else None, "record": record, "status": "duplicate"}
         reflection_id = cursor.lastrowid
     return {"id": reflection_id, "record": record}
 
