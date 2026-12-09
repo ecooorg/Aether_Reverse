@@ -6,15 +6,19 @@ def test_t0_07_cost_report_uses_only_observed_complete_cycles():
         {
             "status": "applied",
             "created_at": "2026-12-09T00:00:00Z",
+            "pushed_sha": "a" * 40,
             "verdict_json": (
                 '{"commit":"' + "a" * 40 + '","verification_cycle":'
                 '{"full_verification_cycle_seconds":300,'
-                '"full_verification_cycle_wall_minutes":5.0}}'
+                '"full_verification_cycle_wall_minutes":5.0},'
+                '"remote_checks":{"checks":{'
+                '"A":{"run_id":1},"B":{"run_id":2},"C":{"run_id":3},"D":{"run_id":4}}}}'
             ),
         },
         {
             "status": "proposed",
             "created_at": "2026-12-09T00:01:00Z",
+            "pushed_sha": None,
             "verdict_json": '{"verification_cycle":{"full_verification_cycle_seconds":0}}',
         },
     ]

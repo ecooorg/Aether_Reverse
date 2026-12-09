@@ -19,12 +19,20 @@ def summarize_verification_cycles(rows):
             seconds = cycle.get("full_verification_cycle_seconds") if isinstance(cycle, dict) else None
             wall_minutes = cycle.get("full_verification_cycle_wall_minutes") if isinstance(cycle, dict) else None
             candidate_sha = payload.get("commit") if isinstance(payload, dict) else None
+            remote_checks = payload.get("remote_checks") if isinstance(payload, dict) else None
+            completed_checks = remote_checks.get("checks") if isinstance(remote_checks, dict) else None
+            pushed_sha = row.get("pushed_sha")
+            if not isinstance(cycle, dict):
+                continue
             if (
                 isinstance(seconds, bool) or not isinstance(seconds, (int, float))
                 or not math.isfinite(float(seconds)) or seconds <= 0
                 or isinstance(wall_minutes, bool) or not isinstance(wall_minutes, (int, float))
                 or not math.isfinite(float(wall_minutes)) or wall_minutes <= 0
                 or not isinstance(candidate_sha, str) or len(candidate_sha) != 40
+                or candidate_sha != pushed_sha
+                or not isinstance(completed_checks, dict) or len(completed_checks) < 4
+                or any(not item.get("run_id") for item in completed_checks.values() if isinstance(item, dict))
             ):
                 malformed += 1
                 continue
@@ -34,6 +42,8 @@ def summarize_verification_cycles(rows):
                 "wall_minutes": float(wall_minutes),
                 "created_at": row.get("created_at"),
                 "status": row.get("status"),
+                "remote_check_count": len(completed_checks),
+                "remote_run_ids": [item.get("run_id") for item in completed_checks.values()],
             })
         except (TypeError, ValueError, AttributeError):
             malformed += 1
@@ -46,6 +56,7 @@ def summarize_verification_cycles(rows):
         "sample_count": len(samples),
         "malformed_records": malformed,
         "total_wall_minutes": round(sum(ordered), 4),
+        "total_remote_checks": sum(item["remote_check_count"] for item in samples),
         "median_wall_minutes": round(statistics.median(ordered), 4) if ordered else None,
         "p95_wall_minutes": round(ordered[p95_index], 4) if ordered else None,
         "max_wall_minutes": round(max(ordered), 4) if ordered else None,
@@ -63,7 +74,7 @@ def summarize_verification_cycles(rows):
 def verification_cycle_cost_report():
     with connect() as db:
         rows = db.execute(
-            """SELECT status,verdict_json,created_at FROM evolution_ledger
+            """SELECT status,verdict_json,created_at,pushed_sha FROM evolution_ledger
                WHERE verdict_json IS NOT NULL ORDER BY created_at DESC LIMIT 500"""
         ).fetchall()
     return summarize_verification_cycles([dict(row) for row in rows])
