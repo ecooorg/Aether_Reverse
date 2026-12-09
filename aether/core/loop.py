@@ -248,6 +248,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
                 result["reasoning_status"]="unavailable"
     if not dry_run:
         result["pulse_duration_ms"] = round((time.perf_counter() - pulse_started) * 1000, 3)
+        codelet_shadow["pulse_duration_ms"] = result["pulse_duration_ms"]
         DRIVES_PATH.write_text(json.dumps(updated,indent=2)+"\n",encoding="utf-8")
         if private_message:
             remember("Private owner chat turn completed","private_chat_turn")
