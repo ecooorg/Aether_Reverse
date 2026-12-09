@@ -114,6 +114,12 @@ jobs:
           print(f"- Stale: {stale.get('nodes', 0)} nodes / {stale.get('edges', 0)} edges")
           print(f"- Open contradictions: {g6.get('open_contradictions', 0)}")
           print("- Blind modules: " + ", ".join(item.get("id", "unknown") for item in g6.get("blind_modules", [])))
+          quality = g6.get("quality_gate") or {}
+          print("### G6 §7.2 quality gate (report only)")
+          print(f"- Status: {quality.get('status', 'unavailable')}; runtime blocking: {quality.get('runtime_blocking', False)}")
+          print("- Blocking regressions: " + ", ".join(quality.get("blocking_regressions", [])))
+          print("- Noisy metrics: " + ", ".join(quality.get("noisy_metrics", [])))
+          print("- Insufficient metrics: " + ", ".join(quality.get("insufficient_metrics", [])))
           g7 = report.get("g7_storage_snapshot") or {}
           db = g7.get("database") or {}
           graph = g7.get("graph") or {}
