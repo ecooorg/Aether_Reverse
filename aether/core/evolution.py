@@ -225,6 +225,22 @@ def run_evolution(hypothesis,critic_result):
             return {"status":"rejected_t2_03","reason":"prediction_target_mismatch"}
         if prediction.get("candidate_hash") != candidate_intent_hash(hypothesis):
             return {"status":"rejected_t2_03","reason":"prediction_intent_hash_mismatch"}
+        from aether.core.metrics import load_metric_registry
+        metric_ids = prediction.get("metric_ids")
+        correctness_ids = prediction.get("correctness_metric_ids")
+        if not isinstance(metric_ids, list) or not metric_ids:
+            return {"status":"rejected_t2_03","reason":"prediction_metrics_invalid"}
+        if not isinstance(correctness_ids, list):
+            return {"status":"rejected_t2_03","reason":"prediction_correctness_metrics_invalid"}
+        registry = load_metric_registry()
+        selected = [registry.get(metric_id) for metric_id in metric_ids]
+        correctness = [registry.get(metric_id) for metric_id in correctness_ids]
+        if any(item is None for item in selected):
+            return {"status":"rejected_t2_03","reason":"preregistered_metric_unavailable"}
+        if any(item is None or item.get("kind") != "correctness" for item in correctness):
+            return {"status":"rejected_t2_03","reason":"preregistered_correctness_metric_unavailable"}
+        if any(item.get("direction") != prediction.get("direction") for item in selected):
+            return {"status":"rejected_t2_03","reason":"preregistered_metric_direction_changed"}
         ancestry = verify_prediction_ancestor(prediction.get("commit_sha"), head, ROOT)
         if ancestry.get("is_ancestor") is not True:
             return {"status":"rejected_t2_03","reason":"preregistration_not_current_head_ancestor","ancestry":ancestry}
