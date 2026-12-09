@@ -238,7 +238,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 
 | ID | Задача | Зона | Тесты |
 |---|---|---|---|
-| T4-01 | **Implementation delivered; exact-SHA verification pending.** Bounded SIMULATED binary-effect toy worlds (n ≤ 12), deterministic seeds, exact 2ⁿ posterior enumeration, entropy and reconstruction-error summary; DI is explicitly an uncalibrated information-gain proxy | `aether/skills/retrodiction.py` + `tests/aether/test_retrodiction.py` | Seed reproducibility, normalization, bounds and SIMULATED provenance |
+| T4-01 [x] | Bounded SIMULATED binary-effect toy worlds (n ≤ 12), deterministic seeds, exact 2ⁿ posterior enumeration, entropy and reconstruction-error summary; DI is explicitly an uncalibrated information-gain proxy. Exact-SHA Aether CI 48371910949 passed on `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15` | `aether/skills/retrodiction.py` + `tests/aether/test_retrodiction.py` | Seed reproducibility, normalization, bounds and SIMULATED provenance |
 | T4-02 | Бенчмарк засеянных историй: симулятор для тестов и реальный прогон (≥ 200 испытаний, порциями) в `aether_measure.yml` | skills, workflow 🔒 | Детерминизм симулятора |
 | T4-03 | Модель атрибуции и байесовский bisect по `EIG/cost`, гипотеза `h₀` | `core/retrodict.py` 🔒 | Сходимость, `undetermined` на неразрешимых |
 | T4-04 | `--mode retrodict`, команда `/why` (распределение, DI, PSI, план измерений) | 🔒 `comms`, `main.py` | Контрактные тесты |
