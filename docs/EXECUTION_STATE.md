@@ -13,7 +13,7 @@
 
 ## Implemented in the current work branch
 
-- T2-03 intent binding and candidate-pipeline integration, with a prepared exact candidate commit SHA, Safety Ledger transitions and an independent deterministic Critic.
+- T2-03 intent binding and candidate-pipeline integration. The experiment planner now preregisters the hypothesis, registered metric, correctness metrics, noise threshold, minimum effect, stop rule, base SHA and evidence IDs before invoking candidate generation. The pipeline then validates the exact prepared candidate commit SHA, Safety Ledger transitions and an independent deterministic Critic.
 - T0-07 phase timing persistence and a report that consumes only complete observed candidate cycles.
 - Read-only `aether --mode launch-gates` aggregation, including explicit pending/manual states.
 - Four-family sourced Compatibility Knowledge Base and `reverse compatibility-knowledge` CLI.
@@ -46,3 +46,6 @@
 - Full OS × Node capability matrix was skipped on the PR event.
 - One-time exact-SHA remote dispatch, safe GitHub rollback guard and scheduled nightly sleep acceptance were skipped.
 - G6 manual PWA acceptance, G7 14-night retention, a real T0-07 candidate cycle, positive/negative T2-03 candidate matrix, full KB oracle trials and Ed25519 key lifecycle remain open.
+
+
+This execution-state update is documentation-only; it does not change the tested code or the owner-controlled autonomy setting.

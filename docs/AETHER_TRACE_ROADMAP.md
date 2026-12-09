@@ -428,7 +428,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 
 ## T2-03 candidate-pipeline integration checkpoint — 3.1.24
 
-- The candidate intent is canonically hashed and must be preregistered against the target path and current base SHA before the generator is called.
+- `experiment.propose_hypothesis` requires a preregistered minimum effect and falsifiable stop rule, derives the registered noise threshold and correctness metrics, hashes the intent, records the current base SHA and binds the Critic evidence IDs before invoking `run_evolution` and candidate generation.
 - The generated patch is staged only in the detached candidate worktree. A prepared Git commit SHA is created from the exact candidate tree; T2-03 checks the prediction chain, registered metrics, ancestor relationship, evidence IDs and S3 PSI against that SHA.
 - A separate deterministic Critic independently rechecks the preregistered intent, path policy, metric registry, evidence and uncertainty. Neither Critic grants execution or evolution authority.
 - The Safety Ledger records `proposed`, `shadow_validated`, `applied`, `rolled_back` or `rejected` transitions and binds the diff digest and exact candidate SHA. The prepared commit SHA is the SHA later offered for publication; the tree is rechecked before push.
