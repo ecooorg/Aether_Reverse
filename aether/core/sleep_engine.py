@@ -132,63 +132,87 @@ def _g3_soak_status():
 
 
 def _g5_codelet_soak_status():
-    """Evaluate G5-06 shadow comparisons and scheduled-night soak without changing attention."""
+    """Evaluate independent G5 shadow runs, consecutive scheduled nights and the rolling monitor."""
     with connect() as db:
         comparison_rows = db.execute(
             """SELECT content,created_at FROM episodes
                WHERE source='g5_codelet_shadow'
-               ORDER BY id DESC LIMIT 200"""
+               ORDER BY id DESC LIMIT 500"""
         ).fetchall()
-        nightly_rows = recent_telemetry("g5_codelet_shadow_nightly_report", 30)
-    comparisons = []
+        nightly_rows = recent_telemetry("g5_codelet_shadow_nightly_report", 100)
+
+    by_run = {}
     overhead_samples = []
     latest_drive_comparison = None
+    owner_priority_violations = 0
     for row in comparison_rows:
         try:
             prefix = "G5 codelet shadow: "
-            if not (row["content"] or "").startswith(prefix):
+            content = row["content"] or ""
+            if not content.startswith(prefix):
                 continue
-            payload = json.loads(row["content"][len(prefix):])
-            if latest_drive_comparison is None and isinstance(payload.get("drive_comparison"), dict):
-                latest_drive_comparison = payload["drive_comparison"]
+            payload = json.loads(content[len(prefix):])
             created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
             if created.tzinfo is None:
                 created = created.replace(tzinfo=timezone.utc)
+            created = created.astimezone(timezone.utc)
             overhead = payload.get("shadow_overhead_ms")
-            if isinstance(overhead, (int, float)) and 0 <= overhead <= 5000:
+            if isinstance(overhead, (int, float)) and not isinstance(overhead, bool) and math.isfinite(float(overhead)) and overhead >= 0:
                 overhead_samples.append(float(overhead))
-            if payload.get("mode") == "shadow" and payload.get("determinism_verified") is True:
-                comparisons.append(created.astimezone(timezone.utc))
+            if payload.get("owner_message") is True and payload.get("owner_priority_safe") is not True:
+                owner_priority_violations += 1
+            run_id = payload.get("run_id")
+            if (
+                isinstance(run_id, str) and run_id
+                and payload.get("mode") == "shadow"
+                and payload.get("selection_authority") == "legacy"
+                and payload.get("determinism_verified") is True
+            ):
+                existing = by_run.get(run_id)
+                if existing is None or created > existing:
+                    by_run[run_id] = created
+            if latest_drive_comparison is None and isinstance(payload.get("drive_comparison"), dict):
+                latest_drive_comparison = payload["drive_comparison"]
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
-    comparisons.sort()
+
+    comparisons = sorted(by_run.values())
     span_hours = (
         (comparisons[-1] - comparisons[0]).total_seconds() / 3600
         if len(comparisons) >= 2 else 0.0
     )
-    overhead_gate = len(overhead_samples) >= 7 and max(overhead_samples, default=5001) <= 5000
-    comparison_gate = len(comparisons) >= 7 and span_hours >= 48.0 and overhead_gate
+    overhead_gate = len(overhead_samples) >= 7 and max(overhead_samples, default=math.inf) <= 5000
+    comparison_gate = (
+        len(comparisons) >= 7 and span_hours >= 48.0
+        and overhead_gate and owner_priority_violations == 0
+    )
+
     by_night = {}
+    now = datetime.now(timezone.utc)
     for row in nightly_rows:
         try:
             payload = json.loads(row["content"] or "{}")
             created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
             if created.tzinfo is None:
                 created = created.replace(tzinfo=timezone.utc)
+            created = created.astimezone(timezone.utc)
             if payload.get("trigger") != "schedule":
                 continue
             night = created.date().isoformat()
-            by_night.setdefault(night, {
-                "created_at": created.astimezone(timezone.utc),
-                "valid": (
-                    payload.get("comparison_gate") is True
-                    and payload.get("pipeline_success") is True
-                    and isinstance(payload.get("max_shadow_overhead_ms"), (int, float))
-                    and 0 <= payload.get("max_shadow_overhead_ms") <= 5000
-                ),
-            })
+            valid = (
+                payload.get("comparison_gate") is True
+                and payload.get("pipeline_success") is True
+                and isinstance(payload.get("max_shadow_overhead_ms"), (int, float))
+                and not isinstance(payload.get("max_shadow_overhead_ms"), bool)
+                and math.isfinite(float(payload.get("max_shadow_overhead_ms")))
+                and 0 <= payload.get("max_shadow_overhead_ms") <= 5000
+            )
+            current = by_night.get(night)
+            if current is None or created > current["created_at"]:
+                by_night[night] = {"created_at": created, "valid": valid}
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
+
     selected = sorted(by_night.values(), key=lambda item: item["created_at"])[-3:]
     dates = [item["created_at"].date() for item in selected]
     consecutive = (
@@ -196,23 +220,55 @@ def _g5_codelet_soak_status():
         and (dates[1] - dates[0]).days == 1
         and (dates[2] - dates[1]).days == 1
     )
+    night_span_hours = (
+        (selected[-1]["created_at"] - selected[0]["created_at"]).total_seconds() / 3600
+        if len(selected) == 3 else 0.0
+    )
+    latest_night_age_hours = (
+        max(0.0, (now - selected[-1]["created_at"]).total_seconds() / 3600)
+        if selected else None
+    )
+    recent_cutoff = now - timedelta(days=7)
+    recent_nights = [
+        item for item in by_night.values()
+        if item["created_at"] >= recent_cutoff
+    ]
+    seven_day_failures = sum(not item["valid"] for item in recent_nights)
+    seven_day_monitor = {
+        "window_days": 7,
+        "scheduled_nights": len(recent_nights),
+        "valid_nights": len(recent_nights) - seven_day_failures,
+        "failed_nights": seven_day_failures,
+        "complete": len(recent_nights) >= 7 and seven_day_failures == 0,
+        "blocking": False,
+    }
+    nightly_reports_valid = len(selected) == 3 and all(item["valid"] for item in selected)
+    night_gate = (
+        consecutive and night_span_hours >= 48.0
+        and latest_night_age_hours is not None and latest_night_age_hours <= 36.0
+        and nightly_reports_valid
+    )
     return {
         "mode": "shadow",
         "comparison_count": len(comparisons),
+        "independent_run_count": len(by_run),
         "comparison_span_hours": round(span_hours, 2),
         "comparison_gate": comparison_gate,
+        "overhead_sample_count": len(overhead_samples),
         "overhead_gate": overhead_gate,
         "max_shadow_overhead_ms": round(max(overhead_samples), 3) if overhead_samples else None,
+        "owner_priority_violations": owner_priority_violations,
         "latest_drive_comparison": latest_drive_comparison,
         "scheduled_nights": len(by_night),
         "selected_nights": [item["created_at"].date().isoformat() for item in selected],
+        "night_span_hours": round(night_span_hours, 2),
+        "latest_night_age_hours": round(latest_night_age_hours, 2) if latest_night_age_hours is not None else None,
         "consecutive_nights": consecutive,
-        "nightly_reports_valid": bool(selected) and all(item["valid"] for item in selected),
-        "eligible": comparison_gate and consecutive and all(item["valid"] for item in selected),
+        "nightly_reports_valid": nightly_reports_valid,
+        "seven_day_monitor": seven_day_monitor,
+        "eligible": comparison_gate and night_gate,
         "selection_authority": "legacy",
     }
-
-
 
 
 def _g6_quality_gate_report():
