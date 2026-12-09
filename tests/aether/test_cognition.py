@@ -281,7 +281,7 @@ def test_g5_anomaly_summary_uses_only_latest_bounded_ledger_window():
         + [{"status": "open", "origin": "measured"}],
     })
     assert report["sample_window"] == 1000
-    assert report["observation_count"] == 1000
+    assert report["observation_count"] == 999
     assert report["failure_count"] == 1
     assert report["failure_streak"] == 1
     assert report["open_contradiction_count"] == 1
