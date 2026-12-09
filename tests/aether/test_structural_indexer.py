@@ -25,6 +25,9 @@ def test_indexer_is_deterministic_and_resolves_nested_index_imports(tmp_path):
     assert "module:src/beta/shared.ts" in nodes
     assert nodes["module:src/main.ts"]["content_hash"].startswith("sha256:")
     assert nodes["module:src/main.ts"]["exports"] == ["main"]
+    assert nodes["module:src/main.ts"]["last_verified"] is not None
+    assert nodes["module:src/main.ts"]["first_seen"] is not None
+    assert nodes["module:src/main.ts"]["updated_at"] is not None
     relations = {item["relation"] for item in first["graph"]["hyperedges"]}
     assert {"imports", "tested_by"} <= relations
 
