@@ -51,8 +51,8 @@ def _likelihoods(commit_count: int, observations: list[dict[str, Any]]) -> tuple
             raise ValueError("observation outcome must be bad or good")
         sensitivity = _finite_number(item.get("sensitivity", 0.95), "sensitivity", 0.5, 1.0, lower_open=True)
         false_positive = _finite_number(item.get("false_positive", 0.05), "false_positive", 0.0, 0.5, lower_open=False)
-        if sensitivity <= false_positive:
-            raise ValueError("sensitivity must exceed false_positive")
+        if false_positive >= 0.5 or sensitivity <= false_positive:
+            raise ValueError("sensitivity must exceed false_positive and false_positive must be below 0.5")
         bad = outcome == "bad"
         measured.add(index)
         normalized.append((index, bad))
@@ -136,8 +136,8 @@ def evaluate_bayesian_bisect(
         raise ValueError("top_k must be between 1 and 10")
     sensitivity = _finite_number(sensitivity, "sensitivity", 0.5, 1.0, lower_open=True)
     false_positive = _finite_number(false_positive, "false_positive", 0.0, 0.5)
-    if sensitivity <= false_positive:
-        raise ValueError("sensitivity must exceed false_positive")
+    if false_positive >= 0.5 or sensitivity <= false_positive:
+        raise ValueError("sensitivity must exceed false_positive and false_positive must be below 0.5")
     psi_limit = _finite_number(psi_limit, "psi_limit", 0.0, 1.0)
     posterior_threshold = _finite_number(posterior_threshold, "posterior_threshold", 0.5, 1.0)
     h0_noise_boost = _finite_number(h0_noise_boost, "h0_noise_boost", 1.0, 10.0)
