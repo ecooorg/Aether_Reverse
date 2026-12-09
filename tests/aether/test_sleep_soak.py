@@ -377,9 +377,88 @@ def test_g7_reproducibility_rejects_incomplete_measurement_coverage(tmp_path, mo
         "repo_sha": "a" * 40, "profile": "health", "target": None,
         "started_at": now.isoformat(), "status": "completed",
         "payload_digest": "digest-health", "limitations": ["partial"],
+        "coverage": {"complete": False, "files_skipped": 1},
         "host": {"host_class": "gh-linux-x64"},
     }]
     monkeypatch.setattr(db_module, "read_measurement_ledger", lambda _limit: rows)
     report = sleep_engine.g7_reproducibility_report()
     assert report["status"] == "awaiting_independent_run"
     assert report["run"]["observations"][0]["coverage_complete"] is False
+
+
+def test_g7_coverage_accepts_documented_profile_limitations_when_coverage_is_complete(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "g7-limits.db")
+    monkeypatch.setattr(sleep_engine, "code_fingerprint", lambda: "b" * 40)
+    monkeypatch.setattr(sleep_engine, "_g3_shadow_report", lambda: {
+        "nodes": 1, "hyperedges": 0, "e1_backed_structural_nodes": 1,
+        "evidence_backed_edges": 0, "confidence_discrepancies": 0,
+        "invariants": {"valid": True},
+    })
+    now = datetime.now(timezone.utc)
+    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
+    monkeypatch.setenv("GITHUB_RUN_ID", "run-g7-limits")
+    monkeypatch.setenv("AETHER_G7_RUN_STARTED_AT", (now - timedelta(minutes=5)).isoformat())
+    rows = [
+        {"repo_sha": "a" * 40, "profile": "health", "target": None,
+         "started_at": now.isoformat(), "status": "completed",
+         "payload_digest": "digest-health", "limitations": [],
+         "coverage": {}, "host": {"host_class": "gh-linux-x64"}},
+        {"repo_sha": "a" * 40, "profile": "source_inventory", "target": "tests/aether/corpus",
+         "started_at": now.isoformat(), "status": "completed",
+         "payload_digest": "digest-source", "limitations": ["textual imports only"],
+         "coverage": {"files_seen": 12, "files_skipped": 0},
+         "host": {"host_class": "gh-linux-x64"}},
+        {"repo_sha": "a" * 40, "profile": "source_inventory", "target": "tests/aether/corpus/mini-project",
+         "started_at": now.isoformat(), "status": "completed",
+         "payload_digest": "digest-mini", "limitations": ["textual imports only"],
+         "coverage": {"files_seen": 4, "files_skipped": 0},
+         "host": {"host_class": "gh-linux-x64"}},
+        {"repo_sha": "a" * 40, "profile": "dependencies", "target": None,
+         "started_at": now.isoformat(), "status": "completed",
+         "payload_digest": "digest-deps", "limitations": [],
+         "coverage": {"complete": True}, "host": {"host_class": "gh-linux-x64"}},
+        {"repo_sha": "a" * 40, "profile": "binary_header",
+         "target": "tests/aether/corpus/generated/sample.elf",
+         "started_at": now.isoformat(), "status": "completed",
+         "payload_digest": "digest-binary", "limitations": [],
+         "coverage": {"ratio": 1.0}, "host": {"host_class": "gh-linux-x64"}},
+    ]
+    monkeypatch.setattr(db_module, "read_measurement_ledger", lambda _limit: rows)
+    report = sleep_engine.g7_reproducibility_report()
+    assert all(item["coverage_complete"] for item in report["run"]["observations"])
+
+
+def test_g7_coverage_rejects_partial_ratio_and_skipped_files(tmp_path, monkeypatch):
+    from aether.core import sleep_engine
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "g7-partial-coverage.db")
+    monkeypatch.setattr(sleep_engine, "code_fingerprint", lambda: "b" * 40)
+    monkeypatch.setattr(sleep_engine, "_g3_shadow_report", lambda: {
+        "nodes": 1, "hyperedges": 0, "e1_backed_structural_nodes": 1,
+        "evidence_backed_edges": 0, "confidence_discrepancies": 0,
+        "invariants": {"valid": True},
+    })
+    now = datetime.now(timezone.utc)
+    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
+    monkeypatch.setenv("GITHUB_RUN_ID", "run-g7-partial")
+    monkeypatch.setenv("AETHER_G7_RUN_STARTED_AT", (now - timedelta(minutes=5)).isoformat())
+    rows = [
+        {"repo_sha": "a" * 40, "profile": profile, "target": target,
+         "started_at": now.isoformat(), "status": "completed",
+         "payload_digest": "digest-" + profile, "limitations": [],
+         "coverage": coverage, "host": {"host_class": "gh-linux-x64"}}
+        for profile, target, coverage in (
+            ("health", None, {}),
+            ("source_inventory", "tests/aether/corpus", {"ratio": 0.8}),
+            ("source_inventory", "tests/aether/corpus/mini-project", {"files_skipped": 1}),
+            ("dependencies", None, {"complete": True}),
+            ("binary_header", "tests/aether/corpus/generated/sample.elf", {"ratio": 1.0}),
+        )
+    ]
+    monkeypatch.setattr(db_module, "read_measurement_ledger", lambda _limit: rows)
+    report = sleep_engine.g7_reproducibility_report()
+    by_profile = {item["profile"]: item["coverage_complete"] for item in report["run"]["observations"]}
+    assert by_profile["source_inventory:tests/aether/corpus"] is False
+    assert by_profile["source_inventory:tests/aether/corpus/mini-project"] is False
