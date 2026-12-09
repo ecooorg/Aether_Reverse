@@ -16,8 +16,8 @@ def _graph(nodes=None):
             "last_verified": (now - timedelta(days=90)).isoformat(),
         },
         {
-            "id": "module:src/b.ts", "type": "module", "name": "b.ts",
-            "path": "src/b.ts", "origin": "structural", "status": "active",
+            "id": "module:src/core/b.ts", "type": "module", "name": "b.ts",
+            "path": "src/core/b.ts", "origin": "structural", "status": "active",
             "sti": 0.1, "confidence": 0.9, "last_verified": now.isoformat(),
         },
     ]
@@ -28,7 +28,7 @@ def _graph(nodes=None):
             {
                 "sources": ["module:src/a.ts"],
                 "relation": "depends_on",
-                "targets": ["module:src/b.ts"],
+                "targets": ["module:src/core/b.ts"],
                 "origin": "structural",
                 "status": "active",
             }
@@ -62,7 +62,7 @@ def test_plan_respects_run_budget_and_skips_already_queued(tmp_path, monkeypatch
         )
     plan = planner.build_plan(budget_runs=1, budget_seconds=1200)
     assert len(plan["selected"]) == 1
-    assert plan["selected"][0]["node_id"] == "module:src/b.ts"
+    assert plan["selected"][0]["node_id"] == "module:src/core/b.ts"
 
 
 def test_plan_dry_run_does_not_persist_or_execute(tmp_path, monkeypatch):
@@ -98,7 +98,7 @@ def test_plan_persists_queue_and_executes_only_read_only_profile(tmp_path, monke
     monkeypatch.setattr(planner, "run_profile", fake_run_profile)
     plan = planner.plan_measurements(budget_runs=2, budget_seconds=1200)
     assert plan["status"] == "completed"
-    assert calls == [("source_inventory", "src/a.ts"), ("source_inventory", "src/b.ts")]
+    assert calls == [("source_inventory", "src"), ("source_inventory", "src/core")]
     with db_module.connect() as db:
         run = db.execute(
             "SELECT status,planned_json FROM measurement_runs WHERE run_id=?",
@@ -183,3 +183,34 @@ def test_measure_plan_completed_result_is_successful_workflow_exit(monkeypatch, 
     monkeypatch.setattr(main_module, "plan_measurements", lambda **_kwargs: {"status": "completed"})
     assert main_module.main() == 0
     assert '"status": "completed"' in capsys.readouterr().out
+
+
+def test_plan_groups_modules_by_directory_and_never_targets_source_files(tmp_path, monkeypatch):
+    _isolate(monkeypatch, tmp_path)
+    graph = _graph([
+        {
+            "id": "module:src/a.ts", "type": "module", "name": "a.ts",
+            "path": "src/a.ts", "origin": "structural", "status": "active",
+            "sti": 0.9, "confidence": 0.2,
+        },
+        {
+            "id": "module:src/core/b.ts", "type": "module", "name": "b.ts",
+            "path": "src/core/b.ts", "origin": "structural", "status": "active",
+            "sti": 0.5, "confidence": 0.5,
+        },
+        {
+            "id": "module:src/core/c.ts", "type": "module", "name": "c.ts",
+            "path": "src/core/c.ts", "origin": "structural", "status": "active",
+            "sti": 0.1, "confidence": 0.8,
+        },
+    ])
+    monkeypatch.setattr(planner, "load_graph", lambda: graph)
+    plan = planner.build_plan(budget_runs=5, budget_seconds=1200)
+    targets = {item["target"] for item in plan["selected"]}
+    assert targets == {"src", "src/core"}
+    grouped = next(item for item in plan["selected"] if item["target"] == "src/core")
+    assert grouped["member_count"] == 2
+    assert set(grouped["member_node_ids"]) == {
+        "module:src/core/b.ts", "module:src/core/c.ts"
+    }
+    assert all(not item["target"].endswith(".ts") for item in plan["selected"])
