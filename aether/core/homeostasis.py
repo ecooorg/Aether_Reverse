@@ -87,6 +87,29 @@ def _has_behavioral_evidence(node, graph, evidence_by_id, now):
     )
 
 
+
+def compare_drive_estimates(legacy_state, shadow_state):
+    """Return numeric deltas between legacy and shadow drives without changing either."""
+    keys = ("curiosity", "coherence", "efficiency", "reverse_mastery", "allowlist_mastery")
+    deltas = {}
+    for key in keys:
+        try:
+            legacy = float((legacy_state or {}).get(key))
+            shadow = float((shadow_state or {}).get(key))
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(legacy) and math.isfinite(shadow):
+            deltas[key] = round(shadow - legacy, 6)
+    return {
+        "status": "compared" if deltas else "insufficient_data",
+        "deltas": deltas,
+        "mean_absolute_delta": round(
+            sum(abs(value) for value in deltas.values()) / len(deltas), 6
+        ) if deltas else None,
+        "selection_authority": "legacy",
+    }
+
+
 def derive_drives(observations=None, graph=None, allowlist_ratio=None,
                   evidence_by_id=None, allowlist_paths=None, previous_state=None,
                   token_cost=0, measurement_budget_seconds=1200, idle=False,
