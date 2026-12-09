@@ -219,7 +219,8 @@ def register_prediction(payload, known_metric_ids, protected_paths, allowed_path
         payload, known_metric_ids, protected_paths, allowed_paths, patch_started_at
     )
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        # A no-op write lock serializes hash-chain appenders without nested BEGINs.
+        db.execute("UPDATE autonomy_state SET level=level WHERE id=1")
         previous = db.execute(
             "SELECT hash,created_at FROM predictions ORDER BY created_at DESC, id DESC LIMIT 1"
         ).fetchone()
