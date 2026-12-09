@@ -242,7 +242,10 @@ export interface KnowledgeContradictionReport {
 interface ContradictionGroup {
     claimKey: string;
     scopeKey: string;
-    values: Map<string, { factIds: Set<string>; families: Set<UnifiedFamily> }>;
+    values: Map<string, {
+        factIds: Set<string>;
+        families: Set<UnifiedFamily>;
+    }>;
 }
 /**
  * Find conflicts only among explicitly structured, same-scope exclusive claims.
@@ -286,23 +289,21 @@ export function analyzeKnowledgeContradictions(facts: KnowledgeFact[] = KNOWLEDG
     const contradictions: KnowledgeContradiction[] = [...groups.values()]
         .filter(group => group.values.size > 1)
         .map(group => {
-            const values: KnowledgeContradictionValue[] = [...group.values.entries()]
-                .sort(([left], [right]) => left.localeCompare(right))
-                .map(([value, evidence]) => ({
-                    value,
-                    factIds: [...evidence.factIds].sort(),
-                    families: [...evidence.families].sort(),
-                }));
-            return {
-                claimKey: group.claimKey,
-                scopeKey: group.scopeKey,
-                values,
-                factIds: values.flatMap(value => value.factIds).sort(),
-            };
-        })
-        .sort((left, right) => (
-            left.claimKey.localeCompare(right.claimKey) || left.scopeKey.localeCompare(right.scopeKey)
-        ));
+        const values: KnowledgeContradictionValue[] = [...group.values.entries()]
+            .sort(([left], [right]) => left.localeCompare(right))
+            .map(([value, evidence]) => ({
+            value,
+            factIds: [...evidence.factIds].sort(),
+            families: [...evidence.families].sort(),
+        }));
+        return {
+            claimKey: group.claimKey,
+            scopeKey: group.scopeKey,
+            values,
+            factIds: values.flatMap(value => value.factIds).sort(),
+        };
+    })
+        .sort((left, right) => (left.claimKey.localeCompare(right.claimKey) || left.scopeKey.localeCompare(right.scopeKey)));
     return {
         status: 'advisory',
         contradictions,
