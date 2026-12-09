@@ -93,12 +93,8 @@ def test_t2_pr2_requires_preregistration_commit_to_be_candidate_ancestor(tmp_pat
     candidate_sha = _git(repo, "rev-parse", "HEAD")
     assert prereg.verify_prediction_ancestor(commit_sha, candidate_sha, repo)["is_ancestor"] is True
 
-    _git(repo, "checkout", "--orphan", "unrelated")
-    _git(repo, "rm", "-rf", ".")
-    (repo / "unrelated.txt").write_text("independent history\n", encoding="utf-8")
-    _git(repo, "add", "unrelated.txt")
-    _git(repo, "commit", "-m", "unrelated")
-    unrelated_sha = _git(repo, "rev-parse", "HEAD")
+    tree_sha = _git(repo, "rev-parse", candidate_sha + "^{tree}")
+    unrelated_sha = _git(repo, "commit-tree", tree_sha, "-m", "unrelated")
     result = prereg.verify_prediction_ancestor(commit_sha, unrelated_sha, repo)
     assert result["status"] == "rejected"
     assert result["is_ancestor"] is False
