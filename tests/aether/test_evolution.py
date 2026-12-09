@@ -481,3 +481,42 @@ def test_remote_rollback_refuses_unallowlisted_nested_path(tmp_path):
     assert result.returncode == 6
     remote_sha = _git(["--git-dir", str(bare), "rev-parse", "refs/heads/main"])
     assert remote_sha == evolution_sha
+
+
+
+def test_commit_evolution_refuses_stale_fetch_head_when_fetch_fails(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from aether.core import git_sync
+
+    expected = "a" * 40
+    candidate = "b" * 40
+    remote = "c" * 40
+    remote_reads = 0
+
+    def fake_run(args, cwd=None, timeout=30):
+        nonlocal remote_reads
+        if args[0] == "ls-remote":
+            remote_reads += 1
+            sha = expected if remote_reads == 1 else remote
+            return SimpleNamespace(returncode=0, stdout=sha + " refs/heads/main", stderr="")
+        if args[0] in {"config", "add", "commit"}:
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        if args[:2] == ["rev-parse", "HEAD"]:
+            return SimpleNamespace(returncode=0, stdout=candidate, stderr="")
+        if args[:2] == ["rev-parse", "HEAD^"]:
+            return SimpleNamespace(returncode=0, stdout=expected, stderr="")
+        if args[0] == "push":
+            return SimpleNamespace(returncode=1, stdout="", stderr="rejected")
+        if args[0] == "fetch":
+            return SimpleNamespace(returncode=128, stdout="", stderr="network unavailable")
+        if args[:2] == ["rev-parse", "FETCH_HEAD"]:
+            raise AssertionError("stale FETCH_HEAD must never be inspected")
+        raise AssertionError("unexpected git command")
+
+    monkeypatch.setattr(git_sync, "_run", fake_run)
+    monkeypatch.setattr(git_sync, "validate_changed_paths", lambda *_: {"approved": True, "rejected": []})
+    with pytest.raises(git_sync.EvolutionPublishedError, match="Cannot fetch origin/main"):
+        git_sync.commit_evolution(
+            tmp_path, ["src/analysis-demo.ts"], "test candidate", expected,
+            {"security": {"evolution_enabled": True, "max_changed_files": 1}},
+        )

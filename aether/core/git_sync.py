@@ -67,8 +67,12 @@ def commit_evolution(worktree,changed_paths,message,expected_sha,settings):
     if published:
         try:
             fetch=_run(["fetch","origin","refs/heads/main"],cwd=worktree,timeout=60)
+            if fetch.returncode!=0:
+                raise EvolutionPublishedError(commit_sha,"Cannot fetch origin/main before ancestry verification: "+fetch.stderr[-800:])
             remote_head=_run(["rev-parse","FETCH_HEAD"],cwd=worktree)
-            ancestor=_run(["merge-base","--is-ancestor",commit_sha,remote_head.stdout.strip()],cwd=worktree) if remote_head.returncode==0 else None
+            if remote_head.returncode!=0 or not remote_head.stdout.strip():
+                raise EvolutionPublishedError(commit_sha,"Cannot resolve fetched origin/main: "+remote_head.stderr[-800:])
+            ancestor=_run(["merge-base","--is-ancestor",commit_sha,remote_head.stdout.strip()],cwd=worktree)
         except (OSError,subprocess.TimeoutExpired) as exc:
             raise EvolutionPublishedError(commit_sha,"Cannot determine whether origin/main contains the candidate: "+str(exc)[:800]) from exc
         if ancestor is not None and ancestor.returncode==0:
