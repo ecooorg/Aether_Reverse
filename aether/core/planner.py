@@ -289,9 +289,8 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
                 continue
             measurement_node = {**node, "path": measurement_target}
             priority, components, estimated_seconds = _priority_components(
-                node, db, centrality, now, float(budget_seconds), repeat_count
+                measurement_node, db, centrality, now, float(budget_seconds), repeat_count
             )
-            estimated_seconds = _estimated_seconds(measurement_node, db)
             prediction = _prediction_metadata(
                 measurement_node, db, estimated_seconds, repo_sha, fingerprint, metric
             )
