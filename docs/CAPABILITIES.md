@@ -8,7 +8,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 | N-03 / R-14 | Merkle root, Ed25519, `reverse export` / `verify` | Needs new crypto design, key UX, and capability tests; HMAC chain exists but is not public-key export. |
 | N-04 / R-08,R-18,H-09 | Full live-agent harness + single-file binary | Large packaging and eval-corpus work; lite `evaluateAgentPrompts` only. |
 | N-02 | Full MCP parity (Windows/Linux/Mac preservation/capture tools) | Library exports exist for many helpers; duplicating every Android-style MCP tool is product scope, not a bugfix. |
-| Q full checklist | KB contradiction engine, env registry, unified L0–L3 report, stability policy | Only envelope + inventory + knowledge facts shipped; claiming "Q done" was incorrect (corrected to **partial**). |
+| Q full checklist | KB contradiction engine, env registry, unified L0–L3 report, stability policy | Unified envelope + inventory + knowledge facts shipped; structured same-scope contradiction analysis is advisory-only and built-in facts remain prose-only; env registry, L0–L3 report and stability policy remain open. Q is **partial**. |
 | Matrix limitations | No disassembler, no CVE DB, Windows CPU%, Validation limits, Merkle/signatures, macOS hard limits, optional providers | OS/API or missing corpus; documented as 🚧 in the matrix, not ❌. |
 | D-04 residual | bwrap runtime effectiveness | Binary presence is detected; full user-namespace self-test for bwrap is best-effort and host-dependent. |
 
