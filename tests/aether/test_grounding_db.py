@@ -159,7 +159,7 @@ def test_measurement_ledger_compaction_aggregates_and_preserves_evidence(tmp_pat
     assert summary["observation_count"] == 2
     assert summary["completed_count"] == 2
     assert summary["duration_sum_ms"] == 300
-    assert summary["duration_min_ms"] == 110
+    assert summary["duration_min_ms"] == 100
     assert summary["duration_max_ms"] == 200
     assert json.loads(summary["status_counts_json"]) == {"completed": 2}
     assert [row["id"] for row in observations] == ["old-observation-1"]
@@ -336,13 +336,14 @@ def test_reflection_content_hash_index_and_telemetry_retention(tmp_path, monkeyp
 
     monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "memory.db")
     with storage_db.connect() as db:
-        db.execute("INSERT INTO reflections(content,outcome) VALUES(?,?)", ("old lesson", "lesson"))
         for index in range(14):
             db.execute(
                 "INSERT INTO telemetry_reports(content,outcome,created_at) VALUES(?,?,?)",
                 (f"report-{index}", "g5_codelet_shadow_nightly_report",
                  f"2026-12-0{index % 8 + 1}T03:00:00Z"),
             )
+    old_reflection = storage_db.reflect("old lesson", "lesson")
+    assert old_reflection["status"] == "recorded"
     result = storage_db.reflect("same lesson", "lesson")
     assert result["status"] == "recorded"
     with storage_db.connect() as db:
