@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from statistics import median
 
-from aether.bridge.measurement import _repo_sha, code_fingerprint, run_profile
+from aether.bridge.measurement import ROOT, _repo_sha, code_fingerprint, run_profile
 from aether.core.metrics import load_metric_registry
 from aether.core.prediction import estimate_noise, normalized_prediction_error, novelty_decay
 from aether.core.hypergraph import load_graph
@@ -253,7 +253,7 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
     centrality = _graph_centrality(graph)
     candidates = []
     queued_ids = set()
-    repo_sha = _repo_sha() or os.getenv("GITHUB_SHA", "unknown")
+    repo_sha = _repo_sha(ROOT) or os.getenv("GITHUB_SHA", "unknown")
     fingerprint = code_fingerprint()
     metric = load_metric_registry().get("M-05", {})
 
