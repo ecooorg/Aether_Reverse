@@ -50,10 +50,12 @@ jobs:
           cache: pip
           cache-dependency-path: aether/requirements.txt
       - name: Install Aether dependencies and deterministic measurement fixtures
+        if: github.event_name != 'push'
         run: |
           pip install -r aether/requirements.txt
           python tests/aether/corpus/build_corpus.py
       - name: Measure full test suite duration on CI runner
+        if: github.event_name != 'push'
         env:
           PYTHONPATH: .
         run: |
@@ -65,11 +67,13 @@ jobs:
           python -m aether.bridge.ci_metrics --metric M-02 --duration-ms "$test_ms" --exit-code "$test_rc"
           if [ "$test_rc" -ne 0 ]; then exit 1; fi
       - name: Build credential-free measurement sandbox
+        if: github.event_name != 'push'
         run: |
           tar -cf - package.json package-lock.json aether/requirements.txt .github/docker/aether-evolution-sandbox.Dockerfile \
             | docker build --pull --tag aether-evolution-sandbox:node22-python312 \
                 --file .github/docker/aether-evolution-sandbox.Dockerfile -
       - name: Run fixed G4 benchmark and golden validation profiles
+        if: github.event_name != 'push'
         env:
           PYTHONPATH: .
           AETHER_SEEDED_REGRESSION: ${{ inputs.seeded_regression || contains(github.event.head_commit.message, '[seeded-regression]') }}
@@ -93,6 +97,7 @@ jobs:
               raise SystemExit("G4 controlled measurement did not complete")
           PY
       - name: Measure remaining read-only G4 profiles
+        if: github.event_name != 'push'
         env:
           PYTHONPATH: .
         run: |
@@ -126,6 +131,7 @@ jobs:
           report_path.write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
           PY
       - name: Retain measurement report
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: aether-g4-measurement-${{ github.run_id }}
@@ -133,6 +139,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Persist measurement ledger
+        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -152,3 +159,7 @@ jobs:
             echo "Unable to persist measurement ledger after three safe retries." >&2
             exit 1
           fi
+
+      - name: Verify push event did not modify persistent Aether state
+        if: github.event_name == 'push'
+        run: git diff --exit-code -- aether/memory aether/state
