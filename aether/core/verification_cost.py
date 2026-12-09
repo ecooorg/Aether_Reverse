@@ -32,7 +32,7 @@ def summarize_verification_cycles(rows):
                 or not isinstance(candidate_sha, str) or len(candidate_sha) != 40
                 or candidate_sha != pushed_sha
                 or not isinstance(completed_checks, dict) or len(completed_checks) < 4
-                or any(not item.get("run_id") for item in completed_checks.values() if isinstance(item, dict))
+                or any(not isinstance(item, dict) or not item.get("run_id") for item in completed_checks.values())
             ):
                 malformed += 1
                 continue
@@ -62,11 +62,12 @@ def summarize_verification_cycles(rows):
         "max_wall_minutes": round(max(ordered), 4) if ordered else None,
         "samples": samples[-20:],
         "verification_runs_per_week": None,
-        "limitations": [] if samples else [
-            "No complete candidate verification cycle has been observed.",
-            "Evolution remains disabled; T0-05 synthetic enumeration and the prior 4.67 runner-minute remote-gate lower bound are not substitutes.",
-            "D-5 owner budget is not set; no weekly run cap is inferred.",
-        ],
+        "limitations": (
+            [] if samples else [
+                "No complete candidate verification cycle has been observed.",
+                "Evolution remains disabled; T0-05 synthetic enumeration and the prior 4.67 runner-minute remote-gate lower bound are not substitutes.",
+            ]
+        ) + ["D-5 owner budget is not set; no weekly run cap is inferred."],
         "evolution_authority": False,
     }
 
