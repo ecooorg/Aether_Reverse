@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections, recent_telemetry, compact_measurement_ledger, compact_telemetry_reports
 from aether.skills.repo_inspector import inspect_repository
 from aether.core.hypergraph import load_graph, spreading_activation
-from aether.core.telemetry import collect_storage_snapshot
+from aether.core.telemetry import collect_storage_snapshot, summarize_storage_growth
 from aether.bridge.measurement import code_fingerprint
 from aether.core.metrics import evaluate_quality_gate
 from aether.core.evidence import evaluate_graph, evidence_for_edge, check_graph_invariants
@@ -746,6 +746,16 @@ def sleep_cycle(dry_run=False, experiment=False):
     g6_report = _g6_grounding_report()
     if g7_storage_snapshot is None:
         g7_storage_snapshot = collect_storage_snapshot()
+    storage_history = []
+    if not dry_run:
+        for item in recent_telemetry("g7_storage_nightly_report", limit=100):
+            try:
+                snapshot = json.loads(item["content"])
+            except (TypeError, ValueError):
+                continue
+            if isinstance(snapshot, dict):
+                storage_history.append(snapshot)
+    g7_storage_growth = summarize_storage_growth(storage_history)
     return {
         "status": "dry_run" if dry_run else "completed",
         "g3_soak": soak_status,
@@ -757,6 +767,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         ),
         "g6_grounding_report": g6_report,
         "g7_storage_snapshot": g7_storage_snapshot,
+        "g7_storage_growth": g7_storage_growth,
         "ledger_compaction": ledger_compaction,
         "episodes": episodes,
         "reflections": reflections,
