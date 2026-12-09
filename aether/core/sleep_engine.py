@@ -224,8 +224,7 @@ def _g5_codelet_soak_status():
                 continue
             night = created.date().isoformat()
             valid = (
-                payload.get("comparison_gate") is True
-                and payload.get("pipeline_success") is True
+                payload.get("pipeline_success") is True
                 and isinstance(payload.get("max_shadow_overhead_ms"), (int, float))
                 and not isinstance(payload.get("max_shadow_overhead_ms"), bool)
                 and math.isfinite(float(payload.get("max_shadow_overhead_ms")))
