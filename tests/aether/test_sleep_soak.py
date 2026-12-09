@@ -40,7 +40,7 @@ def test_g3_soak_ignores_push_runs(tmp_path, monkeypatch):
             report = _shadow_report(trigger="push", valid=True)
             created = (now - timedelta(hours=hours_ago)).isoformat()
             db.execute(
-                "INSERT INTO reflections(content, outcome, created_at) VALUES(?, ?, ?)",
+                "INSERT INTO telemetry_reports(content, outcome, created_at) VALUES(?, ?, ?)",
                 ("G3 shadow report: " + json.dumps(report), "g3_shadow_report", created),
             )
     status = _g3_soak_status()
@@ -54,7 +54,7 @@ def test_g3_soak_rejects_missing_nightly_report(tmp_path, monkeypatch):
         for hours_ago in (72, 24, 0):
             created = (now - timedelta(hours=hours_ago)).isoformat()
             db.execute(
-                "INSERT INTO reflections(content, outcome, created_at) VALUES(?, ?, ?)",
+                "INSERT INTO telemetry_reports(content, outcome, created_at) VALUES(?, ?, ?)",
                 ("G3 shadow report: " + json.dumps(_shadow_report()), "g3_shadow_report", created),
             )
     status = _g3_soak_status()
@@ -115,7 +115,7 @@ def test_g5_codelet_soak_does_not_count_push_nights(tmp_path, monkeypatch):
             created = (now - timedelta(days=days_ago)).isoformat()
             payload = {"trigger": "push", "comparison_gate": True}
             db.execute(
-                "INSERT INTO reflections(content, outcome, created_at) VALUES(?,?,?)",
+                "INSERT INTO telemetry_reports(content, outcome, created_at) VALUES(?,?,?)",
                 (json.dumps(payload), "g5_codelet_shadow_nightly_report", created),
             )
     status = _g5_codelet_soak_status()
@@ -246,7 +246,7 @@ def test_g5_soak_rejects_nightly_pipeline_failure_even_with_clean_comparisons(tm
                 "max_shadow_overhead_ms": 100.0,
             }
             db.execute(
-                "INSERT INTO reflections(content,outcome,created_at) VALUES(?,?,?)",
+                "INSERT INTO telemetry_reports(content,outcome,created_at) VALUES(?,?,?)",
                 (json.dumps(payload), "g5_codelet_shadow_nightly_report", created),
             )
     status = _g5_codelet_soak_status()
