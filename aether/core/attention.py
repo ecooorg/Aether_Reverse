@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
-
 from aether.storage.schemas import Signal
 
 
