@@ -1,0 +1,113 @@
+name: Aether six-hourly status digest
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: aether-six-hourly-status-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Collect both repositories and build the digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, datetime, re
+          from pathlib import Path
+
+          token = os.environ["GH_TOKEN"]
+          repos = ["ecooorg/reverse", "ecooorg/reverse-evolution-test"]
+          headers = {"Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}", "X-GitHub-Api-Version": "2022-11-28"}
+
+          def api(path):
+              req = urllib.request.Request("https://api.github.com/" + path.lstrip("/"), headers=headers)
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  return json.load(response)
+
+          def section(text, start, end=None):
+              lines = text.splitlines()
+              begin = next((i for i, line in enumerate(lines) if line.strip().startswith(start)), None)
+              if begin is None:
+                  return "Раздел не найден в текущей версии документа."
+              finish = next((i for i in range(begin + 1, len(lines)) if end and lines[i].strip().startswith(end)), len(lines))
+              return "\n".join(lines[begin:finish]).strip()
+
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          out = [f"# AETHER — сводка состояния", "", f"Сформировано: **{now}**  ", f"Запуск: {os.environ['GH_RUN_URL']}", "", "> Сводка только читает GitHub API и документацию. Она не запускает эволюцию, не меняет конфигурацию и не выполняет код из тестового репозитория.", ""]
+          for repo in repos:
+              out += [f"## {repo}", ""]
+              try:
+                  meta = api(f"repos/{repo}")
+                  branch = meta.get("default_branch", "main")
+                  commits = api(f"repos/{repo}/commits?per_page=6")
+                  out += [f"Ветка: `{branch}` · Последний SHA: `{commits[0]['sha'][:12]}`" if commits else f"Ветка: `{branch}`", "", "### Последние коммиты"]
+                  for c in commits[:6]:
+                      msg = c["commit"]["message"].splitlines()[0].replace("|", "\\|")
+                      sha = c["sha"][:10]
+                      url = c["html_url"]
+                      out.append(f"- [{sha}]({url}) — {msg}")
+                  runs = api(f"repos/{repo}/actions/runs?per_page=12")
+                  out += ["", "### GitHub Actions — последние запуски"]
+                  for run in runs.get("workflow_runs", [])[:12]:
+                      conclusion = run.get("conclusion") or run.get("status")
+                      out.append(f"- [{run['name']}]({run['html_url']}) — **{conclusion}** · {run.get('event')} · {run.get('created_at','')}")
+                  failures = [r for r in runs.get("workflow_runs", []) if r.get("conclusion") in ("failure", "cancelled", "timed_out", "action_required")]
+                  if failures:
+                      out += ["", f"⚠️ Неуспешные запуски среди последних 12: **{len(failures)}**."]
+                  else:
+                      out += ["", "Среди последних 12 запусков нет завершившихся с ошибкой."]
+              except Exception as exc:
+                  out += [f"⚠️ Не удалось получить данные репозитория: `{type(exc).__name__}: {exc}`"]
+              out.append("")
+
+          out += ["## G5 — текущий статус по нормативной дорожной карте", ""]
+          try:
+              roadmap = api("repos/ecooorg/reverse/contents/docs/AETHER_GROUNDING_ROADMAP.md")
+              import base64
+              text = base64.b64decode(roadmap["content"]).decode("utf-8")
+              out.append(section(text, "## 8. G5", "## 9. G6"))
+          except Exception as exc:
+              out.append(f"Не удалось прочитать G5 roadmap: `{type(exc).__name__}: {exc}`")
+          out += ["", "## Основной статус / следующие действия", ""]
+          try:
+              roadmap = api("repos/ecooorg/reverse/contents/docs/ROADMAP.md")
+              text = base64.b64decode(roadmap["content"]).decode("utf-8")
+              status = next((line for line in text.splitlines() if "State as of" in line), None)
+              if status:
+                  out.append(status.strip())
+              next_step = next((line for line in text.splitlines() if line.startswith("| What is the next concrete step?")), None)
+              if next_step:
+                  out.append("")
+                  out.append(next_step)
+          except Exception as exc:
+              out.append(f"Не удалось прочитать основной roadmap: `{type(exc).__name__}: {exc}`")
+          out += ["", "---", "Автоматическая сводка; ссылки ведут к первичным данным GitHub. Если API или документ недоступен, это отмечается как ошибка получения данных, а не трактуется как отсутствие изменений.", ""]
+          report = "\n".join(out)
+          Path("aether-status-digest.md").write_text(report, encoding="utf-8")
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(report, encoding="utf-8")
+          PY
+      - name: Publish the latest digest to one tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="AETHER — шестичасовая сводка состояния"
+          number="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            gh issue create --title "$title" --body-file aether-status-digest.md
+          else
+            gh issue edit "$number" --body-file aether-status-digest.md
+          fi
