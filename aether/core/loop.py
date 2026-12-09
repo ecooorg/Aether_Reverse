@@ -173,10 +173,16 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     )
     codelet_shadow["trigger"] = os.getenv("GITHUB_EVENT_NAME", "manual")
     codelet_shadow["owner_message"] = bool(owner_message)
+    codelet_shadow["owner_priority_shadow_safe"] = (
+        not owner_message or codelet_shadow.get("owner_wins_shadow") is True
+    )
     codelet_shadow["owner_priority_safe"] = (
         not owner_message or (
             codelet_shadow.get("owner_wins_legacy") is True
-            and codelet_shadow.get("owner_wins_shadow") is True
+            and (
+                codelet_shadow.get("selection_authority") == "legacy"
+                or codelet_shadow.get("owner_wins_shadow") is True
+            )
         )
     )
     updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
