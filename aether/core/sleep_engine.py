@@ -213,6 +213,10 @@ def _g5_codelet_soak_status():
                     "created_at": created,
                     "valid": valid,
                     "run_id": str(payload.get("run_id", "")),
+                    "pipeline_failure_runs_7d": [
+                        str(item) for item in payload.get("pipeline_failure_runs_7d", [])
+                        if isinstance(item, str) and item
+                    ],
                 }
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
@@ -238,12 +242,17 @@ def _g5_codelet_soak_status():
         if item["created_at"] >= recent_cutoff
     ]
     seven_day_failures = sum(not item["valid"] for item in recent_nights)
+    pipeline_failure_ids = sorted({
+        run_id for item in recent_nights for run_id in item["pipeline_failure_runs_7d"]
+    })
     seven_day_monitor = {
         "window_days": 7,
         "scheduled_nights": len(recent_nights),
         "valid_nights": len(recent_nights) - seven_day_failures,
         "failed_nights": seven_day_failures,
-        "complete": len(recent_nights) >= 7 and seven_day_failures == 0,
+        "pipeline_failure_count": len(pipeline_failure_ids),
+        "pipeline_failure_runs": pipeline_failure_ids,
+        "complete": len(recent_nights) >= 7 and seven_day_failures == 0 and not pipeline_failure_ids,
         "blocking": False,
     }
     nightly_reports_valid = len(selected) == 3 and all(item["valid"] for item in selected)
