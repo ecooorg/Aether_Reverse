@@ -68,6 +68,11 @@ def test_t2_preregistration_enforces_registered_metrics_and_git_sha(tmp_path, mo
     commit_sha = _repository(repo)
     monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "invalid.db")
 
+    with pytest.raises(ValueError, match="invalid_metric_ids"):
+        prereg.register_prediction(
+            "sha256:" + "a" * 64, "src/analysis-example.ts", [[]],
+            "lower", 0.05, 0.01, ["M-07"], "stop", commit_sha, repo_root=repo,
+        )
     with pytest.raises(ValueError, match="no_registered_metric"):
         prereg.register_prediction(
             "sha256:" + "a" * 64, "src/analysis-example.ts", ["M-99"],
@@ -85,6 +90,9 @@ def test_t2_pr2_requires_preregistration_commit_to_be_candidate_ancestor(tmp_pat
     commit_sha = _repository(repo)
     monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "pr2.db")
     _register(repo, commit_sha)
+    same_commit = prereg.verify_prediction_ancestor(commit_sha, commit_sha, repo)
+    assert same_commit["status"] == "rejected"
+    assert same_commit["is_ancestor"] is False
 
     (repo / "src").mkdir()
     (repo / "src" / "analysis-example.ts").write_text("export const x = 1;\n", encoding="utf-8")

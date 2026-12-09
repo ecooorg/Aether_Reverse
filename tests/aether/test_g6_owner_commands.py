@@ -134,3 +134,13 @@ def test_coverage_owner_response_includes_bounded_trace_trust_and_a3_coverage():
     }
     assert payload["evolution_coverage"]["weighted_coverage"] == 0.7
     assert payload["evolution_coverage"]["a3_ready"] is False
+
+
+
+def test_coverage_owner_response_does_not_present_empty_trace_as_zero_psi():
+    from aether.main import coverage_owner_response
+
+    response = coverage_owner_response({"trace_uncertainty": {"mean_psi": 0.0, "claim_count": 0}})
+    payload = json.loads(response.split("\\n", 1)[1])
+    assert payload["trace_uncertainty"]["mean_psi"] is None
+    assert payload["trace_uncertainty"]["claims"] == 0

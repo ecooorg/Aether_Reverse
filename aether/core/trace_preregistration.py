@@ -71,17 +71,21 @@ def register_prediction(
         raise ValueError("invalid_target_path")
     if not isinstance(metric_ids, list) or not metric_ids or len(metric_ids) > 8:
         raise ValueError("invalid_metric_ids")
+    if any(not isinstance(item, str) for item in metric_ids):
+        raise ValueError("invalid_metric_ids")
     if len(set(metric_ids)) != len(metric_ids):
         raise ValueError("duplicate_metric_ids")
     if not isinstance(correctness_metric_ids, list) or len(correctness_metric_ids) > 8:
+        raise ValueError("invalid_correctness_metric_ids")
+    if any(not isinstance(item, str) for item in correctness_metric_ids):
         raise ValueError("invalid_correctness_metric_ids")
     if len(set(correctness_metric_ids)) != len(correctness_metric_ids):
         raise ValueError("duplicate_correctness_metric_ids")
     if not isinstance(stop_rule, str) or not stop_rule.strip() or len(stop_rule) > 500:
         raise ValueError("invalid_stop_rule")
-    if isinstance(min_effect, bool) or not isinstance(min_effect, (int, float)) or not math.isfinite(float(min_effect)) or min_effect < 0:
+    if isinstance(min_effect, bool) or not isinstance(min_effect, (int, float)) or not math.isfinite(float(min_effect)) or not 0 <= min_effect <= 1:
         raise ValueError("invalid_min_effect")
-    if isinstance(noise_floor, bool) or not isinstance(noise_floor, (int, float)) or not math.isfinite(float(noise_floor)) or noise_floor < 0:
+    if isinstance(noise_floor, bool) or not isinstance(noise_floor, (int, float)) or not math.isfinite(float(noise_floor)) or not 0 <= noise_floor <= 1:
         raise ValueError("invalid_noise_floor")
 
     registry = load_metric_registry()
@@ -206,6 +210,8 @@ def verify_prediction_ancestor(prediction_commit_sha, candidate_commit_sha, repo
     """Enforce PR-2: the pre-registration commit must be an ancestor of the candidate."""
     if not _valid_sha(prediction_commit_sha) or not _valid_sha(candidate_commit_sha):
         return {"status": "rejected", "is_ancestor": False, "reason": "invalid_commit_sha"}
+    if prediction_commit_sha == candidate_commit_sha:
+        return {"status": "rejected", "is_ancestor": False, "reason": "candidate_must_follow_preregistration"}
     root = Path(repo_root or Path(__file__).resolve().parents[2])
     if not _valid_git_commit(prediction_commit_sha, root) or not _valid_git_commit(candidate_commit_sha, root):
         return {"status": "undetermined", "is_ancestor": False, "reason": "commit_not_found"}

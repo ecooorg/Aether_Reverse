@@ -138,6 +138,16 @@ jobs:
           print(f"- Database bytes (main + WAL + SHM): {db.get('total_bytes', 0)}")
           print(f"- Graph bytes: {graph.get('bytes', 0)}; nodes: {graph.get('nodes', 0)}; hyperedges: {graph.get('hyperedges', 0)}")
           print("- Payload: aggregate counts and sizes only; no stored content")
+          growth = report.get("g7_storage_growth") or {}
+          print("### G7 storage growth trend")
+          print(f"- Status: {growth.get('status', 'insufficient_data')} / {growth.get('sample_count', 0)} valid snapshots")
+          if growth.get("status") == "measured":
+              print(f"- Window: {growth.get('window_hours', 0)} h; same repository SHA: {growth.get('same_repo_sha', False)}")
+              print(f"- Database delta: {growth.get('database_delta_bytes', 0)} bytes ({growth.get('database_delta_percent')})")
+              print(f"- Graph delta: {growth.get('graph_delta_bytes', 0)} bytes ({growth.get('graph_delta_percent')})")
+              print(f"- Total delta: {growth.get('total_delta_bytes', 0)} bytes")
+          else:
+              print("- Trend is not estimated until at least two valid snapshots are available.")
           import subprocess
           import os
           artifact_query = subprocess.run(

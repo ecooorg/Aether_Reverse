@@ -281,6 +281,8 @@ def test_sleep_cycle_includes_read_only_g7_storage_snapshot(tmp_path, monkeypatc
     monkeypatch.setattr(sleep_engine, "spreading_activation", lambda _seeds: [])
     report = sleep_engine.sleep_cycle(dry_run=True)
     assert report["g7_storage_snapshot"] == snapshot
+    assert report["g7_storage_growth"]["status"] == "insufficient_data"
+    assert report["g7_storage_growth"]["mode"] == "read_only"
 
 
 def test_g6_quality_gate_is_report_only_and_does_not_block_runtime(tmp_path, monkeypatch):

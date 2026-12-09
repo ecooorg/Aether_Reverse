@@ -46,7 +46,8 @@ function coverageEnvelope(content){
    staleNodes:count(data.stale_nodes),staleEdges:count(data.stale_edges),
    contradictions:count(data.open_contradictions),
    traceUncertainty:{
-    meanPsi:Number.isFinite(Number(data.trace_uncertainty?.mean_psi))?Math.max(0,Math.min(1,Number(data.trace_uncertainty.mean_psi))):null,
+    meanPsi:data.trace_uncertainty?.mean_psi===null||data.trace_uncertainty?.mean_psi===undefined?null:
+     (Number.isFinite(Number(data.trace_uncertainty.mean_psi))?Math.max(0,Math.min(1,Number(data.trace_uncertainty.mean_psi))):null),
     undetermined:count(data.trace_uncertainty?.undetermined_claims),
     claims:count(data.trace_uncertainty?.claims)
    },

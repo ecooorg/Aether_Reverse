@@ -22,6 +22,7 @@ OWNER_COMMANDS = {"/status", "/sleep", "/experiment", "/graph", "/ledger", "/mea
 
 def coverage_owner_response(report):
     """Serialize only aggregate coverage metadata for the private Owner Console."""
+    trace = report.get("trace_uncertainty") or {}
     payload = {
         "coverage_classification": report.get("coverage_classification", {}),
         "evolution_coverage": report.get("evolution_coverage", {}),
@@ -30,9 +31,9 @@ def coverage_owner_response(report):
         "open_contradictions": report.get("open_contradictions", 0),
         "blind_modules": report.get("blind_modules", []),
         "trace_uncertainty": {
-            "mean_psi": (report.get("trace_uncertainty") or {}).get("mean_psi"),
-            "undetermined_claims": (report.get("trace_uncertainty") or {}).get("undetermined_claims", 0),
-            "claims": (report.get("trace_uncertainty") or {}).get("claim_count", 0),
+            "mean_psi": trace.get("mean_psi") if trace.get("claim_count", 0) else None,
+            "undetermined_claims": trace.get("undetermined_claims", 0),
+            "claims": trace.get("claim_count", 0),
         },
     }
     return "AETHER_COVERAGE@1\\n" + json.dumps(

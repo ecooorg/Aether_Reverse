@@ -173,7 +173,7 @@ def summarize_storage_growth(snapshots, limit=100):
         "window_hours": round(
             (latest["created_at"] - base["created_at"]).total_seconds() / 3600.0, 3
         ),
-        "same_repo_sha": len(repo_shas) == 1 and len(repo_shas) > 0,
+        "same_repo_sha": len(repo_shas) == 1 and bool(repo_shas) and all(item["repo_sha"] for item in valid),
         "database_delta_bytes": db_delta,
         "database_delta_percent": db_percent,
         "graph_delta_bytes": graph_delta,
