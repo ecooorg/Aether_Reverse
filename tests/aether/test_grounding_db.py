@@ -359,3 +359,35 @@ def test_reflection_content_hash_index_and_telemetry_retention(tmp_path, monkeyp
         indexes = {row["name"] for row in db.execute("PRAGMA index_list(reflections)")}
     assert "idx_reflections_outcome_content_hash" in indexes
     assert "idx_reflections_outcome_content" not in indexes
+
+
+
+def test_schema_v11_adds_hash_guard_to_existing_v10_database(tmp_path, monkeypatch):
+    database = tmp_path / "schema-v10.db"
+    legacy = sqlite3.connect(database)
+    legacy.execute("CREATE TABLE schema_version (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, applied_at TEXT)")
+    legacy.execute("INSERT INTO schema_version(id,version) VALUES(1,10)")
+    legacy.execute(
+        "CREATE TABLE reflections (id INTEGER PRIMARY KEY, content TEXT NOT NULL, outcome TEXT, created_at TEXT, content_hash TEXT)"
+    )
+    digest = __import__("hashlib").sha256(b"existing lesson").hexdigest()
+    legacy.execute(
+        "INSERT INTO reflections(content,outcome,content_hash) VALUES(?,?,?)",
+        ("existing lesson", "consolidated", digest),
+    )
+    legacy.commit()
+    legacy.close()
+    monkeypatch.setattr(storage_db, "DB_PATH", database)
+
+    with storage_db.connect() as connection:
+        assert connection.execute(
+            "SELECT version FROM schema_version WHERE id=1"
+        ).fetchone()[0] == 11
+        assert connection.execute(
+            "SELECT content_hash FROM reflections WHERE content='existing lesson'"
+        ).fetchone()[0] == digest
+        with pytest.raises(sqlite3.IntegrityError, match="reflection_content_hash_required"):
+            connection.execute(
+                "INSERT INTO reflections(content,outcome) VALUES(?,?)",
+                ("missing hash", "consolidated"),
+            )
