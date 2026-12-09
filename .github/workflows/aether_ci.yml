@@ -68,6 +68,8 @@ jobs:
           assert subprocess.check_output(['node','-p','process.versions.node'], text=True).startswith('22.')
           open('/workspace/sandbox-write-probe','w').write('bounded')
           assert not os.path.exists('/input/sandbox-write-probe')
+          assert not os.path.exists('/workspace/aether/memory')
+          assert not os.path.exists('/workspace/aether/state')
           try:
               open('/input/sandbox-write-probe','w').write('must be denied')
           except OSError:
