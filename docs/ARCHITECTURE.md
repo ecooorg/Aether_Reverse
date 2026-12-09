@@ -2,9 +2,19 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.11). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.12). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
-## G6/G7 observability foundations (3.1.11)
+## Aether assessment hardening (3.1.12)
+
+The Aether pytest suite redirects SQLite, graph and CoreMemory/drive state into a session-scoped temporary directory before importing product modules. A teardown integrity assertion hashes the checked-in `aether/memory` and `aether/state` trees, and Aether CI independently runs `git diff --exit-code` on those paths after pytest.
+
+The structural indexer v3 maps test imports from compiled `dist/*.js` back to `src/*.ts`, discovers actual MCP tool definitions only in `src/mcp-tools-*.ts`, and attaches evidence-derived `first_seen`, `last_verified` and `updated_at` timestamps to structural nodes and edges. Its integration test checks the discovered tool count against `docs/MCP.md` and requires non-zero `tested_by` coverage. Indexing remains deterministic and shadow-only.
+
+SQLite schema v9 deduplicates historical identical reflections and adds a unique index on outcome/content, closing the race between duplicate checks and inserts. The v8 migration already moved telemetry reports into `telemetry_reports`; the nightly compaction path remains idempotent. Push-triggered sleep/measurement workflows remain non-persistent and have regression guards. The six-hour digest reads only `ecooorg/reverse`, never the private evolution-test repository.
+
+TRACE T0-02…T0-04 decisions are recorded in `AETHER_TRACE_DECISIONS.md`; T0-05 runner-cost measurement remains open. Autonomous evolution remains disabled.
+
+## G6/G7 observability foundations (3.1.12)
 
 The Owner Console can render a structured private coverage envelope as a trust card, separating measured, derived and hypothesis categories and surfacing stale graph items, open contradictions and blind modules. The parser is present; the matching private /coverage response contract is being delivered by the parallel G6 owner-command workstream and must pass its exact-SHA checks before this card is considered fully connected.
 
@@ -12,7 +22,7 @@ Aether's G7 storage telemetry module provides a read-only snapshot of SQLite mai
 
 ## GROUND evidence, measurement and Critic v2 shadow implementation (2.0.106)
 
-The structural indexer (`indexer@2`) recursively indexes TypeScript source and tests, attaches E1 evidence to nodes and structural hyperedges, and rotates provenance when content hashes change. The nightly sleep cycle refreshes this graph before consolidation, evaluates evidence and confidence in shadow mode, checks I-1…I-7, and publishes confidence deltas without persisting proposed values. G3 remains shadow-only until seven daily reports meet the invariants and discrepancy threshold.
+The structural indexer (`indexer@3`) recursively indexes TypeScript source and tests, attaches E1 evidence to nodes and structural hyperedges, and rotates provenance when content hashes change. The nightly sleep cycle refreshes this graph before consolidation, evaluates evidence and confidence in shadow mode, checks I-1…I-7, and publishes confidence deltas without persisting proposed values. G3 remains shadow-only until seven daily reports meet the invariants and discrepancy threshold.
 
 G4 uses a metric registry M-01…M-08. Fixed build/benchmark/validation commands run in the credential-free, networkless Docker sandbox; the full test-suite timing is collected by a fixed CI runner step. Read-only binary-header, source-inventory and dependency profiles feed M-04/M-05/M-06; repeated source-inventory digests feed M-08. Baselines are host- and source-fingerprint-scoped, and quality-gate output distinguishes pass, regression and insufficient data. The real 20+20 seeded runner detected a +32.3% M-03 regression (baseline median 23.93 ms, candidate 31.65 ms; CV 3.74%/5.06%). The quality gate remains `insufficient_data` until the multi-run baselines are calibrated; no evolution is enabled.
 
