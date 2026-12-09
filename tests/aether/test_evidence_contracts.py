@@ -132,3 +132,29 @@ def test_graph_invariants_report_missing_evidence_and_nodes():
     assert any(error.startswith("I-2:") for error in result["errors"])
     assert any(error.startswith("I-5:") for error in result["errors"])
     assert any(error.startswith("I-6:") for error in result["errors"])
+
+
+def test_record_evidence_persists_immutable_trace_origin(tmp_path, monkeypatch):
+    from aether.storage import db
+    from aether.core import evidence
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "trace-origin.db")
+    digest = "sha256:" + "e" * 64
+    recorded = evidence.record_evidence(
+        None, "E1", "indexer@2", digest, quality=0.9
+    )
+    assert recorded["status"] == "recorded"
+    rows = evidence.evidence_for_edge([recorded["id"]])
+    assert rows[0]["origin"] == "DERIVED"
+    assert rows[0]["class"] == "E1"
+    with db.connect() as connection:
+        with pytest.raises(Exception, match="trace_origin_immutable"):
+            connection.execute(
+                "UPDATE evidence SET trace_origin='ANCHORED' WHERE id=?",
+                (recorded["id"],),
+            )
+    with pytest.raises(ValueError, match="unknown_trace_origin"):
+        evidence.record_evidence(
+            None, "E1", "indexer@2", "sha256:" + "f" * 64,
+            trace_origin="UNKNOWN",
+        )
