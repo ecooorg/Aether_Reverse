@@ -219,6 +219,85 @@ GROUNDING_SCHEMA_V6 = (
        BEGIN SELECT RAISE(ABORT, 'parent_evidence_ids_immutable'); END""",
 )
 
+TRACE_SCHEMA_V7 = (
+    """CREATE TABLE IF NOT EXISTS predictions (
+        id TEXT PRIMARY KEY,
+        candidate_hash TEXT NOT NULL,
+        target_path TEXT NOT NULL,
+        metric_ids_json TEXT NOT NULL DEFAULT '[]',
+        direction TEXT NOT NULL CHECK (direction IN ('increase','decrease','non_regression')),
+        min_effect REAL NOT NULL DEFAULT 0,
+        noise_floor REAL NOT NULL DEFAULT 0,
+        correctness_ids_json TEXT NOT NULL DEFAULT '[]',
+        stop_rule TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        commit_sha TEXT NOT NULL,
+        prev_hash TEXT,
+        hash TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS evolution_ledger (
+        id TEXT PRIMARY KEY,
+        prediction_id TEXT NOT NULL REFERENCES predictions(id),
+        candidate_hash TEXT NOT NULL,
+        target_path TEXT NOT NULL,
+        diff_digest TEXT NOT NULL,
+        level TEXT NOT NULL CHECK (level IN ('L0','L1','L2','L3')),
+        status TEXT NOT NULL CHECK (status IN (
+            'proposed','staged','canary','probation','accepted',
+            'rolled_back','rejected','quarantined'
+        )),
+        pushed_sha TEXT,
+        probation_until TEXT,
+        verdict_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        closed_at TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS incidents (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        severity TEXT NOT NULL CHECK (severity IN ('info','low','medium','high','critical')),
+        evolution_id TEXT REFERENCES evolution_ledger(id),
+        details_json TEXT NOT NULL DEFAULT '{}',
+        opened_at TEXT NOT NULL,
+        closed_at TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS autonomy_state (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        level TEXT NOT NULL CHECK (level IN ('L0','L1','L2','L3')),
+        since TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        evidence_json TEXT NOT NULL DEFAULT '[]',
+        frozen_until TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS taint (
+        id TEXT PRIMARY KEY,
+        evolution_id TEXT REFERENCES evolution_ledger(id),
+        object_type TEXT NOT NULL,
+        object_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'tainted' CHECK (status IN ('tainted','cleared','quarantined')),
+        created_at TEXT NOT NULL,
+        cleared_at TEXT,
+        cleared_by_observation TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS audit_findings (
+        id TEXT PRIMARY KEY,
+        run_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        severity TEXT NOT NULL CHECK (severity IN ('info','warning','error','critical')),
+        object_ref TEXT,
+        details_json TEXT NOT NULL DEFAULT '{}',
+        coverage_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_predictions_candidate_created ON predictions(candidate_hash, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_evolution_status_created ON evolution_ledger(status, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_incidents_severity_opened ON incidents(severity, opened_at)",
+    "CREATE INDEX IF NOT EXISTS idx_taint_status_created ON taint(status, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_audit_findings_run_severity ON audit_findings(run_id, severity)",
+    """INSERT OR IGNORE INTO autonomy_state(id,level,since,reason,evidence_json)
+       VALUES(1,'L0',CURRENT_TIMESTAMP,'schema_v7_default','[]')""",
+)
+
 
 def _migrate(db):
     """Apply idempotent SQLite migrations without replacing existing Aether data."""
@@ -305,6 +384,14 @@ def _migrate(db):
             db.execute(
                 """UPDATE schema_version
                    SET version = 6, applied_at = CURRENT_TIMESTAMP
+                   WHERE id = 1"""
+            )
+        if version < 7:
+            for statement in TRACE_SCHEMA_V7:
+                db.execute(statement)
+            db.execute(
+                """UPDATE schema_version
+                   SET version = 7, applied_at = CURRENT_TIMESTAMP
                    WHERE id = 1"""
             )
         db.commit()
