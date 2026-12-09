@@ -105,7 +105,7 @@ def test_coverage_owner_response_matches_private_console_envelope_and_is_aggrega
         "private_text": "must not be serialized",
     })
     assert response.startswith("AETHER_COVERAGE@1\\n")
-    payload = json.loads(response.split("\\\\n", 1)[1])
+    payload = json.loads(response.split("\\n", 1)[1])
     assert payload["coverage_classification"]["measured"]["observations"] == 4
     assert payload["blind_modules"] == [{"id": "module:blind"}]
     assert "private_text" not in payload
