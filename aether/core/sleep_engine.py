@@ -145,6 +145,7 @@ def _g5_codelet_soak_status():
                ORDER BY id DESC LIMIT 30"""
         ).fetchall()
     comparisons = []
+    overhead_samples = []
     for row in comparison_rows:
         try:
             prefix = "G5 codelet shadow: "
@@ -154,6 +155,9 @@ def _g5_codelet_soak_status():
             created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
             if created.tzinfo is None:
                 created = created.replace(tzinfo=timezone.utc)
+            overhead = payload.get("shadow_overhead_ms")
+            if isinstance(overhead, (int, float)) and 0 <= overhead <= 5000:
+                overhead_samples.append(float(overhead))
             if payload.get("mode") == "shadow" and payload.get("determinism_verified") is True:
                 comparisons.append(created.astimezone(timezone.utc))
         except (TypeError, ValueError, json.JSONDecodeError):
@@ -163,7 +167,8 @@ def _g5_codelet_soak_status():
         (comparisons[-1] - comparisons[0]).total_seconds() / 3600
         if len(comparisons) >= 2 else 0.0
     )
-    comparison_gate = len(comparisons) >= 7 and span_hours >= 48.0
+    overhead_gate = len(overhead_samples) >= 7 and max(overhead_samples, default=5001) <= 5000
+    comparison_gate = len(comparisons) >= 7 and span_hours >= 48.0 and overhead_gate
     by_night = {}
     for row in nightly_rows:
         try:
@@ -176,7 +181,12 @@ def _g5_codelet_soak_status():
             night = created.date().isoformat()
             by_night.setdefault(night, {
                 "created_at": created.astimezone(timezone.utc),
-                "valid": payload.get("comparison_gate") is True,
+                "valid": (
+                    payload.get("comparison_gate") is True
+                    and payload.get("pipeline_success") is True
+                    and isinstance(payload.get("max_shadow_overhead_ms"), (int, float))
+                    and 0 <= payload.get("max_shadow_overhead_ms") <= 5000
+                ),
             })
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
@@ -192,6 +202,8 @@ def _g5_codelet_soak_status():
         "comparison_count": len(comparisons),
         "comparison_span_hours": round(span_hours, 2),
         "comparison_gate": comparison_gate,
+        "overhead_gate": overhead_gate,
+        "max_shadow_overhead_ms": round(max(overhead_samples), 3) if overhead_samples else None,
         "scheduled_nights": len(by_night),
         "selected_nights": [item["created_at"].date().isoformat() for item in selected],
         "consecutive_nights": consecutive,
@@ -289,6 +301,8 @@ def sleep_cycle(dry_run=False, experiment=False):
             "comparison_count": g5_soak_status["comparison_count"],
             "comparison_span_hours": g5_soak_status["comparison_span_hours"],
             "comparison_gate": g5_soak_status["comparison_gate"],
+            "pipeline_success": True,
+            "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
             "selection_authority": "legacy",
         }
         reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
