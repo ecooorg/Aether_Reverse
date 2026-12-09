@@ -1,3 +1,14 @@
+## Audit 85 — 2026-12-09 — Structured compatibility contradiction analysis
+
+- Added `analyzeKnowledgeContradictions` for explicit exclusive claims sharing normalized `claimKey` and `scopeKey` but asserting different `claimValue`s.
+- Reports conflicting values, fact IDs and families in deterministic order as advisory findings only; no winner selection, confidence changes or natural-language inference.
+- Added regression tests for conflicting values, same-value duplicates, scope isolation, unstructured facts, duplicate IDs and invalid confidence.
+- Corrected a stale CAPABILITIES statement that said patches A–Q were all closed; the authoritative state is A–P complete and Q partial.
+
+This is a foundation only: current in-tree KB facts are prose-only and therefore remain unstructured; complete KB consistency, env registry, L0–L3 report and stability policy remain open. Exact-SHA Capabilities verification pending. `evolution_enabled=false`.
+
+---
+
 ## Audit 84 — 2026-12-09 — Preparatory TRACE T4-03 Bayesian bisect evaluator
 
 **Scope:** Read-only, shadow-only probability evaluator. It does not run measurements, execute Git, build candidates or authorize evolution.
