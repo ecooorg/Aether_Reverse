@@ -166,6 +166,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         if private_message:
             remember("Private owner chat turn completed","private_chat_turn")
         else:
+            remember("G5 codelet shadow: " + json.dumps(codelet_shadow, sort_keys=True), "g5_codelet_shadow")
             remember(stimulus or "idle pulse","pulse")
             if owner_message and stimulus:
                 remember(stimulus,"owner_issue")
