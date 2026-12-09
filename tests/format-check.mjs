@@ -24,6 +24,7 @@ const printer = ts.createPrinter({
     removeComments: false
 });
 const problems = [];
+const formattedOutputs = new Map();
 for (const relative of files) {
     const file = path.join(root, relative);
     const text = await readFile(file, 'utf8');
@@ -31,8 +32,10 @@ for (const relative of files) {
         file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS
     );
     const formatted = printer.printFile(source);
-    if (text !== (formatted.endsWith('\n') ? formatted : `${formatted}\n`)) {
+    const normalized = formatted.endsWith('\n') ? formatted : `${formatted}\n`;
+    if (text !== normalized) {
         problems.push(relative);
+        formattedOutputs.set(relative, normalized);
     }
 }
 if (problems.length) {

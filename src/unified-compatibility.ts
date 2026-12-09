@@ -370,7 +370,8 @@ export interface UnifiedPreservationReport {
  * Aggregate preservation evidence across all supported platform families.
  * The unified level is the weakest family level; a missing family or an
  * unavailable oracle therefore caps the cross-platform claim at L0. L3 also
- * requires an explicit expectedScenarioCount for every assessed family.
+ * requires an explicit expectedScenarioCount for every assessed family; the
+ * declared scope is never inferred from the number of observed comparisons.
  */
 export function buildUnifiedPreservationReport(input: {
     authorization: LegacyAuthorization;
