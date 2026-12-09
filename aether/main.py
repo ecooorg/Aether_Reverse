@@ -186,7 +186,8 @@ def graph_report(query="", limit=20):
         "edges": rendered_edges,
         "trace_uncertainty": {
             "claims": len(claim_reports),
-            "undetermined": sum(item.get("undetermined") is True for item in claim_reports),
+            "undetermined": any(item.get("undetermined") is True for item in claim_reports),
+            "undetermined_claims": sum(item.get("undetermined") is True for item in claim_reports),
             "mean_psi": system_di(claim_reports).get("mean_psi", 0.0),
             "mode": "shadow",
         },
@@ -309,6 +310,7 @@ def coverage_report(limit=20):
         ],
         "trace_uncertainty": {
             **trace_summary,
+            "undetermined": any(item.get("undetermined") is True for item in claim_reports),
             "undetermined_claims": sum(item.get("undetermined") is True for item in claim_reports),
             "mode": "shadow",
         },
