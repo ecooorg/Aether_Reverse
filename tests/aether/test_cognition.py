@@ -184,3 +184,24 @@ def test_g5_07_active_mode_requires_explicit_owner_authorization():
     assert winners == legacy
     assert report["selection_authority"] == "legacy"
     assert report["activation_gate"] == "blocked"
+
+
+def test_legacy_and_shadow_drive_estimates_are_compared_without_mutation():
+    from aether.core.homeostasis import compare_drive_estimates
+    legacy = {
+        "curiosity": .2, "coherence": .8, "efficiency": .9,
+        "reverse_mastery": .3, "allowlist_mastery": .4,
+    }
+    shadow = {
+        "curiosity": .4, "coherence": .7, "efficiency": .8,
+        "reverse_mastery": .5, "allowlist_mastery": .6,
+        "mode": "shadow",
+    }
+    result = compare_drive_estimates(legacy, shadow)
+    assert result["status"] == "compared"
+    assert result["deltas"] == {
+        "curiosity": .2, "coherence": -.1, "efficiency": -.1,
+        "reverse_mastery": .2, "allowlist_mastery": .2,
+    }
+    assert result["selection_authority"] == "legacy"
+    assert legacy["curiosity"] == .2
