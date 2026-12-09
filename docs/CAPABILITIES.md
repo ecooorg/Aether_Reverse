@@ -40,7 +40,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 
 
-## Product status 2.0.97
+## Historical product status snapshot (2.0.97)
 
 Aether private chat is deployed and owner-verified end to end: GitHub OAuth sign-in, protected message exchange, assistant response, and conversation-history persistence after page reload. Live Gemini direct authentication and the configured model cascade passed Actions smoke run **47848371504**. Reverse Doctor reported healthy runtime, memory/orchestration and 26 registered analysis providers. Autonomous source evolution remains disabled. A networkless Docker candidate sandbox, explicit remote CI dispatch/wait and an idempotent rollback script are implemented and covered by tests; Aether CI 47871161040 passed the Docker sandbox smoke test and 60 Aether/Reverse tests; the real workflow-token child probe 47871433766 passed. The four-workflow exact-SHA acceptance passed on commit `8cb0bb7ee192d02dfb825f7a5d6a626ac5efd3d9` (Aether CI 47872128813, Capabilities 47872135169, Structure 47872141040, Supply chain 47872146525). The manual GitHub rollback workflow's non-evolution refusal path passed under wrapper run 47874202217; the child workflow rejected the SHA and main remained unchanged. A real GitHub workflow-run revert after a deliberately failing evolution check passed in the isolated `reverse-evolution-test` repository (rollback run 48019109786; revert commit `4ddffbfdcd02a15bb35c47ab84893c7c51d5c8c8`). A live model-generated evolution trial remains pending and production autonomous evolution is not claimed.
 
