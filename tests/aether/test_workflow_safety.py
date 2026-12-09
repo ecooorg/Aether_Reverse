@@ -41,3 +41,5 @@ def test_exact_sha_sleep_acceptance_dispatch_remains_available():
     assert "sleep acceptance dispatch" in ci
     assert "aether_sleep.yml/dispatches" in ci
     assert "Nightly sleep completed successfully for the exact dispatch SHA." in ci
+    planner = (ROOT / "aether/core/planner.py").read_text(encoding="utf-8")
+    assert "_repo_sha(ROOT)" in planner
