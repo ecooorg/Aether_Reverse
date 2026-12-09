@@ -1,3 +1,8 @@
+## Verification — 2026-12-09
+
+- Accept preparatory TRACE T4-03 Bayesian-bisect shadow evaluator on exact SHA `aa16df2f006c4f745a5d0359aee94ed988e53f08`; Aether CI 48373259249 passed, including Python tests and full Ruff `F`/Pyflakes preflight.
+- T4 remains not started as a phase; the evaluator is recommendation-only and has no measurement or evolution authority.
+
 ## Research tooling — 2026-12-09
 
 - Add a shadow-only TRACE Bayesian bisect evaluator with culprit/h0 posterior updates, three prior families, PSI, non-monotonic-noise handling and EIG/cost probe ranking; add regression tests. No measurements are executed and no candidate authority is granted.
