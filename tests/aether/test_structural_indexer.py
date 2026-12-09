@@ -62,7 +62,7 @@ def test_indexer_preserves_non_structural_graph_knowledge(tmp_path):
 
 
 def test_indexer_discovers_only_real_mcp_tool_registry_definitions(tmp_path):
-    _write(tmp_path, "src/mcp-server.ts", "const server = { name: 'reverse' };\\n")
+    _write(tmp_path, "src/mcp-server.ts", "const server = { name: 'reverse' };\n")
     _write(tmp_path, "src/mcp-tools-demo.ts", """
 export const tools = [
   { name: 'inspect_target', description: 'Inspect' },
@@ -82,7 +82,7 @@ export const tools = [
 def test_repository_indexer_matches_documented_mcp_count_and_links_test_coverage():
     repository_root = Path(__file__).resolve().parents[2]
     docs = (repository_root / "docs/MCP.md").read_text(encoding="utf-8")
-    match = re.search(r"The server exposes \\*\\*(\\d+) tools\\*\\*", docs)
+    match = re.search(r"The server exposes \*\*(\d+) tools\*\*", docs)
     assert match, "docs/MCP.md must declare the generated tool count"
     result = index_repository(
         root=repository_root,
