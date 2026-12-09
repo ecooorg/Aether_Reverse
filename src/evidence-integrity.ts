@@ -216,12 +216,9 @@ export function verifySessionEd25519(session: ResearchSession) {
         const wellFormed = typeof signature === 'string' && /^[a-f0-9]{128}$/.test(signature);
         if (chain.valid && merkleMatches && keyIdMatches && wellFormed
             && integrity?.terminalHash === actualTerminal) {
-            signatureValid = cryptoVerify(
-                null,
-                ed25519Payload(session, actualTerminal, merkleRoot),
-                publicKey,
-                Buffer.from(signature, 'hex')
-            );
+            const signedPayload = ed25519Payload(session, actualTerminal, merkleRoot);
+            const signatureBytes = Buffer.from(signature, 'hex');
+            signatureValid = cryptoVerify(null, signedPayload, publicKey, signatureBytes);
         }
         if (!signatureValid)
             errors.push('Ed25519 signature missing, malformed or invalid.');
