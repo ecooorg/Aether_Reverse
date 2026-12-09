@@ -39,7 +39,7 @@ State as of **3.1.21** (2026-12-09). Product patches A–P are complete; Q remai
 | Evolution | Disabled | Keep `evolution_enabled=false`; no launch authorization |
 | Audit v2 | Implementation delivered; exact-SHA remote checks passed | Audit 74 records exact-SHA run IDs; macOS full-matrix rerun remains pending |
 
-**Current audit follow-up.** Audit 73 remediation N1–N7 is implemented: G5 authorization is state-journal-only; ledger retention and hash indexing are bounded; evolution coverage distinguishes direct and transitive exercise; graph STI and planner weights are differentiated; preflight is CI-enforced; Git ancestry checks fail closed; dependencies are pinned; and documentation has one status source. T0-05 runner-cost evidence is recorded; exact-SHA remote checks passed on 65ed56e1. The full macOS matrix rerun remains pending.
+**Current audit follow-up.** Audit 73 remediation N1–N7 is implemented: G5 authorization is state-journal-only; ledger retention and hash indexing are bounded; evolution coverage distinguishes direct and transitive exercise; graph STI and planner weights are differentiated; preflight is CI-enforced; Git ancestry checks fail closed; dependencies are pinned; and documentation has one status source. T0-05 runner-cost evidence is recorded. Historical exact-SHA remote checks passed on 65ed56e1; they are not a claim about later documentation-only HEADs. The full macOS matrix rerun remains pending.
 
 **Safety invariant:** no protected-path policy, evolution allowlist, Critic threshold or autonomy level was relaxed. G5 stays in shadow until the calendar gate and a verifiable owner-comment permalink are present.
 
