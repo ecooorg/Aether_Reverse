@@ -41,7 +41,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
             )
         }
 
-    assert version == 8
+    assert version == 9
     assert tuple(memory) == ("preserve this memory", "legacy-test")
     assert {
         "episodes",
@@ -80,7 +80,7 @@ def test_grounding_migration_is_idempotent(tmp_path, monkeypatch):
             )
 
     assert len(versions) == 1
-    assert versions[0]["version"] == 8
+    assert versions[0]["version"] == 9
     with storage_db.connect() as connection:
         assert connection.execute(
             "SELECT COUNT(*) AS n FROM measurement_runs WHERE run_id = ?",
@@ -213,7 +213,7 @@ def test_trace_origin_migration_maps_existing_evidence_and_is_immutable(tmp_path
 
     with storage_db.connect() as connection:
         rows = connection.execute("SELECT id,trace_origin FROM evidence ORDER BY id").fetchall()
-        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 8
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 9
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
             connection.execute("UPDATE evidence SET trace_origin='ANCHORED' WHERE id='ev-e0'")
         with pytest.raises(sqlite3.IntegrityError, match="trace_origin_immutable"):
@@ -293,3 +293,37 @@ def test_reflect_routes_telemetry_and_deduplicates_identical_reflections(tmp_pat
     with storage_db.connect() as connection:
         assert connection.execute("SELECT COUNT(*) FROM reflections").fetchone()[0] == 1
         assert connection.execute("SELECT COUNT(*) FROM telemetry_reports").fetchone()[0] == 2
+
+
+def test_schema_v9_deduplicates_legacy_reflections_and_enforces_uniqueness(tmp_path, monkeypatch):
+    database = tmp_path / "duplicate-reflections.db"
+    legacy = sqlite3.connect(database)
+    legacy.execute("CREATE TABLE schema_version (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, applied_at TEXT)")
+    legacy.execute("INSERT INTO schema_version(id,version) VALUES(1,8)")
+    legacy.execute("CREATE TABLE reflections (id INTEGER PRIMARY KEY, content TEXT NOT NULL, outcome TEXT, created_at TEXT)")
+    legacy.executemany(
+        "INSERT INTO reflections(content,outcome) VALUES(?,?)",
+        [
+            ("Sleep consolidation indexed 130 Reverse source files", "consolidated"),
+            ("Sleep consolidation indexed 130 Reverse source files", "consolidated"),
+            ("Sleep consolidation indexed 130 Reverse source files", "consolidated"),
+            ('{"nodes":162}', "g3_shadow_report"),
+        ],
+    )
+    legacy.commit()
+    legacy.close()
+    monkeypatch.setattr(storage_db, "DB_PATH", database)
+
+    with storage_db.connect() as connection:
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 9
+        rows = connection.execute("SELECT content,outcome FROM reflections").fetchall()
+        assert len(rows) == 2
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute(
+                "INSERT INTO reflections(content,outcome) VALUES(?,?)",
+                ("Sleep consolidation indexed 130 Reverse source files", "consolidated"),
+            )
+    duplicate = storage_db.reflect(
+        "Sleep consolidation indexed 130 Reverse source files", "consolidated"
+    )
+    assert duplicate["status"] == "duplicate"
