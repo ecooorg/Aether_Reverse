@@ -159,3 +159,43 @@ def test_record_evidence_persists_immutable_trace_origin(tmp_path, monkeypatch):
             None, "E1", "indexer@2", "sha256:" + "f" * 64,
             trace_origin="UNKNOWN",
         )
+
+
+def test_derived_evidence_inherits_parent_origin_and_cannot_upgrade_simulated_sources(tmp_path, monkeypatch):
+    from aether.storage import db
+    from aether.core import evidence
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "trace-parent.db")
+    simulated = evidence.record_evidence(
+        None, "E1", "indexer@simulated", "sha256:" + "1" * 64,
+        trace_origin="SIMULATED",
+    )
+    derived = evidence.record_evidence(
+        None, "E1", "indexer@derived", "sha256:" + "2" * 64,
+        parent_evidence_ids=[simulated["id"]],
+    )
+    row = evidence.evidence_for_edge([derived["id"]])[0]
+    assert row["origin"] == "SIMULATED"
+    assert row["parent_evidence_ids"] == [simulated["id"]]
+
+    with pytest.raises(ValueError, match="trace_origin_inheritance_violation"):
+        evidence.record_evidence(
+            None, "E1", "indexer@upgrade", "sha256:" + "3" * 64,
+            trace_origin="ANCHORED", parent_evidence_ids=[simulated["id"]],
+        )
+
+
+def test_derived_evidence_from_anchored_parent_is_derived(tmp_path, monkeypatch):
+    from aether.storage import db
+    from aether.core import evidence
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "trace-parent-anchored.db")
+    anchored = evidence.record_evidence(
+        None, "E2", "reverse@anchored", "sha256:" + "4" * 64,
+        trace_origin="ANCHORED",
+    )
+    derived = evidence.record_evidence(
+        None, "E1", "indexer@derived-from-anchor", "sha256:" + "5" * 64,
+        parent_evidence_ids=[anchored["id"]],
+    )
+    assert evidence.evidence_for_edge([derived["id"]])[0]["origin"] == "DERIVED"
