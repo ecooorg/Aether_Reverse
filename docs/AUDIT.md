@@ -1,4 +1,6 @@
-## Audit 72 — 2026-12-09 — Aether state integrity, graph coverage, ledger growth and documentation boundaries\n\n**Finding ID:** `AETHER-01` — **Status:** closed in 3.1.12.
+## Audit 72 — 2026-12-09 — Aether state integrity, graph coverage, ledger growth and documentation boundaries
+
+**Finding ID:** `AETHER-01` — **Status:** closed in 3.1.12.
 
 The state assessment identified six areas requiring remediation. The working branch for product 3.1.12 implements the following fix-forward:
 
@@ -133,7 +135,11 @@ The Worker now requests the narrower `public_repo` OAuth scope for this public r
 **Verification:** JavaScript syntax checks passed locally through the repository connector; Aether CI/Structure/Capabilities/Supply chain must pass on the final commit. Worker deployment and OAuth round-trip are not yet end-to-end verified.
 
 
-## Audit 54 — 2026-12-07 — Jina Reader SSRF guard (2.0.31)\n\nJina Reader URL fetches now reject non-HTTP(S), localhost, `.localhost`, `.local`, and non-global IP literals before issuing outbound requests. Added regression coverage for loopback and localhost. This narrows the retrieval surface; DNS rebinding and remote-site prompt injection still require operational controls.\n\n## Audit 53 — 2026-12-07 — Memory and hypergraph grounding (2.0.30)
+## Audit 54 — 2026-12-07 — Jina Reader SSRF guard (2.0.31)
+
+Jina Reader URL fetches now reject non-HTTP(S), localhost, `.localhost`, `.local`, and non-global IP literals before issuing outbound requests. Added regression coverage for loopback and localhost. This narrows the retrieval surface; DNS rebinding and remote-site prompt injection still require operational controls.
+
+## Audit 53 — 2026-12-07 — Memory and hypergraph grounding (2.0.30)
 
 Owner turns now retrieve up to five relevant archival-memory records and run bounded spreading activation when message terms match known graph nodes. Both contexts are included in the Gemini reasoning prompt alongside CoreMemory, Global Workspace, Reverse diagnostics and optional Jina research. Added an integration test proving archival and graph context reach the prompt. This closes the earlier gap where archival memory existed but was not consulted by the owner-facing reasoning path.
 
@@ -147,7 +153,13 @@ Owner turns now retrieve up to five relevant archival-memory records and run bou
 - Added tests for model cascade selection, fallback, sanitized failures and web retrieval intent.
 - Evolution remains disabled. The PWA still uses the public GitHub Issues handoff; a secure one-click chat needs a separately deployed authenticated backend and credentials not present in this repository connection.
 
-## Audit 51 — 2026-12-07 — Full chat interface rebuild (2.0.26)\n\nThe owner screenshot after 2.0.25 still showed the old dashboard and raw JSON occupying the viewport. Inspection confirmed the old HTML retained a dashboard header and metrics, the composer was hidden until channel discovery, and the message layout relied on nested scrolling. Replaced the PWA chat screen, CSS layout and rendering logic: viewport-height flex layout, permanently visible composer, compact header, separate Activity screen, and short summaries for structured Aether reports. Bumped the service-worker cache to force replacement of the previous app shell.\n\n**Transport remains explicit:** a static GitHub Pages app cannot safely post comments without an authenticated backend. The PWA opens GitHub and copies the draft; the owner still presses Comment.\n\n## Audit 50 — 2026-12-07 — Chat readability (2.0.24)
+## Audit 51 — 2026-12-07 — Full chat interface rebuild (2.0.26)
+
+The owner screenshot after 2.0.25 still showed the old dashboard and raw JSON occupying the viewport. Inspection confirmed the old HTML retained a dashboard header and metrics, the composer was hidden until channel discovery, and the message layout relied on nested scrolling. Replaced the PWA chat screen, CSS layout and rendering logic: viewport-height flex layout, permanently visible composer, compact header, separate Activity screen, and short summaries for structured Aether reports. Bumped the service-worker cache to force replacement of the previous app shell.
+
+**Transport remains explicit:** a static GitHub Pages app cannot safely post comments without an authenticated backend. The PWA opens GitHub and copies the draft; the owner still presses Comment.
+
+## Audit 50 — 2026-12-07 — Chat readability (2.0.24)
 
 Owner Console now labels messages as “Вы” and “Aether” rather than exposing raw GitHub usernames, and removes the redundant Markdown heading from reply bubbles. Service-worker cache and all package version surfaces are aligned at 2.0.24.
 
@@ -500,7 +512,8 @@ Aether CI exposed a test-only NameError: the direct-main evolution test called `
 
 **Findings.**
 
-- **F-82 — Persistent PowerShell helper used escaped text instead of line boundaries.** The helper assembled its multiline script with the two-character sequence `\\n` and searched stdout for that same sequence; PowerShell received a malformed `Select-Object` expression and exited before returning process data. The source now joins script lines with LF, frames stdout on LF (stripping an optional CR), and starts PowerShell with UTF-16LE `-EncodedCommand` so multiline source is not subject to `-Command` quoting. A platform-independent test decodes the command and checks the real newline contract. Windows execution remains pending a Windows CI run.
+- **F-82 — Persistent PowerShell helper used escaped text instead of line boundaries.** The helper assembled its multiline script with the two-character sequence `\
+` and searched stdout for that same sequence; PowerShell received a malformed `Select-Object` expression and exited before returning process data. The source now joins script lines with LF, frames stdout on LF (stripping an optional CR), and starts PowerShell with UTF-16LE `-EncodedCommand` so multiline source is not subject to `-Command` quoting. A platform-independent test decodes the command and checks the real newline contract. Windows execution remains pending a Windows CI run.
 - **F-84 — Idle Windows helper kept the host process alive.** Run 43105112195: the Windows capability file reported every check as passed but did not exit and was cancelled by the 240 s timeout. The persistent PowerShell child and its three pipes held the event loop, and the `exit` handler that kills the child never ran. Fix: `unref` the child and its streams; pending requests stay alive through their own timers.
 - **F-83 — Linux Node 22 capability-suite timeout/cancellation.** The 1.3.9 source snapshot records that the Linux Node 22 capability job exited with a timeout/cancellation classification in run 43084133732. The available failure brief lists selected successful checks but does not identify the timed-out check or provide the complete test-runner tail. Root cause is therefore unconfirmed; keep open and inspect the full job log on the next run rather than increasing timeouts or weakening checks speculatively.
 
