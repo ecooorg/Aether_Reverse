@@ -61,6 +61,7 @@ jobs:
             echo "Autonomous evolution is disabled; sandbox image build skipped."
           fi
       - name: Consolidate memory and inspect Reverse
+        if: github.event_name != 'push'
         id: sleep
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -325,7 +326,7 @@ jobs:
           )
           with connect() as db:
               rows = db.execute(
-                  "SELECT id,content FROM reflections WHERE outcome=? ORDER BY id DESC LIMIT 20",
+                  "SELECT id,content FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT 20",
                   ("g5_codelet_shadow_nightly_report",),
               ).fetchall()
               for row in rows:
@@ -337,7 +338,7 @@ jobs:
                       payload["pipeline_success"] = pipeline_success
                       payload["pipeline_failure_runs"] = pipeline_failures
                       db.execute(
-                          "UPDATE reflections SET content=? WHERE id=?",
+                          "UPDATE telemetry_reports SET content=? WHERE id=?",
                           (json.dumps(payload, sort_keys=True), row["id"]),
                       )
                       break
