@@ -121,3 +121,51 @@ def test_g5_07_active_mode_falls_back_if_owner_would_lose():
     )
     assert blocked == [owner]
     assert report["activation_gate"] == "blocked"
+
+def test_reverse_anomaly_severity_increases_with_measured_failure_evidence():
+    from aether.core.attention import reverse_anomaly_summary
+    mild = reverse_anomaly_summary({
+        "observations": [{"status": "failed", "provenance": "measured"}],
+    })
+    severe = reverse_anomaly_summary({
+        "observations": [
+            {"status": "failed", "provenance": "measured"},
+            {"status": "timeout", "provenance": "measured"},
+            {"status": "rejected", "provenance": "measured"},
+        ],
+        "contradictions": [{"status": "open", "origin": "measured"}],
+    })
+    assert 0 < mild["severity"] < severe["severity"] <= 1
+
+
+def test_drive_derivation_requires_fresh_e1_and_behavioral_evidence():
+    from datetime import datetime, timedelta, timezone
+    from aether.core.homeostasis import derive_drives
+
+    now = datetime(2026, 12, 9, tzinfo=timezone.utc)
+    fresh = (now - timedelta(days=1)).isoformat()
+    stale = (now - timedelta(days=45)).isoformat()
+    graph = {
+        "nodes": [
+            {"id": "module:mastered", "type": "module", "path": "src/a.ts",
+             "origin": "structural", "evidence_ids": ["e1", "e2"]},
+            {"id": "module:unverified", "type": "module", "path": "src/b.ts",
+             "origin": "structural", "evidence_ids": ["e3"]},
+            {"id": "module:hypothesis", "type": "module", "path": "src/c.ts",
+             "origin": "hypothesis", "evidence_ids": ["e4", "e5"]},
+        ],
+        "hyperedges": [],
+    }
+    evidence = {
+        "e1": {"class": "E1", "created_at": fresh},
+        "e2": {"class": "E2", "created_at": fresh},
+        "e3": {"class": "E1", "created_at": stale},
+        "e4": {"class": "E1", "created_at": fresh},
+        "e5": {"class": "E2", "created_at": fresh},
+    }
+    result = derive_drives(
+        graph=graph, evidence_by_id=evidence, allowlist_paths=["src/*.ts"], now=now,
+    )
+    assert result["reverse_mastery"] == 1 / 3
+    assert result["allowlist_mastery"] == 1 / 3
+    assert result["sample_counts"]["mastered_modules"] == 1
