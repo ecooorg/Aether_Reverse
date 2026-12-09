@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections
 from aether.skills.repo_inspector import inspect_repository
@@ -376,6 +376,20 @@ def g7_reproducibility_report():
         host_class = next(iter(hosts)) if len(hosts) == 1 else ""
         shadow = _g3_shadow_report()
         invariants = shadow.get("invariants") or {}
+        required_profiles = {
+            "health",
+            "source_inventory:tests/aether/corpus",
+            "source_inventory:tests/aether/corpus/mini-project",
+            "dependencies",
+            "binary_header:tests/aether/corpus/generated/sample.elf",
+        }
+        present_profiles = {
+            str(row.get("profile") or "") + (
+                ":" + str(row.get("target")) if row.get("target") else ""
+            )
+            for row in selected
+        }
+        measurement_set_complete = present_profiles == required_profiles
         run = {
             "run_id": run_id,
             "repo_sha": repo_sha,
@@ -400,6 +414,7 @@ def g7_reproducibility_report():
                         row.get("status") == "completed"
                         and bool(row.get("payload_digest"))
                         and not row.get("limitations")
+                        and measurement_set_complete
                     ),
                 }
                 for row in selected

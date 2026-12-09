@@ -332,12 +332,19 @@ def test_g7_reproducibility_waits_for_independent_same_sha_run(tmp_path, monkeyp
     monkeypatch.setenv("GITHUB_SHA", "a" * 40)
     monkeypatch.setenv("GITHUB_RUN_ID", "run-g7-1")
     monkeypatch.setenv("AETHER_G7_RUN_STARTED_AT", (now - timedelta(minutes=5)).isoformat())
-    observations = [{
-        "repo_sha": "a" * 40, "profile": "health", "target": None,
-        "started_at": now.isoformat(), "status": "completed",
-        "payload_digest": "digest-health", "limitations": [],
-        "host": {"host_class": "gh-linux-x64"},
-    }]
+    observations = [
+        {"repo_sha": "a" * 40, "profile": profile, "target": target,
+         "started_at": now.isoformat(), "status": "completed",
+         "payload_digest": "digest-" + profile + str(target), "limitations": [],
+         "host": {"host_class": "gh-linux-x64"}}
+        for profile, target in (
+            ("health", None),
+            ("source_inventory", "tests/aether/corpus"),
+            ("source_inventory", "tests/aether/corpus/mini-project"),
+            ("dependencies", None),
+            ("binary_header", "tests/aether/corpus/generated/sample.elf"),
+        )
+    ]
     monkeypatch.setattr(db_module, "read_measurement_ledger", lambda _limit: observations)
     first = sleep_engine.g7_reproducibility_report()
     assert first["status"] == "awaiting_independent_run"
