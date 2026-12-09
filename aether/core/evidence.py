@@ -86,7 +86,7 @@ def edge_key(edge):
 
 def record_evidence(observation_id, evidence_class, method, input_hash, quality=1.0,
                     session_id=None, observation_ids=None, metric_id=None, cv=None,
-                    session_verified=False, trace_origin=None):
+                    session_verified=False, trace_origin=None, parent_evidence_ids=None):
     if evidence_class not in WEIGHTS:
         raise ValueError("unknown_evidence_class")
     inferred_origin = (
@@ -94,10 +94,14 @@ def record_evidence(observation_id, evidence_class, method, input_hash, quality=
         else "DERIVED" if evidence_class == "E1"
         else "ANCHORED"
     )
-    if trace_origin is None:
-        trace_origin = inferred_origin
-    if trace_origin not in {"ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"}:
+    allowed_origins = {"ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"}
+    if trace_origin is not None and trace_origin not in allowed_origins:
         raise ValueError("unknown_trace_origin")
+    parent_ids = sorted(set(parent_evidence_ids or []))
+    if len(parent_ids) > 128 or any(
+        not isinstance(item, str) or not item or len(item) > 128 for item in parent_ids
+    ):
+        raise ValueError("invalid_parent_evidence_ids")
     if not isinstance(method, str) or not method or len(method) > 128:
         raise ValueError("invalid_evidence_method")
     if not isinstance(input_hash, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", input_hash):
@@ -116,6 +120,26 @@ def record_evidence(observation_id, evidence_class, method, input_hash, quality=
         if isinstance(cv, bool) or not isinstance(cv, (int, float)) or cv < 0 or cv > metric["max_cv"]:
             raise ValueError("E3_requires_cv_within_metric_threshold")
     with connect() as db:
+        if parent_ids:
+            marks = ",".join("?" for _ in parent_ids)
+            parents = db.execute(
+                f"SELECT id,trace_origin FROM evidence WHERE id IN ({marks})",
+                parent_ids,
+            ).fetchall()
+            if len(parents) != len(parent_ids):
+                raise ValueError("parent_evidence_not_found")
+            trust = {"ANCHORED": 0, "DERIVED": 1, "SIMULATED": 2, "COUNTERFACTUAL": 3}
+            inherited_origin = max(
+                (row["trace_origin"] for row in parents),
+                key=lambda origin: trust.get(origin, 3),
+            )
+            inherited_origin = max((inherited_origin, "DERIVED"), key=lambda origin: trust[origin])
+            if trace_origin is None:
+                trace_origin = inherited_origin
+            elif trust[trace_origin] < trust[inherited_origin]:
+                raise ValueError("trace_origin_inheritance_violation")
+        elif trace_origin is None:
+            trace_origin = inferred_origin
         source = None
         if evidence_class != "E1":
             source = db.execute("SELECT status, host_json FROM observations WHERE id=?",
@@ -162,10 +186,12 @@ def record_evidence(observation_id, evidence_class, method, input_hash, quality=
         identity = "|".join((evidence_class, method, input_hash, observation_id or "structural"))
         evidence_id = "ev_" + hashlib.sha256(identity.encode()).hexdigest()[:24]
         db.execute("""INSERT INTO evidence(
-                          id,observation_id,class,method,input_hash,quality,session_id,created_at,trace_origin
-                      ) VALUES(?,?,?,?,?,?,?,?,?)""",
+                          id,observation_id,class,method,input_hash,quality,session_id,created_at,
+                          trace_origin,parent_evidence_ids_json
+                      ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
                    (evidence_id, observation_id, evidence_class, method, input_hash,
-                    float(quality), session_id, _time().isoformat(), trace_origin))
+                    float(quality), session_id, _time().isoformat(), trace_origin,
+                    json.dumps(parent_ids, separators=(",", ":"))))
     return {"status": "recorded", "id": evidence_id}
 
 
@@ -175,10 +201,10 @@ def evidence_for_edge(evidence_ids):
         return []
     marks = ",".join("?" for _ in ids)
     with connect() as db:
-        rows = db.execute(f"""SELECT e.id,e.class,e.trace_origin,e.method,e.input_hash,e.quality,e.created_at,o.coverage_json
+        rows = db.execute(f"""SELECT e.id,e.class,e.trace_origin,e.parent_evidence_ids_json,e.method,e.input_hash,e.quality,e.created_at,o.coverage_json
                               FROM evidence e LEFT JOIN observations o ON o.id=e.observation_id
                               WHERE e.id IN ({marks})""", ids).fetchall()
-    return [{"id": r["id"], "class": r["class"], "origin": r["trace_origin"], "method": r["method"],
+    return [{"id": r["id"], "class": r["class"], "origin": r["trace_origin"], "parent_evidence_ids": json.loads(r["parent_evidence_ids_json"] or "[]"), "method": r["method"],
              "input_hash": r["input_hash"], "quality": r["quality"],
              "created_at": r["created_at"],
              "coverage": json.loads(r["coverage_json"]) if r["coverage_json"] else {}}
