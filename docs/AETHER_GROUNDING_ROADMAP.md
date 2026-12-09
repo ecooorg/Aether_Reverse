@@ -8,7 +8,7 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-06 CLI/graph accepted on 3.1.5); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance open; M-01 calibration/control windows expanded in 3.1.9, exact-SHA rerun pending; M-04/M-06 baseline monitoring continues); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 [x] hierarchy and proposal-only tests; exact-SHA Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 (3.1.8)); G6: **in progress** (G6-09 structured Reflexion implemented and exact-SHA verified in 3.1.8); G7: **in progress** (G7-03 read-only storage telemetry foundation delivered in 3.1.11; nightly retention/soak acceptance remains open) |
+| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-01…04 accepted; G2-06 CLI/graph delivered, remaining G2 tasks open); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated 7/7 checks passed; scheduled-night soak remains 0/3); G4: **in progress** (G4-01/02/05/10 accepted; G4-03 full profile acceptance open; M-01 calibration/control windows expanded in 3.1.9, exact-SHA rerun pending; M-04/M-06 baseline monitoring continues); G5: **in progress** (G5-01/G5-10/G5-11 accepted; G5-12 [x] hierarchy and proposal-only tests; exact-SHA Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 (3.1.8)); G6: **in progress** (G6-09 structured Reflexion implemented and exact-SHA verified in 3.1.8); G7: **in progress** (G7-03 read-only storage telemetry foundation delivered in 3.1.11; nightly retention/soak acceptance remains open) |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -26,7 +26,7 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 
 ### 1.1. Особенности процесса (учтены в планировании)
 
-- Владелец не копирует и не загружает файлы в репозиторий. Изменения вносят ИИ-ассистенты напрямую в `main` через коннекторы/плагины GitHub: без новых веток, pull request, ZIP-архивов и дополнительных подтверждений; ссылка `main` обновляется только перемоткой (fast-forward) от ожидаемого SHA, force-push запрещён (`AGENTS.md` §3). Описания прежнего процесса (`AGENTS.md` §3.0, `docs/GITHUB.md`, README: веб-интерфейс на планшете, загрузка файлов, ZIP-фолбэк, PR-проверки) устарели и обновляются в G0-09.
+- Владелец не копирует и не загружает файлы в репозиторий. Изменения вносят ИИ-ассистенты через GitHub integration: небольшие безопасные изменения могут идти напрямую в `main`, а независимая или не прошедшая проверки работа — в короткоживущих ветках и PR. Все обновления используют expected SHA и fast-forward; force-push и переписывание истории запрещены (`AGENTS.md` §2).
 - Предмерджевой проверки нет: проверка идёт после пуша в Actions. Поэтому каждая задача — маленький атомарный коммит, после которого `main` остаётся рабочим, а новые механизмы по умолчанию выключены или работают в «тени».
 - Диагностика сбоев: ассистент читает результаты запусков (run ID, логи, `AI-DEBUG-SUMMARY.md`) через коннектор; если артефакт через коннектор недоступен, сводка передаётся в чат.
 - Файлы в `aether/core/`, `aether/storage/`, `aether/llm/`, `aether/comms/`, `aether/config/`, `tests/aether/` и `.github/workflows/` защищены от **самомодификации Aether**, но вносятся внешним ассистентом прямым коммитом в `main`. Эти изменения помечены ниже значком 🔒.
@@ -42,7 +42,7 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 6. Пройден чек «нет самомодификации защищённых путей» (существующие тесты остаются зелёными).
 7. Зафиксированы ограничения фазы (что **не** доказано) в `CAPABILITIES.md`.
 8. План отката фазы описан и проверен (§2, столбец «Откат»).
-9. Все изменения фазы вносятся прямыми мелкими коммитами в `main` (fast-forward от ожидаемого SHA, без веток, PR, ZIP и force-push); после каждого коммита `main` остаётся рабочим.
+9. Все изменения фазы вносятся малыми атомарными коммитами через GitHub integration. Используйте короткоживущую ветку/PR, если компонент требует изоляции до проверки; прямой commit в `main` допустим для безопасной малой правки. Expected SHA, fast-forward и запрет force-push обязательны.
 10. Новые механизмы по умолчанию выключены или в режиме «тень»; миграции и форматы обратно совместимы.
 11. Если проверка после пуша красная, следующий коммит исправляет вперёд или откатывает revert-коммитом; фаза не закрывается, пока итоговый SHA не получил зелёные запуски.
 
