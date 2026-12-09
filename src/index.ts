@@ -92,4 +92,8 @@ export type { NewerGenerationInventory } from './newer-generation-inventory.js';
 
 export * from './unified-environment-registry.js';
 export { buildUnifiedPreservationReport } from './unified-compatibility.js';
-export type { UnifiedPreservationReport, UnifiedPreservationFamilyInput, UnifiedPreservationFamilyResult } from './unified-compatibility.js';
+export type {
+    UnifiedPreservationReport,
+    UnifiedPreservationFamilyInput,
+    UnifiedPreservationFamilyResult,
+} from './unified-compatibility.js';
