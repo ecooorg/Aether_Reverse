@@ -39,8 +39,14 @@ def test_exact_posterior_is_repeatable_for_the_same_seed():
 def test_toy_world_rejects_out_of_bounds_and_unanchored_inputs():
     with pytest.raises(ValueError, match="between 1 and 12"):
         generate_toy_history(1, 13)
-    with pytest.raises(ValueError, match="integer"):
+    with pytest.raises(ValueError, match="signed 64-bit"):
+        generate_toy_history(1 << 80, 4)
+    with pytest.raises(ValueError, match="signed 64-bit"):
         generate_toy_history(True, 4)
+    history = generate_toy_history(1, 4)
+    history["schema_version"] = 2
+    with pytest.raises(ValueError, match="schema_version"):
+        evaluate_toy_history(history)
     history = generate_toy_history(1, 4)
     history["origin"] = "ANCHORED"
     with pytest.raises(ValueError, match="SIMULATED"):
