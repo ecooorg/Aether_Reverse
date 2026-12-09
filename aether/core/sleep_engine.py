@@ -5,6 +5,9 @@ from datetime import datetime, timezone
 from aether.storage.db import connect, reflect, checkpoint, recent_episodes, recent_reflections
 from aether.skills.repo_inspector import inspect_repository
 from aether.core.hypergraph import load_graph, spreading_activation
+from aether.core.telemetry import collect_storage_snapshot
+from aether.bridge.measurement import code_fingerprint
+from aether.core.metrics import evaluate_quality_gate
 from aether.core.evidence import evaluate_graph, evidence_for_edge, check_graph_invariants
 from aether.llm.gemini_client import generate, has_api_key, reset_pulse_budget
 from aether.config_loader import load_settings
@@ -130,6 +133,193 @@ def _g3_soak_status():
     }
 
 
+
+def _g5_codelet_soak_status():
+    """Evaluate G5-06 shadow comparisons and scheduled-night soak without changing attention."""
+    with connect() as db:
+        comparison_rows = db.execute(
+            """SELECT content,created_at FROM episodes
+               WHERE source='g5_codelet_shadow'
+               ORDER BY id DESC LIMIT 200"""
+        ).fetchall()
+        nightly_rows = db.execute(
+            """SELECT content,created_at FROM reflections
+               WHERE outcome='g5_codelet_shadow_nightly_report'
+               ORDER BY id DESC LIMIT 30"""
+        ).fetchall()
+    comparisons = []
+    overhead_samples = []
+    latest_drive_comparison = None
+    for row in comparison_rows:
+        try:
+            prefix = "G5 codelet shadow: "
+            if not (row["content"] or "").startswith(prefix):
+                continue
+            payload = json.loads(row["content"][len(prefix):])
+            if latest_drive_comparison is None and isinstance(payload.get("drive_comparison"), dict):
+                latest_drive_comparison = payload["drive_comparison"]
+            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            overhead = payload.get("shadow_overhead_ms")
+            if isinstance(overhead, (int, float)) and 0 <= overhead <= 5000:
+                overhead_samples.append(float(overhead))
+            if payload.get("mode") == "shadow" and payload.get("determinism_verified") is True:
+                comparisons.append(created.astimezone(timezone.utc))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+    comparisons.sort()
+    span_hours = (
+        (comparisons[-1] - comparisons[0]).total_seconds() / 3600
+        if len(comparisons) >= 2 else 0.0
+    )
+    overhead_gate = len(overhead_samples) >= 7 and max(overhead_samples, default=5001) <= 5000
+    comparison_gate = len(comparisons) >= 7 and span_hours >= 48.0 and overhead_gate
+    by_night = {}
+    for row in nightly_rows:
+        try:
+            payload = json.loads(row["content"] or "{}")
+            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            if payload.get("trigger") != "schedule":
+                continue
+            night = created.date().isoformat()
+            by_night.setdefault(night, {
+                "created_at": created.astimezone(timezone.utc),
+                "valid": (
+                    payload.get("comparison_gate") is True
+                    and payload.get("pipeline_success") is True
+                    and isinstance(payload.get("max_shadow_overhead_ms"), (int, float))
+                    and 0 <= payload.get("max_shadow_overhead_ms") <= 5000
+                ),
+            })
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+    selected = sorted(by_night.values(), key=lambda item: item["created_at"])[-3:]
+    dates = [item["created_at"].date() for item in selected]
+    consecutive = (
+        len(dates) == 3
+        and (dates[1] - dates[0]).days == 1
+        and (dates[2] - dates[1]).days == 1
+    )
+    return {
+        "mode": "shadow",
+        "comparison_count": len(comparisons),
+        "comparison_span_hours": round(span_hours, 2),
+        "comparison_gate": comparison_gate,
+        "overhead_gate": overhead_gate,
+        "max_shadow_overhead_ms": round(max(overhead_samples), 3) if overhead_samples else None,
+        "latest_drive_comparison": latest_drive_comparison,
+        "scheduled_nights": len(by_night),
+        "selected_nights": [item["created_at"].date().isoformat() for item in selected],
+        "consecutive_nights": consecutive,
+        "nightly_reports_valid": bool(selected) and all(item["valid"] for item in selected),
+        "eligible": comparison_gate and consecutive and all(item["valid"] for item in selected),
+        "selection_authority": "legacy",
+    }
+
+
+
+
+def _g6_quality_gate_report():
+    """Display the §7.2 quality gate without blocking runtime behavior."""
+    try:
+        with connect() as db:
+            row = db.execute(
+                "SELECT host_json FROM observations WHERE status='completed' "
+                "ORDER BY started_at DESC LIMIT 1"
+            ).fetchone()
+        if not row:
+            return {"status": "not_evaluated", "reason": "no_completed_observation",
+                    "mode": "report_only", "runtime_blocking": False}
+        try:
+            host_class = json.loads(row["host_json"] or "{}").get("host_class")
+        except (TypeError, ValueError):
+            host_class = None
+        if not host_class:
+            return {"status": "not_evaluated", "reason": "host_class_unavailable",
+                    "mode": "report_only", "runtime_blocking": False}
+        fingerprint = code_fingerprint()
+        result = evaluate_quality_gate(fingerprint, host_class)
+        gate = result.get("gate") or {}
+        return {
+            "status": gate.get("status", "undetermined"),
+            "blocking_regressions": gate.get("blocking_regressions", []),
+            "noisy_metrics": gate.get("noisy_metrics", []),
+            "insufficient_metrics": gate.get("insufficient_metrics", []),
+            "missing_correctness_metrics": gate.get("missing_correctness_metrics", []),
+            "host_class": host_class,
+            "code_fingerprint": fingerprint,
+            "mode": "report_only",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+    except Exception as exc:
+        return {
+            "status": "unavailable",
+            "reason": type(exc).__name__,
+            "mode": "report_only",
+            "runtime_blocking": False,
+            "evolution_authority": False,
+        }
+
+
+def _g6_grounding_report():
+    """Compact owner-facing snapshot: measured facts, stale areas and blind modules."""
+    from aether.storage.db import read_measurement_ledger
+
+    graph = load_graph()
+    nodes = graph.get("nodes", [])
+    edges = graph.get("hyperedges", [])
+    modules = [node for node in nodes if node.get("type") == "module"]
+    tested = {
+        source for edge in edges
+        if edge.get("relation") == "tested_by"
+        and edge.get("status", "active") == "active"
+        and edge.get("evidence_ids")
+        for source in edge.get("sources", [])
+    }
+    observations = read_measurement_ledger(100)
+    with connect() as db:
+        contradictions = db.execute(
+            "SELECT COUNT(*) AS n FROM contradictions WHERE status='open'"
+        ).fetchone()["n"]
+    blind = sorted(
+        modules,
+        key=lambda node: (
+            node.get("id") in tested,
+            bool(node.get("evidence_ids")),
+            str(node.get("id", "")),
+        ),
+    )[:5]
+    return {
+        "measured": {
+            "observations": len(observations),
+            "completed": sum(item.get("status") == "completed" for item in observations),
+            "failed": sum(item.get("status") in {"failed", "timeout", "rejected"} for item in observations),
+        },
+        "stale": {
+            "nodes": sum(node.get("status") == "stale" for node in nodes),
+            "edges": sum(edge.get("status") == "stale" for edge in edges),
+        },
+        "open_contradictions": int(contradictions),
+        "blind_modules": [
+            {"id": node.get("id"), "path": node.get("path"),
+             "tested": node.get("id") in tested,
+             "evidence_count": len(node.get("evidence_ids", []))}
+            for node in blind
+        ],
+        "provenance_categories": {
+            "measured": sum(node.get("origin") == "measured" for node in nodes),
+            "derived": sum(node.get("origin") == "structural" for node in nodes),
+            "hypothesis": sum(node.get("origin") == "hypothesis" for node in nodes),
+        },
+        "mode": "read_only",
+        "quality_gate": _g6_quality_gate_report(),
+    }
+
+
 def sleep_cycle(dry_run=False, experiment=False):
     reset_pulse_budget()
     with connect() as db:
@@ -145,6 +335,7 @@ def sleep_cycle(dry_run=False, experiment=False):
     reflection_status = "skipped"
     nightly_experiment = None
     shadow_report = None
+    g7_storage_snapshot = None
     if not dry_run:
         shadow_report = _g3_shadow_report()
         shadow_report['trigger'] = os.getenv('GITHUB_EVENT_NAME', 'manual')
@@ -152,6 +343,25 @@ def sleep_cycle(dry_run=False, experiment=False):
             "G3 shadow report: " + json.dumps(shadow_report, sort_keys=True, ensure_ascii=False),
             "g3_shadow_report",
         )
+        # Persist shadow diagnostics before the canonical consolidation record so
+        # existing consumers still observe "consolidated" as the latest outcome.
+        g5_soak_status = _g5_codelet_soak_status()
+        g6_report = _g6_grounding_report()
+        g7_storage_snapshot = collect_storage_snapshot()
+        trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
+        nightly_payload = {
+            "trigger": trigger,
+            "comparison_count": g5_soak_status["comparison_count"],
+            "comparison_span_hours": g5_soak_status["comparison_span_hours"],
+            "comparison_gate": g5_soak_status["comparison_gate"],
+            "pipeline_success": False,
+            "run_id": os.getenv("GITHUB_RUN_ID", ""),
+            "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
+            "selection_authority": "legacy",
+        }
+        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
+        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
+        reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_nightly_report")
         reflect(
             f"Sleep consolidation indexed {inspection['total']} Reverse source files "
             f"using {inspection.get('indexer')}; graph changed={inspection.get('changed')}.",
@@ -180,9 +390,16 @@ def sleep_cycle(dry_run=False, experiment=False):
             nightly_experiment = propose_hypothesis(goal, reset_budget=False)
         checkpoint()
     soak_status = _g3_soak_status()
+    g5_soak_status = _g5_codelet_soak_status()
+    g6_report = _g6_grounding_report()
+    if g7_storage_snapshot is None:
+        g7_storage_snapshot = collect_storage_snapshot()
     return {
         "status": "dry_run" if dry_run else "completed",
         "g3_soak": soak_status,
+        "g5_codelet_soak": g5_soak_status,
+        "g6_grounding_report": g6_report,
+        "g7_storage_snapshot": g7_storage_snapshot,
         "episodes": episodes,
         "reflections": reflections,
         "inspection": inspection,

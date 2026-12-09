@@ -75,6 +75,8 @@ jobs:
       - name: Publish G3 shadow graph and invariant summary
         id: g3-shadow
         if: always() && steps.sleep.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json
@@ -95,6 +97,50 @@ jobs:
           print(f"- Consecutive nights: {soak.get('consecutive_nights', False)}")
           print(f"- Span: {soak.get('span_hours', 0.0):.1f}/48 hours")
           print(f"- 48-hour gate eligible: **{soak.get('eligible', False)}**")
+          g5 = report.get("g5_codelet_soak") or {}
+          print("### G5 motivation/codelet shadow")
+          print(f"- Comparisons: {g5.get('comparison_count', 0)} / 7")
+          print(f"- Comparison span: {g5.get('comparison_span_hours', 0.0):.1f} / 48 hours")
+          print(f"- Scheduled nights: {g5.get('scheduled_nights', 0)} / 3")
+          print(f"- Consecutive nights: {g5.get('consecutive_nights', False)}")
+          print(f"- Eligible: **{g5.get('eligible', False)}** (legacy attention remains authoritative)")
+          drive_cmp = g5.get("latest_drive_comparison") or {}
+          print(f"- Latest mean absolute legacy/shadow drive delta: {drive_cmp.get('mean_absolute_delta', 'not yet measured')}")
+          g6 = report.get("g6_grounding_report") or {}
+          measured = g6.get("measured") or {}
+          stale = g6.get("stale") or {}
+          print("### G6 evidence coverage")
+          print(f"- Measurements: {measured.get('observations', 0)} ({measured.get('completed', 0)} completed / {measured.get('failed', 0)} failed)")
+          print(f"- Stale: {stale.get('nodes', 0)} nodes / {stale.get('edges', 0)} edges")
+          print(f"- Open contradictions: {g6.get('open_contradictions', 0)}")
+          print("- Blind modules: " + ", ".join(item.get("id", "unknown") for item in g6.get("blind_modules", [])))
+          quality = g6.get("quality_gate") or {}
+          print("### G6 §7.2 quality gate (report only)")
+          print(f"- Status: {quality.get('status', 'unavailable')}; runtime blocking: {quality.get('runtime_blocking', False)}")
+          print("- Blocking regressions: " + ", ".join(quality.get("blocking_regressions", [])))
+          print("- Noisy metrics: " + ", ".join(quality.get("noisy_metrics", [])))
+          print("- Insufficient metrics: " + ", ".join(quality.get("insufficient_metrics", [])))
+          g7 = report.get("g7_storage_snapshot") or {}
+          db = g7.get("database") or {}
+          graph = g7.get("graph") or {}
+          print("### G7 storage growth telemetry")
+          print(f"- Snapshot status: {g7.get('schema', 'unavailable')} / {g7.get('mode', 'unknown')}")
+          print(f"- Database bytes (main + WAL + SHM): {db.get('total_bytes', 0)}")
+          print(f"- Graph bytes: {graph.get('bytes', 0)}; nodes: {graph.get('nodes', 0)}; hyperedges: {graph.get('hyperedges', 0)}")
+          print("- Payload: aggregate counts and sizes only; no stored content")
+          import subprocess
+          import os
+          artifact_query = subprocess.run(
+              ["gh", "api", "--paginate", "--jq",
+               ".artifacts[] | select(.expired == false) | .size_in_bytes",
+               f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?per_page=100"],
+              capture_output=True, text=True, timeout=20, check=False,
+          )
+          if artifact_query.returncode == 0:
+              sizes = [int(line) for line in artifact_query.stdout.splitlines() if line.strip().isdigit()]
+              print(f"- GitHub Actions artifacts: {len(sizes)} active / {sum(sizes)} bytes")
+          else:
+              print("- GitHub Actions artifacts: unavailable (API query failed; no size claim)")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f"confidence_discrepancies={shadow.get('confidence_discrepancies', 0)}\n")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
@@ -147,6 +193,93 @@ jobs:
           for report in /tmp/aether-measure-health.json /tmp/aether-measure-corpus.json /tmp/aether-measure-mini-project.json /tmp/aether-measure-dependencies.json /tmp/aether-measure-binary.json; do
             if [ -f "$report" ]; then cat "$report"; fi
           done
+      - name: Run bounded G5 read-only measurement plan
+        id: g5-plan
+        if: always() && steps.install-aether.outcome == 'success' && steps.sleep.outcome == 'success'
+        timeout-minutes: 20
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m aether.main --mode measure --plan --budget-runs 5 --budget-seconds 1200 \
+            | tee /tmp/aether-g5-measure-plan.json
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/aether-g5-measure-plan.json").read_text(encoding="utf-8"))
+          summary = report.get("summary") or {}
+          print("### G5 bounded measurement plan")
+          print(f"- Status: **{report.get('status', 'unavailable')}**")
+          print(f"- Selected: {len(report.get('selected', []))}")
+          print(f"- Completed runs: {summary.get('completed_runs', 0)}")
+          print("- Budget: 5 runs / 1200 seconds")
+          print("- Profile: source_inventory (read-only)")
+          print("- Execution authority: bounded measurement only; no evolution")
+          PY
+      - name: Finalize G5 nightly pipeline evidence
+        if: always() && steps.install-aether.outcome == 'success'
+        env:
+          RUN_ID: ${{ github.run_id }}
+          BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
+          INSTALL_OUTCOME: ${{ steps.install-aether.outcome }}
+          SLEEP_OUTCOME: ${{ steps.sleep.outcome }}
+          MEASUREMENTS_OUTCOME: ${{ steps.measurements.outcome }}
+          G5_PLAN_OUTCOME: ${{ steps.g5-plan.outcome }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from datetime import datetime, timedelta, timezone
+          from aether.storage.db import connect
+          run_id = str(os.environ["RUN_ID"])
+          required = ("BUILD_OUTCOME", "INSTALL_OUTCOME", "SLEEP_OUTCOME",
+                      "MEASUREMENTS_OUTCOME", "G5_PLAN_OUTCOME")
+          cutoff = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat(timespec="seconds").replace("+00:00", "Z")
+          pipeline_failures = []
+          for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
+              query = subprocess.run(
+                  ["gh", "api", "--paginate", "--jq",
+                   '.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .id',
+                   f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100&created=>{cutoff}"],
+                  capture_output=True, text=True, timeout=30, check=False,
+              )
+              if query.returncode != 0:
+                  pipeline_failures.append(workflow + ":actions_api_unavailable")
+              else:
+                  pipeline_failures.extend(
+                      workflow + ":" + line.strip()
+                      for line in query.stdout.splitlines() if line.strip()
+                  )
+          pipeline_success = (
+              all(os.environ.get(key) == "success" for key in required)
+              and not pipeline_failures
+          )
+          with connect() as db:
+              rows = db.execute(
+                  "SELECT id,content FROM reflections WHERE outcome=? ORDER BY id DESC LIMIT 20",
+                  ("g5_codelet_shadow_nightly_report",),
+              ).fetchall()
+              for row in rows:
+                  try:
+                      payload = json.loads(row["content"] or "{}")
+                  except (TypeError, ValueError):
+                      continue
+                  if payload.get("run_id") == run_id:
+                      payload["pipeline_success"] = pipeline_success
+                      payload["pipeline_failure_runs"] = pipeline_failures
+                      db.execute(
+                          "UPDATE reflections SET content=? WHERE id=?",
+                          (json.dumps(payload, sort_keys=True), row["id"]),
+                      )
+                      break
+              else:
+                  raise RuntimeError("g5_nightly_report_for_run_missing")
+          print(f"G5 nightly pipeline accepted: {pipeline_success}")
+          if pipeline_failures:
+              print("Recent Aether pipeline failures: " + ", ".join(pipeline_failures))
+          PY
       - name: Persist Aether state and archival memory only
         id: persist
         if: always() && steps.install-aether.outcome == 'success'
@@ -222,6 +355,7 @@ jobs:
           MEASUREMENT_OUTCOME: ${{ steps.measurements.outcome }}
           PERSIST_OUTCOME: ${{ steps.persist.outcome }}
           LEDGER_OUTCOME: ${{ steps.ledger.outcome }}
+          G5_PLAN_OUTCOME: ${{ steps.g5-plan.outcome }}
           LEDGER_COUNT: ${{ steps.ledger.outputs.count }}
           HOST_CLASS: ${{ steps.ledger.outputs.host_class }}
           COMPLETED_OBSERVATIONS: ${{ steps.measurements.outputs.completed }}
@@ -243,5 +377,6 @@ jobs:
           test "$COMPLETED_OBSERVATIONS" = 5
           test "$PERSIST_OUTCOME" = success
           test "$LEDGER_OUTCOME" = success
+          test "$G5_PLAN_OUTCOME" = success
           test "${LEDGER_COUNT:-0}" -ge 5
           [[ "$HOST_CLASS" == gh-linux-x64-* ]]

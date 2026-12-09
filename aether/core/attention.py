@@ -1,14 +1,18 @@
+"""Attention codelets and deterministic shadow ranking."""
+from __future__ import annotations
+
+import re
 from aether.storage.schemas import Signal
 
 
 def salience(signal):
-    return 0.45*signal.urgency + 0.30*signal.novelty + 0.25*signal.drive_alignment
+    return 0.45 * signal.urgency + 0.30 * signal.novelty + 0.25 * signal.drive_alignment
 
 
 def compete(candidates, capacity=3):
     for item in candidates:
-        item.salience = salience(item)*item.decay
-    winners = sorted(candidates,key=lambda item:item.salience,reverse=True)[:max(1,capacity)]
+        item.salience = salience(item) * item.decay
+    winners = sorted(candidates, key=lambda item: (-item.salience, item.source))[:max(1, capacity)]
     winner_ids = {id(item) for item in winners}
     for item in candidates:
         if id(item) not in winner_ids:
@@ -16,19 +20,171 @@ def compete(candidates, capacity=3):
     return winners
 
 
+def _tokens(value):
+    return set(re.findall(r"[a-z0-9_./-]+", str(value).casefold()))
+
+
+def novelty_score(content, recent_episodes, window=20):
+    """Jaccard novelty against the latest bounded episode window."""
+    if isinstance(window, bool) or not isinstance(window, int) or not 1 <= window <= 100:
+        raise ValueError("invalid_novelty_window")
+    current = _tokens(content)
+    if not current:
+        return 0.0
+    similarities = []
+    for episode in list(recent_episodes or [])[-window:]:
+        text = episode.get("content", "") if isinstance(episode, dict) else episode
+        prior = _tokens(text)
+        union = current | prior
+        similarities.append(len(current & prior) / len(union) if union else 0.0)
+    return round(1.0 - max(similarities, default=0.0), 6)
+
+
+def reverse_anomaly_summary(ledger=None):
+    """Summarize measured ledger anomalies; hypotheses never count as failures."""
+    ledger = ledger if isinstance(ledger, dict) else {}
+    observations = [
+        item for item in ledger.get("observations", [])
+        if isinstance(item, dict) and item.get("provenance", "measured") == "measured"
+    ]
+    failures = [item for item in observations if item.get("status") in {"failed", "timeout", "rejected"}]
+    contradictions = [
+        item for item in ledger.get("contradictions", [])
+        if isinstance(item, dict) and item.get("status", "open") == "open"
+        and item.get("origin") != "hypothesis"
+    ]
+    streak = 0
+    for item in reversed(observations):
+        if item.get("status") in {"failed", "timeout", "rejected"}:
+            streak += 1
+        else:
+            break
+    severity = min(
+        1.0,
+        0.25 * len(failures)
+        + 0.2 * streak
+        + 0.35 * len(contradictions),
+    )
+    return {
+        "observation_count": len(observations),
+        "failure_count": len(failures),
+        "open_contradiction_count": len(contradictions),
+        "failure_streak": streak,
+        "severity": round(severity, 6),
+        "anomaly": bool(failures or contradictions),
+    }
+
+
+def generate_shadow_codelets(stimulus="", owner_message=False, drives=None,
+                             reverse_status=None, recent_episodes=None,
+                             ledger=None, queue=None):
+    """Generate richer G5 candidates without changing the legacy workspace."""
+    drives = drives or {}
+    status = reverse_status or {}
+    anomaly = reverse_anomaly_summary(ledger)
+    anomaly_active = anomaly["anomaly"] or status.get("status") == "failed"
+    top_task = queue[0] if queue else {}
+    curiosity_text = (
+        "Inspect " + str(top_task.get("node_id", "queued knowledge gap"))
+        + ": " + str(top_task.get("reason", "planner priority"))
+        if queue else "Inspect unknown Reverse modules"
+    )
+    owner_novelty = novelty_score(stimulus or "No owner message", recent_episodes)
+    homeostasis_text = "Review drive imbalance"
+    homeostasis_novelty = novelty_score(homeostasis_text, recent_episodes)
+    anomaly_text = str(anomaly)
+    anomaly_novelty = novelty_score(anomaly_text, recent_episodes)
+    curiosity_novelty = novelty_score(curiosity_text, recent_episodes)
+    homeostasis_urgent = (
+        float(drives.get("coherence", 0.5)) < 0.5
+        or float(drives.get("efficiency", 0.5)) < 0.4
+    )
+    candidates = [
+        Signal(source="OwnerCodelet", content=stimulus or "No owner message",
+               urgency=1.0 if owner_message else 0.1, novelty=owner_novelty,
+               drive_alignment=1.0 if owner_message else 0.2),
+        Signal(source="HomeostasisCodelet", content="Review drive imbalance",
+               urgency=0.8 if homeostasis_urgent else 0.35, novelty=homeostasis_novelty,
+               drive_alignment=1.0 - float(drives.get("coherence", 0.5))),
+        Signal(source="ReverseAnomalyCodelet", content=anomaly_text,
+               urgency=0.15 + 0.85 * float(anomaly.get("severity", 0.0)) if anomaly_active else 0.1,
+               novelty=anomaly_novelty,
+               drive_alignment=1.0 - float(drives.get("efficiency", 0.5))),
+        Signal(source="CuriosityCodelet", content=curiosity_text,
+               urgency=0.55 if queue else 0.35, novelty=curiosity_novelty,
+               drive_alignment=float(drives.get("curiosity", 0.5))),
+    ]
+    return compete(candidates, 3)
+
+
+def shadow_codelet_report(legacy_candidates, shadow_candidates, capacity=3):
+    """Compare candidate rankings only; the caller must retain legacy winners."""
+    legacy = sorted(legacy_candidates, key=lambda item: (-salience(item), item.source))[:capacity]
+    shadow = sorted(shadow_candidates, key=lambda item: (-salience(item), item.source))[:capacity]
+    legacy_ids = [item.source for item in legacy]
+    shadow_ids = [item.source for item in shadow]
+    legacy_repeat = [item.source for item in sorted(
+        legacy_candidates, key=lambda item: (-salience(item), item.source)
+    )[:capacity]]
+    shadow_repeat = [item.source for item in sorted(
+        shadow_candidates, key=lambda item: (-salience(item), item.source)
+    )[:capacity]]
+    return {
+        "mode": "shadow",
+        "determinism_verified": legacy_ids == legacy_repeat and shadow_ids == shadow_repeat,
+        "legacy_winners": legacy_ids,
+        "shadow_winners": shadow_ids,
+        "overlap": len(set(legacy_ids) & set(shadow_ids)),
+        "capacity": capacity,
+        "owner_wins_legacy": bool(legacy_ids and legacy_ids[0] == "OwnerCodelet"),
+        "owner_wins_shadow": bool(shadow_ids and shadow_ids[0] == "OwnerCodelet"),
+        "selection_changed": legacy_ids != shadow_ids,
+        "selection_authority": "legacy",
+    }
+
+
+
+def select_codelet_winners(legacy_candidates, shadow_candidates, mode="shadow",
+                           soak_eligible=False, owner_message=False, capacity=3,
+                           activation_authorized=False):
+    """Keep legacy attention until soak gates and explicit owner authorization pass."""
+    report = shadow_codelet_report(legacy_candidates, shadow_candidates, capacity)
+    owner_safe = not owner_message or (
+        report["owner_wins_legacy"] and report["owner_wins_shadow"]
+    )
+    if (
+        mode == "active" and soak_eligible is True
+        and activation_authorized is True and owner_safe
+    ):
+        return list(shadow_candidates)[:capacity], {
+            **report,
+            "mode": "active",
+            "selection_authority": "shadow",
+            "activation_gate": "passed",
+        }
+    return list(legacy_candidates)[:capacity], {
+        **report,
+        "mode": "shadow",
+        "selection_authority": "legacy",
+        "activation_gate": "blocked" if mode == "active" else "not_requested",
+    }
+
+
 def generate_codelets(stimulus="", owner_message=False, drives=None, reverse_status=None):
     drives, status = drives or {}, reverse_status or {}
     candidates = [
-        Signal(source="OwnerCodelet",content=stimulus or "No owner message",urgency=1.0 if owner_message else .1,
-               novelty=1.0 if owner_message else .2,drive_alignment=1.0 if owner_message else .2),
-        Signal(source="HomeostasisCodelet",content="Review drive imbalance",urgency=.55,novelty=.5,
-               drive_alignment=1-float(drives.get("coherence",.5))),
-        Signal(source="ReverseAnomalyCodelet",content=str(status),urgency=.7 if status.get("status")=="failed" else .25,
-               novelty=.7,drive_alignment=1-float(drives.get("efficiency",.5))),
-        Signal(source="CuriosityCodelet",content="Inspect unknown Reverse modules",urgency=.35,novelty=.8,
-               drive_alignment=float(drives.get("curiosity",.5)))
+        Signal(source="OwnerCodelet", content=stimulus or "No owner message",
+               urgency=1.0 if owner_message else .1, novelty=1.0 if owner_message else .2,
+               drive_alignment=1.0 if owner_message else .2),
+        Signal(source="HomeostasisCodelet", content="Review drive imbalance",
+               urgency=.55, novelty=.5, drive_alignment=1-float(drives.get("coherence", .5))),
+        Signal(source="ReverseAnomalyCodelet", content=str(status),
+               urgency=.7 if status.get("status") == "failed" else .25,
+               novelty=.7, drive_alignment=1-float(drives.get("efficiency", .5))),
+        Signal(source="CuriosityCodelet", content="Inspect unknown Reverse modules",
+               urgency=.35, novelty=.8, drive_alignment=float(drives.get("curiosity", .5)))
     ]
-    return compete(candidates,3)
+    return compete(candidates, 3)
 
 
 def rank_motivation_candidates(candidates, capacity=3):
@@ -39,8 +195,7 @@ def rank_motivation_candidates(candidates, capacity=3):
     for item in candidates:
         if not isinstance(item, dict) or item.get("status") != "eligible":
             continue
-        score = item.get("score")
-        identifier = item.get("id")
+        score, identifier = item.get("score"), item.get("id")
         if isinstance(score, bool) or not isinstance(score, (int, float)):
             continue
         if not 0.0 <= float(score) <= 1.0 or not isinstance(identifier, str):

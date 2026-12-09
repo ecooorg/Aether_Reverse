@@ -1,10 +1,12 @@
 import json
+import time
 from pathlib import Path
-from aether.core.attention import generate_codelets
+from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report, select_codelet_winners
+from aether.core.homeostasis import derive_drives, compare_drive_estimates
 from aether.core.homeostasis import update_drives
 from aether.core.memory import load_core_memory,apply_memory_actions,archival_memory_search
 from aether.core.hypergraph import load_graph,spreading_activation
-from aether.storage.db import remember
+from aether.storage.db import remember, connect, recent_episodes, budget_snapshot
 from aether.bridge.reverse_adapter import run_reverse
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
@@ -34,15 +36,108 @@ def _reverse_prompt_context(reverse):
 
 
 
+
+def _g5_shadow_inputs():
+    """Read bounded measurement, contradiction and queue context for shadow-only codelets."""
+    observations = []
+    contradictions = []
+    queue = []
+    try:
+        with connect() as db:
+            observations = [
+                {"status": row["status"], "duration_ms": row["duration_ms"],
+                 "started_at": row["started_at"], "provenance": "measured"}
+                for row in db.execute(
+                    "SELECT status,duration_ms,started_at FROM observations ORDER BY started_at DESC LIMIT 20"
+                ).fetchall()
+            ]
+            contradictions = [
+                {"status": row["status"], "origin": "measured"}
+                for row in db.execute(
+                    "SELECT status FROM contradictions WHERE status='open' ORDER BY id DESC LIMIT 20"
+                ).fetchall()
+            ]
+            queue = [
+                {"node_id": row["node_id"], "priority": row["priority"], "reason": row["reason"]}
+                for row in db.execute(
+                    "SELECT node_id,priority,reason FROM measure_queue WHERE status='queued' ORDER BY priority DESC,id LIMIT 10"
+                ).fetchall()
+            ]
+    except Exception:
+        # Missing or unavailable ledger is not evidence of a clean system.
+        observations, contradictions, queue = [], [{"status": "unavailable", "origin": "unknown"}], []
+    return {"observations": observations, "contradictions": contradictions}, queue
+
+
 def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",private_message=False):
     reset_pulse_budget()
     drives=json.loads(DRIVES_PATH.read_text(encoding="utf-8"))
     core_memory=load_core_memory()
     reverse=run_reverse("doctor")
     settings=load_settings()
-    winners=generate_codelets(stimulus,owner_message,drives,reverse)
-    updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
     graph=load_graph()
+    winners=generate_codelets(stimulus,owner_message,drives,reverse)
+    # G5-06: shadow candidates are observed beside legacy attention; legacy keeps authority.
+    shadow_started = time.perf_counter()
+    shadow_ledger, shadow_queue = _g5_shadow_inputs()
+    shadow_episodes = recent_episodes(20)
+    shadow_candidates = generate_shadow_codelets(
+        stimulus, owner_message, drives, reverse,
+        recent_episodes=shadow_episodes, ledger=shadow_ledger, queue=shadow_queue,
+    )
+    codelet_mode = settings.get("grounding", {}).get("codelets", "shadow")
+    activation_authorized = (
+        settings.get("grounding", {}).get("codelets_owner_authorized") is True
+    )
+    soak_eligible = False
+    if codelet_mode == "active" and activation_authorized:
+        from aether.core.sleep_engine import _g5_codelet_soak_status
+        soak_eligible = _g5_codelet_soak_status().get("eligible") is True
+    winners, codelet_shadow = select_codelet_winners(
+        winners, shadow_candidates, mode=codelet_mode, soak_eligible=soak_eligible,
+        owner_message=owner_message,
+        capacity=settings["runtime"]["global_workspace_capacity"],
+        activation_authorized=activation_authorized,
+    )
+    evidence_ids = {
+        evidence_id
+        for item in graph.get("nodes", []) + graph.get("hyperedges", [])
+        for evidence_id in item.get("evidence_ids", [])
+    }
+    evidence_by_id = {}
+    if evidence_ids:
+        with connect() as db:
+            all_ids = list(evidence_ids)
+            for offset in range(0, len(all_ids), 800):
+                batch = all_ids[offset:offset + 800]
+                marks = ",".join("?" for _ in batch)
+                evidence_by_id.update({
+                    row["id"]: {"class": row["class"], "created_at": row["created_at"]}
+                    for row in db.execute(
+                        f"SELECT id,class,created_at FROM evidence WHERE id IN ({marks})",
+                        batch,
+                    ).fetchall()
+                })
+    drive_shadow = derive_drives(
+        observations=shadow_ledger["observations"],
+        graph={
+            "nodes": graph.get("nodes", []),
+            "hyperedges": graph.get("hyperedges", []),
+            "queue": shadow_queue,
+            "open_contradictions": shadow_ledger["contradictions"],
+        },
+        evidence_by_id=evidence_by_id,
+        allowlist_paths=settings.get("security", {}).get("allowed_evolution_paths", []),
+        previous_state=drives,
+        token_cost=budget_snapshot().get("tokens", 0),
+        idle=not bool(stimulus),
+    )
+    # Include ledger reads, novelty, selection, evidence lookup and drive derivation.
+    codelet_shadow["shadow_overhead_ms"] = round(
+        (time.perf_counter() - shadow_started) * 1000, 3
+    )
+    updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
+    codelet_shadow["drive_comparison"] = compare_drive_estimates(updated, drive_shadow)
     terms={word.casefold().strip(".,!?;:()[]{}") for word in stimulus.split() if len(word)>2}
     seeds=[node["id"] for node in graph.get("nodes",[])
            if node.get("id","").casefold() in terms or node.get("name","").casefold() in terms]
@@ -51,7 +146,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     result={"status":"dry_run" if dry_run else "completed","core_memory":core_memory,
             "global_workspace":[x.model_dump() for x in winners[:settings["runtime"]["global_workspace_capacity"]]],
             "knowledge_context":graph_context,"archival_memory_hits":len(archival_context),
-            "reverse":reverse,"homeostasis":updated}
+            "reverse":reverse,"homeostasis":updated,"g5_codelet_shadow":codelet_shadow,"g5_drive_shadow":drive_shadow}
     if owner_message and stimulus:
         research=web_search(stimulus[:500])
         result["web_research_status"]=research.get("status","skipped")
@@ -113,6 +208,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         if private_message:
             remember("Private owner chat turn completed","private_chat_turn")
         else:
+            remember("G5 codelet shadow: " + json.dumps(codelet_shadow, sort_keys=True), "g5_codelet_shadow")
             remember(stimulus or "idle pulse","pulse")
             if owner_message and stimulus:
                 remember(stimulus,"owner_issue")

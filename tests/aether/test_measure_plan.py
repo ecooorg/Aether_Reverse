@@ -163,3 +163,23 @@ def test_repeat_history_reduces_planner_novelty(tmp_path, monkeypatch):
     assert by_id["module:src/a.ts"]["repeat_count"] == 1
     assert by_id["module:src/a.ts"]["score_components"]["novelty"] == 0.5
     assert by_id["module:src/b.ts"]["score_components"]["novelty"] == 1.0
+
+
+def test_measure_plan_partial_result_is_a_failed_workflow_exit(monkeypatch, capsys):
+    import sys
+    from aether import main as main_module
+
+    monkeypatch.setattr(sys, "argv", ["aether", "--mode", "measure", "--plan"])
+    monkeypatch.setattr(main_module, "plan_measurements", lambda **_kwargs: {"status": "partial"})
+    assert main_module.main() == 2
+    assert '"status": "partial"' in capsys.readouterr().out
+
+
+def test_measure_plan_completed_result_is_successful_workflow_exit(monkeypatch, capsys):
+    import sys
+    from aether import main as main_module
+
+    monkeypatch.setattr(sys, "argv", ["aether", "--mode", "measure", "--plan"])
+    monkeypatch.setattr(main_module, "plan_measurements", lambda **_kwargs: {"status": "completed"})
+    assert main_module.main() == 0
+    assert '"status": "completed"' in capsys.readouterr().out
