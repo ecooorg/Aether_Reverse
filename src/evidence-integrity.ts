@@ -74,7 +74,7 @@ export function verifySessionSignature(session: ResearchSession, key = process.e
     let signatureValid = false;
     if (chain.valid && terminalHashMatches && algorithmValid && signatureWellFormed) {
         try {
-            signatureValid = timingSafeEqual(Buffer.from(actual, 'hex'), expect);
+            signatureValid = timingSafeEqual(Buffer.from(actual!, 'hex'), expect);
         }
         catch {
             signatureValid = false;
