@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report
+from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report, select_codelet_winners
 from aether.core.homeostasis import derive_drives
 from aether.core.homeostasis import update_drives
 from aether.core.memory import load_core_memory,apply_memory_actions,archival_memory_search
@@ -82,8 +82,15 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         stimulus, owner_message, drives, reverse,
         recent_episodes=shadow_episodes, ledger=shadow_ledger, queue=shadow_queue,
     )
-    codelet_shadow = shadow_codelet_report(
-        winners, shadow_candidates, settings["runtime"]["global_workspace_capacity"]
+    codelet_mode = settings["grounding"].get("codelets", "shadow")
+    soak_eligible = False
+    if codelet_mode == "active":
+        from aether.core.sleep_engine import _g5_codelet_soak_status
+        soak_eligible = _g5_codelet_soak_status().get("eligible") is True
+    winners, codelet_shadow = select_codelet_winners(
+        winners, shadow_candidates, mode=codelet_mode, soak_eligible=soak_eligible,
+        owner_message=owner_message,
+        capacity=settings["runtime"]["global_workspace_capacity"],
     )
     module_nodes = [node for node in graph.get("nodes", []) if node.get("type") == "module"]
     indexed_ratio = (
