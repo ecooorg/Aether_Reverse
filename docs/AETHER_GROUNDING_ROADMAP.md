@@ -3,8 +3,8 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Версия документа | 1.7 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA gate hardened; см. §17) |
-| Дата | 2026-12-08 |
+| Версия документа | 1.8 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA matrix and sleep acceptance recorded; см. §17) |
+| Дата | 2026-12-09 |
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
