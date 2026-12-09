@@ -9,7 +9,7 @@ STAKES_PSI_LIMITS = {"S0": 0.50, "S1": 0.30, "S2": 0.15, "S3": 0.10, "S4": 0.0}
 
 def _origin(item):
     origin = item.get("origin")
-    if origin in TRACE_ORIGINS:
+    if origin is not None:
         return origin
     klass = item.get("class", item.get("evidence_class", "E0"))
     return "SIMULATED" if klass == "E0" else ("DERIVED" if klass == "E1" else "ANCHORED")
@@ -132,6 +132,8 @@ def actionable(claim, stakes):
     psi = claim.get("psi")
     if isinstance(psi, bool) or not isinstance(psi, (int, float)):
         return False
+    if not math.isfinite(float(psi)) or not 0 <= float(psi) <= 1:
+        return False
     if claim.get("undetermined") is True or float(psi) > STAKES_PSI_LIMITS[stakes]:
         return False
     if stakes in {"S2", "S3"}:
@@ -139,6 +141,10 @@ def actionable(claim, stakes):
         if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
             return False
         if isinstance(robustness, bool) or not isinstance(robustness, (int, float)):
+            return False
+        if not math.isfinite(float(confidence)) or not 0 <= confidence <= 1:
+            return False
+        if not math.isfinite(float(robustness)) or not 0 <= robustness <= 1:
             return False
         if confidence <= 0.5 or robustness < (0.90 if stakes == "S2" else 0.95):
             return False
