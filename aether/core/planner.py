@@ -161,7 +161,7 @@ def _prediction_metadata(node, db, estimated_seconds, repo_sha, fingerprint, met
     }
 
 
-def _priority_components(node, db, centrality, now, budget_seconds, repeat_count=0):
+def _priority_components(node, db, centrality, now, budget_seconds, repeat_count=0, weights=None):
     confidence = _node_confidence(node, db)
     staleness = _node_staleness(node, now)
     sti = _clamp01(node.get("sti", 0.0))
@@ -176,8 +176,22 @@ def _priority_components(node, db, centrality, now, budget_seconds, repeat_count
         "cost_efficiency": round(_clamp01(cost_efficiency), 6),
         "novelty": novelty_decay(repeat_count),
     }
-    priority = sum(WEIGHTS[key] * components[key] for key in WEIGHTS)
+    selected_weights = weights or WEIGHTS
+    priority = sum(selected_weights[key] * components[key] for key in selected_weights)
     return round(priority, 6), components, estimated_seconds
+
+
+def _effective_score_weights(candidates):
+    """Drop constant ranking signals and renormalize the remaining terms."""
+    weights = dict(WEIGHTS)
+    for key in WEIGHTS:
+        values = [float(item.get("score_components", {}).get(key, 0.0)) for item in candidates]
+        if not values or max(values) - min(values) <= 1e-9:
+            weights[key] = 0.0
+    total = sum(weights.values())
+    if total <= 0:
+        return {key: 0.0 for key in weights}
+    return {key: round(value / total, 6) for key, value in weights.items()}
 
 
 def _reason(components):
@@ -320,10 +334,11 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
                     existing["member_node_ids"] = members
                     existing["member_count"] = len(members)
 
-    candidates = sorted(
-        candidate_groups.values(),
-        key=lambda item: (-item["priority"], item["target"], item["node_id"]),
-    )
+    candidates = list(candidate_groups.values())
+    effective_weights = _effective_score_weights(candidates)
+    for item in candidates:
+        item["priority"] = round(sum(effective_weights[key] * item["score_components"][key] for key in effective_weights), 6)
+    candidates.sort(key=lambda item: (-item["priority"], item["target"], item["node_id"]))
     selected = []
     deferred = []
     spent = 0.0
@@ -343,6 +358,7 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
         "repo_sha": repo_sha,
         "graph_schema_version": graph.get("schema_version", 1),
         "score_weights": WEIGHTS,
+        "effective_score_weights": effective_weights,
         "budget": {"max_runs": budget_runs, "max_seconds": float(budget_seconds)},
         "summary": {
             "eligible_candidates": len(candidates),

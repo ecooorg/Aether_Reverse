@@ -214,3 +214,21 @@ def test_plan_groups_modules_by_directory_and_never_targets_source_files(tmp_pat
         "module:src/core/b.ts", "module:src/core/c.ts"
     }
     assert all(not item["target"].endswith(".ts") for item in plan["selected"])
+
+
+
+def test_constant_priority_signals_receive_zero_effective_weight():
+    from aether.core.planner import _effective_score_weights
+
+    candidates = [
+        {"score_components": {"staleness": 0.2, "confidence_gap": 0.8, "sti": 0.1,
+                              "centrality": 0.3, "cost_efficiency": 0.2, "novelty": 1.0}},
+        {"score_components": {"staleness": 0.8, "confidence_gap": 0.8, "sti": 0.1,
+                              "centrality": 0.3, "cost_efficiency": 0.9, "novelty": 0.4}},
+    ]
+    weights = _effective_score_weights(candidates)
+    assert weights["confidence_gap"] == 0
+    assert weights["sti"] == 0
+    assert weights["centrality"] == 0
+    assert weights["staleness"] > 0
+    assert abs(sum(weights.values()) - 1.0) < 1e-6
