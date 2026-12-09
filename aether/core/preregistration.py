@@ -57,17 +57,36 @@ def validate_prediction(payload, known_metric_ids, protected_paths, allowed_path
         for protected in protected_paths
     ):
         raise ValueError("protected_target_path")
-    if not allowed_paths or not any(fnmatch.fnmatchcase(normalized, pattern) for pattern in allowed_paths):
+    if not isinstance(protected_paths, (list, tuple)) or not isinstance(allowed_paths, (list, tuple)):
+        raise ValueError("path_policy_required")
+    if not allowed_paths or not any(
+        isinstance(pattern, str) and fnmatch.fnmatchcase(normalized, pattern)
+        for pattern in allowed_paths
+    ):
         raise ValueError("target_path_not_allowlisted")
+    if any(
+        isinstance(protected, str) and protected
+        and (normalized == protected.rstrip("/") or normalized.startswith(protected.rstrip("/") + "/"))
+        for protected in protected_paths
+    ):
+        raise ValueError("protected_target_path")
 
     metrics = payload.get("metric_ids")
     correctness = payload.get("correctness_metric_ids")
-    if not isinstance(metrics, list) or not metrics or len(set(metrics)) != len(metrics):
+    if (
+        not isinstance(metrics, list) or not metrics
+        or any(not isinstance(item, str) or not item for item in metrics)
+        or len(set(metrics)) != len(metrics)
+    ):
         raise ValueError("registered_metrics_required")
-    if not isinstance(correctness, list) or not correctness or len(set(correctness)) != len(correctness):
+    if (
+        not isinstance(correctness, list) or not correctness
+        or any(not isinstance(item, str) or not item for item in correctness)
+        or len(set(correctness)) != len(correctness)
+    ):
         raise ValueError("correctness_metrics_required")
     known = set(known_metric_ids)
-    if any(not isinstance(item, str) or item not in known for item in metrics + correctness):
+    if any(item not in known for item in metrics + correctness):
         raise ValueError("no_registered_metric")
 
     direction = payload.get("direction")
@@ -204,8 +223,10 @@ def register_prediction(payload, known_metric_ids, protected_paths, allowed_path
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         previous = db.execute(
-            "SELECT hash FROM predictions ORDER BY created_at DESC, id DESC LIMIT 1"
+            "SELECT hash,created_at FROM predictions ORDER BY created_at DESC, id DESC LIMIT 1"
         ).fetchone()
+        if previous and validated["created_at"] <= previous["created_at"]:
+            raise ValueError("prediction_timestamp_not_monotonic")
         record = build_prediction(validated, previous["hash"] if previous else ZERO_HASH)
         db.execute(
             """INSERT INTO predictions(
