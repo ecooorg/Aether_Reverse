@@ -45,7 +45,8 @@ def test_graph_report_exposes_trace_uncertainty_without_replacing_ground_confide
     assert edge["trace_uncertainty"]["undetermined"] is False
     assert edge["confidence"] == 0.8
     assert report["trace_uncertainty"]["mode"] == "shadow"
-    assert report["trace_uncertainty"]["undetermined"] == 1
+    assert report["trace_uncertainty"]["undetermined"] is True
+    assert report["trace_uncertainty"]["undetermined_claims"] == 1
 
 
 def test_coverage_report_includes_system_di_and_undetermined_counts(tmp_path, monkeypatch):
@@ -62,6 +63,7 @@ def test_coverage_report_includes_system_di_and_undetermined_counts(tmp_path, mo
     summary = report["trace_uncertainty"]
     assert summary["mode"] == "shadow"
     assert summary["claim_count"] == 3
+    assert summary["undetermined"] is True
     assert summary["undetermined_claims"] == 1
     assert 0 <= summary["high_di_fraction"] <= 1
     assert 0 <= summary["mean_psi"] <= 1
