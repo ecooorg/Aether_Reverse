@@ -1,6 +1,6 @@
 # GitHub delivery and verification
 
-## Direct delivery to main
+## Branches, pull requests and direct delivery
 
 - The default branch is main. When the owner authorizes repository work and the connected GitHub integration has write access, the assistant commits directly to main.
 - Delivery is by small, atomic, fast-forward commits guarded by the expected current SHA. No branches, pull requests, ZIP archives, manual file uploads or extra confirmation steps.
@@ -27,7 +27,7 @@ The owner does not need a local terminal. Do not ask for npm ci, npm test, shell
 
 ## Saving GitHub Actions minutes
 
-- Pushes to main run the required Linux checks; no pull-request workflow is part of the delivery process.
+- Pushes to `main` run the required Linux checks. Pull-request checks run on the proposed head SHA before integration; changed workflows also need their own dispatch/acceptance run.
 - Documentation-only paths may skip Capabilities only where its path filters explicitly allow it; Structure remains responsible for Markdown links and repository layout.
 - actions/setup-node caches npm and jobs use npm ci --ignore-scripts to avoid duplicate builds.
 - Jobs have explicit timeouts. Concurrency must not cancel a required acceptance run for a newer push.
