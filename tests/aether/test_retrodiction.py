@@ -25,6 +25,7 @@ def test_exact_posterior_enumerates_all_binary_histories_and_normalizes():
     assert 0 <= result["posterior_true_state"] <= 1
     assert 0 <= result["exact_posterior_entropy_bits"] <= 12
     assert 0 <= result["di_proxy"] <= 1
+    assert "not calibrated" in result["di_proxy_definition"]
     assert 0 <= result["hamming_error"] <= 12
 
 
