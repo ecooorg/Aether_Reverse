@@ -9,10 +9,10 @@ OWNER_REF = "https://github.com/ecooorg/reverse/issues/55#issuecomment-123456789
 
 def _settings(path, mode="shadow"):
     path.write_text(
-        "grounding:\\n"
-        "  enabled: true\\n"
-        "  mode: shadow\\n"
-        f"  codelets: {mode}\\n",
+        "grounding:\n"
+        "  enabled: true\n"
+        "  mode: shadow\n"
+        f"  codelets: {mode}\n",
         encoding="utf-8",
     )
 
