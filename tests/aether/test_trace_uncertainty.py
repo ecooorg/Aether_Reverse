@@ -112,3 +112,51 @@ def test_invalid_stakes_and_evidence_shapes_fail_closed():
             "input_hash": "sha256:" + "a" * 64, "quality": 1.0,
         }])
     assert actionable({"psi": float("nan")}, "S0") is False
+
+
+def test_trace_soak_gate_requires_seven_consecutive_clean_days_and_owner_commit():
+    from aether.core.trace_uncertainty import evaluate_trace_activation_gate
+
+    reports = [
+        {"date": f"2026-01-0{day}", "status": "completed",
+         "pv_violations": 0, "nominal_matches_ground": True}
+        for day in range(1, 8)
+    ]
+    review = evaluate_trace_activation_gate(reports)
+    assert review["status"] == "ready_for_owner_review"
+    assert review["activation_gate_passed"] is True
+    assert review["ready_for_owner_commit"] is False
+    assert review["active_mode_enabled"] is False
+
+    authorized = evaluate_trace_activation_gate(reports, owner_authorized=True)
+    assert authorized["status"] == "ready_for_owner_commit"
+    assert authorized["ready_for_owner_commit"] is True
+    assert authorized["active_mode_enabled"] is False
+
+
+def test_trace_soak_gate_rejects_pv_violations_nominal_drift_and_missing_days():
+    from aether.core.trace_uncertainty import evaluate_trace_activation_gate
+
+    reports = [
+        {"date": f"2026-01-0{day}", "status": "completed",
+         "pv_violations": 0, "nominal_matches_ground": True}
+        for day in range(1, 8)
+    ]
+    pv = [dict(item) for item in reports]
+    pv[3]["pv_violations"] = 1
+    assert evaluate_trace_activation_gate(pv, owner_authorized=True)["status"] == "pv_violation"
+
+    drift = [dict(item) for item in reports]
+    drift[2]["nominal_matches_ground"] = False
+    assert evaluate_trace_activation_gate(drift)["status"] == "nominal_mismatch"
+
+    missing = [item for index, item in enumerate(reports) if index != 3]
+    assert evaluate_trace_activation_gate(missing)["status"] == "soak_pending"
+
+
+def test_trace_soak_gate_fails_closed_on_malformed_reports():
+    from aether.core.trace_uncertainty import evaluate_trace_activation_gate
+
+    report = evaluate_trace_activation_gate([{"date": "not-a-date"}] * 7)
+    assert report["status"] == "undetermined"
+    assert report["active_mode_enabled"] is False
