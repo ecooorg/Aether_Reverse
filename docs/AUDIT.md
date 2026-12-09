@@ -10,7 +10,7 @@ The increment adds:
 - S3 trace evaluation using the existing PSI limit (0.10), confidence and leave-one-evidence-out robustness checks;
 - negative and positive contract tests for the gate.
 
-The helper never applies a candidate and always returns `candidate_execution_authorized=false` and `evolution_authority=false`. No runtime behavior was switched to active. Exact-SHA CI is pending.
+The helper never applies a candidate and always returns `candidate_execution_authorized=false` and `evolution_authority=false`. No runtime behavior was switched to active. Exact-SHA acceptance passed on SHA `380b5fd2a4171af92b66a6d57c405ca09bb30dc5`: Aether CI 48363706666 (343 Python tests passed, including the new T2-03 tests), Capabilities 48363707165, Structure 48363706664, Supply chain 48363706757 and Aether measurement 48363706770 all succeeded.
 
 ---
 
