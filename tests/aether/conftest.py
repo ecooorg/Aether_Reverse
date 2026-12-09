@@ -7,6 +7,7 @@ modifying the checked-in memory or state snapshots.
 import hashlib
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 import pytest
@@ -18,6 +19,11 @@ os.environ["AETHER_DB_PATH"] = str(_STATE_ROOT / "memory.db")
 os.environ["AETHER_GRAPH_PATH"] = str(_STATE_ROOT / "knowledge_graph.json")
 os.environ["AETHER_WORKSPACE_PATH"] = str(_STATE_ROOT / "workspace.json")
 os.environ["AETHER_DRIVES_PATH"] = str(_STATE_ROOT / "homeostasis.json")
+for _name in ("workspace.json", "homeostasis.json", "strategies.json", "knowledge_graph.json"):
+    _directory = "aether/memory" if _name == "knowledge_graph.json" else "aether/state"
+    _source = _REPO_ROOT / _directory / _name
+    if _source.is_file():
+        shutil.copy2(_source, _STATE_ROOT / _name)
 
 
 def _tree_digest(path):
@@ -38,7 +44,9 @@ def protect_checked_in_aether_state():
     yield
     changed = [path.relative_to(_REPO_ROOT).as_posix()
                for path in protected if _tree_digest(path) != before[path]]
-    assert not changed, (
-        "Aether tests modified checked-in production state: " + ", ".join(changed)
-    )
-    _TEST_STATE.cleanup()
+    try:
+        assert not changed, (
+            "Aether tests modified checked-in production state: " + ", ".join(changed)
+        )
+    finally:
+        _TEST_STATE.cleanup()
