@@ -63,3 +63,45 @@ def test_nightly_storage_report_uses_post_compaction_checkpointed_snapshot():
     snapshot = source.index("collect_storage_snapshot()", checkpoint)
     persist = source.index('reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_nightly_report")', snapshot)
     assert compact < checkpoint < snapshot < persist
+
+
+
+def test_storage_growth_aggregates_only_valid_bounded_same_sha_snapshots():
+    from aether.core.telemetry import summarize_storage_growth
+
+    first = {
+        "schema": "aether_storage_snapshot@1",
+        "created_at": "2026-12-08T00:00:00+00:00",
+        "repo_sha": "a" * 40,
+        "database": {"status": "available", "total_bytes": 1000},
+        "graph": {"status": "available", "bytes": 500},
+    }
+    second = {
+        **first,
+        "created_at": "2026-12-09T00:00:00+00:00",
+        "database": {"status": "available", "total_bytes": 1250},
+        "graph": {"status": "available", "bytes": 600},
+    }
+    report = summarize_storage_growth([first, {"private_content": "must not escape"}, second])
+    assert report["status"] == "measured"
+    assert report["sample_count"] == 2
+    assert report["window_hours"] == 24.0
+    assert report["same_repo_sha"] is True
+    assert report["database_delta_bytes"] == 250
+    assert report["database_delta_percent"] == 25.0
+    assert report["graph_delta_bytes"] == 100
+    assert report["total_delta_bytes"] == 350
+    assert "private_content" not in json.dumps(report)
+
+
+def test_storage_growth_fails_closed_on_missing_or_malformed_snapshots():
+    from aether.core.telemetry import summarize_storage_growth
+
+    assert summarize_storage_growth([])["status"] == "insufficient_data"
+    malformed = [{
+        "schema": "aether_storage_snapshot@1",
+        "created_at": "not-a-date",
+        "database": {"status": "available", "total_bytes": 100},
+        "graph": {"status": "available", "bytes": 50},
+    }] * 2
+    assert summarize_storage_growth(malformed)["sample_count"] == 0
