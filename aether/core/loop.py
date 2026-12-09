@@ -77,6 +77,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     graph=load_graph()
     winners=generate_codelets(stimulus,owner_message,drives,reverse)
     # G5-06: shadow candidates are observed beside legacy attention; legacy keeps authority.
+    shadow_started = time.perf_counter()
     shadow_ledger, shadow_queue = _g5_shadow_inputs()
     shadow_episodes = recent_episodes(20)
     shadow_candidates = generate_shadow_codelets(
@@ -92,6 +93,9 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         winners, shadow_candidates, mode=codelet_mode, soak_eligible=soak_eligible,
         owner_message=owner_message,
         capacity=settings["runtime"]["global_workspace_capacity"],
+    )
+    codelet_shadow["shadow_overhead_ms"] = round(
+        (time.perf_counter() - shadow_started) * 1000, 3
     )
     evidence_ids = {
         evidence_id
