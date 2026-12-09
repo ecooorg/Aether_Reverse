@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { EvidenceEngine } from '../dist/evidence-engine.js';
-import { signSession, verifySessionSignature, signSessionEd25519, verifySessionEd25519, merkleRootFromHashes } from '../dist/evidence-integrity.js';
+import { signSession, verifySessionSignature } from '../dist/evidence-integrity.js';
+import { signSessionEd25519, verifySessionEd25519, merkleRootFromHashes } from '../dist/evidence-integrity.js';
 test('evidence records are indexed by ID and research hypotheses remain separate from evidence', async () => {
     const previous = process.env.REVERSE_HOME;
     const home = await mkdtemp(path.join(os.tmpdir(), 'reverse-evidence-'));
