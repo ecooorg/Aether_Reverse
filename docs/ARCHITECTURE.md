@@ -2,9 +2,9 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.12). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.13). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
-## Aether assessment hardening (3.1.12)
+## Aether assessment hardening (3.1.13)
 
 The Aether pytest suite redirects SQLite, graph and CoreMemory/drive state into a session-scoped temporary directory before importing product modules. A teardown integrity assertion hashes the checked-in `aether/memory` and `aether/state` trees, and Aether CI independently runs `git diff --exit-code` on those paths after pytest.
 
@@ -14,11 +14,11 @@ SQLite schema v10 adds SHA-256 reflection content hashes and a compact unique in
 
 TRACE T0-02…T0-04 decisions are recorded in `AETHER_TRACE_DECISIONS.md`; T0-05 runner-cost measurement remains open. Autonomous evolution remains disabled.
 
-## G6/G7 observability foundations (3.1.12)
+## G6/G7 observability foundations (3.1.13)
 
-The Owner Console can render a structured private coverage envelope as a trust card, separating measured, derived and hypothesis categories and surfacing stale graph items, open contradictions and blind modules. The parser is present; the matching private /coverage response contract is being delivered by the parallel G6 owner-command workstream and must pass its exact-SHA checks before this card is considered fully connected.
+The Owner Console's private `/coverage` response and PWA trust card are connected. The card separates measured, derived and hypothesis counts, and surfaces stale graph items, open contradictions and blind modules. The response is aggregate-only; it does not expose private evidence or conversation content. Automated contract and parser tests are in place; manual PWA acceptance remains open.
 
-Aether's G7 storage telemetry module provides a read-only snapshot of SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, and graph file size/node/edge counts. It bounds graph parsing to 4 MiB and never exports stored conversation, episode, evidence or graph content. It is implemented and tested but is not yet wired into the nightly reporting pipeline; G7 phase acceptance remains open.
+Aether's G7 storage telemetry records a read-only snapshot of SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, and graph file size/node/edge counts. Graph parsing is bounded to 4 MiB and never exports stored conversation, episode, evidence or graph content. The nightly pipeline compacts telemetry, checkpoints SQLite, collects and persists the storage snapshot, and checkpoints again. The 14-night soak and storage-growth acceptance remain open.
 
 ## GROUND evidence, measurement and Critic v2 shadow implementation (2.0.106)
 

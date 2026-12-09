@@ -50,3 +50,16 @@ def test_storage_snapshot_bounds_graph_parsing(tmp_path, monkeypatch):
     snapshot = collect_storage_snapshot(tmp_path / "missing.db", graph_path)
     assert snapshot["graph"]["status"] == "too_large"
     assert snapshot["graph"]["nodes"] == 0
+
+
+
+def test_nightly_storage_report_uses_post_compaction_checkpointed_snapshot():
+    import inspect
+    from aether.core.sleep_engine import sleep_cycle
+
+    source = inspect.getsource(sleep_cycle)
+    compact = source.index("compact_telemetry_reports")
+    checkpoint = source.index("checkpoint()", compact)
+    snapshot = source.index("collect_storage_snapshot()", checkpoint)
+    persist = source.index('reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_nightly_report")', snapshot)
+    assert compact < checkpoint < snapshot < persist
