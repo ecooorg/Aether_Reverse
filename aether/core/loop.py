@@ -73,9 +73,29 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     core_memory=load_core_memory()
     reverse=run_reverse("doctor")
     settings=load_settings()
-    winners=generate_codelets(stimulus,owner_message,drives,reverse)
-    updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
     graph=load_graph()
+    winners=generate_codelets(stimulus,owner_message,drives,reverse)
+    # G5-06: shadow candidates are observed beside legacy attention; legacy keeps authority.
+    shadow_ledger, shadow_queue = _g5_shadow_inputs()
+    shadow_episodes = recent_episodes(20)
+    shadow_candidates = generate_shadow_codelets(
+        stimulus, owner_message, drives, reverse,
+        recent_episodes=shadow_episodes, ledger=shadow_ledger, queue=shadow_queue,
+    )
+    codelet_shadow = shadow_codelet_report(
+        winners, shadow_candidates, settings["runtime"]["global_workspace_capacity"]
+    )
+    module_nodes = [node for node in graph.get("nodes", []) if node.get("type") == "module"]
+    indexed_ratio = (
+        sum(1 for node in module_nodes if node.get("origin") == "structural")
+        / max(1, len(module_nodes))
+    )
+    drive_shadow = derive_drives(
+        observations=shadow_ledger["observations"],
+        graph={"knowledge_gaps": shadow_queue, "indexed_ratio": indexed_ratio},
+        allowlist_ratio=drives.get("allowlist_mastery", 0.0),
+    )
+    updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
     terms={word.casefold().strip(".,!?;:()[]{}") for word in stimulus.split() if len(word)>2}
     seeds=[node["id"] for node in graph.get("nodes",[])
            if node.get("id","").casefold() in terms or node.get("name","").casefold() in terms]
