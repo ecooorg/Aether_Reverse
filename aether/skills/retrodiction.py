@@ -15,8 +15,8 @@ _EPSILON = 1e-15
 
 def generate_toy_history(seed: int, commits: int) -> dict[str, Any]:
     """Generate a reproducible binary-effect history with noisy observations."""
-    if isinstance(seed, bool) or not isinstance(seed, int):
-        raise ValueError("seed must be an integer")
+    if isinstance(seed, bool) or not isinstance(seed, int) or not -(1 << 63) <= seed < (1 << 63):
+        raise ValueError("seed must be a signed 64-bit integer")
     if isinstance(commits, bool) or not isinstance(commits, int) or not 1 <= commits <= _MAX_COMMITS:
         raise ValueError("commits must be between 1 and 12")
     rng = random.Random(seed)
