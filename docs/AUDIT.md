@@ -1,3 +1,42 @@
+## Audit 87 — 2026-12-09 — Package 1 stabilization and integration review
+
+**Reviewed main HEAD:** `b5c0993d1ae29b74eefb6931453047a1b2ac756a`.
+
+### Exact-SHA verification
+
+- The code-verification SHA `092e37706768454603fedd1609ba0d404baabcc4` is 10 commits behind this HEAD. The intervening diff contains only documentation/changelog and persisted Aether memory/state snapshots; no source, test, configuration or workflow files changed.
+- On that code SHA: Aether CI 48375770642, Capabilities 48375770422, Structure 48375770487 and Supply chain 48375770559 passed. Remote-dispatch acceptance 48376122475 passed; the full Linux/Windows/macOS × Node 22/24 matrix 48376603230 passed.
+- On current HEAD, push workflows Capabilities 48379185461, Structure 48379185340 and Supply chain 48379185375 completed successfully. The Capabilities matrix was skipped on this docs/state-only push; the full matrix evidence above remains the latest full-matrix run for unchanged code.
+
+### PR disposition: #47–#53
+
+| PR | GitHub disposition | Main-branch disposition |
+|---|---|---|
+| #47 | Closed, not merged | Superseded by the consolidated GROUND schema-v7 migration in `aether/storage/db.py`; safety-ledger tables, immutable predictions and L0 default are present and covered by schema tests. |
+| #48 | Closed, not merged | Superseded by `aether/core/trace_preregistration.py` and the T2-03 Critic gate; chain verification, preregistration lookup and Git-ancestor checks are present with regression tests. |
+| #49 | Closed, not merged | Superseded by session-scoped pytest isolation in `tests/aether/conftest.py` and tracked-state integrity checks. |
+| #50 | Closed, not merged | Superseded by structural indexer v3, which maps compiled tests and actual MCP/CLI registrations and has contract tests. |
+| #51 | Merged | Push-triggered sleep writes are disabled and telemetry is separated/compacted. |
+| #52 | Closed, not merged | Superseded by the main documentation/digest privacy remediation; private `reverse-evolution-test` repository access is intentionally excluded from the digest. |
+| #53 | Closed, not merged | Cycle readiness is present in `evaluate_trace_cycle_gate` with duplicate/conflict, provenance, nominal-drift and malformed-input tests; it remains shadow-only. |
+
+Closed-but-unmerged PRs are not counted as merged. Their applicable replacement behavior was checked on main; no stale PR branch was merged.
+
+### Storage and knowledge graph review
+
+- SQLite schema version 11 applies idempotent migrations and preserves legacy rows. Tests cover v4/v5/v6/v8/v10 upgrade paths, evidence-origin and parent immutability, schema-v7 safety ledgers, prediction immutability, foreign keys and L0 initialization.
+- Measurement retention aggregates observations older than 90 days, preserves evidence-linked observations and their metric samples, removes only unlinked compacted rows, and reports the 8 MiB database-size limit. Repeated compaction is tested for idempotency.
+- Telemetry is stored separately from durable reflections; old telemetry is summarized by day/outcome while retaining the newest bounded reports per outcome. Tests cover migration, deduplication and retention.
+- The current knowledge graph validates as schema v2 and contains 240 nodes and 788 hyperedges, with no duplicate node IDs or hyperedge IDs. Loading is bounded; saving validates, writes atomically and fails closed on malformed/unsupported graphs.
+
+### Remaining blocker — T0-07
+
+The 280-second / 4.67-runner-minute figure remains a preliminary Linux remote-gate lower bound, not the complete candidate-verification cycle. The real candidate-application pipeline is not integrated: candidate generation, isolated baseline/candidate comparison, production metric evaluation and an end-to-end candidate rollback drill are therefore not available for a truthful full-cycle measurement. T0-07 remains open, and the conservative cap of 2 candidate-verification runs/week remains unchanged.
+
+**Safety:** `evolution_enabled=false`; no autonomy level, allowlist, protected path, Critic threshold or execution authority was changed. No candidate was applied.
+
+---
+
 ## Audit 86 — 2026-12-09 — Full exact-SHA matrix, rollback guard and sleep acceptance
 
 **Code SHA:** `092e37706768454603fedd1609ba0d404baabcc4`.
