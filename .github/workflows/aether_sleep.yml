@@ -100,11 +100,16 @@ jobs:
           print(f"- 48-hour gate eligible: **{soak.get('eligible', False)}**")
           g5 = report.get("g5_codelet_soak") or {}
           print("### G5 motivation/codelet shadow")
-          print(f"- Comparisons: {g5.get('comparison_count', 0)} / 7")
+          print(f"- Independent comparisons: {g5.get('comparison_count', 0)} / 7")
           print(f"- Comparison span: {g5.get('comparison_span_hours', 0.0):.1f} / 48 hours")
+          print(f"- Determinism failures: {g5.get('determinism_failures', 0)}")
+          print(f"- Max shadow overhead: {g5.get('max_shadow_overhead_ms', 'not measured')} / 5000 ms")
+          print(f"- Owner-priority checks / violations: {g5.get('owner_priority_checks', 0)} / {g5.get('owner_priority_violations', 0)}")
           print(f"- Scheduled nights: {g5.get('scheduled_nights', 0)} / 3")
+          print(f"- Selected nights: {g5.get('selected_nights', [])}; span: {g5.get('night_span_hours', 0.0):.1f} hours")
           print(f"- Consecutive nights: {g5.get('consecutive_nights', False)}")
           print(f"- Eligible: **{g5.get('eligible', False)}** (legacy attention remains authoritative)")
+          print(f"- Seven-day monitor (non-blocking): {g5.get('seven_day_monitor', {})}")
           drive_cmp = g5.get("latest_drive_comparison") or {}
           print(f"- Latest mean absolute legacy/shadow drive delta: {drive_cmp.get('mean_absolute_delta', 'not yet measured')}")
           g6 = report.get("g6_grounding_report") or {}
