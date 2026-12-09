@@ -19,6 +19,8 @@ class ConsciousHypothesis(BaseModel):
     expected_effect: str
     metric_id: str | None = Field(default=None, pattern=r"^M-\d{2}$")
     risk_factors: list[str] = Field(default_factory=list)
+    min_effect: float | None = Field(default=None, ge=0, le=1)
+    stop_rule: str | None = Field(default=None, min_length=1, max_length=500)
 
 
 class TruthValue(BaseModel):

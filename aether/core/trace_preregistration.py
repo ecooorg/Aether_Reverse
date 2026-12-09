@@ -272,12 +272,21 @@ def candidate_intent_hash(hypothesis):
     expected_effect = hypothesis.get("expected_effect")
     risks = hypothesis.get("risk_factors", [])
     metric_id = hypothesis.get("metric_id")
+    min_effect = hypothesis.get("min_effect")
+    stop_rule = hypothesis.get("stop_rule")
     if (
         not isinstance(target, str) or not target.strip()
         or not isinstance(intervention, str) or not intervention.strip()
         or not isinstance(expected_effect, str) or not expected_effect.strip()
         or not isinstance(risks, list) or any(not isinstance(item, str) for item in risks)
         or (metric_id is not None and not isinstance(metric_id, str))
+        or (min_effect is not None and (
+            isinstance(min_effect, bool) or not isinstance(min_effect, (int, float))
+            or not math.isfinite(float(min_effect)) or not 0 <= min_effect <= 1
+        ))
+        or (stop_rule is not None and (
+            not isinstance(stop_rule, str) or not stop_rule.strip() or len(stop_rule) > 500
+        ))
     ):
         raise ValueError("invalid_candidate_intent")
     payload = {
@@ -286,5 +295,7 @@ def candidate_intent_hash(hypothesis):
         "expected_effect": expected_effect,
         "metric_id": metric_id,
         "risk_factors": risks,
+        "min_effect": float(min_effect) if min_effect is not None else None,
+        "stop_rule": stop_rule.strip() if isinstance(stop_rule, str) else None,
     }
     return "sha256:" + hashlib.sha256(_canonical(payload).encode("utf-8")).hexdigest()
