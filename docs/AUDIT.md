@@ -1,3 +1,15 @@
+## Audit 79 — 2026-12-09 — TRACE T0-05 status reconciliation and documentation version sync
+
+**Scope:** Documentation-only maintenance; no product patch or runtime behavior changed.
+
+- Reconciled the T0-05 decision record with the measured runner-cost evidence already recorded in the 3.1.19 changelog and the authoritative roadmap.
+- Kept T0-07 verification-cycle cost, T0-08/09 and full TRACE T0 acceptance explicitly open.
+- Updated the assistant-instructions reviewed version and clarified the README product status: A–P done, Q partial.
+
+T0-05 remains a bounded synthetic-workload measurement, not a production retrodiction or full verification-cycle cost claim. evolution_enabled=false; no launch gate or autonomy setting changed.
+
+---
+
 ## Audit 78 — 2026-12-09 — Repeated GROUND G3/G4 accelerated acceptance
 
 **SHA:** `380b5fd2a4171af92b66a6d57c405ca09bb30dc5` (3.1.21).
