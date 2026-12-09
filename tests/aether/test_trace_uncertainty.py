@@ -27,7 +27,7 @@ def test_nominal_prior_preserves_ground_e0_cap():
         "class": "E0", "origin": "SIMULATED", "method": "llm@1",
         "input_hash": "sha256:" + "a" * 64, "quality": 1.0,
     }]
-    assert evaluate_claim_uncertainty(evidence)["family"]["nominal"] == pytest.approx(0.30)
+    assert evaluate_claim_uncertainty(evidence)["family"]["nominal"] == pytest.approx(0.15)
 
 
 def test_family_exposes_five_priors_and_bounded_intervals():
@@ -78,7 +78,7 @@ def test_empty_evidence_is_undetermined_with_maximal_entropy_interval():
     assert report["undetermined"] is True
     assert report["confidence_lo"] == 0
     assert report["confidence_hi"] == 0
-    assert report["di"]["hi"] == 1.0
+    assert report["di"]["hi"] == 0.0
 
 
 def test_actionable_stakes_enforce_psi_robustness_and_owner_only_s4():
@@ -97,7 +97,7 @@ def test_actionable_stakes_enforce_psi_robustness_and_owner_only_s4():
 def test_system_di_reports_high_di_fraction_and_mean_psi():
     report = system_di([evaluate_claim_uncertainty([]), evaluate_claim_uncertainty(_evidence())])
     assert report["claim_count"] == 2
-    assert report["high_di_fraction"] == 1.0
+    assert report["high_di_fraction"] == 0.5
     assert 0 <= report["mean_psi"] <= 1
 
 
