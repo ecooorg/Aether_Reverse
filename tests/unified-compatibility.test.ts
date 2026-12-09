@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-    analyzeKnowledgeContradictions,
-    type KnowledgeFact,
-} from '../dist/unified-compatibility.js';
+import { analyzeKnowledgeContradictions, type KnowledgeFact } from '../dist/unified-compatibility.js';
 function fact(id: string, family: KnowledgeFact['family'], claimValue?: string, scopeKey = 'target-a'): KnowledgeFact {
     return {
         id,
