@@ -511,7 +511,9 @@ def test_g5_soak_counts_unique_replayed_pulse_runs_and_requires_fresh_three_nigh
         duplicate = {
             "mode": "shadow", "determinism_verified": True,
             "selection_authority": "legacy", "run_id": "independent-0",
-            "shadow_overhead_ms": 125.0,
+            "shadow_overhead_ms": 125.0, "pulse_duration_ms": 900.0,
+            "selection_changed": True, "overlap": 2, "capacity": 3,
+            "drive_comparison": {"mean_absolute_delta": 0.25},
         }
         db.execute(
             "INSERT INTO episodes(content,source,created_at) VALUES(?,?,?)",
