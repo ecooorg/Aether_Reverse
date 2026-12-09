@@ -1,4 +1,4 @@
-
+## TRACE T4 preparation — 3.1.22\n\n- Read-only `/why <path>` / `--mode retrodict` inventories up to 64 matching Git commits in chronological order and feeds a change-size prior into the Bayesian bisect evaluator.\n- Without registered benchmark observations, the result is explicitly `undetermined`; change-size-derived probe costs are labelled proxies, not measured runtime. The adapter does not run benchmarks, modify the worktree, block runtime or grant evolution authority. T4 remains not started; T4-02, measured-history integration and calibration remain open.\n\n
 ## Signed residual register (Audit 37 / audit-2.0.5) — why not now
 
 These items are **explicit non-claims**. Green Capabilities **43426001819** does not prove them.

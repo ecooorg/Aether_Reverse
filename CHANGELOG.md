@@ -1,4 +1,4 @@
-## Acceptance — 2026-12-09
+## TRACE research tooling — 2026-12-09 (3.1.22)\n\n- Add a bounded read-only Git-history adapter for `/why <path>` and `--mode retrodict`, with chronological commit inventory and explicitly labelled change-size proxy priors for Bayesian bisect.\n- Keep attribution `undetermined` until registered benchmark outcomes exist; no benchmark execution, worktree mutation or evolution authority is introduced.\n- Add path-traversal, history-ordering, bounds and owner-command regression tests.\n\n## Acceptance — 2026-12-09
 
 - Full exact-SHA Linux/Windows/macOS Node 22/24 matrix passed on code SHA `092e37706768454603fedd1609ba0d404baabcc4`; Aether CI, Capabilities, Structure, Supply chain and remote dispatch acceptance passed.
 - Rollback guard negative test refused a non-evolution SHA (expected); no rollback was applied.

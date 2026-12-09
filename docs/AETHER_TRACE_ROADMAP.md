@@ -3,7 +3,7 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_TRACE_ROADMAP.md` |
-| Версия документа | 1.1 (T4-01/T4-03 preparatory foundations exact-SHA verified) |
+| Версия документа | 1.2 (T4-04 read-only Git-history `/why` preparation delivered; attribution remains undetermined) |
 | Дата | 2026-12-09 |
 | Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, решения D-n, инварианты PV/RP/PR) |
 | Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, версии до 2.3.x) |
@@ -241,13 +241,13 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T4-01 [x] | Bounded SIMULATED binary-effect toy worlds (n ≤ 12), deterministic seeds, exact 2ⁿ posterior enumeration, entropy and reconstruction-error summary; DI is explicitly an uncalibrated information-gain proxy. Exact-SHA Aether CI 48371910949 passed on `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15` | `aether/skills/retrodiction.py` + `tests/aether/test_retrodiction.py` | Seed reproducibility, normalization, bounds and SIMULATED provenance |
 | T4-02 | Бенчмарк засеянных историй: симулятор для тестов и реальный прогон (≥ 200 испытаний, порциями) в `aether_measure.yml` | skills, workflow 🔒 | Детерминизм симулятора |
 | T4-03 [x] | Shadow-only Bayesian attribution across culprit commits plus `h₀`, uniform/change-size/graph-depth prior families, total-variation PSI, non-monotonic noise detection with conservative `h₀` boost, and next-probe EIG/cost ranking. Exact-SHA Aether CI 48373259249 passed on `aa16df2f006c4f745a5d0359aee94ed988e53f08` | `aether/core/retrodict.py` + `tests/aether/test_retrodict.py` 🔒 | Posterior convergence, family sensitivity, noise/interaction flag, budget and input bounds; no measurement execution |
-| T4-04 | `--mode retrodict`, команда `/why` (распределение, DI, PSI, план измерений) | 🔒 `comms`, `main.py` | Контрактные тесты |
+| T4-04 (partial) | `--mode retrodict`, команда `/why <path>`: bounded chronological Git-history inventory and Bayesian candidate ranking. No benchmark observations are fabricated; attribution remains undetermined until measured good/bad outcomes are registered. | `core/retrodict.py`, `comms`, `main.py` | Git-history bounds, traversal rejection, no-authority contract tests |
 | T4-05 | Калибровка: ECE, Brier, надёжностные данные, температурное масштабирование; уточнение порогов ставок | 🔒 config | T-K2 |
 | T4-06 | Автоматическая атрибуция реальных регрессий периода наблюдения (тень) и сверка с истиной при её раскрытии | 🔒 `core` | Журнал `retrodictions` |
 | T4-07 | Scorecard v1 (T-K1…T-K4) в ночном отчёте; исходы H-T2 и H-T6 | `aether_audit.yml` | T-K1…T-K4 |
 | T4-08 | Версия 2.7.0 и документация | docs | §1.1 |
 
-**Выход.** [ ] TR-17, TR-18 закрыты; [ ] T-K1 ≥ 0.85 (нижняя граница ≥ 0.80), T-K2 ≤ 0.08, T-K3 ρ ≥ 0.60, T-K4 выполнен или записано опровержение с применённым запасным поведением; [ ] метки `SIMULATED` на синтетических результатах и отчёт о переносе на реальные случаи (RT-10).
+**Подготовка T4.** T4-01, T4-03 и Git-history `/why` adapter доступны в shadow; T4-02 benchmarks, measured observations, calibration, production ledger integration and launch gates remain open. T4 phase remains not started.\n\n**Выход.** [ ] TR-17, TR-18 закрыты; [ ] T-K1 ≥ 0.85 (нижняя граница ≥ 0.80), T-K2 ≤ 0.08, T-K3 ρ ≥ 0.60, T-K4 выполнен или записано опровержение с применённым запасным поведением; [ ] метки `SIMULATED` на синтетических результатах и отчёт о переносе на реальные случаи (RT-10).
 
 ---
 
