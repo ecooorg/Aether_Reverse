@@ -19,6 +19,20 @@ from aether.core.planner import plan_measurements
 
 OWNER_COMMANDS = {"/status", "/sleep", "/experiment", "/graph", "/ledger", "/measure", "/coverage"}
 
+def coverage_owner_response(report):
+    """Serialize only aggregate coverage metadata for the private Owner Console."""
+    payload = {
+        "coverage_classification": report.get("coverage_classification", {}),
+        "stale_nodes": report.get("stale_nodes", 0),
+        "stale_edges": report.get("stale_edges", 0),
+        "open_contradictions": report.get("open_contradictions", 0),
+        "blind_modules": report.get("blind_modules", []),
+    }
+    return "AETHER_COVERAGE@1\\n" + json.dumps(
+        payload, ensure_ascii=False, sort_keys=True
+    )
+
+
 
 def status_report(query=""):
     graph=load_graph()
@@ -395,13 +409,7 @@ def main():
         elif command=="/graph":
             result["owner_response"]=f"Отчёт графа готов. Узлов: {len(result.get('nodes',[]))}; гиперрёбер: {len(result.get('edges',[]))}."
         elif command=="/coverage":
-            result["owner_response"]="AETHER_COVERAGE@1\\n"+json.dumps({
-                "coverage_classification": result.get("coverage_classification", {}),
-                "stale_nodes": result.get("stale_nodes", 0),
-                "stale_edges": result.get("stale_edges", 0),
-                "open_contradictions": result.get("open_contradictions", 0),
-                "blind_modules": result.get("blind_modules", []),
-            }, ensure_ascii=False, sort_keys=True)
+            result["owner_response"]=coverage_owner_response(result)
         elif command=="/measure":
             observation=(result.get("observation") or {}).get("id", "нет")
             result["owner_response"]=f"Read-only измерение: {result.get('status')}. Observation: {observation}."
