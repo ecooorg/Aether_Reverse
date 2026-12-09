@@ -301,7 +301,8 @@ def sleep_cycle(dry_run=False, experiment=False):
             "comparison_count": g5_soak_status["comparison_count"],
             "comparison_span_hours": g5_soak_status["comparison_span_hours"],
             "comparison_gate": g5_soak_status["comparison_gate"],
-            "pipeline_success": False,\n            "run_id": os.getenv("GITHUB_RUN_ID", ""),
+            "pipeline_success": False,
+            "run_id": os.getenv("GITHUB_RUN_ID", ""),
             "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
             "selection_authority": "legacy",
         }
