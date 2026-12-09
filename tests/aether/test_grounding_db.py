@@ -41,7 +41,7 @@ def test_grounding_schema_migrates_existing_database_without_losing_legacy_rows(
             )
         }
 
-    assert version == 5
+    assert version == 6
     assert tuple(memory) == ("preserve this memory", "legacy-test")
     assert {
         "episodes",
@@ -77,7 +77,7 @@ def test_grounding_migration_is_idempotent(tmp_path, monkeypatch):
             )
 
     assert len(versions) == 1
-    assert versions[0]["version"] == 5
+    assert versions[0]["version"] == 6
     with storage_db.connect() as connection:
         assert connection.execute(
             "SELECT COUNT(*) AS n FROM measurement_runs WHERE run_id = ?",
@@ -218,3 +218,32 @@ def test_trace_origin_migration_maps_existing_evidence_and_is_immutable(tmp_path
     assert [(row["id"], row["trace_origin"]) for row in rows] == [
         ("ev-e0", "SIMULATED"), ("ev-e1", "DERIVED"), ("ev-e2", "ANCHORED")
     ]
+
+
+def test_trace_parent_migration_adds_empty_immutable_parent_lists(tmp_path, monkeypatch):
+    database = tmp_path / "v5-evidence.db"
+    legacy = sqlite3.connect(database)
+    legacy.execute("CREATE TABLE schema_version (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, applied_at TEXT)")
+    legacy.execute("INSERT INTO schema_version(id,version) VALUES(1,5)")
+    legacy.execute("""CREATE TABLE evidence (
+        id TEXT PRIMARY KEY, observation_id TEXT, class TEXT, method TEXT,
+        input_hash TEXT, quality REAL, session_id TEXT, created_at TEXT,
+        trace_origin TEXT NOT NULL DEFAULT 'SIMULATED'
+    )""")
+    legacy.execute(
+        "INSERT INTO evidence(id,class,method,input_hash,quality,trace_origin) VALUES(?,?,?,?,?,?)",
+        ("ev-parent-v5", "E1", "indexer@2", "sha256:" + "a" * 64, 0.8, "DERIVED"),
+    )
+    legacy.commit()
+    legacy.close()
+    monkeypatch.setattr(storage_db, "DB_PATH", database)
+    with storage_db.connect() as connection:
+        row = connection.execute(
+            "SELECT parent_evidence_ids_json FROM evidence WHERE id='ev-parent-v5'"
+        ).fetchone()
+        assert connection.execute("SELECT version FROM schema_version WHERE id=1").fetchone()[0] == 6
+        with pytest.raises(sqlite3.IntegrityError, match="parent_evidence_ids_immutable"):
+            connection.execute(
+                "UPDATE evidence SET parent_evidence_ids_json='[]' WHERE id='ev-parent-v5'"
+            )
+    assert row["parent_evidence_ids_json"] == "[]"
