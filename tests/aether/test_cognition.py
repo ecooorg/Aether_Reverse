@@ -205,3 +205,25 @@ def test_legacy_and_shadow_drive_estimates_are_compared_without_mutation():
     }
     assert result["selection_authority"] == "legacy"
     assert legacy["curiosity"] == .2
+
+
+def test_shadow_report_requires_independent_determinism_replay():
+    from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report
+
+    legacy = generate_codelets(owner_message=True)
+    shadow = generate_shadow_codelets(owner_message=True)
+    replay_legacy = generate_codelets(owner_message=True)
+    replay_shadow = generate_shadow_codelets(owner_message=True)
+    signature = lambda items: [
+        (item.source, item.content, item.salience) for item in items
+    ]
+    replayed = (
+        signature(legacy) == signature(replay_legacy)
+        and signature(shadow) == signature(replay_shadow)
+    )
+    report = shadow_codelet_report(
+        legacy, shadow, capacity=3, determinism_verified=replayed,
+    )
+    assert report["determinism_verified"] is True
+    unverified = shadow_codelet_report(legacy, shadow, capacity=3)
+    assert unverified["determinism_verified"] is False
