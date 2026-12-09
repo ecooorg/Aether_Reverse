@@ -1,10 +1,11 @@
 import json
 from pathlib import Path
 from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report
+from aether.core.homeostasis import derive_drives
 from aether.core.homeostasis import update_drives
 from aether.core.memory import load_core_memory,apply_memory_actions,archival_memory_search
 from aether.core.hypergraph import load_graph,spreading_activation
-from aether.storage.db import remember
+from aether.storage.db import remember, connect, recent_episodes
 from aether.bridge.reverse_adapter import run_reverse
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate,has_api_key,reset_pulse_budget
@@ -34,6 +35,38 @@ def _reverse_prompt_context(reverse):
 
 
 
+
+def _g5_shadow_inputs():
+    """Read bounded measurement, contradiction and queue context for shadow-only codelets."""
+    observations = []
+    contradictions = []
+    queue = []
+    try:
+        with connect() as db:
+            observations = [
+                {"status": row["status"], "provenance": "measured"}
+                for row in db.execute(
+                    "SELECT status FROM observations ORDER BY started_at DESC LIMIT 20"
+                ).fetchall()
+            ]
+            contradictions = [
+                {"status": row["status"], "origin": "measured"}
+                for row in db.execute(
+                    "SELECT status FROM contradictions WHERE status='open' ORDER BY id DESC LIMIT 20"
+                ).fetchall()
+            ]
+            queue = [
+                {"node_id": row["node_id"], "priority": row["priority"], "reason": row["reason"]}
+                for row in db.execute(
+                    "SELECT node_id,priority,reason FROM measure_queue WHERE status='queued' ORDER BY priority DESC,id LIMIT 10"
+                ).fetchall()
+            ]
+    except Exception:
+        # Missing or unavailable ledger is not evidence of a clean system.
+        observations, contradictions, queue = [], [{"status": "unavailable", "origin": "unknown"}], []
+    return {"observations": observations, "contradictions": contradictions}, queue
+
+
 def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",private_message=False):
     reset_pulse_budget()
     drives=json.loads(DRIVES_PATH.read_text(encoding="utf-8"))
@@ -51,7 +84,7 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     result={"status":"dry_run" if dry_run else "completed","core_memory":core_memory,
             "global_workspace":[x.model_dump() for x in winners[:settings["runtime"]["global_workspace_capacity"]]],
             "knowledge_context":graph_context,"archival_memory_hits":len(archival_context),
-            "reverse":reverse,"homeostasis":updated,"g5_codelet_shadow":codelet_shadow}
+            "reverse":reverse,"homeostasis":updated,"g5_codelet_shadow":codelet_shadow,"g5_drive_shadow":drive_shadow}
     if owner_message and stimulus:
         research=web_search(stimulus[:500])
         result["web_research_status"]=research.get("status","skipped")
