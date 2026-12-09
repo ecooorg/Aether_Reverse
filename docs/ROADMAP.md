@@ -44,7 +44,7 @@ State as of **3.1.12** (R&A strategic/documentation baseline **3.0** approved 20
 
 | Question | Answer |
 |---|---|
-| What is the product version? | **3.1.11** (G3 accelerated 7/7 passed; 48h/3 consecutive scheduled-night gate remains 0/3; G4 run 48161753794 correctly blocked on noisy M-01, fix-forward expands calibration to 21 and control to 14+14; rerun pending; G5-01/G5-10/G5-11 accepted, G5-12 exact-SHA verified; G6-09 exact-SHA verified; Q **partial**; evolution disabled) |
+| What is the product version? | **3.1.12** (assessment remediation in exact-SHA verification; G3/G4 calendar and calibration gates remain open; G5/G6 in progress; G7 telemetry foundation delivered; Q **partial**; evolution disabled) |
 | What is finished? | Foundation A–L; product **M** (Windows), **N** (Linux), **O** (Mac), **P** (Android). Optional Aether cognitive subsystem integrated (memory, attention, graph, owner Issues channel, Gemini-backed free-text responses, guarded CoreMemory actions, sleep reflection and Critic-scored experiment hypotheses); autonomous source evolution remains disabled by default until a controlled end-to-end trial succeeds. **Q partial**: unified report envelope + newer-gen inventory + MCP/CLI surface; residual Q checklist is signed-off limitation until deepened. |
 | What is being built? | Product patches **A–P complete; Q partial**; GROUND G0/G1 done; G2/G3/G4 in progress; G5/G6 in progress; G7 in progress (storage telemetry foundation delivered); TRACE T0 in progress (T0-01…04 documented, T0-06 delivered early), T1 in progress in shadow, T2 in progress with T2-07 delivered early. Evolution remains disabled. |
 | What has not started? | Product patch Q remains partial; GROUND G0/G1 are done; G2–G7 remain in progress; TRACE T3–T8 are not started. Evolution remains disabled. |
@@ -1269,7 +1269,7 @@ Every finding (F-xx) and recommendation (R-xx) of [Audit 1](AUDIT.md) is an **ap
 
 | ID | Task | Status |
 |---|---|---|
-| DOC-01 | Mandatory autonomous execution loop, exact-SHA CI follow-through, genuine-blocker protocol and durable session checkpoint | adopted in 2.0.66; authoritative status and next actions are maintained in ROADMAP.md |
+| AETHER-01 | Remediate Aether state-test isolation, incomplete graph indexing, reflection/ledger growth, TRACE decision documentation, documentation drift and private digest access | 3.1.12; implementation on assessment-remediation branch, exact-SHA verification pending |\n| DOC-01 | Mandatory autonomous execution loop, exact-SHA CI follow-through, genuine-blocker protocol and durable session checkpoint | adopted in 2.0.66; authoritative status and next actions are maintained in ROADMAP.md |
 
 ### Goal gaps (Audit 2, approved 2026-11-09)
 
