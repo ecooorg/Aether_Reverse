@@ -1,3 +1,12 @@
+## 3.1.16 — T0 runner-cost probe and delivery verification
+
+- Add a deterministic, dependency-free exact-enumeration probe for 200 seeded toy histories (up to 12 binary variables) and publish runner timing, p95, digest and a reserved 1,000-trial projection as a CI artifact.
+- Add regression tests proving Git ancestry verification fails closed when `git fetch` or `FETCH_HEAD` resolution fails.
+- Run repository preflight and exact-SHA remote acceptance from Aether CI; add a one-time full Linux/macOS/Windows, Node 22/24 capability matrix acceptance trigger.
+- Require the Aether preflight and focused last-green recovery procedure in AGENTS.md.
+- Reconcile the roadmap's Patch Q row with the signed residual register: Q remains partial; no capability is promoted by documentation.
+- G5 remains shadowed and autonomous evolution remains disabled.
+
 ## 3.1.15 — G5/G6/G7 and TRACE T1/T2 foundations
 
 - Fix TRACE T1 duplicate-run fixture and keep conflicting same-ID evidence fail-closed.

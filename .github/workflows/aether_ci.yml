@@ -108,6 +108,17 @@ jobs:
         env:
           PYTHONPATH: .
         run: bash scripts/preflight.sh
+      - name: Measure TRACE T0-05 seeded-history runner cost
+        run: |
+          python tests/aether/trace_t0_runner_cost.py --trials 200 --variables 12 \
+            --output /tmp/trace-t0-runner-cost.json
+      - name: Retain TRACE T0-05 runner-cost report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trace-t0-runner-cost-${{ github.run_id }}
+          path: /tmp/trace-t0-runner-cost.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Ensure tests did not modify checked-in Aether state
         run: git diff --exit-code -- aether/memory aether/state
       # Triggered only by the dedicated dispatch acceptance gate commit; validates the exact pushed SHA on a temporary immutable ref.
@@ -134,6 +145,38 @@ jobs:
             sleep 2
           done
           echo "Timed out waiting for exact-SHA remote dispatch acceptance." >&2
+          exit 1
+      # One-time full platform and Node matrix for the package-1 acceptance commit.
+      - name: Run full cross-platform capability matrix
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'full matrix acceptance')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ "$current_main" != "$GITHUB_SHA" ]; then
+            echo "Refusing full matrix dispatch because main advanced after this run started."
+            exit 1
+          fi
+          started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/capabilities.yml/dispatches" \
+            -f ref=main -f inputs[os]=all
+          for attempt in $(seq 1 600); do
+            run="$(gh run list --workflow capabilities.yml --branch main --event workflow_dispatch \
+              --json databaseId,headSha,status,conclusion,createdAt --limit 50 \
+              | jq -c --arg sha "$GITHUB_SHA" --arg started "$started" \
+                '[.[] | select(.headSha == $sha and .createdAt >= $started)][0] // empty')"
+            if [ -n "$run" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [ "$status" = "completed" ]; then
+                test "$conclusion" = "success"
+                echo "Full Linux/macOS/Windows and Node 22/24 capability matrix passed: $(jq -r '.databaseId' <<< "$run")."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for the full cross-platform capability matrix." >&2
           exit 1
       # One-time test of the real manual rollback workflow's non-evolution refusal guard.
       - name: Run safe GitHub rollback guard acceptance

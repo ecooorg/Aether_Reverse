@@ -24,7 +24,7 @@ The owner-approved execution model is continuous parallel development. Roadmap o
 
 ## Status at a glance
 
-State as of **3.1.15** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0/G1 are done; G2–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is open; T3–T8 have not started. Autonomous source evolution remains disabled.
+State as of **3.1.16** (2026-12-09). Product patches A–P are complete; Q remains partial. GROUND G0/G1 are done; G2–G7 remain in progress with calendar acceptance gates open. TRACE T0–T2 remain in progress; T0-05 runner-cost measurement is open; T3–T8 have not started. Autonomous source evolution remains disabled.
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
@@ -39,7 +39,7 @@ State as of **3.1.15** (2026-12-09). Product patches A–P are complete; Q remai
 | Evolution | Disabled | Keep `evolution_enabled=false`; no launch authorization |
 | Audit v2 | Implementation delivered; exact-SHA verification pending | Record exact workflow run IDs after the final code SHA passes |
 
-**Current audit follow-up.** N1 moves G5 mode and authorization into the state journal; N2 adds telemetry retention, daily summaries, hashed reflection indexing and stale indexer-evidence cleanup; N3 adds transitive `exercised_by` coverage and an evolution-coverage report; N4 derives non-constant STI and suppresses constant planner weights; N5 adds `scripts/preflight.sh`; N6 checks Git fetch results and pins Python dependencies; N7 compresses this dashboard and archives its prior detail; N8 remains open until exact-SHA Actions IDs and T0-05 runner-cost evidence are recorded.
+**Current audit follow-up.** Audit 73 remediation N1–N7 is implemented: G5 authorization is state-journal-only; ledger retention and hash indexing are bounded; evolution coverage distinguishes direct and transitive exercise; graph STI and planner weights are differentiated; preflight is CI-enforced; Git ancestry checks fail closed; dependencies are pinned; and documentation has one status source. Exact-SHA verification and T0-05 runner-cost evidence remain pending under N8.
 
 **Safety invariant:** no protected-path policy, evolution allowlist, Critic threshold or autonomy level was relaxed. G5 stays in shadow until the calendar gate and a verifiable owner-comment permalink are present.
 
@@ -82,7 +82,7 @@ One table for every patch. Patches A–L are the completed 1.0 foundation; M–Q
 | N | Old Linux software | 1.3 | M shared contracts and evidence model | **done** (1.3.5) |
 | O | Classic Mac and early macOS software | 1.4 | N shared contracts and environment/replay foundations | **done** (1.4.0) |
 | P | Legacy Android software | 1.5 | O shared contracts; Android foundations already present in E/J | **done** (closed **1.5.22**) |
-| Q | Newer generations and unified compatibility intelligence | 2.0 | M–P complete | **done** (closed **2.0.5**) |
+| Q | Newer generations and unified compatibility intelligence | 2.0 | M–P complete | **partial** (2.0.5 baseline; approved residuals remain) |
 
 B and C can proceed in parallel after A; E can start at the same time. G and H can proceed in parallel once F is done (historical note; A–L are complete).
 
