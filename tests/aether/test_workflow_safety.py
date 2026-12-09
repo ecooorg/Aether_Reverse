@@ -19,3 +19,5 @@ def test_six_hourly_digest_never_queries_the_private_evolution_repository():
     assert "ecooorg/reverse-evolution-test" not in digest
     assert "repos = [" not in digest
     assert "docs/ROADMAP.md" in digest
+    assert "pull_request:" in digest
+    assert "if: github.event_name != 'pull_request'" in digest
