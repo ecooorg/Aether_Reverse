@@ -60,7 +60,7 @@ G0 is **done** on commit `577c219edb22b38d487f15f60cb55ebf2b0a3c49`. The four re
 
 ## Product status 2.0.0
 
-Patches **A–Q** are closed. Reverse covers legacy Windows/Linux/Mac/Android analysis plus a **unified compatibility report envelope** and **bounded newer-generation inventory** (PE mitigations, ELF/Mach-O markers, AAB/MSIX paths).
+Patches **A–P** are complete; Patch **Q remains partial**. Reverse covers legacy Windows/Linux/Mac/Android analysis plus a **unified compatibility report envelope**, a bounded newer-generation inventory (PE mitigations, ELF/Mach-O markers, AAB/MSIX paths), and an advisory structured contradiction-analysis foundation.
 
 ### Signed-off residual limitations (Q exit / debt register)
 
