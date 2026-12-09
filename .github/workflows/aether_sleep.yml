@@ -110,6 +110,14 @@ jobs:
           print(f"- Stale: {stale.get('nodes', 0)} nodes / {stale.get('edges', 0)} edges")
           print(f"- Open contradictions: {g6.get('open_contradictions', 0)}")
           print("- Blind modules: " + ", ".join(item.get("id", "unknown") for item in g6.get("blind_modules", [])))
+          g7 = report.get("g7_storage_snapshot") or {}
+          db = g7.get("database") or {}
+          graph = g7.get("graph") or {}
+          print("### G7 storage growth telemetry")
+          print(f"- Snapshot status: {g7.get('schema', 'unavailable')} / {g7.get('mode', 'unknown')}")
+          print(f"- Database bytes (main + WAL + SHM): {db.get('total_bytes', 0)}")
+          print(f"- Graph bytes: {graph.get('bytes', 0)}; nodes: {graph.get('nodes', 0)}; hyperedges: {graph.get('hyperedges', 0)}")
+          print("- Payload: aggregate counts and sizes only; no stored content")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f"confidence_discrepancies={shadow.get('confidence_discrepancies', 0)}\n")
           with open(__import__('os').environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
