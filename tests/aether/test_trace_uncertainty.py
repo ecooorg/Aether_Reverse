@@ -194,8 +194,7 @@ def test_trace_cycle_gate_deduplicates_run_ids_and_rejects_conflicting_evidence(
          "nominal_matches_ground": True}
         for index in range(1, 8)
     ]
-    duplicate = [dict(item) for item in reports]
-    duplicate[6]["run_id"] = duplicate[0]["run_id"]
+    duplicate = [dict(item) for item in reports[:6]] + [dict(reports[0])]
     assert evaluate_trace_cycle_gate(duplicate)["cycle_count"] == 6
     assert evaluate_trace_cycle_gate(duplicate)["status"] == "cycles_pending"
 
