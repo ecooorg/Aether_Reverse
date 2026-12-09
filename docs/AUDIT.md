@@ -1,3 +1,16 @@
+## Audit 80 — 2026-12-09 — Evidence signature terminal binding
+
+**Scope:** Reverse evidence-integrity hardening; HMAC remains optional and public-key export is still a separate R-14 residual.
+
+- Verification now recomputes the actual session-chain terminal hash and requires any declared signed terminal hash to match it.
+- Only `hmac-sha256` is accepted; signatures must be canonical 32-byte hexadecimal values and are compared in constant time.
+- Signing refuses an invalid session chain rather than producing a misleading signature.
+- Added regression tests for valid signatures, forged terminal metadata, unsupported algorithms and invalid-chain signing.
+
+No default key, public-key export, Merkle bundle or autonomous execution authority was introduced. `evolution_enabled=false` remains mandatory.
+
+---
+
 ## Audit 79 — 2026-12-09 — TRACE T0-05 status reconciliation and documentation version sync
 
 **Scope:** Documentation-only maintenance; no product patch or runtime behavior changed.
