@@ -7,7 +7,7 @@ from aether.storage.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 METRICS_PATH = ROOT / "aether" / "config" / "metrics.yaml"
-REGISTRY_VERSION = "metrics@3"
+REGISTRY_VERSION = "metrics@4"
 
 
 def load_metric_registry(path=None):
@@ -36,7 +36,7 @@ def load_metric_registry(path=None):
         if (
             isinstance(control_min_runs, bool)
             or not isinstance(control_min_runs, int)
-            or not 3 <= control_min_runs <= item["min_runs"]
+            or not 3 <= control_min_runs <= 100
         ):
             raise ValueError("invalid_metric_control_min_runs")
         normalized = dict(item)
