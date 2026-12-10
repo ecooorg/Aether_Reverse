@@ -61,7 +61,7 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 
 ## Package 4 — Reverse Patch Q residuals, compatibility oracles and legacy debt
 **Status:** not started  
-**Dependencies:** independent Reverse tasks may be developed in parallel with earlier packages where safe; package closure still follows queue order.
+**Dependencies:** begin only after Packages 1–3 close; do not pull future-package tasks forward. Preserve the four-package execution order.
 
 - [ ] Q-1 Compatibility Knowledge Base — sourced Windows/Linux/macOS/Android coverage, provenance, contradiction resolution, positive/negative oracle fixtures and calibrated corpus coverage.
 - [ ] Q-2 Environment Registry — persistent lifecycle, privacy-safe provenance, image-content provenance, stable schema, unavailable/unsupported disclosure and cross-platform fixtures.
