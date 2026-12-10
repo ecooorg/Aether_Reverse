@@ -1,4 +1,6 @@
 from copy import deepcopy
+import hashlib
+import json
 from datetime import datetime, timezone
 
 import pytest
@@ -9,6 +11,10 @@ NOW = datetime(2026, 12, 10, tzinfo=timezone.utc)
 
 
 def _manifest():
+    payload = {"run_id": "run-1", "result": "PASS"}
+    digest = "sha256:" + hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
     return {
         "schema_version": 1,
         "base_sha": "a" * 40,
@@ -16,7 +22,7 @@ def _manifest():
         "authorization": {"owner_authorized": True},
         "producer_identity": "runner-A",
         "evidence": [{
-            "run_id": "run-1", "digest": "sha256:" + "b" * 64, "base_sha": "a" * 40, "candidate_sha": "b" * 40,
+            "run_id": "run-1", "digest": digest, "payload": payload, "base_sha": "a" * 40, "candidate_sha": "b" * 40,
             "timestamp": "2026-12-09T23:00:00Z",
         }],
         "critic": {"approved": True, "identity": "critic-B"},
@@ -43,6 +49,7 @@ def test_elg_manifest_validates_all_nine_static_contracts_without_authority():
     (lambda value: value.update(base_sha="bad"), "base_sha_invalid"),
     (lambda value: value.update(candidate_sha="bad"), "candidate_sha_invalid"),
     (lambda value: value["evidence"][0].update(candidate_sha="d" * 40), "evidence_candidate_sha_mismatch"),
+    (lambda value: value["evidence"][0]["payload"].update(result="TAMPERED"), "evidence_digest_mismatch"),
     (lambda value: value["evidence"][0].update(base_sha="d" * 40), "evidence_base_sha_mismatch"),
     (lambda value: value["evidence"][0].update(timestamp="2020-01-01T00:00:00Z"), "evidence_stale"),
     (lambda value: value["evidence"].append(deepcopy(value["evidence"][0])), "duplicate_run_id"),
@@ -89,6 +96,9 @@ def test_elg_manifest_schema_declares_all_required_static_fields():
         "incident", "emergency_off", "gates",
     }
     assert len(ELG_MANIFEST_SCHEMA["properties"]["gates"]["const"]) == 9
+    assert set(ELG_MANIFEST_SCHEMA["properties"]["evidence"]["items"]["required"]) == {
+        "run_id", "digest", "payload", "timestamp", "base_sha", "candidate_sha",
+    }
 
 
 def test_elg_manifest_rejects_missing_producer_identity_and_boolean_schema_version():
