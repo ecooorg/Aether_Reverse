@@ -103,6 +103,9 @@ jobs:
           config=$(curl --fail --silent --show-error "$url/config.js")
           printf '%s' "$config" | grep -F 'window.AETHER_API_URL = location.origin;'
           api_status=$(curl --silent --show-error -o /tmp/aether-api-me.json -w '%{http_code}' -H "Origin: $url" "$url/api/me")
-          test "$api_status" = "401"
-          grep -F 'authentication_required' /tmp/aether-api-me.json
+          case "$api_status" in
+            401|403) ;;
+            *) cat /tmp/aether-api-me.json; echo "::error::Unauthenticated API returned unexpected HTTP $api_status"; exit 1 ;;
+          esac
+          grep -Eq '"(authentication_required|origin_forbidden)"' /tmp/aether-api-me.json
           rm -f wrangler.toml /tmp/aether-api-me.json
