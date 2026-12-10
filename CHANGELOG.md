@@ -1,3 +1,8 @@
+## 3.1.68 — Record Package 5 exact-SHA verification
+
+- Record the passing Aether CI, Linux/Node 22 Capabilities, Structure, Supply chain and no-attempt controlled-test workflow results on the Package 5 implementation SHA.
+- Keep full Capabilities os:all, Aether Sleep dispatch, real GROUND/TRACE evidence and owner-only acceptance gates open and transferred to Package 6.
+
 ## 3.1.67 — Fix dashboard version row after six-package queue update
 
 - Keep the ROADMAP product-version row synchronized with the package version; this is asserted by the capability consistency test.

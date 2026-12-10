@@ -84,7 +84,7 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 **Package 4 exit:** bounded tests and implementation pass on exact-SHA CI; no new platform support, external provider, corpus or legal claim is made without Package 5 evidence.
 
 ## Package 5 — Final evidence, external validation and pre-evolution launch gate
-**Status:** in progress — bounded implementation slice delivered; all remaining acceptance tasks transferred to Package 6
+**Status:** in progress — bounded MCP stateless stdio slice verified on `4b9e1d8dad239d9508ecd57590499c79300c3974`; all remaining acceptance tasks transferred to Package 6
 **Purpose:** collect everything that cannot be reliably completed as repository-local deterministic work, and complete it at the end immediately before any decision about full-scale evolution. Package 5 is a hard gate, not an automatic authorization to launch. All safety controls remain in force until a separate explicit owner decision.
 
 ### P5-A — Deferred Package 1 / GROUND acceptance
@@ -149,12 +149,14 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 - [!] P5-49: perform final security, privacy, authorization, rate-limit, emergency-off and recovery review. Confirm G5 shadow until separately approved; no implicit authority transition. — BLOCKED / transferred to P6-49: requires final signed evidence reconciliation, independent security/recovery review and separate owner launch authorization.
 - [!] P5-50: present the owner with the complete launch dossier and residual-risk register. Full-scale evolution remains disabled until a separate explicit owner authorization after reviewing the dossier. Package 5 completion alone never enables it. — BLOCKED / transferred to P6-50: requires final signed evidence reconciliation, independent security/recovery review and separate owner launch authorization.
 
+**Package 5 verification:** implementation SHA `4b9e1d8dad239d9508ecd57590499c79300c3974`: Aether CI `48637146616` PASS; Capabilities `48637146615` PASS (Linux / Node 22); Structure `48637146645` PASS; Supply chain `48637146610` PASS; controlled test evolution `48637146663` PASS with no trial consumed. Full Capabilities `os: all` and Aether Sleep dispatch were skipped on push and remain external blockers.
+
 **Package 5 exit:** NOT MET. The bounded MCP 2026-07-28 stateless stdio core is implemented, but exact-SHA CI and all remaining acceptance work are pending. Every uncompleted P5 task is explicitly blocked and transferred to Package 6 below. Package 5 is not complete; no launch authority is inferred.
 
 ## Package 6 — Deferred evidence, platform completion and maintainer acceptance
 **Status:** not started
 **Purpose:** continue every unfinished Package 5 item without losing its source identifier. These are not silently waived: close each only with its stated evidence contract. Package 6 does not authorize full-scale evolution.
-**Dependencies:** Package 5 implementation slice 3.1.67; owner-only signing workflow and decisions; real GROUND/TRACE evidence; lawful operator-provided corpora; supported OS labs; external providers and maintainer review as applicable.
+**Dependencies:** Package 5 implementation slice 3.1.68; owner-only signing workflow and decisions; real GROUND/TRACE evidence; lawful operator-provided corpora; supported OS labs; external providers and maintainer review as applicable.
 
 - [ ] P6-01 (carryover P5-01): (source P1.3/G7): execute and sign all nine registered G7 scenarios: logical-time expiry, real storage reopen, process restart, crash/WAL recovery, backup restore, corruption detection, evidence tamper detection, measured storage-growth bound and same-SHA replay. Obtain independent Critic review. Unit tests and logical-time simulation do not substitute for real recovery evidence. — dependency/blocker: requires real GROUND recovery/scenario evidence, owner-only signing, independent Critic and/or workflow_dispatch acceptance.
 - [ ] P6-02 (carryover P5-02): (source P1.5): finish the line-by-line documentation parity and stale-claim audit against code, exact evidence and current version; retain the translated-document inventory; reconcile README, ROADMAP, PRODUCT_AND_ITERATION_PLAN, GROUND/TRACE specifications, ARCHITECTURE, CAPABILITIES, CHANGELOG and operational docs. — dependency/blocker: requires real GROUND recovery/scenario evidence, owner-only signing, independent Critic and/or workflow_dispatch acceptance.
