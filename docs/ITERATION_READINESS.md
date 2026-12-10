@@ -66,3 +66,10 @@ Use formulations such as:
 - "Следующая итерация: backup_restore с реальным восстановлением из резервной копии."
 
 Never give a time-based development countdown; state the remaining tasks and verification iterations. When a real infrastructure test has a time-dependent behavior, describe the scenario to execute and its evidence requirements, not a elapsed-time countdown.
+
+
+## Owner decision and test-evolution boundary — 2026-12-10
+
+The owner has explicitly authorized all previously discussed approval stages and commencement of controlled test evolution. The authorization is recorded in `NEXT.md` and does not authorize production autonomy. The isolated test lane uses `test_evolution_enabled=true` while global `evolution_enabled=false`; candidate refs are disposable, exact-SHA remote checks are required, and cleanup must be verified. A T0-07 sample counts only with successful candidate publication, independent Critic evidence, all four successful remote checks, verified ref cleanup, and proof that the candidate did not enter `main`.
+
+The installed PWA manual acceptance was explicitly reported PASS by the owner; this does not substitute for G6 automated scenarios or exact-SHA CI.
