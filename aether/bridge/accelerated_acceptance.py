@@ -243,7 +243,7 @@ def g4_accelerated():
     report = {
         "status": "provisional",
         "acceptance_state": "PROVISIONALLY_ACCEPTED",
-        "full_acceptance_state": "PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES",
+        "full_acceptance_state": "PENDING_ITERATION_EVIDENCE_AND_LONG_TERM_BASELINES",
         "evolution_authorized": False,
         "code_fingerprint": code_id,
         "host_classes": metric_host_classes,
@@ -300,10 +300,10 @@ def main():
             print(json.dumps({
                 "status": "failed",
                 "acceptance_state": "NOT_ACCEPTED",
-                "full_acceptance_state": "PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES",
+                "full_acceptance_state": "PENDING_ITERATION_EVIDENCE_AND_LONG_TERM_BASELINES",
                 "evolution_authorized": False,
                 "fatal_error": f"{type(exc).__name__}: {exc}",
-                "calendar_soak_waived": False,
+                "iteration_evidence_waived": False,
             }, sort_keys=True), flush=True)
             return 2
     parser.error("select --g3-once or --g4")
