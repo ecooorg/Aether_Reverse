@@ -25,7 +25,7 @@ Status vocabulary, used everywhere: **done**, **in progress**, **not started**, 
 
 ## 2. Development and delivery model — package execution is mandatory
 
-Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) is the authoritative queue and defines exactly four ordered packages. The assistant must read it before starting work and take the next incomplete package; it must not invent a different sequence or skip open tasks.
+Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) is the authoritative queue and defines exactly five ordered packages. The assistant must read it before starting work and take the next incomplete package; it must not invent a different sequence or skip open tasks.
 
 ### 2.1 Package protocol
 
