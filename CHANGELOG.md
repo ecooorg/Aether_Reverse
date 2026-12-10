@@ -1,3 +1,7 @@
+## 3.1.60 — Tighten MCP discovery description line budget
+
+- Keep the MCP 2026-07-28 discovery instructions concise so the recursive 140-character source-line gate remains satisfied; no behavior or safety boundary changes.
+
 ## 3.1.59 — Add MCP 2026 stateless stdio core
 
 - Add MCP 2026-07-28 stateless stdio discovery through `server/discover`, per-request protocol metadata, server identity metadata and conservative private/no-cache hints.
