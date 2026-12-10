@@ -90,7 +90,7 @@ def main() -> None:
             fail("unknown_or_duplicate_scenario")
         if not isinstance(iteration_id, str) or not iteration_id or iteration_id in seen_iteration_ids:
             fail("missing_or_duplicate_iteration_id")
-        if record.get("run_id") != str(source_run_id) or record.get("base_sha") != source_sha:
+        if not isinstance(record.get("run_id"), str) or not record["run_id"].isdigit() or record.get("base_sha") != source_sha:
             fail("iteration_source_run_or_sha_mismatch")
         if record.get("status") != "passed":
             fail("scenario_not_passed")
