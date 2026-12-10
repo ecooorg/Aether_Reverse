@@ -1,3 +1,12 @@
+## 3.1.27 — Package execution protocol and four-package queue
+
+- Make `NEXT.md` the authoritative append-only four-package execution queue.
+- Require assistants to complete all executable product tasks and the maximum feasible verification iterations in the active package before closing it; exact-SHA CI must be green.
+- Require direct-to-main product delivery; branches are limited to isolated tests and experiments.
+- Add repository-structure regression checks for the package queue and mandatory assistant protocol.
+- Reconcile mainline CI evidence: Aether CI, Capabilities, Structure and Supply chain passed on the recorded SHA; accelerated G3/G4 acceptance failure remains an open Package 1 task.
+- Preserve `evolution_enabled=false`, G5 shadow mode and all existing owner authorization and protected-path safeguards.
+
 ## 3.1.26 — Mainline reliability and iteration plan
 
 - Fix launch-readiness pending-task aggregation to dereference gate records rather than gate IDs.
