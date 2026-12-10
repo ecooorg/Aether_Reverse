@@ -518,21 +518,21 @@ def sleep_cycle(dry_run=False, experiment=False):
         trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
         nightly_payload = {
             "trigger": trigger,
-            "comparison_count": g5_soak_status["comparison_count"],
-            "independent_run_count": g5_soak_status.get("independent_run_count", 0),
-            "comparison_span_hours": g5_soak_status["comparison_span_hours"],
-            "comparison_gate": g5_soak_status["comparison_gate"],
-            "determinism_failures": g5_soak_status.get("determinism_failures", 0),
-            "selection_change_count": g5_soak_status.get("selection_change_count", 0),
-            "selection_change_rate": g5_soak_status.get("selection_change_rate"),
-            "mean_overlap_ratio": g5_soak_status.get("mean_overlap_ratio"),
-            "mean_drive_absolute_delta": g5_soak_status.get("mean_drive_absolute_delta"),
-            "max_pulse_duration_ms": g5_soak_status.get("max_pulse_duration_ms"),
-            "owner_priority_violations": g5_soak_status.get("owner_priority_violations", 0),
+            "comparison_count": g5_iteration_status["comparison_count"],
+            "independent_run_count": g5_iteration_status.get("independent_run_count", 0),
+            "comparison_span_hours": g5_iteration_status["comparison_span_hours"],
+            "comparison_gate": g5_iteration_status["comparison_gate"],
+            "determinism_failures": g5_iteration_status.get("determinism_failures", 0),
+            "selection_change_count": g5_iteration_status.get("selection_change_count", 0),
+            "selection_change_rate": g5_iteration_status.get("selection_change_rate"),
+            "mean_overlap_ratio": g5_iteration_status.get("mean_overlap_ratio"),
+            "mean_drive_absolute_delta": g5_iteration_status.get("mean_drive_absolute_delta"),
+            "max_pulse_duration_ms": g5_iteration_status.get("max_pulse_duration_ms"),
+            "owner_priority_violations": g5_iteration_status.get("owner_priority_violations", 0),
             "pipeline_success": False,
             "run_id": os.getenv("GITHUB_RUN_ID", ""),
             "codelet_mode": codelet_mode,
-            "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
+            "max_shadow_overhead_ms": g5_iteration_status.get("max_shadow_overhead_ms"),
             "selection_authority": (
                 "shadow" if codelet_mode == "active" and activation_state["authorized"] and g5_iteration_status.get("status") == "passed"
                 else "legacy"
@@ -577,7 +577,7 @@ def sleep_cycle(dry_run=False, experiment=False):
     else:
         ledger_compaction = {"status": "skipped", "reason": "dry_run"}
     g3_iteration_status = _g3_iteration_status()
-    g5_soak_status = _g5_codelet_iteration_status()
+    g5_iteration_status = _g5_codelet_iteration_status()
     g6_report = _g6_grounding_report()
     if g7_storage_snapshot is None:
         g7_storage_snapshot = collect_storage_snapshot()
@@ -597,7 +597,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         "g5_iterations": g5_iteration_status,
         "codelet_mode": codelet_mode,
         "codelet_selection_authority": (
-            "shadow" if codelet_mode == "active" and g5_soak_status.get("eligible") is True
+            "shadow" if codelet_mode == "active" and g5_iteration_status.get("status") == "passed"
             else "legacy"
         ),
         "g6_grounding_report": g6_report,
