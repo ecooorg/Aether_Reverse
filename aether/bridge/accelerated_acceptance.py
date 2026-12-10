@@ -1,4 +1,4 @@
-"""Accelerated G3/G4 acceptance; explicitly does not waive calendar soak gates."""
+"""Accelerated G3/G4 diagnostics; full acceptance requires scenario iterations and calibrated evidence."""
 import argparse
 import json
 import os
@@ -31,7 +31,7 @@ def g3_once():
     report = {
         "status": "passed" if complete else "failed",
         "acceptance_state": "PROVISIONALLY_ACCEPTED" if complete else "NOT_ACCEPTED",
-        "full_acceptance_state": "PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES",
+        "full_acceptance_state": "PENDING_ITERATION_EVIDENCE_AND_LONG_TERM_BASELINES",
         "evolution_authorized": False,
         "indexer": indexed.get("indexer"),
         "index_changed": indexed.get("changed"),
@@ -263,7 +263,7 @@ def g4_accelerated():
         "same_code_quality_gate": same_code_gate,
         "seeded_positive_control": seeded_result,
         "seeded_analysis": seeded_analysis,
-        "calendar_soak_waived": False,
+        "iteration_evidence_waived": False,
     }
     required = {f"M-{index:02d}" for index in range(1, 9)}
     acceptance_errors = []
