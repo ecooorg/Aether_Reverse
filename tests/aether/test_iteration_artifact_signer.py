@@ -24,7 +24,7 @@ def _keys():
 def _manifest():
     sha = "a" * 40
     digest = "b" * 64
-    run_id = "12345"
+    run_id = "11111"
     return {
         "schema": "aether-iteration-manifest@1",
         "gate": "g3",
@@ -129,4 +129,20 @@ def test_signer_rejects_critic_reusing_scenario_run(tmp_path, monkeypatch):
         ["sign_iteration_artifact.py", str(tmp_path), "g3", "12345", "a" * 40],
     )
     with pytest.raises(SystemExit, match="critic_source_binding_mismatch"):
+        main()
+
+
+
+def test_signer_rejects_batch_run_reused_as_scenario_run(tmp_path, monkeypatch):
+    private_pem, public_pem = _keys()
+    manifest = _manifest()
+    manifest["iterations"][0]["run_id"] = "12345"
+    (tmp_path / "iteration-evidence.json").write_text(json.dumps(manifest))
+    monkeypatch.setenv("AETHER_ITERATION_SIGNING_PRIVATE_KEY", private_pem)
+    monkeypatch.setenv("AETHER_ITERATION_TRUSTED_PUBLIC_KEY", public_pem)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["sign_iteration_artifact.py", str(tmp_path), "g3", "12345", "a" * 40],
+    )
+    with pytest.raises(SystemExit, match="iteration_source_run_or_sha_mismatch"):
         main()
