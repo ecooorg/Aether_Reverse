@@ -1,7 +1,37 @@
 {
-  "attempt_count": 3,
+  "attempt_count": 4,
+  "attempt_history": [
+    {
+      "attempt_count": 1,
+      "base_sha": "8b794ba9669b4bb15c634a1e3b69e700dee109f1",
+      "candidate_sha": null,
+      "status": "proposal_only",
+      "workflow_run_id": "48532182147"
+    },
+    {
+      "attempt_count": 2,
+      "base_sha": "057684716eba1593704b5a62a064f1438670570a",
+      "candidate_sha": null,
+      "status": "rejected_worktree",
+      "workflow_run_id": "48532552327"
+    },
+    {
+      "attempt_count": 3,
+      "base_sha": "f32195b8d9c1da0f2b19b56b3f3c101cd592da80",
+      "candidate_sha": null,
+      "status": "unavailable",
+      "workflow_run_id": "48532670868"
+    },
+    {
+      "attempt_count": 3,
+      "base_sha": "f32195b8d9c1da0f2b19b56b3f3c101cd592da80",
+      "candidate_sha": null,
+      "status": "unavailable",
+      "workflow_run_id": "48532670868"
+    }
+  ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10",
-  "base_sha": "f32195b8d9c1da0f2b19b56b3f3c101cd592da80",
+  "base_sha": "be2ace464410d13b4b8d55b1cadaecc136ab94f1",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -9,7 +39,7 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 5,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T11:11:52.760272+00:00",
+  "recorded_at": "2026-12-10T11:14:45.821730+00:00",
   "remote_checks": null,
   "result": {
     "note": "No source file was changed.",
@@ -21,28 +51,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48532670868",
-  "attempt_history": [
-    {
-      "attempt_count": 1,
-      "status": "proposal_only",
-      "workflow_run_id": "48532182147",
-      "base_sha": "8b794ba9669b4bb15c634a1e3b69e700dee109f1",
-      "candidate_sha": null
-    },
-    {
-      "attempt_count": 2,
-      "status": "rejected_worktree",
-      "workflow_run_id": "48532552327",
-      "base_sha": "057684716eba1593704b5a62a064f1438670570a",
-      "candidate_sha": null
-    },
-    {
-      "attempt_count": 3,
-      "status": "unavailable",
-      "workflow_run_id": "48532670868",
-      "base_sha": "f32195b8d9c1da0f2b19b56b3f3c101cd592da80",
-      "candidate_sha": null
-    }
-  ]
+  "workflow_run_id": "48533244707"
 }
