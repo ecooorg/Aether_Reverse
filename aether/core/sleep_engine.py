@@ -571,7 +571,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         ledger_compaction["telemetry"] = telemetry_compaction
         checkpoint()
         g7_storage_snapshot = collect_storage_snapshot()
-        reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_nightly_report")
+        reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_iteration_report")
         checkpoint()
     else:
         ledger_compaction = {"status": "skipped", "reason": "dry_run"}
@@ -582,7 +582,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         g7_storage_snapshot = collect_storage_snapshot()
     storage_history = []
     if not dry_run:
-        for item in recent_telemetry("g7_storage_nightly_report", limit=100):
+        for item in recent_telemetry("g7_storage_iteration_report", limit=100):
             try:
                 snapshot = json.loads(item["content"])
             except (TypeError, ValueError):
