@@ -116,8 +116,8 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     activation_authorized = activation_state["authorized"]
     soak_eligible = False
     if codelet_mode == "active" and activation_authorized:
-        from aether.core.sleep_engine import _g5_codelet_soak_status
-        soak_eligible = _g5_codelet_soak_status().get("eligible") is True
+        from aether.core.sleep_engine import _g5_codelet_iteration_status
+        soak_eligible = _g5_codelet_iteration_status().get("status") == "passed"
     capacity = settings["runtime"]["global_workspace_capacity"]
     codelet_shadow = shadow_codelet_report(
         winners, shadow_candidates, capacity=capacity,
