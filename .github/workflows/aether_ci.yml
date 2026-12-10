@@ -37,7 +37,7 @@ jobs:
       - name: Install Aether dependencies
         run: pip install -r aether/requirements-dev.txt
       - name: Validate Aether chat JavaScript
-        run: node --check aether-api/worker.js && node --check aether-ui/app.js && node --check aether-ui/sw.js
+        run: node --check aether-api/worker.js && node --check aether-ui/app.js && node --check aether-ui/readiness.js && node --check aether-ui/sw.js
       - name: Validate Python and YAML
         run: |
           python -m compileall -q aether tests/aether tests/reverse
