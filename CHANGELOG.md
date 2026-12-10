@@ -1,3 +1,12 @@
+## 3.1.25 — Evidence-based iteration readiness
+
+- Replace G3/G5/G7 calendar acceptance criteria with unique scenario-iteration manifests.
+- Add fail-closed verification iteration validation for exact source SHA, evidence digest, independent Critic and signed integrity proof.
+- Require logical-time simulation for retention expiry logic and real infrastructure evidence for storage/restart/crash/backup scenarios.
+- Remove baseline freshness windows and planner repeat-count date windows; use source/runner scope and bounded evidence records.
+- Change G5 activation to require a passed iteration manifest plus separate verifiable owner authorization.
+- Add remaining-task/remaining-iteration readiness reporting and assistant instructions; keep evolution disabled.
+
 ## Aether safety and readiness — 2026-12-09 (3.1.24)
 
 - Integrate TRACE T2-03 into the isolated candidate pipeline: canonical pre-registration intent hash before generation, exact prepared candidate SHA, immutable prediction-chain and metric checks, S3 PSI gate and independent deterministic Critic before sandbox validation.
