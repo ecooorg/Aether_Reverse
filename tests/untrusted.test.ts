@@ -66,8 +66,9 @@ test('capStrings preserves hostile special keys as inert own properties', () => 
     const input = JSON.parse('{"__proto__":{"polluted":true},"constructor":"target"}');
     const result: any = capStrings(input).value;
     assert.equal(Object.getPrototypeOf(result), Object.prototype);
-    assert.equal(Object.prototype.hasOwnProperty.call(result, '__proto__'), true);
-    assert.equal(result.__proto__.polluted, true);
+    assert.equal(Object.hasOwn(result, '__proto__'), true);
+    const prototypeValue = Object.getOwnPropertyDescriptor(result, '__proto__')?.value as { polluted: boolean };
+    assert.equal(prototypeValue.polluted, true);
     assert.equal(result.constructor, 'target');
 });
 test('wrapUntrusted safely represents scalar results', () => {
