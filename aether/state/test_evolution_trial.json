@@ -93,14 +93,14 @@
       "workflow_run_id": "48577269883"
     }
   ],
-  "authorization_basis": "owner-chat-confirmation-2026-12-10",
+  "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
   "base_sha": "ca9cdc895b6f65cc01e36d877dba1be98f231bd8",
   "branch_cleanup": null,
   "candidate_sha": null,
-  "complete": true,
+  "complete": false,
   "global_evolution_enabled": false,
   "mainline_modified_by_candidate": false,
-  "max_attempts": 14,
+  "max_attempts": 21,
   "owner_authorized": true,
   "recorded_at": "2026-12-10T15:22:35.282652+00:00",
   "remote_checks": null,

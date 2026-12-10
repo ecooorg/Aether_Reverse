@@ -39,8 +39,8 @@ jobs:
           except (OSError, ValueError):
               state = {}
           attempts = int(state.get("attempt_count", 0))
-          run_trial = attempts < 14
-          print(f"Prior attempts: {attempts}; remaining budget: {max(0, 14 - attempts)}; run: {run_trial}")
+          run_trial = attempts < 21
+          print(f"Prior attempts: {attempts}; remaining budget: {max(0, 21 - attempts)}; run: {run_trial}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("run_trial=" + ("true" if run_trial else "false") + "\n")
           PY
@@ -104,6 +104,11 @@ jobs:
           PYTHONPATH: .
           PYTHONDONTWRITEBYTECODE: "1"
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           AETHER_GEMINI_DIRECT_MODE: ${{ vars.AETHER_GEMINI_DIRECT_MODE || 'true' }}

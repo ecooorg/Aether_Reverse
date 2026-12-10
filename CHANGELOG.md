@@ -1,3 +1,11 @@
+## 3.1.47 — Add seven-key Gemini failover carousel
+
+- Use the primary `GEMINI_API_KEY` first, then `GEMINI_API_KEY_4` through `GEMINI_API_KEY_9` in deterministic order, deduplicating repeated values.
+- Retry the configured model cascade on each key before moving to the next project; preserve sanitized diagnostics and never log secret values.
+- Raise the bounded per-pulse API-call ceiling from 8 to 14 so all seven keys can each try both configured models; keep the 12,000-token ceiling unchanged.
+- Wire all seven Actions secrets into Gemini smoke and isolated test-evolution workflows. Owner authorized a fresh bounded trial tranche, extending cumulative attempts from 14 to 21 while keeping global evolution disabled.
+- Add unit and workflow-contract coverage for ordered key selection, full six-key fallback, two-model traversal, budget accounting and secret injection.
+
 ## 3.1.46 — Record bounded evolution budget exhaustion
 
 - Record attempt 14/14 as unavailable after Gemini HTTP 503 across both configured keys and both model fallbacks; preserve the trial artifact and do not retry under the exhausted authorization.

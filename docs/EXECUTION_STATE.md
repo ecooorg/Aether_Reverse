@@ -126,3 +126,11 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 - Exact code-SHA checks: Aether CI `48579157318` PASS; Capabilities push `48579157313` PASS; Structure `48579157223` PASS; Supply chain `48579157328` PASS; Aether Sleep push `48579157345` PASS. Accelerated G3/G4 `48579157338` was in progress at checkpoint; Aether measurement `48579157349` cancelled. Full Capabilities matrix and Sleep `workflow_dispatch` skipped on push and remain P0.6 owner actions.
 - T2-04+ decomposition is delivered as nine non-authoritative scenario records and 18 positive/negative test contracts. Behavior-level safety tests, T2-04 three distinct-source-SHA probation cycles, T1 seven unique cycles, T2-03 exact-SHA acceptance, T3 manifests and T0-07 full candidate-cycle cost remain open.
 - Package 1 carry-over remains: P1.3 signed G7/Critic-reviewed scenarios; P1.5 line-by-line stale-claim audit; P1.6 real artifact producers/signing/verification; P0.6 exact-final-SHA remote checks plus owner-triggered full matrix and Sleep dispatch. Keep `evolution_enabled=false` and G5 shadow.
+
+
+## Gemini carousel and renewed bounded trial authorization — 2026-12-10 (3.1.47)
+
+- Primary credential order: `GEMINI_API_KEY`, then `GEMINI_API_KEY_4`…`GEMINI_API_KEY_9`. The configured model cascade runs per credential before the next project is tried. Identical values are deduplicated; diagnostics never contain key material or raw SDK error text.
+- Per-pulse ceiling is now 14 API requests (seven keys × two configured models); token ceiling remains 12,000. Unit tests cover all six secondary-key fallbacks, two-model traversal, request accounting and sanitized errors.
+- Both Gemini smoke and isolated test-evolution workflows inject all seven secrets only into their relevant steps. The owner explicitly authorized a new bounded trial tranche, extending the cumulative attempt ceiling from 14 to 21; prior attempt records are retained. No production/live evolution authority is implied.
+- Exact-SHA verification and live provider/trial outcome remain pending. Keep `evolution_enabled=false`, G5 shadow and candidate publication to `main` disabled.

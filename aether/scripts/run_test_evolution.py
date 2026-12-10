@@ -11,7 +11,7 @@ from aether.core.experiment import propose_hypothesis
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "aether" / "state" / "test_evolution_trial.json"
-MAX_ATTEMPTS = 14
+MAX_ATTEMPTS = 21
 GOAL = (
     "Run one controlled test-evolution cycle. Select a single low-risk, falsifiable "
     "improvement in an explicitly allowlisted Reverse analysis, benchmark, or provider "
@@ -97,7 +97,7 @@ def main() -> int:
         "attempt_history": history[-MAX_ATTEMPTS:],
         "complete": complete,
         "owner_authorized": True,
-        "authorization_basis": "owner-chat-confirmation-2026-12-10",
+        "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
         "test_evolution_enabled": True,
         "global_evolution_enabled": False,
         "base_sha": base_sha,

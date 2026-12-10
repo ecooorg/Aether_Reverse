@@ -186,8 +186,8 @@ def test_package_one_documentation_matches_owner_acceptance_and_signing_state():
 def test_controlled_test_evolution_keeps_history_and_uses_extended_bounded_cap():
     runner = (ROOT / "aether/scripts/run_test_evolution.py").read_text(encoding="utf-8")
     workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "MAX_ATTEMPTS = 14" in runner
-    assert "run_trial = attempts < 14" in workflow
+    assert "MAX_ATTEMPTS = 21" in runner
+    assert "run_trial = attempts < 21" in workflow
     assert '"attempt_history": history[-MAX_ATTEMPTS:]' in runner
     assert '"global_evolution_enabled": False' in runner
 
@@ -201,7 +201,7 @@ def test_sleep_pipeline_propagates_python_failures_and_only_counts_dispatch_fail
 
 def test_controlled_trial_guard_allows_only_remaining_cumulative_attempts():
     workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "run_trial = attempts < 14" in workflow
+    assert "run_trial = attempts < 21" in workflow
     assert "complete = state.get(\"complete\") is True" not in workflow
 
 
@@ -237,3 +237,15 @@ def test_evolution_sandbox_runs_build_and_test_suites_in_one_container():
     assert '["python", "-m", "pytest", "-q", "tests/aether", "tests/reverse"]' in source
     assert "baseline_validation=_validate_sandbox_tree(baseline_root)" in source
     assert "candidate_validation=_validate_sandbox_tree(worktree)" in source
+
+
+def test_gemini_workflows_inject_primary_and_all_six_fallback_secrets():
+    evolution = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
+    smoke = (ROOT / ".github/workflows/aether_gemini_smoke.yml").read_text(encoding="utf-8")
+    for name in (
+        "GEMINI_API_KEY", "GEMINI_API_KEY_4", "GEMINI_API_KEY_5",
+        "GEMINI_API_KEY_6", "GEMINI_API_KEY_7", "GEMINI_API_KEY_8", "GEMINI_API_KEY_9",
+    ):
+        mapping = f"{name}: ${{{{ secrets.{name} }}}}"
+        assert mapping in evolution
+        assert mapping in smoke

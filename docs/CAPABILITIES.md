@@ -1,3 +1,4 @@
+- Gemini direct transport now supports a deterministic seven-key credential carousel (primary plus six project fallbacks), model fallback per key, sanitized diagnostics, and a 14-request / 12,000-token per-pulse budget; Actions smoke and isolated evolution workflows receive all seven secrets. Live provider health remains dependent on the configured Actions secrets.
 ## Package execution protocol — 3.1.41
 
 - The authoritative four-package queue is root `NEXT.md`; package execution and exact-SHA closure rules are in `AGENTS.md`.
