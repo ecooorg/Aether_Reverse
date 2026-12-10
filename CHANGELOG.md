@@ -1,3 +1,7 @@
+## 3.1.67 — Fix dashboard version row after six-package queue update
+
+- Keep the ROADMAP product-version row synchronized with the package version; this is asserted by the capability consistency test.
+
 ## 3.1.66 — Align workflow safety contract with six-package queue
 
 - Update the append-only package-queue regression assertion from five to six packages after the owner-directed Package 6 transfer. The test still asserts ordered, authoritative package headings.
