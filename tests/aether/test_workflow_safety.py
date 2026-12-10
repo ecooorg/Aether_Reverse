@@ -220,3 +220,10 @@ def test_evolution_trial_builds_cli_and_seeds_seven_real_baseline_observations()
     assert "for index in range(7)" in workflow
     assert "run_controlled_suite()" in workflow
     assert "aether/memory/memory.db" in workflow
+
+
+def test_controlled_baseline_steps_disable_bytecode_worktree_noise():
+    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
+    assert "PYTHONDONTWRITEBYTECODE: \"1\"" in workflow
+    assert "python -B tests/aether/corpus/build_corpus.py" in workflow
+    assert "python -B - <<'PY'" in workflow

@@ -1,3 +1,9 @@
+## 3.1.40 — Keep generated Python bytecode out of candidate worktree checks
+
+- Set PYTHONDONTWRITEBYTECODE=1 and use python -B in the controlled baseline/corpus steps.
+- Treat only __pycache__ and .pyc files as disposable generated artifacts in the worktree guard; source and all other unapproved modifications remain blocking.
+- Attempt 10 (48567293774) completed seven real M-03 baseline observations, passed the fresh-baseline/critic/preregistration path, then stopped at the worktree guard because those Python imports created untracked bytecode. No candidate was generated or applied; the next bounded attempt will re-use the persisted baseline ledger.
+
 ## 3.1.39 — Establish real TRACE baselines and bind candidate targets to graph evidence
 
 - Before the controlled test-evolution proposal, build the Reverse CLI/corpus and collect seven independent real G4 M-03 baseline observations on the exact source fingerprint; persist the measurement ledger with the trial evidence.

@@ -367,3 +367,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **T0-09 / T3 preparation — 3.1.37.** Added a deterministic read-only `trace-scorecard` CLI and frozen T-K1…T-K9 target/sample registry; every metric is explicitly `not_measured`. Added a machine-readable positive/negative scenario inventory and evidence contract for each ELG-1…ELG-9. The registry is declarative only: it does not execute gates, claim evidence, or authorize evolution. D-5 remains pending until a measured T0-07 full cycle and explicit owner budget decision.
+
+
+**T0-07 attempt 10 — 2026-12-10.** Seven independent controlled G4 baseline observations were recorded on the exact source fingerprint. Critic v2 had sufficient M-03 baseline evidence and the preregistration gate was reached, but candidate application stopped safely because Python imports left untracked __pycache__ files in the disposable worktree. 3.1.40 disables bytecode generation in the baseline steps and excludes only bytecode artifacts from the dirty-worktree check; no source changes were applied.

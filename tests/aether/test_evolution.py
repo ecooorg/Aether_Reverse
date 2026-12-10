@@ -783,3 +783,16 @@ def test_evolution_rejects_altered_intent_before_candidate_generation(monkeypatc
     assert result["status"] == "rejected_t2_03"
     assert result["reason"] == "prediction_intent_hash_mismatch"
     assert generated["called"] is False
+
+
+def test_evolution_worktree_check_ignores_only_python_bytecode_artifacts(monkeypatch):
+    from types import SimpleNamespace
+    import aether.core.evolution as evolution
+
+    monkeypatch.setattr(
+        evolution.subprocess, "run",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            stdout="?? aether/__pycache__/module.cpython-312.pyc\\n?? src/analysis-new.ts\\n"
+        ),
+    )
+    assert evolution._only_mutable_state_is_dirty() == ["src/analysis-new.ts"]

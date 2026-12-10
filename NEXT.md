@@ -167,3 +167,5 @@ New tasks discovered during execution are appended below with a stable ID, packa
 - [ ] T0-07 follow-up — attempt 8 failed because the isolated Docker image omitted pytest from `requirements-dev.txt`; 3.1.38 fixes the image/build context. Re-run remaining bounded attempts and only accept a full candidate-cycle sample after exact-SHA remote checks and disposable-ref cleanup.
 
 - [ ] T0-07 follow-up — attempt 9 (`48565301334`) was proposal-only because Critic v2 lacked a fresh M-03 baseline and evidence. 3.1.39 runs seven real controlled G4 baseline observations before proposing and restricts targets to existing graph-indexed allowlisted files; measure the full cycle only if a candidate passes all gates.
+
+- [ ] T0-07 follow-up — attempt 10 recorded seven real M-03 baselines, then rejected only generated __pycache__ files at the worktree guard; 3.1.40 prevents/ignores bytecode. Next attempt must complete candidate generation, sandbox baseline/candidate, independent Critic, exact-SHA remote gates and disposable-ref cleanup before a full-cycle cost sample is accepted.

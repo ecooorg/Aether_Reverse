@@ -171,8 +171,14 @@ def _only_mutable_state_is_dirty():
     dirty=[]
     for line in status:
         path=line[3:].split(" -> ")[-1]
-        if not (path.startswith("aether/state/") or path.startswith("aether/memory/")):
-            dirty.append(path)
+        if (
+            path.startswith("aether/state/")
+            or path.startswith("aether/memory/")
+            or "__pycache__" in Path(path).parts
+            or path.endswith(".pyc")
+        ):
+            continue
+        dirty.append(path)
     return dirty
 
 

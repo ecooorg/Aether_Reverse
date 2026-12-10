@@ -74,17 +74,20 @@ jobs:
 
       - name: Build Reverse CLI and deterministic measurement corpus
         if: steps.guard.outputs.run_trial == 'true'
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
           npm ci --ignore-scripts
           npm run build
-          python tests/aether/corpus/build_corpus.py
+          python -B tests/aether/corpus/build_corpus.py
 
       - name: Establish seven independent current-SHA M-03 baseline observations
         if: steps.guard.outputs.run_trial == 'true'
         env:
           PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python - <<'PY'
+          python -B - <<'PY'
           from aether.bridge.controlled import run_controlled_suite
           for index in range(7):
               report = run_controlled_suite()
