@@ -108,6 +108,7 @@ def test_t2_03_candidate_gate_fails_closed_on_unverified_chain_or_bad_metric(mon
 
 
 def test_t2_03_candidate_gate_rejects_non_ancestor_and_psi_failure(monkeypatch):
+    monkeypatch.setattr(trace_critic, "evidence_for_edge", lambda _ids: [{"id": "ev-1"}])
     record = {
         "metric_ids": ["M-03"], "correctness_metric_ids": [],
         "direction": "lower", "commit_sha": "a" * 40,
