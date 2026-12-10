@@ -38,7 +38,7 @@ async function load(){
    card("Compatibility Knowledge Base","partial","Windows/Linux/Mac/Android sourced tables are aggregated. Oracle trials, image provenance and remaining Patch Q coverage still require evidence."),
    card("Evidence Integrity + Critic","in progress","Merkle/Ed25519 verification and independent candidate review are code-level checks; runtime acceptance remains pending."),
    card("T0-07 full cycle","pending","Requires observed end-to-end candidate verification iterations including exact-SHA remote checks."),
-   card("Iteration-based readiness","in progress","G3: 7 graph scenarios · G5: 7 shadow scenarios · G7: 9 retention/recovery scenarios. Actual completion is counted only from independent Critic and integrity-verified manifests.")
+   card("Iteration-based readiness","in progress","G3: 7 graph scenarios · G5: 8 shadow scenarios · G7: 9 retention/recovery scenarios. Actual completion is counted only from independent Critic and integrity-verified manifests.")
   );
   const disabled=/^\s*evolution_enabled:\s*false\s*$/m.test(settings);
   $("evolution-state").textContent="evolution_enabled: "+(disabled?"false (verified)":"not confirmed false");
