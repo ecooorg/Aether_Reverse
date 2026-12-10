@@ -20,7 +20,7 @@ PATCH_FORMAT_CORPUS = [
     ("traversal", VALID.replace("src/analysis-demo.ts", "../outside.ts"), False),
     ("absolute_path", VALID.replace("src/analysis-demo.ts", "/tmp/outside.ts"), False),
     ("unexpected_target", VALID.replace("analysis-demo", "analysis-other"), False),
-    ("malformed_hunk_counts", "--- a/src/analysis-demo.ts\n+++ b/src/analysis-demo.ts\n@@ -1,4 +1,4 @@\n-old\n+new\n", True),
+    ("malformed_hunk_counts", "--- a/src/analysis-demo.ts\n+++ b/src/analysis-demo.ts\n@@ -1,4 +1,4 @@\n-old\n+new\n", False),
 ]
 
 
