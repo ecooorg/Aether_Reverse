@@ -153,5 +153,6 @@ def test_package_one_records_deployment_and_owner_confirmed_acceptance_gates():
     assert "G5 shadow" in queue
     assert "48518198484" in queue
     assert "ubuntu-24.04" in queue
+    assert "same-code no-change acceptance `48518198484` passed on `ubuntu-24.04`" in queue
     assert "full matrix" in queue
     assert "workflow_dispatch acceptance" in queue
