@@ -2,7 +2,7 @@
 
 - Add the mandatory atomic package completion protocol to `AGENTS.md` and `NEXT.md`, including task-by-task verification, blocker isolation, and the explicit package exit status.
 - Set English as the language for all project documentation; remove the former Russian-language exception for GROUND/TRACE planning documents.
-- Translate `docs/AETHER_TRACE_DECISIONS.md`, `aether/AETHER.md`, `docs/research/AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`, and the four historical Aether research documents under `docs/research/` into English, preserving technical identifiers, evidence, dates and historical status.
+- Translate `docs/AETHER_TRACE_DECISIONS.md`, `docs/AETHER_MOTIVATION.md`, `aether/AETHER.md`, `docs/research/AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`, and the four historical Aether research documents under `docs/research/` into English, preserving technical identifiers, evidence, dates and historical status.
 
 ## Unreleased — Stable private chat polling, pinned G4 runner and Package 1 checkpoint
 
