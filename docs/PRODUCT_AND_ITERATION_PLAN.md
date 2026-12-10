@@ -19,7 +19,7 @@ On main SHA `9184199c76d51d52607bf0edbf375653b4cc5647`:
 - Capabilities `48483579763`: success.
 - Structure `48483579793`: success.
 - Supply chain `48483579877`: success.
-- Accelerated G3/G4 acceptance `48483579856`: failure in `Run accelerated G4 repetitions and controls`; diagnosis and fix-forward are required in Package 1.
+- Accelerated G3/G4 acceptance `48483579856`: G3 passed 7/7 independent shadow evaluations with zero invariant violations. G4 did not pass: M-04 CV 0.167779 (21 samples), M-06 CV 0.137678 (21 samples), both exceed max_cv 0.10; same-code control therefore remains not_passed. The seeded M-03 positive control correctly detected the injected regression. Do not relax thresholds; diagnose runner/sample outliers and rerun.
 - Aether Sleep push run `48483579831`: cancelled by concurrency; it is not acceptance evidence.
 
 Earlier mainline repairs remain in the audit trail. A green workflow on a different SHA does not close a current exact-SHA gate.
