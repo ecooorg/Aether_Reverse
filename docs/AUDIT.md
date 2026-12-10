@@ -1,3 +1,19 @@
+## Audit 91 — 2026-12-10 — Package 1 exact-SHA verification and G5 telemetry routing fix
+
+**Accepted code SHA:** `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`.
+
+- Aether CI `48489069242`: success; 373 Python tests passed; repository preflight and readiness dashboard browser-contract harness passed.
+- Capabilities `48489069177`: success; full Linux/macOS/Windows × Node 22/24 matrix `48489263340`: success.
+- Structure `48489069220`, Supply chain `48489069144`, Aether measurement `48489069305`: success.
+- Accelerated G3/G4 `48489069225`: success. G3 7/7 independent processes passed with zero invariant violations. G4 calibrated all eight metrics, same-code no-change gate passed, seeded M-03 positive control detected regression. G4 is `PROVISIONALLY_ACCEPTED`; full acceptance still requires registered iteration evidence and long-term baselines. No noise threshold was relaxed.
+- Exact-SHA Aether Sleep workflow_dispatch `48489687358`: success. Both G5 finalizers passed with exactly one telemetry report bound to the workflow run and matching `GITHUB_SHA`. The root cause was the missing G5/G6/G7 iteration outcomes in `TELEMETRY_OUTCOMES`; those outcomes are now persisted in `telemetry_reports`.
+- Push Sleep `48489069178` was cancelled by concurrency; it is not counted as acceptance evidence.
+- No autonomy promotion: `evolution_enabled=false`, G5 shadow and candidate-execution authorization remain unchanged.
+
+**Package 1 remains in progress:** G3 signed scenario evidence, G4 long-term baselines, G5 8 scenario iterations, G6 manual installed-PWA owner acceptance, G7 9 scenario iterations and remaining P0/P1 recovery/acceptance tasks are not complete. The accelerated checks do not waive those requirements.
+
+---
+
 ## Audit 90 — 2026-12-10 — Four-package delivery contract and Package 1 verification hardening
 
 **Version:** 3.1.27.
