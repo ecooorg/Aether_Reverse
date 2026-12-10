@@ -1,0 +1,113 @@
+{
+  "attempt_count": 1,
+  "authorization_basis": "owner-chat-confirmation-2026-12-10",
+  "base_sha": "8b794ba9669b4bb15c634a1e3b69e700dee109f1",
+  "branch_cleanup": null,
+  "candidate_sha": null,
+  "complete": false,
+  "global_evolution_enabled": false,
+  "mainline_modified_by_candidate": false,
+  "max_attempts": 3,
+  "owner_authorized": true,
+  "recorded_at": "2026-12-10T11:08:19.102333+00:00",
+  "remote_checks": null,
+  "result": {
+    "critic": {
+      "approval_score": 0.9,
+      "approved": true,
+      "matched_prior_failures": 0,
+      "path_check": "allowlisted",
+      "simulation": "Static counterfactual risk scan only; no files changed."
+    },
+    "critic_mode": "shadow",
+    "critic_v2_shadow": {
+      "approval_score": 0.68,
+      "approved": false,
+      "baseline": null,
+      "components": {
+        "fresh_baseline": 0.0,
+        "graph_safety": 0.7,
+        "path_safety": 1.0,
+        "prior_outcomes": 1.0
+      },
+      "critic_version": "critic@2",
+      "evidence_refs": [
+        "ev_929c871529a7725f76746eac"
+      ],
+      "graph": {
+        "dependent_modules": 0,
+        "graph_risk": 0.3,
+        "node_present": true,
+        "open_contradictions": 0,
+        "regressed_by_count": 0,
+        "tested_by_strength": 0.0
+      },
+      "matching_prior_failures": [],
+      "metric_id": "M-01",
+      "minimum_score": 0.7,
+      "reason": "no_baseline",
+      "trace_gate": {
+        "actionable": false,
+        "evidence_count": 1,
+        "evolution_authority": false,
+        "leave_one_out": [
+          {
+            "excluded_evidence_id": "ev_929c871529a7725f76746eac",
+            "nominal_delta": 0.7949845511006174,
+            "undetermined_without_source": true
+          }
+        ],
+        "reason": "stake_or_leave_one_out_gate",
+        "robustness": 0.2050154488993826,
+        "runtime_blocking": false,
+        "stakes": "S2",
+        "status": "shadow",
+        "uncertainty": {
+          "confidence_hi": 0.794984551102212,
+          "confidence_lo": 0.5962384133266591,
+          "di": {
+            "hi": 0.9731084975050222,
+            "lo": 0.7318462860285972
+          },
+          "evidence_count": 1,
+          "evolution_authority": false,
+          "family": {
+            "conservative": 0.5962384133266591,
+            "correlated": 0.794984551102212,
+            "logit-pool": 0.794984551102212,
+            "no-model": 0.794984551102212,
+            "nominal": 0.7949845511006174
+          },
+          "mode": "shadow",
+          "psi": 0.19874613777555294,
+          "runtime_blocking": false,
+          "undetermined": false
+        }
+      },
+      "trace_gate_runtime_blocking": false,
+      "trace_mode": "shadow"
+    },
+    "evolution_enabled": false,
+    "hypothesis": {
+      "expected_effect": "Improve robust completion rate and resolve insufficient metric deficiencies captured under M-01.",
+      "intervention": "Implement bounded backoff and retry handlers on external API calls within analysis-javascript.ts to mitigate transient ClientError states.",
+      "metric_id": "M-01",
+      "min_effect": 0.15,
+      "risk_factors": [
+        "Potential timeout extensions on long-running queries",
+        "Increased token consumption from aggressive retry schedules"
+      ],
+      "stop_rule": "Halt and rollback immediately if error rate on external requests exceeds 2.0% or if any session-scoped test isolation invariant fails.",
+      "target_component": "src/analysis-javascript.ts"
+    },
+    "note": "No source file was changed. Critic v2 remains shadow-only until G6 acceptance; isolated worktree tests, measured candidate comparison and verified rollback are still required.",
+    "status": "proposal_only",
+    "test_evolution_enabled": true
+  },
+  "schema": "aether-test-evolution-trial@1",
+  "status": "proposal_only",
+  "target": null,
+  "test_branch": null,
+  "test_evolution_enabled": true,
+  "workflow_run_id": "48532182147"
+}
