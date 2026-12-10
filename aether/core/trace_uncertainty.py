@@ -1,7 +1,5 @@
 """TRACE T1 uncertainty family and DI proxies; shadow-only, no action authority."""
 import math
-from datetime import date
-
 from aether.core.evidence import WEIGHTS, confidence_from_evidence, score_evidence
 
 TRACE_ORIGINS = {"ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"}
