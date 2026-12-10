@@ -1,7 +1,32 @@
-"""Evidence-driven verification iteration contracts for Aether launch gates."""
+""
+
+@dataclass
+class LogicalClock:
+    """Deterministic monotonic clock for accelerated, explicitly simulated scenarios."""
+
+    elapsed_seconds: float = 0.0
+
+    def monotonic(self):
+        return self.elapsed_seconds
+
+    def advance(self, seconds):
+        if (
+            isinstance(seconds, bool) or not isinstance(seconds, (int, float))
+            or not math.isfinite(float(seconds)) or seconds < 0
+        ):
+            raise ValueError("logical_clock_advance_must_be_finite_non_negative")
+        self.elapsed_seconds += float(seconds)
+        return self.elapsed_seconds
+
+    def sleep(self, seconds):
+        """Advance virtual time without blocking the test process."""
+        return self.advance(seconds)
+"Evidence-driven verification iteration contracts for Aether launch gates."""
 from __future__ import annotations
 
+import math
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 SCHEMA = "aether-iteration-manifest@1"
