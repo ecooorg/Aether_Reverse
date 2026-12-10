@@ -6,9 +6,9 @@ This repository contains two cooperating systems.
 
 **Reverse** is a compact, local-first analysis core for software investigation and optimization experiments. It ships a CLI and a standalone Model Context Protocol (MCP) stdio server, and focuses on deterministic observations, repeatable interleaved benchmarks, behavior checks and typed, hash-chained research evidence. It does not embed an AI planner and does not reimplement specialist reverse-engineering tools.
 
-**Aether** is an optional Python 3.12 cognitive subsystem that works with Reverse. It keeps persistent memory and a truth-valued knowledge graph, talks to its owner through a private chat and GitHub Issues, consolidates memory nightly, and contains a guarded pipeline for autonomous source evolution that is **currently disabled**.
+**Aether** is an optional Python 3.12 cognitive subsystem that works with Reverse. It keeps persistent memory and a truth-valued knowledge graph, talks to its owner through an authenticated private Worker chat (with a separate legacy Issues integration), consolidates memory nightly, and contains a guarded pipeline for autonomous source evolution that is **currently disabled**.
 
-> **Project status (3.1.27):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
+> **Project status (3.1.29; Package 1 in progress):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
 
 ## Contents
 
