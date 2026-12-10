@@ -21,6 +21,8 @@ def summarize_verification_cycles(rows):
             candidate_sha = payload.get("commit") if isinstance(payload, dict) else None
             remote_checks = payload.get("remote_checks") if isinstance(payload, dict) else None
             completed_checks = remote_checks.get("checks") if isinstance(remote_checks, dict) else None
+            test_publication = payload.get("test_publication") if isinstance(payload, dict) else None
+            test_cleanup = payload.get("test_branch_cleanup") if isinstance(payload, dict) else None
             pushed_sha = row.get("pushed_sha")
             if not isinstance(cycle, dict):
                 continue
@@ -32,7 +34,12 @@ def summarize_verification_cycles(rows):
                 or not isinstance(candidate_sha, str) or len(candidate_sha) != 40
                 or candidate_sha != pushed_sha
                 or not isinstance(completed_checks, dict) or len(completed_checks) < 4
-                or any(not isinstance(item, dict) or not item.get("run_id") for item in completed_checks.values())
+                or any(not isinstance(item, dict) or not item.get("run_id")
+                       or item.get("conclusion") != "success" for item in completed_checks.values())
+                or payload.get("test_evolution") is not True
+                or not isinstance(test_publication, dict) or test_publication.get("verified") is not True
+                or not isinstance(test_cleanup, dict) or test_cleanup.get("verified") is not True
+                or payload.get("global_evolution_enabled") is not False
             ):
                 malformed += 1
                 continue
@@ -52,7 +59,7 @@ def summarize_verification_cycles(rows):
     return {
         "task": "TRACE T0-07",
         "status": "measured" if samples else "pending_observation",
-        "scope": "observed candidate generation, baseline validation, T2-03, independent Critic, candidate validation and exact-SHA remote required checks",
+        "scope": "isolated test candidate generation, baseline validation, T2-03, independent Critic, candidate validation, exact-SHA remote required checks and verified disposable-branch cleanup",
         "sample_count": len(samples),
         "malformed_records": malformed,
         "total_wall_minutes": round(sum(ordered), 4),
