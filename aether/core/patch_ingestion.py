@@ -51,6 +51,42 @@ def _safe_path(path, expected_target):
     return path
 
 
+def _validate_hunk_counts(lines):
+    """Reject truncated or internally inconsistent unified-diff hunks."""
+    index = 0
+    hunk = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+    while index < len(lines):
+        line = lines[index]
+        if not line.startswith("@@ "):
+            index += 1
+            continue
+        match = hunk.match(line)
+        if match is None:
+            raise ValueError("Malformed unified-diff hunk header")
+        expected_old = int(match.group(2) or "1")
+        expected_new = int(match.group(4) or "1")
+        actual_old = 0
+        actual_new = 0
+        index += 1
+        while index < len(lines) and not lines[index].startswith("@@ "):
+            item = lines[index]
+            if item.startswith(("diff --git ", "--- ", "+++ ")):
+                break
+            if item.startswith(" "):
+                actual_old += 1
+                actual_new += 1
+            elif item.startswith("-"):
+                actual_old += 1
+            elif item.startswith("+"):
+                actual_new += 1
+            elif item.startswith("\\ No newline at end of file"):
+                pass
+            else:
+                raise ValueError("Malformed unified-diff hunk body")
+            index += 1
+        if actual_old != expected_old or actual_new != expected_new:
+            raise ValueError("Unified-diff hunk line counts do not match its header")
+
 def extract_candidate_patch(response, expected_target):
     """Normalize documented wrappers and path prefixes to one safe unified diff."""
     if (not isinstance(expected_target, str) or not expected_target
@@ -63,6 +99,7 @@ def extract_candidate_patch(response, expected_target):
     lines = patch.splitlines()
     if not any(line.startswith("@@ ") for line in lines):
         raise ValueError("Candidate does not contain a unified-diff hunk")
+    _validate_hunk_counts(lines)
     if any(line.startswith(("GIT binary patch", "Binary files ", "rename from ",
                             "rename to ", "new file mode ", "deleted file mode ",
                             "old mode ", "new mode ")) for line in lines):
