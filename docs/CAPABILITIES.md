@@ -31,7 +31,7 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 # Capabilities
 
-## Aether GROUND implementation status — 2026-12-09 / product 3.1.24
+## Aether GROUND implementation status — 2026-12-10 / product 3.1.25
 
 - Structural graph: `indexer@3` emits E1-backed nodes and hyperedges, maps compiled test imports to source modules, discovers MCP tools from registry files and timestamps structural evidence; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
@@ -614,3 +614,12 @@ Corrected the calibration-window test fixture to contain 28 chronological sample
 - TRACE T1-11 requires seven unique completed runs, zero PV violations and nominal agreement with GROUND; iteration-based T1-09 remains separate.
 - TRACE T2-01/02 safety tables and immutable SHA-256 prediction preregistration with PR-2 ancestry check are implemented. T2-03 is integrated into the isolated candidate pipeline with exact prepared SHA, S3 PSI, independent Critic and Safety Ledger binding; end-to-end acceptance remains pending and evolution remains disabled.
 - Aether CI passed 333 tests on the implementation SHA; final release SHA verification pending.
+
+
+## Aether iteration-readiness migration — 3.1.25
+
+- G3/G5/G7 readiness is evaluated from unique scenario-iteration manifests with exact source SHA, evidence digest, independent Critic and integrity proof.
+- G3 requires 7 scenarios; G5 requires 8 including runtime-safety guard; G7 requires 9 including both logical-time and real-infrastructure scenarios.
+- LogicalClock supports deterministic virtual-time scenarios; real persistence/recovery scenarios remain explicitly real-time evidence.
+- Launch readiness reports pending tasks, remaining iterations and next scenario IDs. No gate is passed by the migration alone.
+- `evolution_enabled=false` and separate owner authorization remain unchanged.
