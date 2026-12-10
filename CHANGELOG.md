@@ -1,3 +1,7 @@
+## 3.1.62 — Expose canonical TypeScript printer output on formatting failures
+
+- Make recursive TypeScript formatting drift actionable by printing the exact normalized formatter output as base64 for each failing file. This is emitted only when the format gate fails; it does not alter formatting or bypass the gate.
+
 ## 3.1.61 — Keep MCP discovery instructions within source-line limits
 
 - Shorten the modern MCP discovery instructions to satisfy the recursive 140-character line gate without changing the advertised safety behavior.
