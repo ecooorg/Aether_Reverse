@@ -190,3 +190,10 @@ def test_controlled_test_evolution_keeps_history_and_uses_extended_bounded_cap()
     assert "attempts >= 14" in workflow
     assert '"attempt_history": history[-MAX_ATTEMPTS:]' in runner
     assert '"global_evolution_enabled": False' in runner
+
+
+def test_sleep_pipeline_propagates_python_failures_and_only_counts_dispatch_failures():
+    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
+    assert "set -o pipefail" in sleep
+    assert sleep.count('.event == "workflow_dispatch"') == 2
+    assert '.conclusion == "cancelled"' not in sleep

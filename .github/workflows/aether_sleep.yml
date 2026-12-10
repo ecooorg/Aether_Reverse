@@ -501,7 +501,7 @@ jobs:
           for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
               query = subprocess.run(
                   ["gh", "api", "--paginate", "--jq",
-                   '.workflow_runs[] | select(.head_sha == "' + os.environ["GITHUB_SHA"] + '" and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")) | .id',
+                   '.workflow_runs[] | select(.head_sha == "' + os.environ["GITHUB_SHA"] + '" and .event == "workflow_dispatch" and (.conclusion == "failure" or .conclusion == "timed_out")) | .id',
                    f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100"],
                   capture_output=True, text=True, timeout=30, check=False,
               )

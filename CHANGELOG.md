@@ -1,3 +1,9 @@
+## 3.1.34 — Acceptance failure accounting and regression fixture correction
+
+- Apply exact-SHA `workflow_dispatch` filtering to both nightly G5 failure-accounting passes, excluding cancelled push/schedule runs without suppressing failed dispatches.
+- Add regression assertions for both failure-accounting queries and `pipefail` propagation.
+- Correct parser regression fixtures to use actual unified-diff line boundaries, ensuring the accepted one-file diff path is genuinely exercised.
+
 ## 3.1.33 — Sleep persistence repair and controlled TRACE trial continuation
 
 - Fix measurement-ledger compaction so historical measurement runs referenced by TRACE prediction records are retained, preserving foreign-key integrity.
