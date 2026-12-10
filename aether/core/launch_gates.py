@@ -187,7 +187,7 @@ def evaluate_launch_gates(repo_root=None):
     gates["TRACE-T0-08"] = _item("not_started", "full verification-cost budget decision remains open",
         {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
     gates["TRACE-T0-09"] = _item("not_started", "verification-run policy and owner budget decision remain open",
-        {"tasks_remaining": 1, "iterations_remaining": 0})
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
     gates["TRACE-T2-04"] = _item(
         "pending", "three probation iterations on three distinct source SHAs are required",
         {"tasks_remaining": 1, "iterations_required": len(T2_04_SCENARIOS),
@@ -215,9 +215,16 @@ def evaluate_launch_gates(repo_root=None):
         for value in pending
     )
     remaining_iterations = sum(
-        max(0, int(value.get("evidence", {}).get("iterations_remaining", 0)))
+        max(0, int(value["evidence"]["iterations_remaining"]))
         for value in pending
+        if isinstance(value.get("evidence", {}).get("iterations_remaining"), int)
+        and not isinstance(value.get("evidence", {}).get("iterations_remaining"), bool)
     )
+    iterations_not_yet_estimated = [
+        gate_id for gate_id, value in gates.items()
+        if value["status"] != "passed"
+        and value.get("evidence", {}).get("iterations_remaining") is None
+    ]
     next_iterations = [
         {"gate": gate_id, **iteration}
         for gate_id, value in gates.items()
@@ -229,6 +236,8 @@ def evaluate_launch_gates(repo_root=None):
         "pending_gates": pending_gates,
         "pending_tasks": pending_tasks,
         "remaining_iterations": remaining_iterations,
+        "iterations_not_yet_estimated": iterations_not_yet_estimated,
+        "iteration_inventory_complete": not iterations_not_yet_estimated,
         "next_iterations": next_iterations,
         "iteration_count_basis": "only explicitly registered missing scenarios; open tasks without a defined scenario inventory are reported separately",
         "generated_at": datetime.now(timezone.utc).isoformat(),
