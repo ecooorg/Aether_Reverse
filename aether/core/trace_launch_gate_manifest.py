@@ -104,9 +104,14 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
     changed_paths = manifest.get("changed_paths")
     if (not isinstance(changed_paths, list)
             or any(not isinstance(path, str) or not path or path.startswith("/")
-                   or "\\" in path or ".." in path.split("/") for path in changed_paths)):
+                   or "\\" in path or "\x00" in path
+                   or any(part in {"", ".", ".."} for part in path.split("/"))
+                   or ":" in path.split("/")[0] for path in changed_paths)):
         errors.append("changed_paths_invalid")
-    elif any(path.startswith(_PROTECTED_PREFIXES) for path in changed_paths):
+    elif any(
+        path == prefix.rstrip("/") or path.startswith(prefix)
+        for path in changed_paths for prefix in _PROTECTED_PREFIXES
+    ):
         errors.append("ring_violation")
     rate = manifest.get("rate_limit")
     if (not isinstance(rate, dict) or isinstance(rate.get("used"), bool)

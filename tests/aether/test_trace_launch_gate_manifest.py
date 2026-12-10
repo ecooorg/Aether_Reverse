@@ -48,6 +48,8 @@ def test_elg_manifest_validates_all_nine_static_contracts_without_authority():
     (lambda value: value["evidence"].append(deepcopy(value["evidence"][0])), "duplicate_run_id"),
     (lambda value: value.update(rollback={"verified": False, "baseline_sha": "c" * 40, "candidate_sha": "b" * 40}), "rollback_proof_invalid"),
     (lambda value: value.update(changed_paths=["aether/core/loop.py"]), "ring_violation"),
+    (lambda value: value.update(changed_paths=["./aether/core/loop.py"]), "changed_paths_invalid"),
+    (lambda value: value.update(changed_paths=["aether/core"]), "ring_violation"),
     (lambda value: value.update(rate_limit={"used": 4, "maximum": 3}), "rate_limit_overflow"),
     (lambda value: value.update(incident={"downgrade_verified": False}), "incident_downgrade_failure"),
     (lambda value: value.update(emergency_off={"verified": False, "evolution_enabled": True}), "emergency_off_failure"),
