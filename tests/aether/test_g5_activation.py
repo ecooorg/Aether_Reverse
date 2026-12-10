@@ -27,7 +27,7 @@ def _state(path, mode="shadow", owner_ref=OWNER_REF):
 
 def _eligible():
     return {
-        "status": "passed", "iterations_required": 7, "iterations_completed": 7,
+        "status": "passed", "iterations_required": 8, "iterations_completed": 8,
         "iterations_remaining": 0, "missing_scenarios": [],
         "run_ref": "https://github.com/ecooorg/reverse/actions/runs/1",
     }
