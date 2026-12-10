@@ -80,7 +80,7 @@ def mental_simulation(hypothesis, settings, reflections=None):
 
 
 def _fresh_metric_baseline(metric_id):
-    """Return a same-source, same-host, non-noisy baseline no older than 14 days."""
+    """Return a current-source, same-host, sample-complete, non-noisy baseline."""
     from aether.bridge.measurement import code_fingerprint
     metric = load_metric_registry().get(metric_id)
     if not metric:
@@ -97,7 +97,6 @@ def _fresh_metric_baseline(metric_id):
             """SELECT n, median, ci_low, ci_high, created_at
                FROM baselines
                WHERE metric_id=? AND repo_sha=? AND host_class=? AND noisy=0
-                 AND created_at >= datetime('now', '-14 days')
                ORDER BY created_at DESC LIMIT 1""",
             (metric_id, fingerprint, host["host_class"]),
         ).fetchone()

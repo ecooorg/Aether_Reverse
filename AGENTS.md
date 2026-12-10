@@ -322,9 +322,20 @@ This policy does not grant permissions or authorize actions outside the owner's 
 | `capabilities.yml` | push to `main`/`develop`; manual `os: all` | Build, tests, capability suite, cross-platform matrix |
 | `structure.yml`, `supply-chain.yml` | push; manual | Layout and link checks; dependency and package audit |
 | `aether_ci.yml` | push on Aether paths | Python tests, Docker sandbox build and smoke test, dispatch probe |
-| `aether_pulse.yml` | every 30 minutes; owner issue or comment | Cognitive pulse and owner replies |
-| `aether_sleep.yml` | daily 03:00 UTC; manual | Memory consolidation, source indexing, reflection |
+| `aether_pulse.yml` | scheduled/event trigger; owner issue or comment | Cognitive pulse and owner replies |
+| `aether_sleep.yml` | scheduled/manual trigger | Memory consolidation, source indexing, reflection |
 | `aether_rollback.yml` | after required workflows complete; manual | Reverts a failed evolution commit |
 | `aether_api_deploy.yml`, `aether_pages.yml` | manual; push to `aether-ui/` | Deploy the chat Worker and the Owner Console |
 | `aether_gemini_smoke.yml`, `aether_dispatch_probe.yml`, `aether_remote_dispatch_test.yml`, `aether_rollback_guard_test.yml` | manual | Live-model, dispatch and rollback acceptance probes |
 | `mutation.yml`, `nightly-full-verification.yml` | manual | Mutation testing; deep cross-platform verification |
+
+## Iteration-based development and assistant reporting
+
+- The project uses Evidence-Based Verification Iterations, not time countdowns, as its development-readiness model.
+- Never report an elapsed-time countdown for development, gate closure, scenario-iteration acceptance or readiness. Report the exact remaining tasks and verification iterations instead.
+- Every status update and owner-facing readiness report must state: remaining tasks, remaining verification iterations, completed/required iterations for each active gate, missing scenario IDs, and any owner decision still required.
+- A Verification Iteration is a uniquely identified, reproducible scenario run bound to a source SHA and evidence digest, reviewed by an independent Critic and integrity-verified. Re-running the same scenario does not increase distinct scenario coverage unless the gate explicitly requires independent repetitions.
+- Use logical time for accelerated simulation of timers, expiry and schedules. Mark the time model in evidence. Do not use logical-time simulation to claim real persistence, backup, crash recovery or external-infrastructure durability; those scenarios require real infrastructure evidence, but readiness is still counted by completed scenarios rather than elapsed time.
+- Gates close on required scenario coverage, quality thresholds, negative tests, independent review and evidence integrity. A workflow's cron schedule is an execution trigger, never a readiness unit.
+- When exact iteration counts are not yet defined for an open workstream, create the scenario/task breakdown before reporting a numeric estimate. Do not invent an iteration count or convert elapsed time into an iteration.
+- Preserve `evolution_enabled=false` until every launch gate passes and the owner separately authorizes activation.

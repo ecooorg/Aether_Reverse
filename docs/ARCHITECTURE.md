@@ -2,7 +2,7 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.24). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.25). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## TRACE
 
@@ -14,7 +14,7 @@ The read-only Environment Registry inventories installed compatibility adapters 
 
 ## TRACE T1 cycle readiness (3.1.14)
 
-`evaluate_trace_cycle_gate` evaluates seven or more unique completed cycle run IDs, requires zero provenance violations and nominal agreement with GROUND, and rejects conflicting duplicate evidence. It is a development-readiness signal only: calendar soak remains operational monitoring, `mode` stays `shadow`, and the gate never blocks runtime or grants evolution authority. Exact-SHA verification is pending.
+`evaluate_trace_cycle_gate` evaluates seven or more unique completed cycle run IDs, requires zero provenance violations and nominal agreement with GROUND, and rejects conflicting duplicate evidence. It is a development-readiness signal only: scenario-iteration evidence remains operational monitoring, `mode` stays `shadow`, and the gate never blocks runtime or grants evolution authority. Exact-SHA verification is pending.
 
 ## Aether assessment hardening (3.1.13)
 
@@ -34,15 +34,15 @@ TRACE T0-02…T0-05 decisions are recorded in `AETHER_TRACE_DECISIONS.md`; T0-05
 
 The Owner Console's private `/coverage` response and PWA trust card are connected. The card separates measured, derived and hypothesis counts, and surfaces stale graph items, open contradictions and blind modules. The response is aggregate-only; it does not expose private evidence or conversation content. Automated contract and parser tests are in place; manual PWA acceptance remains open.
 
-Aether's G7 storage telemetry records a read-only snapshot of SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, and graph file size/node/edge counts. Graph parsing is bounded to 4 MiB and never exports stored conversation, episode, evidence or graph content. The nightly pipeline compacts telemetry, checkpoints SQLite, collects and persists the storage snapshot, and checkpoints again. The 14-night soak and storage-growth acceptance remain open.
+Aether's G7 storage telemetry records a read-only snapshot of SQLite main/WAL/SHM sizes, allowlisted aggregate row counts, and graph file size/node/edge counts. Graph parsing is bounded to 4 MiB and never exports stored conversation, episode, evidence or graph content. The nightly pipeline compacts telemetry, checkpoints SQLite, collects and persists the storage snapshot, and checkpoints again. The retention/recovery scenario iterations and storage-growth acceptance remain open.
 
 ## GROUND evidence, measurement and Critic v2 shadow implementation (2.0.106)
 
-The structural indexer (`indexer@3`) recursively indexes TypeScript source and tests, attaches E1 evidence to nodes and structural hyperedges, and rotates provenance when content hashes change. The nightly sleep cycle refreshes this graph before consolidation, evaluates evidence and confidence in shadow mode, checks I-1…I-7, and publishes confidence deltas without persisting proposed values. G3 remains shadow-only until seven daily reports meet the invariants and discrepancy threshold.
+The structural indexer (`indexer@3`) recursively indexes TypeScript source and tests, attaches E1 evidence to nodes and structural hyperedges, and rotates provenance when content hashes change. Each verification iteration refreshes this graph before consolidation, evaluates evidence and confidence in shadow mode, checks I-1…I-7, and publishes confidence deltas without persisting proposed values. G3 remains shadow-only until seven daily reports meet the invariants and discrepancy threshold.
 
 G4 uses a metric registry M-01…M-08. Fixed build/benchmark/validation commands run in the credential-free, networkless Docker sandbox; the full test-suite timing is collected by a fixed CI runner step. Read-only binary-header, source-inventory and dependency profiles feed M-04/M-05/M-06; repeated source-inventory digests feed M-08. Baselines are host- and source-fingerprint-scoped, and quality-gate output distinguishes pass, regression and insufficient data. The real 20+20 seeded runner detected a +32.3% M-03 regression (baseline median 23.93 ms, candidate 31.65 ms; CV 3.74%/5.06%). The quality gate remains `insufficient_data` until the multi-run baselines are calibrated; no evolution is enabled.
 
-Critic v2 is available in shadow mode. Experiment proposals carry a registered `metric_id`; the shadow critic requires a fresh (≤14-day), non-noisy, same-source/same-host baseline, a structural graph node, and structured prior-outcome matching. It scores path safety, baseline availability, graph risk and prior outcomes separately, records every component in `evolution_log`, and returns evidence references. `grounding.critic_mode` defaults to `shadow`; the legacy critic remains the decision path until G6 acceptance. This implementation does not create, apply or publish candidates, and `evolution_enabled` remains false. G3's limited shadow→active readiness gate is now computed from three consecutive scheduled-night reports spanning at least 48 hours; push/manual runs are excluded, while the seven-day monitor continues non-blocking. G4's same-code no-change control uses 20 observations split 10+10; noise thresholds remain unchanged. G5-01 adds a deterministic, budgeted planner that persists a measurement plan and executes only read-only source-inventory profiles; it cannot modify source.
+Critic v2 is available in shadow mode. Experiment proposals carry a registered `metric_id`; the shadow critic requires a fresh (≤scenario-iteration), non-noisy, same-source/same-host baseline, a structural graph node, and structured prior-outcome matching. It scores path safety, baseline availability, graph risk and prior outcomes separately, records every component in `evolution_log`, and returns evidence references. `grounding.critic_mode` defaults to `shadow`; the legacy critic remains the decision path until G6 acceptance. This implementation does not create, apply or publish candidates, and `evolution_enabled` remains false. G3's limited shadow→active readiness gate is now computed from seven independent graph-verification scenario iterations; push/manual runs are excluded, while the rolling iteration monitor continues non-blocking. G4's same-code no-change control uses 20 observations split 10+10; noise thresholds remain unchanged. G5-01 adds a deterministic, budgeted planner that persists a measurement plan and executes only read-only source-inventory profiles; it cannot modify source.
 
 ## Purpose and design principles
 
@@ -425,7 +425,7 @@ The authenticated Aether private-chat service is deployed on a Cloudflare Worker
 The current implementation routes free-text owner messages through Gemini when GEMINI_API_KEY is configured, including the last ten Issue comments, CoreMemory, top workspace signals and the Reverse doctor result. API calls and token usage are bounded per pulse. The sleep cycle consolidates memory and indexes source. Its Critic and hypothesis schema provide path/risk assessment. Gemini can return bounded structured CoreMemory append/replace actions, and the sleep cycle can store an optional model reflection after SQLite consolidation. The /experiment command can ask the deep model for a low-dimensional ConsciousHypothesis and score it with the Critic's path/risk simulation. The isolated evolution pipeline can stage one allowlisted file in a detached worktree, run baseline/candidate build and tests, compare runtime and fast-forward directly to main only when enabled. A workflow_run guard reverts failed evolution commits. The setting remains false until an end-to-end controlled trial succeeds. Unit tests verify local fast-forward commit and stale-remote rejection, but do not replace a live candidate/CI rollback test. Isolated worktree execution, candidate-vs-baseline metric gates, automatic commit and verified rollback remain open under R-21.
 
 
-GROUND G1-11 is accepted: nightly read-only shadow observations include health plus source inventories for the corpus and nested mini-project. The sleep workflow persists state before its final gate, then reads the bounded SQLite ledger and requires three completed observations for the exact SHA with a stable Actions runner class. Dispatch run 48019937221 succeeded on SHA `09e255fae8a04c086ae043522eba4dc962d81ab4`; ledger verification confirmed all three observations. This is measurement collection only; it does not write facts to the knowledge graph or alter pulse behaviour.
+GROUND G1-11 is accepted: per-iteration read-only shadow observations include health plus source inventories for the corpus and nested mini-project. The sleep workflow persists state before its final gate, then reads the bounded SQLite ledger and requires three completed observations for the exact SHA with a stable Actions runner class. Dispatch run 48019937221 succeeded on SHA `09e255fae8a04c086ae043522eba4dc962d81ab4`; ledger verification confirmed all three observations. This is measurement collection only; it does not write facts to the knowledge graph or alter pulse behaviour.
 
 
 ## Aether GROUND structural indexer (implementation 2.0.98)
@@ -439,7 +439,7 @@ The explicit `index_repository` operation in `aether/skills/structural_indexer.p
 
 The measurement foundation defines M-01…M-08 and deterministic robust summaries (median, MAD, approximate 95% median interval and CV), validates interleaved baseline/candidate arms, detects directional regressions and persists metric samples/baselines. The quality gate is informational and fail-closed; it is not connected to evolution.
 
-**Remaining limitations:** G2-04 E1 indexer attachment and incremental indexing are still open; G3 CI invariant wiring and seven-day shadow acceptance are open; G4 now has a fixed Docker benchmark/golden-validation runner and weekly/manual workflow, but real-run noise calibration, M-01/M-02/M-04…M-06/M-08 coverage, seeded regression and artifact retention acceptance remain open. Do not infer measured performance or phase completion from unit tests.
+**Remaining limitations:** G2-04 E1 indexer attachment and incremental indexing are still open; G3 CI invariant wiring and scenario-iteration shadow acceptance are open; G4 now has a fixed Docker benchmark/golden-validation runner and weekly/manual workflow, but real-run noise calibration, M-01/M-02/M-04…M-06/M-08 coverage, seeded regression and artifact retention acceptance remain open. Do not infer measured performance or phase completion from unit tests.
 
 
 ### GROUND G3/G4 fix-forward (2.0.102)
@@ -471,8 +471,8 @@ The calibration regression fixture now supplies the full 21-observation M-01 win
 
 - G5 scoring applies bounded novelty and anomaly input windows while preserving legacy attention authority and owner priority.
 - G6 Owner Console exposes provenance-separated coverage, TRACE PSI/undetermined claims and A3 coverage diagnostics; reaching a coverage threshold is not an authorization signal.
-- G7 aggregates read-only storage snapshots into database/graph growth deltas and surfaces them in nightly Actions summaries.
-- TRACE T1-11 provides a seven-unique-cycle development-readiness signal without replacing the T1-09 calendar soak. TRACE T2-01/02 provide safety ledgers, immutable prediction hash chaining and PR-2 ancestry verification; no evolution execution is enabled.
+- G7 aggregates read-only storage snapshots into database/graph growth deltas and surfaces them in per-iteration Actions summaries.
+- TRACE T1-11 provides a seven-unique-cycle development-readiness signal without replacing the T1-09 scenario-iteration evidence. TRACE T2-01/02 provide safety ledgers, immutable prediction hash chaining and PR-2 ancestry verification; no evolution execution is enabled.
 
 
 ## Aether safety/readiness increment (3.1.24)
@@ -482,3 +482,18 @@ The isolated evolution candidate pipeline now requires a canonical preregistered
 TRACE T0-07 phase timings are stored with Safety Ledger verdicts and exposed through the verification-cost report. A full-cycle sample is not yet available because no evolution candidate may run while the feature is disabled. The `launch-gates` CLI report evaluates recorded GROUND/TRACE evidence without mutating configuration. The PWA dashboard reads only public GitHub Actions, roadmap and configuration data.
 
 The compatibility knowledge aggregator combines all built-in sourced Windows, Linux, Mac and Android tables and structured cross-family claims. The Evidence Integrity API adds domain-separated Merkle roots and Ed25519 signing/verification alongside the existing HMAC path. These are code-level foundations; key lifecycle, trust anchoring, full KB coverage and real oracle trials remain open.
+
+
+## Evidence-Based Iteration Readiness (3.1.25)
+
+AETHER development readiness is measured by Verification Iterations, not elapsed duration. The canonical contract is implemented in aether/core/iteration_verification.py and consumed by aether/core/launch_gates.py.
+
+1. Iteration-based readiness: readiness is determined by completed evidence-backed scenario iterations.
+2. Verification Iteration: one uniquely identified scenario execution with a run ID, source SHA, evidence IDs/digest, independent Critic verdict and verified signature.
+3. Evidence-gated completion: a gate passes only when its required scenario coverage, quality thresholds, negative controls, Critic review and integrity checks pass.
+4. Logical time: deterministic simulation may accelerate expiry, timer and schedule logic; each record declares time_model=logical.
+5. Real infrastructure evidence: storage reopen, process restart, crash/WAL recovery and backup restore require time_model=real; simulation cannot satisfy them.
+6. Adaptive planning: the manifest evaluator returns missing_scenarios, next_iterations and iterations_remaining; the readiness report aggregates remaining tasks and iterations.
+7. Owner-controlled launch: readiness reporting is diagnostic only. evolution_enabled=false remains mandatory until all launch gates pass and the owner separately authorizes activation.
+
+The initial scenario catalogs require G3 = 7, G5 = 8 and G7 = 9 unique scenario iterations. These are minimum coverage sets, not a claim that any scenario has already passed. G7 additionally requires owner verification. Every failed, malformed, duplicated, unsigned or non-independent record fails closed.

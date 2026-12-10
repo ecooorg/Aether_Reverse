@@ -65,91 +65,31 @@ def _g3_shadow_report():
 
 
 
-def _g3_soak_status():
-    """Read only scheduled-night reports; push-triggered runs never count as soak."""
-    rows = recent_telemetry("g3_shadow_report", 30)
+def _g3_iteration_status():
+    """Evaluate G3 from signed, independently reviewed scenario iterations."""
+    from aether.core.iteration_verification import G3_SCENARIOS, load_iteration_manifest
 
-    by_night = {}
-    for row in rows:
-        content = row["content"] or ""
-        prefix = "G3 shadow report: "
-        if not content.startswith(prefix):
-            continue
-        try:
-            report = json.loads(content[len(prefix):])
-            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
-        except (TypeError, ValueError, json.JSONDecodeError):
-            continue
-        if created.tzinfo is None:
-            created = created.replace(tzinfo=timezone.utc)
-        else:
-            created = created.astimezone(timezone.utc)
-        if report.get("trigger") != "schedule":
-            continue
-        invariants = report.get("invariants") or {}
-        valid = (
-            invariants.get("valid") is True
-            and report.get("confidence_discrepancies", 999) == 0
-            and report.get("structural_nodes", 0) > 0
-            and report.get("e1_backed_structural_nodes") == report.get("structural_nodes")
-        )
-        night = created.date().isoformat()
-        if night not in by_night:
-            by_night[night] = {
-                "created_at": created,
-                "valid": valid,
-            }
-
-    selected = sorted(by_night.values(), key=lambda item: item["created_at"])[-3:]
-    span_hours = (
-        (selected[-1]["created_at"] - selected[0]["created_at"]).total_seconds() / 3600
-        if len(selected) >= 2 else 0.0
-    )
-    selected_dates = [item["created_at"].date() for item in selected]
-    consecutive_nights = (
-        len(selected_dates) == 3
-        and (selected_dates[1] - selected_dates[0]).days == 1
-        and (selected_dates[2] - selected_dates[1]).days == 1
-    )
-    eligible = (
-        consecutive_nights
-        and span_hours >= 48.0
-        and all(item["valid"] for item in selected)
-    )
-    return {
-        "eligible": eligible,
-        "required_hours": 48,
-        "required_nightly_reports": 3,
-        "distinct_nights": len(by_night),
-        "selected_nights": [
-            item["created_at"].date().isoformat() for item in selected
-        ],
-        "span_hours": round(span_hours, 2),
-        "consecutive_nights": consecutive_nights,
-        "all_reports_valid": bool(selected) and all(item["valid"] for item in selected),
-        "long_term_seven_day_monitoring": "continues_non_blocking",
-    }
+    return load_iteration_manifest(Path(__file__).resolve().parents[2], "g3", G3_SCENARIOS)
 
 
+def _g5_codelet_iteration_status(repo_root=None):
+    """Combine live runtime safety telemetry with signed scenario-iteration acceptance."""
+    from aether.core.iteration_verification import G5_SCENARIOS, load_iteration_manifest
 
-def _g5_codelet_soak_status():
-    """Evaluate independent G5 shadow runs, consecutive scheduled nights and the rolling monitor."""
     with connect() as db:
-        comparison_rows = db.execute(
-            """SELECT content,created_at FROM episodes
-               WHERE source='g5_codelet_shadow'
-               ORDER BY id DESC LIMIT 500"""
+        rows = db.execute(
+            """SELECT content FROM episodes
+               WHERE source='g5_codelet_shadow' ORDER BY id DESC LIMIT 500"""
         ).fetchall()
-        nightly_rows = recent_telemetry("g5_codelet_shadow_nightly_report", 100)
 
     by_run = {}
-    latest_drive_comparison = None
-    owner_priority_violations = 0
     owner_priority_checks = 0
-    for row in comparison_rows:
+    owner_priority_violations = 0
+    latest_drive_comparison = None
+    for row in rows:
         try:
-            prefix = "G5 codelet shadow: "
             content = row["content"] or ""
+            prefix = "G5 codelet shadow: "
             if not content.startswith(prefix):
                 continue
             payload = json.loads(content[len(prefix):])
@@ -160,10 +100,8 @@ def _g5_codelet_soak_status():
                 or payload.get("selection_authority") not in {"legacy", "shadow"}
             ):
                 continue
-            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
-            if created.tzinfo is None:
-                created = created.replace(tzinfo=timezone.utc)
-            created = created.astimezone(timezone.utc)
+            if run_id in by_run:
+                continue
             overhead = payload.get("shadow_overhead_ms")
             if (
                 isinstance(overhead, bool) or not isinstance(overhead, (int, float))
@@ -175,193 +113,89 @@ def _g5_codelet_soak_status():
                 owner_priority_checks += 1
                 if payload.get("owner_priority_safe") is not True:
                     owner_priority_violations += 1
-            overlap = payload.get("overlap")
-            capacity = payload.get("capacity")
-            drive_comparison = payload.get("drive_comparison")
-            drive_delta = (
-                drive_comparison.get("mean_absolute_delta")
-                if isinstance(drive_comparison, dict) else None
-            )
-            pulse_duration = payload.get("pulse_duration_ms")
-            record = {
-                "created_at": created,
+            overlap, capacity = payload.get("overlap"), payload.get("capacity")
+            drive = payload.get("drive_comparison")
+            delta = drive.get("mean_absolute_delta") if isinstance(drive, dict) else None
+            pulse = payload.get("pulse_duration_ms")
+            by_run[run_id] = {
                 "mode": payload.get("mode"),
                 "selection_authority": payload.get("selection_authority"),
                 "determinism_verified": payload.get("determinism_verified") is True,
                 "shadow_overhead_ms": float(overhead) if overhead is not None else None,
-                "pulse_duration_ms": (
-                    float(pulse_duration)
-                    if isinstance(pulse_duration, (int, float))
-                    and not isinstance(pulse_duration, bool)
-                    and math.isfinite(float(pulse_duration))
-                    and pulse_duration >= 0 else None
-                ),
+                "pulse_duration_ms": float(pulse) if isinstance(pulse, (int, float))
+                    and not isinstance(pulse, bool) and math.isfinite(float(pulse)) and pulse >= 0 else None,
                 "selection_changed": payload.get("selection_changed") is True,
-                "overlap_ratio": (
-                    max(0.0, min(1.0, float(overlap) / float(capacity)))
+                "overlap_ratio": max(0.0, min(1.0, float(overlap) / float(capacity)))
                     if isinstance(overlap, (int, float)) and not isinstance(overlap, bool)
                     and isinstance(capacity, (int, float)) and not isinstance(capacity, bool)
-                    and capacity > 0 else None
-                ),
-                "drive_mean_absolute_delta": (
-                    float(drive_delta)
-                    if isinstance(drive_delta, (int, float))
-                    and not isinstance(drive_delta, bool)
-                    and math.isfinite(float(drive_delta))
-                    and drive_delta >= 0 else None
-                ),
+                    and capacity > 0 else None,
+                "drive_delta": float(delta) if isinstance(delta, (int, float))
+                    and not isinstance(delta, bool) and math.isfinite(float(delta)) and delta >= 0 else None,
             }
-            existing = by_run.get(run_id)
-            if existing is None or created > existing["created_at"]:
-                by_run[run_id] = record
-            if latest_drive_comparison is None and isinstance(payload.get("drive_comparison"), dict):
-                latest_drive_comparison = payload["drive_comparison"]
+            if latest_drive_comparison is None and isinstance(drive, dict):
+                latest_drive_comparison = drive
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
 
-    run_records = sorted(by_run.values(), key=lambda item: item["created_at"])
-    shadow_run_records = [
-        item for item in run_records
-        if item["mode"] == "shadow" and item["selection_authority"] == "legacy"
-    ]
-    comparisons = [
-        item["created_at"] for item in shadow_run_records
-        if item["determinism_verified"]
-    ]
-    span_hours = (
-        (comparisons[-1] - comparisons[0]).total_seconds() / 3600
-        if len(comparisons) >= 2 else 0.0
-    )
-    overhead_samples = [
-        item["shadow_overhead_ms"] for item in run_records
-        if item["shadow_overhead_ms"] is not None
-    ]
-    determinism_failures = sum(not item["determinism_verified"] for item in run_records)
-    pulse_samples = [item["pulse_duration_ms"] for item in run_records if item["pulse_duration_ms"] is not None]
-    overlap_samples = [item["overlap_ratio"] for item in run_records if item["overlap_ratio"] is not None]
-    drive_delta_samples = [
-        item["drive_mean_absolute_delta"] for item in run_records
-        if item["drive_mean_absolute_delta"] is not None
-    ]
-    selection_change_count = sum(item["selection_changed"] for item in run_records)
+    records = list(by_run.values())
+    shadow = [item for item in records
+              if item["mode"] == "shadow" and item["selection_authority"] == "legacy"]
+    overhead = [item["shadow_overhead_ms"] for item in records
+                if item["shadow_overhead_ms"] is not None]
+    determinism_failures = sum(not item["determinism_verified"] for item in records)
     overhead_gate = (
-        len(run_records) >= 7
-        and len(overhead_samples) == len(run_records)
-        and max(overhead_samples, default=math.inf) <= 5000
+        len(records) >= 7 and len(overhead) == len(records)
+        and max(overhead, default=math.inf) <= 5000
     )
     comparison_gate = (
-        len(shadow_run_records) >= 7
-        and len(comparisons) == len(shadow_run_records)
-        and span_hours >= 48.0
+        len(shadow) >= 7
+        and all(item["determinism_verified"] for item in shadow)
         and overhead_gate
         and determinism_failures == 0
         and owner_priority_violations == 0
     )
-    by_night = {}
-    now = datetime.now(timezone.utc)
-    for row in nightly_rows:
-        try:
-            payload = json.loads(row["content"] or "{}")
-            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
-            if created.tzinfo is None:
-                created = created.replace(tzinfo=timezone.utc)
-            created = created.astimezone(timezone.utc)
-            if payload.get("trigger") != "schedule":
-                continue
-            night = created.date().isoformat()
-            valid = (
-                payload.get("pipeline_success") is True
-                and isinstance(payload.get("max_shadow_overhead_ms"), (int, float))
-                and not isinstance(payload.get("max_shadow_overhead_ms"), bool)
-                and math.isfinite(float(payload.get("max_shadow_overhead_ms")))
-                and 0 <= payload.get("max_shadow_overhead_ms") <= 5000
-            )
-            current = by_night.get(night)
-            if current is None or created > current["created_at"]:
-                by_night[night] = {
-                    "created_at": created,
-                    "valid": valid,
-                    "run_id": str(payload.get("run_id", "")),
-                    "pipeline_failure_runs_7d": [
-                        str(item) for item in payload.get("pipeline_failure_runs_7d", [])
-                        if isinstance(item, str) and item
-                    ],
-                }
-        except (TypeError, ValueError, json.JSONDecodeError):
-            continue
-
-    selected = sorted(by_night.values(), key=lambda item: item["created_at"])[-3:]
-    dates = [item["created_at"].date() for item in selected]
-    consecutive = (
-        len(dates) == 3
-        and (dates[1] - dates[0]).days == 1
-        and (dates[2] - dates[1]).days == 1
+    manifest = load_iteration_manifest(
+        Path(repo_root or Path(__file__).resolve().parents[2]).resolve(), "g5", G5_SCENARIOS
     )
-    night_span_hours = (
-        (selected[-1]["created_at"] - selected[0]["created_at"]).total_seconds() / 3600
-        if len(selected) == 3 else 0.0
-    )
-    latest_night_age_hours = (
-        max(0.0, (now - selected[-1]["created_at"]).total_seconds() / 3600)
-        if selected else None
-    )
-    recent_cutoff = now - timedelta(days=7)
-    recent_nights = [
-        item for item in by_night.values()
-        if item["created_at"] >= recent_cutoff
-    ]
-    seven_day_failures = sum(not item["valid"] for item in recent_nights)
-    pipeline_failure_ids = sorted({
-        run_id for item in recent_nights for run_id in item["pipeline_failure_runs_7d"]
-    })
-    seven_day_monitor = {
-        "window_days": 7,
-        "scheduled_nights": len(recent_nights),
-        "valid_nights": len(recent_nights) - seven_day_failures,
-        "failed_nights": seven_day_failures,
-        "pipeline_failure_count": len(pipeline_failure_ids),
-        "pipeline_failure_runs": pipeline_failure_ids,
-        "complete": len(recent_nights) >= 7 and seven_day_failures == 0 and not pipeline_failure_ids,
-        "blocking": False,
-    }
-    nightly_reports_valid = len(selected) == 3 and all(item["valid"] for item in selected)
-    night_gate = (
-        consecutive and night_span_hours >= 48.0
-        and latest_night_age_hours is not None and latest_night_age_hours <= 36.0
-        and nightly_reports_valid
-    )
+    passed = manifest.get("status") == "passed" and comparison_gate
+    missing = list(manifest.get("missing_scenarios", []))
+    remaining = int(manifest.get("iterations_remaining", 0))
+    if not comparison_gate and "shadow_runtime_safety" not in missing:
+        missing.append("shadow_runtime_safety")
+        remaining += 1
     return {
-        "mode": "shadow",
-        "comparison_count": len(comparisons),
-        "independent_run_count": len(shadow_run_records),
-        "runtime_run_count": len(run_records),
+        **manifest,
+        "status": "passed" if passed else "pending",
+        "iterations_remaining": remaining,
+        "missing_scenarios": missing,
+        "comparison_count": len(shadow),
+        "independent_run_count": len(shadow),
+        "runtime_run_count": len(records),
         "determinism_failures": determinism_failures,
         "owner_priority_checks": owner_priority_checks,
-        "comparison_run_ids": [
-            run_id for run_id, item in sorted(by_run.items(), key=lambda pair: pair[1]["created_at"])
-            if item["mode"] == "shadow" and item["selection_authority"] == "legacy"
-        ],
-        "comparison_span_hours": round(span_hours, 2),
-        "comparison_gate": comparison_gate,
-        "overhead_sample_count": len(overhead_samples),
-        "overhead_gate": overhead_gate,
-        "max_pulse_duration_ms": round(max(pulse_samples), 3) if pulse_samples else None,
-        "selection_change_count": selection_change_count,
-        "selection_change_rate": round(selection_change_count / len(run_records), 6) if run_records else None,
-        "mean_overlap_ratio": round(sum(overlap_samples) / len(overlap_samples), 6) if overlap_samples else None,
-        "mean_drive_absolute_delta": round(sum(drive_delta_samples) / len(drive_delta_samples), 6) if drive_delta_samples else None,
-        "max_shadow_overhead_ms": round(max(overhead_samples), 3) if overhead_samples else None,
         "owner_priority_violations": owner_priority_violations,
+        "comparison_gate": comparison_gate,
+        "overhead_sample_count": len(overhead),
+        "overhead_gate": overhead_gate,
+        "max_shadow_overhead_ms": round(max(overhead), 3) if overhead else None,
+        "max_pulse_duration_ms": max(
+            (item["pulse_duration_ms"] for item in records if item["pulse_duration_ms"] is not None),
+            default=None,
+        ),
+        "selection_change_count": sum(item["selection_changed"] for item in records),
+        "selection_change_rate": round(
+            sum(item["selection_changed"] for item in records) / len(records), 6
+        ) if records else None,
+        "mean_overlap_ratio": round(
+            sum(item["overlap_ratio"] for item in records if item["overlap_ratio"] is not None)
+            / len([item for item in records if item["overlap_ratio"] is not None]), 6
+        ) if any(item["overlap_ratio"] is not None for item in records) else None,
+        "mean_drive_absolute_delta": round(
+            sum(item["drive_delta"] for item in records if item["drive_delta"] is not None)
+            / len([item for item in records if item["drive_delta"] is not None]), 6
+        ) if any(item["drive_delta"] is not None for item in records) else None,
         "latest_drive_comparison": latest_drive_comparison,
-        "scheduled_nights": len(by_night),
-        "selected_nights": [item["created_at"].date().isoformat() for item in selected],
-        "selected_night_run_ids": [item["run_id"] for item in selected],
-        "night_span_hours": round(night_span_hours, 2),
-        "latest_night_age_hours": round(latest_night_age_hours, 2) if latest_night_age_hours is not None else None,
-        "consecutive_nights": consecutive,
-        "nightly_reports_valid": nightly_reports_valid,
-        "seven_day_monitor": seven_day_monitor,
-        "eligible": comparison_gate and night_gate,
+        "mode": "shadow",
         "selection_authority": "legacy",
     }
 
@@ -678,33 +512,33 @@ def sleep_cycle(dry_run=False, experiment=False):
         )
         # Persist shadow diagnostics before the canonical consolidation record so
         # existing consumers still observe "consolidated" as the latest outcome.
-        g5_soak_status = _g5_codelet_soak_status()
+        g5_iteration_status = _g5_codelet_iteration_status()
         g6_report = _g6_grounding_report()
         trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
-        nightly_payload = {
+        iteration_payload = {
             "trigger": trigger,
-            "comparison_count": g5_soak_status["comparison_count"],
-            "independent_run_count": g5_soak_status.get("independent_run_count", 0),
-            "comparison_span_hours": g5_soak_status["comparison_span_hours"],
-            "comparison_gate": g5_soak_status["comparison_gate"],
-            "determinism_failures": g5_soak_status.get("determinism_failures", 0),
-            "selection_change_count": g5_soak_status.get("selection_change_count", 0),
-            "selection_change_rate": g5_soak_status.get("selection_change_rate"),
-            "mean_overlap_ratio": g5_soak_status.get("mean_overlap_ratio"),
-            "mean_drive_absolute_delta": g5_soak_status.get("mean_drive_absolute_delta"),
-            "max_pulse_duration_ms": g5_soak_status.get("max_pulse_duration_ms"),
-            "owner_priority_violations": g5_soak_status.get("owner_priority_violations", 0),
+            "comparison_count": g5_iteration_status["comparison_count"],
+            "independent_run_count": g5_iteration_status.get("independent_run_count", 0),
+            "comparison_span_hours": g5_iteration_status["comparison_span_hours"],
+            "comparison_gate": g5_iteration_status["comparison_gate"],
+            "determinism_failures": g5_iteration_status.get("determinism_failures", 0),
+            "selection_change_count": g5_iteration_status.get("selection_change_count", 0),
+            "selection_change_rate": g5_iteration_status.get("selection_change_rate"),
+            "mean_overlap_ratio": g5_iteration_status.get("mean_overlap_ratio"),
+            "mean_drive_absolute_delta": g5_iteration_status.get("mean_drive_absolute_delta"),
+            "max_pulse_duration_ms": g5_iteration_status.get("max_pulse_duration_ms"),
+            "owner_priority_violations": g5_iteration_status.get("owner_priority_violations", 0),
             "pipeline_success": False,
             "run_id": os.getenv("GITHUB_RUN_ID", ""),
             "codelet_mode": codelet_mode,
-            "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
+            "max_shadow_overhead_ms": g5_iteration_status.get("max_shadow_overhead_ms"),
             "selection_authority": (
-                "shadow" if codelet_mode == "active" and activation_state["authorized"] and g5_soak_status.get("eligible") is True
+                "shadow" if codelet_mode == "active" and activation_state["authorized"] and g5_iteration_status.get("status") == "passed"
                 else "legacy"
             ),
         }
-        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
-        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
+        reflect(json.dumps(iteration_payload, sort_keys=True), "g5_codelet_shadow_iteration_report")
+        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_iteration_report")
         reflect(
             f"Sleep consolidation indexed {inspection['total']} Reverse source files "
             f"using {inspection.get('indexer')}; graph changed={inspection.get('changed')}.",
@@ -737,18 +571,18 @@ def sleep_cycle(dry_run=False, experiment=False):
         ledger_compaction["telemetry"] = telemetry_compaction
         checkpoint()
         g7_storage_snapshot = collect_storage_snapshot()
-        reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_nightly_report")
+        reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_iteration_report")
         checkpoint()
     else:
         ledger_compaction = {"status": "skipped", "reason": "dry_run"}
-    soak_status = _g3_soak_status()
-    g5_soak_status = _g5_codelet_soak_status()
+    g3_iteration_status = _g3_iteration_status()
+    g5_iteration_status = _g5_codelet_iteration_status()
     g6_report = _g6_grounding_report()
     if g7_storage_snapshot is None:
         g7_storage_snapshot = collect_storage_snapshot()
     storage_history = []
     if not dry_run:
-        for item in recent_telemetry("g7_storage_nightly_report", limit=100):
+        for item in recent_telemetry("g7_storage_iteration_report", limit=100):
             try:
                 snapshot = json.loads(item["content"])
             except (TypeError, ValueError):
@@ -758,11 +592,11 @@ def sleep_cycle(dry_run=False, experiment=False):
     g7_storage_growth = summarize_storage_growth(storage_history)
     return {
         "status": "dry_run" if dry_run else "completed",
-        "g3_soak": soak_status,
-        "g5_codelet_soak": g5_soak_status,
+        "g3_iterations": g3_iteration_status,
+        "g5_iterations": g5_iteration_status,
         "codelet_mode": codelet_mode,
         "codelet_selection_authority": (
-            "shadow" if codelet_mode == "active" and g5_soak_status.get("eligible") is True
+            "shadow" if codelet_mode == "active" and g5_iteration_status.get("status") == "passed"
             else "legacy"
         ),
         "g6_grounding_report": g6_report,

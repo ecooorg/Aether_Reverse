@@ -110,7 +110,7 @@ jobs:
               print(f"- Seeded positive control: {(report.get('seeded_analysis') or {}).get('status')}")
               print(f"- Same-code no-change gate: {(report.get('same_code_quality_gate') or {}).get('status')}")
               print(f"- Acceptance errors: {report.get('acceptance_errors', report.get('fatal_error'))}")
-              print("- Calendar soak waived: **no**")
+              print("- Scenario iterations waived: **no**")
           PY
       - name: Upload accelerated evidence
         if: always()

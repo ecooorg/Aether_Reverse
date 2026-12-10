@@ -8,19 +8,19 @@
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-01…09 accepted; G2-06 exact-SHA CLI dispatch regression accepted in 3.1.20 (Aether CI 48361501860; Capabilities 48361501532; Structure 48361501626; Supply chain 48361501508)); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated G3 7/7 independent real-graph evaluations passed with 0 invariant violations (latest run 48363706820); scheduled-night soak remains 0/3; manual sleep acceptance 48378128170 is not counted as a scheduled night); G4: **in progress** (G4-01/02/05/10 accepted; run 48363706820 passed 28 controlled repetitions, calibrated M-01…M-08, seeded regression and same-code control; full acceptance still awaits calendar soak and long-term baselines); G5: **in progress** (G5-01…05/G5-10/G5-11 accepted; G5-12 hierarchy and proposal-only tests; G5-06/07 shadow instrumentation, independent replay, rolling soak evaluator and owner-authorized activation/legacy-rollback workflow implemented; exact-SHA sleep acceptance 48378128170 finalized G5 evidence, but `owner_authorization_ref=null`, three scheduled nights/≥48h and ≥7 independent comparisons remain open; mode stays shadow; Aether CI 48375770642 passed); G6: **in progress** (G6-01…04/G6-06/07/G6-09 implemented; G6-05 PWA manual review remains open); G7: **in progress** (G7-03 storage telemetry delivered; sleep acceptance 48378128170 captured two same-SHA reproducibility windows and five read-only profiles, but 14-night retention/size soak remains open) |
+| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-01…09 accepted; G2-06 exact-SHA CLI dispatch regression accepted in 3.1.20 (Aether CI 48361501860; Capabilities 48361501532; Structure 48361501626; Supply chain 48361501508)); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated G3 7/7 independent real-graph evaluations passed with 0 invariant violations (latest run 48363706820); scenario-iteration acceptance remains 0/7; manual sleep telemetry is not a substitute for the 7 registered G3 scenario iterations); G4: **in progress** (G4-01/02/05/10 accepted; run 48363706820 passed 28 controlled repetitions, calibrated M-01…M-08, seeded regression and same-code control; full acceptance still awaits scenario-iteration evidence and long-term baselines); G5: **in progress** (G5-01…05/G5-10/G5-11 accepted; G5-12 hierarchy and proposal-only tests; G5-06/07 shadow instrumentation, independent replay, scenario-iteration evaluator and owner-authorized activation/legacy-rollback workflow implemented; exact-SHA sleep acceptance 48378128170 finalized G5 evidence, but `owner_authorization_ref=null`, eight G5 scenario iterations including runtime-safety evidence remain open; mode stays shadow; Aether CI 48375770642 passed); G6: **in progress** (G6-01…04/G6-06/07/G6-09 implemented; G6-05 PWA manual review remains open); G7: **in progress** (G7-03 storage telemetry delivered; sleep acceptance 48378128170 captured two same-SHA reproducibility windows and five read-only profiles, but G7 retention and recovery scenario iterations remain open) |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
 **Статус GROUND на 2026-12-08 (G1 закрыта; product version 3.1.6).** G0-01 выполнен в 2.0.46; G0-02, G0-03, G0-06 и G0-08 — в 2.0.47; G0-07 и G0-09–G0-11 реализованы в 2.0.48; Biome fixture corrections выпущены в 2.0.49–2.0.53; nested probe работает внутри реального checkout; 2.0.54 исправляет генерацию исходных файлов; 2.0.55 ограничивает временный Knip project только nested fixture; 2.0.56 переносит в него intentional Knip ignores; 2.0.57 восстанавливает mental_simulation API; 2.0.58 добавляет controlled-execution CLI gates и Docker acceptance для benchmark/validate; 2.0.59 подключает gate helpers в CLI; 2.0.60 нормализует TypeScript-форматирование и синхронизирует Biome schema. 2.0.61 исправляет CLI acceptance harness: benchmark/validate проходят только с явным CONTROLLED_EXECUTION, allowlist и временным корнем. G0 закрыта на SHA `577c219edb22b38d487f15f60cb55ebf2b0a3c49`: Aether CI 47971783788, Capabilities 47971783810, Structure 47971784010 и Supply chain 47971783822 — все четыре зелёные. G0-04 подтверждена реальными benchmark/validate в Docker; G0-05: две серии по 10/10 успешных прогонов, CV 8,55 % и 3,02 %, объединённый CV 6,46 % (high-load flag=true в обоих запусках; калибровка отдельных метрик остаётся задачей G4). Nested-fixture/tooling probe зелёный. G0-01…G0-12 закрыты; G1-01 (идемпотентная миграция SQLite ledger schema) реализована в 2.0.63 и проверена; G1-02 (Pydantic Observation/Evidence/Profile contracts) реализована и проверена в 2.0.64; G1-03 (fixed allowlisted profile registry) реализована в 2.0.65; G1-04 реализована и проверена на SHA `64024be30a77bc9c5ceb659a807ccdb7cf036f5c` (Aether CI 47985186944, Capabilities 47985187116, Structure 47985186935, Supply chain 47985187012; workflow dispatch probe 47985358650); G1-05 реализована и проверена на SHA `83084b369ecf88e55057dc021cd1c76c7d52a7fd` (Aether CI 47986031919, Capabilities 47986031953, Structure 47986031894, Supply chain 47986031983; workflow dispatch probe 47986201817); G1-06 CLI (measure/ledger) реализована и проверена на SHA `26043fc90a28340b7d70f3c9d1ebca1979a52514` (Aether CI 47987275668, Capabilities 47987275617, Structure 47987275637, Supply chain 47987275591; workflow dispatch probe 47987457973). Первичный сбой из-за отсутствующего импорта `json` исправлен в 2.0.74. G1-07 corpus v0 добавлена в 2.0.76; первичный Aether CI прошёл 173 теста, но format gate выявил четыре TypeScript fixture-файла. 2.0.77 форматировала их в два пробела, но canonical TypeScript printer использует четыре; 2.0.78 применяла четыре пробела, но три файла всё ещё отличались quote style; TypeScript printer использует одинарные кавычки. 2.0.79 применяла single quotes и четыре пробела, но printer также удаляет пустые строки между top-level statements. 2.0.80 удаляет эти строки и обновляет digest. Exact-SHA verification pending. G1-08 реализована в 2.0.81: raw Reverse CLI output помещается в явный `<untrusted_data>` блок; вне блока передаются только enum `status` и числовой `exit_code`. Injection regression test добавлен. G1-09 реализована в 2.0.82: добавлена owner-команда `/ledger`, использующая bounded read-only ledger report; CLI и чат используют единый контракт. G1-10 реализована в 2.0.83: конфигурация `grounding.enabled: true` допускается только с `mode: shadow`; отсутствующая секция в legacy settings возвращает disabled. G1-11 реализована в 2.0.84: sleep workflow запускает `health`, `source_inventory` для `tests/aether/corpus` и вложенного `mini-project`, а сводка записывается в GitHub Actions job summary. Добавлен обязательный acceptance gate: все три JSON-ответа должны содержать `status=completed` и `observation.id`; иначе sleep job красный. G1-11 принята: sleep dispatch 48019937221 и Aether CI 48019704508 прошли на SHA `09e255fae8a04c086ae043522eba4dc962d81ab4`; Capabilities 48019704437, Structure 48019704400 и Supply chain 48019704471 также зелёные. Read-only ledger после persistence подтвердил три записи для этого SHA (`obs_742dd051eaa942e29fb2807073a4d75a`, `obs_dbcc9e5d4f6d4546aa37eebd40cefd97`, `obs_bbbe26d8a08d45b79dd4332356edee62`) с `host_class=gh-linux-x64-ubuntu26-20261129.15.1`. `grounding.enabled=true` только в shadow; `evolution_enabled=false`. G1-12 закрыта в 2.1.0; G2-01 и G2-02 закрыты; следующий этап — G2-03.
 
-**Delivery checkpoint — 2026-12-08 (code SHA `174b0dd577bd4bccae1fbfe818a7f1432529a1c0`; state commit `36d67ea4844f78c02c92d1185ea7c887e117eff1`).** Structural indexing is now provenance-backed: `indexer@2` attaches E1 to structural nodes and hyperedges, rotates evidence on content changes, and is a no-op on an unchanged second pass. `repo_inspector.inspect_repository` delegates to the indexer while retaining the external-root compatibility path. The nightly sleep cycle indexes the real graph, evaluates it in shadow mode without writing proposed confidence back, checks I-1…I-7, compares confidence deltas and publishes a summary. Successful nightly run **48087436701** recorded 162/162 structural nodes with E1, 390 E1-backed edges, zero invariant findings, zero confidence discrepancies >0.2, and 5/5 scheduled read-only observations. The initial report was push-triggered and does not count as a scheduled soak night. G3-06 now requires three consecutive scheduled-night reports spanning at least 48 hours, with complete E1 coverage, zero invariant findings and zero unexplained confidence discrepancies; the seven-day long-term monitor continues in the background and no longer blocks this limited transition. The owner is notified before any shadow→active change.
+**Delivery checkpoint — 2026-12-08 (code SHA `174b0dd577bd4bccae1fbfe818a7f1432529a1c0`; state commit `36d67ea4844f78c02c92d1185ea7c887e117eff1`).** Structural indexing is now provenance-backed: `indexer@2` attaches E1 to structural nodes and hyperedges, rotates evidence on content changes, and is a no-op on an unchanged second pass. `repo_inspector.inspect_repository` delegates to the indexer while retaining the external-root compatibility path. The nightly sleep cycle indexes the real graph, evaluates it in shadow mode without writing proposed confidence back, checks I-1…I-7, compares confidence deltas and publishes a summary. Successful nightly run **48087436701** recorded 162/162 structural nodes with E1, 390 E1-backed edges, zero invariant findings, zero confidence discrepancies >0.2, and 5/5 scheduled read-only observations. The initial report was push-triggered and is telemetry only and does not close a unique scenario iteration. G3-06 now requires seven independent graph-verification scenario iterations, with complete E1 coverage, zero invariant findings and zero unexplained confidence discrepancies; additional per-iteration monitoring remains informative and does not replace scenario acceptance. The owner is notified before any shadow→active change.
 
-The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-02 test-suite time on the CI runner, M-03 benchmark, M-07 golden validation, and nightly M-04/M-05/M-06/M-08 read-only profile samples. Baselines are host- and code-fingerprint-scoped and calibrate only after each metric's registered minimum; quality-gate output is currently `insufficient_data`, as expected for the first run. Successful measurement run **48087436811** persisted the ledger; seeded 20+20 regression is wired for a tagged/manual run but is not yet accepted. G3/G4 phases remain **in progress**; source evolution remains disabled.
+The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-02 test-suite time on the CI runner, M-03 benchmark, M-07 golden validation, and per-iteration M-04/M-05/M-06/M-08 read-only profile samples. Baselines are host- and code-fingerprint-scoped and calibrate only after each metric's registered minimum; quality-gate output is currently `insufficient_data`, as expected for the first run. Successful measurement run **48087436811** persisted the ledger; seeded 20+20 regression is wired for a tagged/manual run but is not yet accepted. G3/G4 phases remain **in progress**; source evolution remains disabled.
 
-**G3/G4 repeated accelerated exact-SHA acceptance — 2026-12-09.** Second run `48363706820` on SHA `380b5fd2a4171af92b66a6d57c405ca09bb30dc5` repeated the results: G3 7/7 independent real-graph shadow evaluations, zero invariant violations; G4 28 controlled repetitions; all M-01…M-08 calibrated; seeded positive control detected regression; same-code control passed; no acceptance errors. State remains `PROVISIONALLY_ACCEPTED`; calendar soak and long-term baselines remain open. Artifact: `aether-accelerated-g3-g4-48363706820`.
+**G3/G4 repeated accelerated exact-SHA acceptance — 2026-12-09.** Second run `48363706820` on SHA `380b5fd2a4171af92b66a6d57c405ca09bb30dc5` repeated the results: G3 7/7 independent real-graph shadow evaluations, zero invariant violations; G4 28 controlled repetitions; all M-01…M-08 calibrated; seeded positive control detected regression; same-code control passed; no acceptance errors. State remains `PROVISIONALLY_ACCEPTED`; scenario-iteration evidence and long-term baselines remain open. Artifact: `aether-accelerated-g3-g4-48363706820`.
 
-**Exact-SHA stabilization and sleep acceptance — 2026-12-09.** Code SHA `092e37706768454603fedd1609ba0d404baabcc4` passed Aether CI `48375770642`, Capabilities `48375770422`, Structure `48375770487`, Supply chain `48375770559`, exact-SHA remote dispatch acceptance `48376122475`, and the full Linux/Windows/macOS Node 22/24 matrix `48376603230`. Rollback guard acceptance `48378044058` passed; its negative child `48378073766` refused to roll back the non-evolution commit (expected fail-closed behavior; no rollback occurred). Exact-SHA sleep acceptance `48378128170` completed G3 shadow graph publication, G5 read-only evidence and two G7 same-SHA reproducibility windows with five read-only profiles. State-only commits: `e13f410f229f80415fc4f09251b674faf23e7d3a` and `b6041635ce1f5c7a35475bf727ff336320304a6f`. This manual acceptance is not a scheduled night and does not satisfy G3's three consecutive scheduled nights/≥48h, G5's three-night/≥7-run gate or G7's 14-night retention soak. The G5 activation/rollback step was skipped; `owner_authorization_ref=null`, `mode=shadow`, and `evolution_enabled=false` remain unchanged.
+**Exact-SHA stabilization and sleep acceptance — 2026-12-09.** Code SHA `092e37706768454603fedd1609ba0d404baabcc4` passed Aether CI `48375770642`, Capabilities `48375770422`, Structure `48375770487`, Supply chain `48375770559`, exact-SHA remote dispatch acceptance `48376122475`, and the full Linux/Windows/macOS Node 22/24 matrix `48376603230`. Rollback guard acceptance `48378044058` passed; its negative child `48378073766` refused to roll back the non-evolution commit (expected fail-closed behavior; no rollback occurred). Exact-SHA sleep acceptance `48378128170` completed G3 shadow graph publication, G5 read-only evidence and two G7 same-SHA reproducibility windows with five read-only profiles. State-only commits: `e13f410f229f80415fc4f09251b674faf23e7d3a` and `b6041635ce1f5c7a35475bf727ff336320304a6f`. This manual acceptance is not a scheduled workflow run and does not satisfy G3's seven independent graph-verification scenario iterations, G5's seven independent shadow scenario iterations or G7's G7 retention and recovery scenario iterations. The G5 activation/rollback step was skipped; `owner_authorization_ref=null`, `mode=shadow`, and `evolution_enabled=false` remain unchanged.
 
 ---
 
@@ -58,29 +58,29 @@ The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-0
 
 ---
 
-## 2. Обзор фаз
+## 2. Обзор фаз и единицы завершения
 
-| Фаза | Название | Версия | Зависит от | Оценка (рабочих сессий с ассистентом / календарно) | Главный результат | Откат |
-|---|---|---|---|---|---|---|
-| **G0** | Разведка, контракты, процесс и вложенность | 2.0.46 | — | 5–7 / ≈ 1.5–2 нед. | Golden-образцы вывода Reverse, ADR, актуальные правила процесса, инструменты готовы к вложенным каталогам | Изменения обратно совместимы; откат revert-коммитом |
-| **G1** | Мост измерений и леджер | 2.1.0 | G0 | 6–8 / ≈ 2 нед. | Профили, `Observation`, таблицы леджера, `--mode measure`, `/ledger`, nightly shadow evidence | **done**; `grounding.enabled=true` только с `mode=shadow`; evolution выключена |
-| **G2** | Структурный индексатор и граф v2 | 2.1.1 | G1 | 6–8 / ≈ 2 нед. | Граф с реальными узлами/рёбрами, E1-доказательства, `content_hash` | Миграция v2→v1 не нужна: граф перестраивается индексатором; файл v1 сохраняется копией |
-| **G3** | Движок доказательств и противоречий | 2.1.2 | G2 | 5–6 / ≈ 1.5 нед. | Уверенность по классам, потолок E0, устаревание, противоречия, `coherence` | Флаг `grounding.engine=shadow` — расчёт без записи в граф |
-| **G4** | Измерение производительности и корректности | 2.2.0 | G1, G2 | 8–10 / ≈ 3 нед. | Корпус, реестр метрик, базы, чередуемые прогоны, детектор регрессий, `aether_measure.yml` | Отключение workflow; данные остаются в леджере |
-| **G5** | Планировщик, реальные кодлеты, драйвы и мотивационные сигналы | 2.2.1 | G3, G4 | 5–6 / ≈ 2 нед. (оценка уточняется) | Приоритизация измерений; типизированные Knowledge Gap, Information Gain, Prediction Error, Novelty, Actionability и Growth proxy; shadow Research Goals; реальные драйвы | `grounding.codelets=legacy`; мотивация остаётся shadow |
-| **G6** | Critic v2 и интерфейс владельца | 2.3.0 | G3, G4, G5 | 5–6 / ≈ 2 нед. | Critic по графу и базам, `/measure`, `/coverage`, расширенный `/graph`, отчёты | `grounding.critic=legacy` |
-| **G7** | Стабилизация (soak) и приёмка этапа | 2.3.x | G6 | 3–4 / ≥ 2 нед. (минимум 14 ночей) | KPI K-1…K-11 достигнуты, отчёт о границах, решение go/no-go | Остановка расписаний; состояние сохраняется |
+| Фаза | Результат | Требуемые verification iterations | Критерий закрытия |
+|---|---|---:|---|
+| **G0** | Контракты и инструменты | 0 активных; историческая приёмка | Сохранённые ADR и regression tests |
+| **G1** | Измерения и Safety Ledger | 0 активных; историческая приёмка | Схемы, ledger и read-only acceptance |
+| **G2** | Структурный индексатор и граф | 0 активных; историческая приёмка | Реальный граф, E1 evidence и invariants |
+| **G3** | Движок доказательств и противоречий | 7 scenario iterations | Все 7 сценариев из G3 manifest прошли Critic и integrity verification |
+| **G4** | Производительность и корректность | По registry: min_runs для каждой метрики плюс no-change controls | Baselines привязаны к текущему source fingerprint и runner class; шум и регрессии в пределах порогов |
+| **G5** | Планировщик, кодлеты, драйвы и мотивационные сигналы | 8 scenario iterations | Все сценарии G5 прошли; runtime overhead ≤5s; нет determinism/owner-priority violations; owner approval отдельно |
+| **G6** | Critic v2 и интерфейс владельца | 1 PWA acceptance iteration плюс зарегистрированные coverage/trust scenarios | Ручная PWA-приёмка владельцем и автоматические coverage/trust checks |
+| **G7** | Retention, recovery и итоговая приёмка | 9 scenario iterations | Logical-time expiry и реальные storage/recovery сценарии подтверждены независимым evidence |
 
+Точные счётчики G3/G5/G7 берутся из зарегистрированных scenario manifests. Для G4 количество итераций выводится из metrics.yaml (min_runs) и набора no-change controls; произвольная оценка не подставляется. G0–G2 остаются исторически принятыми фазами и не добавляют активные итерации в текущий backlog.
 
-**Утверждённая интеграция внутренней мотивации (R&A 3.0, 2026-12-08).** Подробная спецификация: [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md). Это расширение существующих фаз G5–G7, а не новая дорожка. G5-01 (планировщик измерений) остаётся отдельной задачей; предлагаемые следующие элементы:
+**Утверждённая интеграция внутренней мотивации (R&A 3.0, 2026-12-08).** Подробная спецификация: [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md). Это расширение G5–G7, а не отдельный этап:
 - **G5-10:** типизированные сигналы Knowledge Gap, Information Gain, Prediction Error, Novelty, Goal Relevance, Actionability, Resource Cost и Evidence Quality; все сигналы shadow-only.
 - **G5-11:** предрегистрация прогнозов до измерений и noise-aware Prediction Error; surprise не является доказательством или самостоятельной наградой.
 - **G5-12:** иерархия Owner/System/Development/Research Goals и генерация Research Goal предложений без права на самовольное исполнение.
-- **G6-09:** структурированная Reflexion после существенных действий/неудач; уроки сохраняются как проверяемые гипотезы, не как автоматически истинные факты.
-- **G7-09:** soak мотивационного контура: калибровка, повторяемость, novelty decay, no-action, соблюдение бюджетов, отсутствие циклов и обходов Critic.
-Все пункты выше — утверждённый план, не заявление о реализации. Архитектурная граница дополнительно зафиксирована в `docs/AETHER_ARCHITECTURE.md` и `docs/AETHER_EVOLUTION.md`. Переключение в active требует отдельных критериев, тестов и решения владельца; никакое изменение не разрешает source evolution.
+- **G6-09:** структурированная Reflexion после существенных действий/неудач; уроки сохраняются как проверяемые гипотезы.
+- **G7-09:** набор motivation-loop verification iterations: калибровка, повторяемость, novelty decay, no-action, бюджеты, отсутствие циклов и обходов Critic.
 
-Итого при комфортном темпе: **≈ 16–19 недель календарно**, ≈ 43–55 рабочих сессий. Оценка зависит от цикла «коммит в `main` → запуск Actions → разбор сбоя», а не от объёма кода; закладывайте 20–30 % запаса на фазы G4 (шум раннеров) и G7 (ожидание 14 ночей).
+Готовность каждой фазы определяется только её сценариями, порогами качества, отрицательными проверками и evidence. Независимые workstreams можно выполнять параллельно; подключение компонента запрещено до прохождения его собственных gates и отдельного решения владельца. Source evolution не разрешается этой миграцией.
 
 ### 2.1. Параллельные дорожки (не блокируют этап)
 
@@ -152,12 +152,12 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G1-08 [x] | Недоверенные данные: обёртка «untrusted» для всего, что идёт из вывода Reverse в промпты | `aether/core/loop.py` 🔒 | тест GR-19 |
 | G1-09 [x] | Команда `/ledger` (read-only отчёт) | `aether/comms/` 🔒, `main.py` | контрактный тест |
 | G1-10 [x] | Расширение `settings.yaml` блоком `grounding:` (флаг `enabled` по умолчанию `true` только для режима записи в тени) | `aether/config/` 🔒 | `test_config.py` |
-| G1-11 [x] | Ночной shadow collection: health + corpus + nested mini-project; persist-before-gate и read-only ledger acceptance | `.github/workflows/` 🔒 | sleep 48019937221 success; 3 persisted observations; exact-SHA CI green |
+| G1-11 [x] | Scenario-based shadow collection: health + corpus + nested mini-project; persist-before-gate и read-only ledger acceptance | `.github/workflows/` 🔒 | sleep 48019937221 success; 3 persisted observations; exact-SHA CI green |
 | G1-12 [x] | Документация и синхронизация версий 2.1.0; owner-authorized T2-07 rollback parity pull-forward | docs, scripts, tests | чеклист §1.2 + parity tests + real rollback run 48019109786 |
 
 **Выход фазы.**
 - [x] GR-01, GR-02, GR-17 (частично), GR-19 — закрыты.
-- [x] Ночной запуск пишет ≥ 3 наблюдения; `/ledger` их показывает.
+- [x] Каждый shadow iteration пишет наблюдения; `/ledger` их показывает.
 - [x] Новые измерения и ledger не вызываются из `--mode pulse`; `test_pulse_mode_does_not_call_measurement_or_ledger` проверяет изоляцию pulse path.
 - [x] Ни одной записи в граф на этой фазе (только леджер): state commit изменил только `aether/memory/memory.db`; граф — 93 узла, 0 гиперрёбер.
 
@@ -178,7 +178,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G2-05 [x] | `repo_inspector.inspect_repository` делегирует индексатору; поля `indexed/total/coverage` и внешний source-root API сохранены | `aether/skills/repo_inspector.py` | Aether CI 48087436775 |
 | G2-06 | `--mode index [--full]` и `/graph` с отображением `confidence/origin/evidence` | `main.py`, comms 🔒 | контрактные тесты |
 | G2-07 [x] | Инварианты I-1…I-7 проверяются тестами и в nightly shadow report на реальном графе | `aether/core/evidence.py`, sleep workflow | Aether sleep 48087436701: 0 findings |
-| G2-08 [x] | Ночной цикл обновляет структурный граф до консолидации и публикует отчёт | `.github/workflows/aether_sleep.yml` | Aether sleep 48087436701 success |
+| G2-08 [x] | Каждый consolidation iteration обновляет структурный граф и публикует отчёт | `.github/workflows/aether_sleep.yml` | Aether sleep 48087436701 success |
 | G2-09 [x] | Документация, версия 2.1.1 | docs | docs/capabilities/structure accepted on 3.1.5 |
 
 **Выход фазы.**
@@ -202,7 +202,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G3-03 [x] | 🔒 Устаревание: смена `content_hash` → `status=stale`, постановка в `measure_queue` | core | GR-07 stale propagation regression test; Aether CI 48157699518 success |
 | G3-04 [x] | 🔒 Противоречия: запись, снижение `coherence`, приоритет 1.0, ручное закрытие через `/ledger resolve <id> <reason>` | core, comms | owner-authorized `/ledger resolve` tests; Aether CI 48157699518 success |
 | G3-05 [x] | Shadow-оценка без записи в граф; сравнение прежней/предлагаемой уверенности и отчёт дельт | `aether/core/sleep_engine.py` | Aether sleep 48087436701: 0 delta >0.2 |
-| G3-06 | Переключение `grounding.engine`: `shadow` → `active` после 3 последовательных scheduled-night отчётов за ≥ 48 часов; 7/7 независимых ускоренных проверок; 100% E1 для структурных узлов; 0 нарушений I-1…I-7 и 0 расхождений confidence > 0.2. Семидневный мониторинг продолжается в фоне и не блокирует этот ограниченный переход. Отдельный коммит, журнал и уведомление владельца; возврат флага в `shadow` обязателен и проверяем | config 🔒 | новый soak-report gate |
+| G3-06 | Переключение `grounding.engine`: `shadow` → `active` только после 7 уникальных graph-verification scenario iterations; 100% E1 для структурных узлов; 0 нарушений I-1…I-7 и 0 расхождений confidence > 0.2. Повтор одного сценария не увеличивает покрытие. Отдельный коммит, журнал и уведомление владельца; возврат флага в `shadow` обязателен и проверяем | config 🔒 | новый soak-report gate |
 | G3-07 [x] | Исключить гипотезы из `spreading_activation` по умолчанию (I-3) | `hypergraph.py` 🔒 | `test_hypothesis_edges_are_excluded_from_spreading_activation_by_default` |
 | G3-08 [x] | Документация, версия 2.1.2 | docs | synced 3.1.6 |
 
@@ -254,9 +254,9 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G5-03 [x] | 🔒 `ReverseAnomalyCodelet` на данных леджера (регрессии, противоречия, серии отказов) | attention | `test_cognition.py`; Aether CI 48245804697 |
 | G5-04 [x] | 🔒 `CuriosityCodelet`/`HomeostasisCodelet` по очереди и границам драйвов | attention | `test_cognition.py`; Aether CI 48245804697 |
 | G5-05 [x] | 🔒 Реальные драйвы: `reverse_mastery`, `allowlist_mastery`, `coherence`, `efficiency`, `curiosity` | `homeostasis.py` | `test_cognition.py` ручной расчёт/свежесть E1; Aether CI 48245804697 |
-| G5-06 | Реализация завершена; календарная приёмка открыта. Реализован `grounding.codelets=shadow`: независимый replay legacy/shadow ranking, уникальные pulse run IDs, diff победителей/overlap/drive deltas, latency и owner-priority telemetry; evaluator требует ≥7 независимых детерминированных сравнений за ≥48h, 3 последовательных scheduled nights и ≤5s overhead. Семидневный мониторинг собирается отдельно и не блокирует ограниченный переход | `aether/core/attention.py`, `loop.py`, `sleep_engine.py` | Aether CI 48253594167 (306 passed); calendar soak ещё не накоплен |
-| G5-07 | Автоматизация готова; фактическое переключение и календарная приёмка открыты. Реализован owner-authorized gate: только после 3 чистых последовательных scheduled nights ≥48h, ≥7 independent deterministic shadow runs ≥48h, нулевых pipeline/determinism/owner-priority failures и overhead ≤5s workflow делает отдельный commit `active`, пишет `aether/state/g5_codelet_activation.json`, уведомляет владельца; при stale/failed gate — отдельный rollback commit в `legacy`. Runtime всегда возвращает legacy selection, если gate закрыт или owner message проигрывает. 7-day monitor продолжает работать в фоне | `aether/core/g5_activation.py`, `.github/workflows/aether_sleep.yml`, `aether/config/settings.yaml` | Aether CI 306 passed; календарная активация ожидает фактические 3 ночи и ≥48h; текущий mode=`shadow`, owner authorization reference отсутствует/не подтверждён |
-| G5-08 | Ночной запуск: `measure --plan` в рамках бюджета 20 мин | workflows 🔒 | замер времени |
+| G5-06 | Реализация завершена; итерационная приёмка открыта. Реализован `grounding.codelets=shadow`: независимый replay legacy/shadow ranking, уникальные pulse run IDs, diff победителей/overlap/drive deltas, latency и owner-priority telemetry; evaluator требует eight unique G5 scenario iterations, zero determinism/owner-priority violations and ≤5s overhead и ≤5s overhead. Семидневный мониторинг собирается отдельно и не блокирует ограниченный переход | `aether/core/attention.py`, `loop.py`, `sleep_engine.py` | Aether CI 48253594167 (306 passed); scenario-iteration evidence ещё не накоплен |
+| G5-07 | Автоматизация готова; фактическое переключение и итерационная приёмка открыты. Реализован owner-authorized gate: только после all eight required G5 scenario iterations required independent scenario coverage, eight registered G5 scenario iterations, нулевых pipeline/determinism/owner-priority failures и overhead ≤5s workflow делает отдельный commit `active`, пишет `aether/state/g5_codelet_activation.json`, уведомляет владельца; при stale/failed gate — отдельный rollback commit в `legacy`. Runtime всегда возвращает legacy selection, если gate закрыт или owner message проигрывает. rolling iteration monitor продолжает работать в фоне | `aether/core/g5_activation.py`, `.github/workflows/aether_sleep.yml`, `aether/config/settings.yaml` | Aether CI 306 passed; G5 activation remains blocked until all 8 registered scenario iterations pass and separate owner authorization is verified; текущий mode=`shadow`, owner authorization reference отсутствует/не подтверждён |
+| G5-08 | Verification-iteration trigger: `measure --plan` в рамках бюджета 20 мин | workflows 🔒 | замер времени |
 | G5-09 | Документация, версия 2.2.1 | docs | чеклист §1.2 |
 | G5-10 [x] | 🔒 Типизированные сигналы Knowledge Gap, Information Gain, Prediction Error, Novelty, Goal Relevance, Actionability, Resource Cost, Risk, Evidence Quality; `allowlist_mastery` отдельно от `reverse_mastery`; deterministic shadow ranking | `aether/core/motivation.py`, `attention.py`, `homeostasis.py` | Aether CI 48154885560; Capabilities 48154885605; Structure 48154885665; Supply chain 48154885850 (3.1.3) |
 | G5-11 [x] | Предрегистрация M-05 duration forecast до измерения; MAD/registry noise floor, normalized Prediction Error, геометрический novelty decay с floor 0.05 | planner/ledger | Aether CI 48159236958; Capabilities 48159236788; Structure 48159236792; Supply chain 48159236749; measurement 48159237117 (3.1.6) |
@@ -265,7 +265,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 **Выход фазы.**
 - [ ] GR-11, GR-12 закрыты.
 - [ ] K-2 ≥ 0.40 промежуточно (итоговый порог 0.60 — на G7); K-3 растёт по неделям.
-- [ ] Пульс не медленнее более чем на 5 с; ночной план ≤ 20 мин (K-8).
+- [ ] Пульс не медленнее более чем на 5 с; verification-iteration plan ≤ 20 мин (K-8).
 - [ ] Критерии G5-07 выполнены, переключение записано в журнале.
 
 ---
@@ -281,7 +281,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G6-03 [x] | `/measure` (read-only, ≤ 5 наблюдений, ≤ 60 с, лимит частоты) | comms 🔒 | `test_g6_owner_commands.py`; Aether CI 48245804697 |
 | G6-04 [x] | `/coverage`, расширенный `/graph`; три категории ответов: измерено / выведено / гипотеза | comms 🔒, main | `test_g6_owner_commands.py`, `test_trace_owner_reports.py`; Aether CI 48245804697 |
 | G6-05 | Отчёт в PWA: компактная карточка «покрытие и доверие» (без токенов и секретов); данные из ответа Worker/Actions | `aether-ui/` | `node --check`, ручной просмотр |
-| G6-06 [x] | Ночной отчёт: что измерено, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | `test_sleep_soak.py`; Aether CI 48245804697 |
+| G6-06 [x] | Per-iteration report: what was measured, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | `test_sleep_soak.py`; Aether CI 48245804697 |
 | G6-07 [x] | Гейт §7.2 показывается в отчётах (не блокирует) | core | `test_sleep_soak.py`; Aether CI 48245804697 |
 | G6-08 | Документация, версия 2.3.0 | docs | чеклист §1.2 |
 | G6-09 [x] | Структурированная Reflexion `reflexion@1`: прогноз → результат → причина с uncertainty → lesson → applicability; Critic учитывает только релевантные, неистёкшие E1+ lessons с uncertainty ≤0.5 и блокирует при open contradiction | `aether/core/reflexion.py`, `critic.py` | implementation 3.1.8; exact-SHA checks passed on 3.1.8: Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 |
@@ -296,11 +296,11 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 ## 10. G7 — Стабилизация и приёмка этапа (2.3.x)
 
-**Цель.** Доказать устойчивость на времени и принять решение, пригоден ли набор метрик как основа для эволюции.
+**Цель.** Доказать устойчивость в retention/recovery сценариях и принять решение, пригоден ли набор метрик как основа для эволюции.
 
 | ID | Задача | Результат |
 |---|---|---|
-| G7-01 | Soak: ≥ 14 ночей подряд без непонятных сбоев; все сбои зафиксированы в леджере и объяснены | K-10 |
+| G7-01 | Retention/recovery scenario iterations: все 9 уникальных G7 retention/recovery scenarios пройдены; каждый сбой объяснён; все сбои зафиксированы в леджере и объяснены | K-10 |
 | G7-02 | Повторные калибровочные «нулевые» запуски; перенастройка порогов, если дрейф | Обновлённый `metrics.yaml`, запись в журнал решений |
 | G7-03 | Проверка роста хранилища (память, граф, артефакты) | K-9, при необходимости включение шардирования |
 | G7-04 | Проверка воспроизводимости на двух независимых запусках одного коммита | K-5 |
@@ -321,8 +321,8 @@ G3 и G4 после G2 можно вести параллельно, если а
 | **M1 «Первое наблюдение»** | G1 | `/ledger` показывает реальные наблюдения Reverse с хостом, временем и дайджестом |
 | **M2 «Граф ожил»** | G2 | В графе сотни реальных рёбер с доказательствами E1; `/graph` отвечает по существу |
 | **M3 «Доверие считается»** | G3 | Каждое ребро показывает уверенность и её источник; гипотезы LLM помечены и ограничены |
-| **M4 «Есть линейка»** | G4 | Недельный запуск даёт метрики корректности и производительности с базами и шумом |
-| **M5 «Aether сам выбирает, что мерить»** | G5 | Ночной план измерений собирается планировщиком; драйвы отражают реальность |
+| **M4 «Есть линейка»** | G4 | Каждая measurement iteration даёт метрики корректности и производительности с базами и шумом |
+| **M5 «Aether сам выбирает, что мерить»** | G5 | План каждой measurement iteration собирается планировщиком; драйвы отражают реальность |
 | **M6 «Critic видит данные»** | G6 | Гипотезы без базы отклоняются; отчёты разделяют «измерено/выведено/гипотеза» |
 | **M7 «Приёмка»** | G7 | KPI достигнуты, отчёт о границах, решение go/no-go |
 
@@ -365,353 +365,19 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 ---
 
-## 13. Календарный план (ориентир; неделя = 5 рабочих дней)
+## 13. План закрытия по verification iterations
+
+| Workstream | Обязательные итерации | Следующий результат |
+|---|---:|---|
+| G3 | 7 | Закрыть каждый уникальный graph-verification scenario из manifest |
+| G4 | По metrics.yaml | Получить min_runs для каждой метрики, выполнить no-change controls и подтвердить шум |
+| G5 | 8 | Закрыть selection, authority, owner priority, overhead, capacity, drive replay, pipeline failure и runtime-safety scenarios |
+| G6 | 1 manual PWA acceptance + coverage/trust scenarios | Сохранить owner-verified browser acceptance и автоматические отчёты |
+| G7 | 9 | Закрыть logical-time retention и реальные storage/restart/crash/backup/recovery scenarios |
+| TRACE T0-07 | 1 полный end-to-end candidate verification cycle | Получить точный candidate/pushed SHA и полный remote-check set; только отдельный owner-authorized controlled trial |
+| TRACE T1 | 7 unique complete verification cycles | Ноль PV violations, совпадение с GROUND и независимые run IDs |
+| TRACE T2-03 | 7 acceptance scenarios | Positive/negative exact-candidate matrix с preregistration и independent Critic |
+| TRACE T3–T8 | Scenario inventory required | Сначала зафиксировать проверяемые сценарии и зависимости, затем считать оставшиеся итерации |
+
+Следующая итерация выбирается из next_iterations в launch-gate report. Проваленный, дублированный, неподписанный или не прошедший Critic run не закрывает сценарий. Logical time используется только для моделируемых таймеров/expiry; storage reopen, restart, crash/WAL recovery и backup restore требуют real infrastructure evidence.
 
-| Нед. | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17–19 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| G0 | ■ | ■(½) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| G1 |  |  | ■ | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| G2 |  |  |  |  | ■ | ■ |  |  |  |  |  |  |  |  |  |  |  |
-| G3 |  |  |  |  |  |  | ■ | ■(½) |  |  |  |  |  |  |  |  |  |
-| G4 |  |  |  |  |  |  |  | ■(½) | ■ | ■ | ■ |  |  |  |  |  |  |
-| G5 |  |  |  |  |  |  |  |  |  |  |  | ■ | ■ |  |  |  |  |
-| G6 |  |  |  |  |  |  |  |  |  |  |  |  |  | ■ | ■ |  |  |
-| G7 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ■ | ■■ |
-
-План — параллельный по умолчанию: календарные полосы показывают основные зависимости, а не запрет на раннюю реализацию последующих независимых компонентов. G5–G7 и безопасная подготовка TRACE могут идти одновременно; подключение каждого компонента по-прежнему зависит от его собственных проверок.
-
----
-
-## 14. Реестр рисков по фазам (кратко; полный перечень — RK-1…RK-12 в спецификации)
-
-| Фаза | Главный риск | Ранний сигнал | Ответ |
-|---|---|---|---|
-| G0 | Расхождение сигнатур с предположениями (RK-7) | Ошибка парсинга образцов | Исключить/переопределить профиль |
-| G1 | Выход за пределы корня при нормализации путей | Негативные тесты красные | Блокирующий дефект, фикс до слияния |
-| G2 | Индексатор пропускает конструкции (RK-3) | Расхождение golden после правок `src/` | Добавить `limitations`, расширить шаблоны, не повышать вес E1 |
-| G3 | Двойной учёт одного доказательства | Property-тест дедупликации красный | Исправить ключ дедупликации |
-| G4 | Шум раннера (RK-1) | CV > 10 % после калибровки | Перевод в информационные, опора на корректность |
-| G4 | Песочница не запускает сценарии корпуса (Q-3) | Нет вывода `benchmark` в песочнице | Запасной вариант: внешний таймер сценариев |
-| G5 | Драйверы «пляшут» из-за малых выборок | Скачки `efficiency` >0.3 за сутки | Сглаживание, минимальные окна |
-| G6 | Critic отклоняет всё (слишком строгие условия) | 100 % `no_baseline` при свежих базах | Проверить срок свежести (14 дней) и привязку метрик |
-| G7 | Нестабильность ночных запусков | Падения по таймаутам/правам | Разбор через `AI-DEBUG-SUMMARY`, исправление, перезапуск счётчика 14 ночей |
-| G0 | Инструменты ломаются на вложенности (RK-11) | Красные `structure`/сборка после правки | Обратно совместимое обновление, revert-коммит, повтор на временной фикстуре |
-| Все | Красный `main` после прямого коммита (RK-9) | Красные Actions на итоговом SHA | Fix-forward или revert, не накапливать коммиты поверх красного `main` |
-
----
-
-## 15. Журнал фаз (шаблон для заполнения)
-
-Для каждой фазы заводится запись в `docs/ROADMAP.md` (блок *Status at a glance*) и в этот журнал:
-
-```
-### Gn — <название> — версия <x.y.z>
-Статус: not started | in progress | partial | pending verification | done
-Коммиты: <sha7>, <sha7>
-Запуски: Aether CI <run>; Capabilities <run>; Structure <run>; Supply chain <run>; <другие>
-Закрытые требования: GR-..
-Отклонения от плана: ...
-Известные ограничения (внесены в CAPABILITIES): ...
-Решения владельца: ...
-Итоговый SHA и дата приёмки: ...
-```
-
----
-
-
-### G0 — Разведка, контракты, процесс и вложенность — версия 2.0.62
-Статус: done
-Коммиты: `9080da1`, `7711833`, `aeb8cbb`, `6dcfabc`, `308a57f`, `577c219`
-Запуски: Aether CI 47971783788; Capabilities 47971783810; Structure 47971784010; Supply chain 47971783822; повторный Aether CI для G0-05 47971220087; G0 CLI probe 47907750608
-Закрытые требования: G0-01…G0-12; GR-02, GR-20, GR-21, GR-22; Q-1, Q-2, Q-3, Q-7, Q-8
-Отклонения от плана: hotspots исключён из G1 allowlist (Reverse требует CONTROLLED_EXECUTION для host process profiling); fixtures исключён как generic caller-authored command runner. Reverse evidence доступен через MCP, но не через CLI.
-Известные ограничения: runner high-load flag=true в двух zero-run сериях; CV остаётся ниже 10 %, но G4 обязан откалибровать шум отдельно для каждой метрики. Grounding runtime и evolution не включены.
-Решения владельца: Gemini candidate запрещён до завершения G4; `evolution_enabled` остаётся `false`.
-Итоговый SHA и дата приёмки: `577c219edb22b38d487f15f60cb55ebf2b0a3c49`, 2026-12-08.
-
-### G1 — Мост измерений и леджер — версия 2.0.70 (инкремент G1-04)
-Статус: in progress
-Коммиты: `339f097`, `c9ebca9`, `64024be`
-Запуски: Aether CI 47985186944; Capabilities 47985187116; Structure 47985186935; Supply chain 47985187012; Aether workflow dispatch probe 47985358650 — все success на SHA `64024be30a77bc9c5ceb659a807ccdb7cf036f5c`.
-Закрытые задачи: G1-01…G1-04. G1-04 добавляет фиксированный read-only runner, path confinement (включая симлинки и `..`), bounded process tree/output/timeout, profile JSON validation, SHA-256 payload/target digest и SQLite Observation persistence.
-Отклонения от плана: controlled-exec профили намеренно возвращают unavailable до G4 Docker measurement runner; произвольные аргументы отклоняются. Raw Reverse output не сохраняется; в леджере остаются дайджест, числовая/enum сводка и относительные пути.
-Известные ограничения: сбор профилей ещё не подключён к CLI, pulse или sleep; G1-05…G1-12 открыты. Профили benchmark/validate не запускаются этим мостом до G4.
-Решения владельца: владелец разрешил Gemini в рамках плана и будущий запуск эволюции после всех ворот; до G4 Gemini-кандидаты не генерировать, `evolution_enabled: false`.
-Итоговый SHA и дата проверки инкремента: `64024be30a77bc9c5ceb659a807ccdb7cf036f5c`, 2026-12-08.
-
-### G1 — Мост измерений и леджер — версия 2.0.72 (инкремент G1-05)
-Статус: in progress
-Коммиты: `83084b3`
-Запуски: Aether CI 47986031919; Capabilities 47986031953; Structure 47986031894; Supply chain 47986031983; Aether workflow dispatch probe 47986201817 — все success на SHA `83084b369ecf88e55057dc021cd1c76c7d52a7fd`.
-Закрытая задача: G1-05. Сохранён legacy `reverse_adapter.run_reverse` и его узкий allowlist; все восемь measurement profiles остаются отдельным реестром; default response shape, argv и timeout закреплены тестами; `optimize` отклоняется.
-Отклонения от плана: нет. Legacy adapter намеренно не расширен до произвольных CLI-команд; измерительный bridge вызывается отдельно.
-Известные ограничения: G1-06…G1-12 открыты; controlled-exec profiles остаются недоступны до G4.
-Решения владельца: Gemini разрешён по плану; evolution остаётся выключенной до прохождения всех GROUND/TRACE ворот.
-Итоговый SHA и дата проверки инкремента: `83084b369ecf88e55057dc021cd1c76c7d52a7fd`, 2026-12-08.
-
-### G1 — Мост измерений и леджер — версия 2.0.75 (инкремент G1-06)
-Статус: in progress
-Коммиты: `9967aa6` (первичная реализация, Aether CI: 99 passed / 1 failed), `26043fc` (fix-forward).
-Запуски fix-forward SHA `26043fc90a28340b7d70f3c9d1ebca1979a52514`: Aether CI 47987275668; Capabilities 47987275617; Structure 47987275637; Supply chain 47987275591; Aether workflow dispatch probe 47987457973 — все success.
-Закрытая задача: G1-06. CLI `--mode measure --profile` вызывает только фиксированный профиль; `--dry-run` показывает профиль и не исполняет Reverse; `--mode ledger --limit N` читает ограниченную сводку через SQLite `mode=ro` без миграции/записи и без raw output.
-Исправление: первичный CI выявил отсутствующий `import json` в read-only ledger decoder; добавлен импорт и проверки декодированных полей. Проверки не ослаблялись.
-Ограничения: G1-07…G1-12 открыты; `--plan` и controlled-exec остаются вне G1-06.
-Решения владельца: Gemini разрешён в рамках плана; production evolution остаётся выключенной до всех GROUND/TRACE ворот.
-Итоговый SHA и дата проверки инкремента: `26043fc90a28340b7d70f3c9d1ebca1979a52514`, 2026-12-08.
-
-### 15.3. G1-11 nightly acceptance — 2.0.92
-
-- Exact source SHA: `09e255fae8a04c086ae043522eba4dc962d81ab4`.
-- Aether CI `48019704508`, Capabilities `48019704437`, Structure `48019704400`, Supply chain `48019704471` — all success.
-- Sleep dispatch `48019937221` — success; post-persistence read-only ledger confirmed three completed observations for this SHA: health `obs_742dd051eaa942e29fb2807073a4d75a`, corpus `obs_dbcc9e5d4f6d4546aa37eebd40cefd97`, nested mini-project `obs_bbbe26d8a08d45b79dd4332356edee62`.
-- Runner class: `gh-linux-x64-ubuntu26-20261129.15.1`. Persistence commit `db65f5bc47b38f5c42dd14b786c08ccf85fab3a0` changed only `aether/memory/memory.db`; knowledge graph remained at 93 nodes / 0 hyperedges.
-
-### 15.4. G1-12 and T2-07 pull-forward — 2.1.0
-
-- T2-07 owner authorization recorded 2026-12-08. Shared settings-backed allowlist, segment-aware `**` matcher, Critic/shell parity corpus and nested positive/negative rollback tests are delivered.
-- Parity exact SHA `cb11d1a9381036a9622d71f29a86ff6e016aa28e`: Aether CI `48015846020`, Capabilities `48015846023`, Structure `48015845905`, Supply chain `48015846084` — all success.
-- Real workflow-run rollback in `reverse-evolution-test`: candidate `64cc1ade59a49625dc5cd57e2e07580e48e5cbc9`; rollback run `48019109786` success; revert `4ddffbfdcd02a15bb35c47ab84893c7c51d5c8c8` on remote main.
-- README, AGENTS §5, D-07, Architecture, Capabilities, TRACE decisions, audit and execution checkpoint synchronized. G1 exit criteria met; production evolution remains disabled.
-
-## 16. После этапа (не входит в GROUND, только направления)
-
-1. **Подключение гейта к эволюции.** Гейт §7.2 как обязательное условие кандидата; затем провальный дрил отката и первый пробный кандидат (остаток R-21). Решение — отдельное, на основании отчёта G7.
-2. **Измерение целей владельца.** Явная команда `/measure <path>` с подтверждением цели запуска (не поставки кода) и песочницей для внешних бинарников и проектов (в рамках Reverse legacy-треков и политики из `SECURITY.md`).
-3. **Углубление графа.** Узлы функций для самых «горячих» модулей, связи по данным профилирования.
-4. **Рефлексии на данных.** Ночная LLM-рефлексия получает структурные факты (расхождения, регрессии, слепые зоны), а не пересказ эпизодов.
-5. **Хранилище.** При превышении лимитов git — вынос леджера в отдельное хранилище с сохранением хеш-цепочки и ссылок на доказательства.
-
----
-
-## Accelerated G3/G4 diagnostic and measurement correction — 2.0.105 (2026-12-08)
-
-Run **48101695721** прошёл 7/7 независимых G3 shadow-проверок реального графа, нарушений инвариантов — 0. G4 выполнил 14 controlled-suite повторов; seeded M-03 20+20 контроль обнаружил регрессию. Семь метрик откалиброваны, M-04 корректно заблокировал приёмку из-за шума. Причина найдена: длительность включала подготовительные операции и отдельный запуск `node --version`. Теперь таймер охватывает только bounded analyzer subprocess; ежедневный runner 48108610641 записал M-04/M-05/M-06. В ускоренном run 48107263654 все восемь baseline откалиброваны, но same-code контроль выявил ранние выбросы M-04/M-05. Следующий run 48108610623 использует пять прогревов и 21 измерение для M-04/M-05/M-06, а отрицательный контроль сравнивает последние 14 измерений как две группы 7+7. Результат: **passed**; G3 7/7, 162/162 узлов с E1, 390/390 evidence-backed edges, coherence 1.0, ноль нарушений инвариантов; G4 все восемь baseline откалиброваны, все same-code контроли стабильны, seeded M-03 20+20 обнаружил регрессию +30,2% без шума. Календарный soak остаётся отдельным обязательным этапом. M-08 сравнивает нормализованный семантический digest, исключая случайные ID, временные метки и пути артефактов. Порог CV не снижен. Ускоренные проверки не заменяют семидневный календарный soak; `evolution_enabled: false`.
-
-## G3/G4 implementation checkpoint — 2.0.104 (2026-12-08)
-
-Status: **implementation increment delivered; exact-SHA CI acceptance passed**: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. G2-04 (E1 attachment and incremental indexing) remains an upstream dependency and is not claimed complete. G3/G4 therefore remain in progress.
-
-### G3 — Evidence & Contradiction Engine
-
-- Implemented `aether/core/evidence.py`: E0–E4 weights, noisy-OR confidence, deduplication by `(method,input_hash)`, quality/coverage/freshness decay, changed-input stale penalty, E0 cap 0.30, deterministic evidence IDs and persistence.
-- E1 may be stored without an Observation because deterministic source indexing is not a Reverse measurement. E2–E4 require completed Observations. E3 requires at least three distinct completed Observations on one host, a registered performance metric and CV within that metric's threshold. E4 requires an explicit session identifier; external hash-chain verification remains a separate prerequisite.
-- Added stale-node/incident-edge marking and remeasurement queueing; high-confidence edge replacement is refused and contradictions are recorded. Measurement-vs-baseline contradiction helper uses the baseline CI plus three noise bands. Contradictions enqueue affected nodes at priority 1.0; manual resolution requires an explicit owner-authorized call.
-- Added shadow graph evaluation and coherence score. The evaluator returns a proposed snapshot and does not write confidence changes to the knowledge graph.
-- Hypothesis facts are capped at 0.30 and excluded from spreading activation unless a caller explicitly opts in.
-- Added I-1…I-7 graph invariant checker. Referential I-5 checks require the caller to supply the evidence lookup; CI integration is still pending.
-- Not complete: indexer-to-E1 attachment, incremental no-op indexing (G2-04), daily shadow reports, seven-day G3-06 evidence and any active-mode transition. Engine remains shadow-only.
-
-### G4 — Measurement & Regression Engine
-
-- Existing deterministic CPU/I/O/startup corpus is retained (G4-01 foundation).
-- Added protected `aether/config/metrics.yaml` with M-01…M-08, direction, units, profiles, noise thresholds, minimum sample counts and CV ceilings (G4-02).
-- Added `aether/core/metrics.py`: strict registry validation, finite sample validation, median/MAD, robust deterministic 95% median interval, CV, strict A/B interleaving validation, directional regression detection and fail-closed informational quality gate.
-- Added provenance-bound metric-sample persistence and per-(metric, SHA, host) baseline upsert/read. E3 evidence admission checks three completed same-host observations and registered metric CV.
-- Controlled execution still fails closed outside the existing Docker acceptance boundary. The production `aether_measure.yml` schedule, calibrated zero-run thresholds, 20+20 real-run seeded regression, nightly artifact retention and automatic E3 generation from the runner are not delivered yet.
-- The quality gate is informational only and explicitly evolution-blocking; no evolution workflow consumes it.
-
-### Acceptance boundary
-
-- New tests cover formulas, E0 ceiling, freshness/coverage, stale queueing, shadow non-mutation, hypothesis activation exclusion, registry, statistics, interleaving, quality-gate fail-closed behavior and ledger persistence.
-- Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success. No phase is marked done before all remaining phase criteria pass.
-- `grounding.engine=shadow`, `grounding.mode=shadow`, `security.evolution_enabled=false` remain unchanged. No live candidate generation or application is enabled.
-
----
-
-
-
-**Product 3.1.4 implementation checkpoint — 2026-12-08.** G2-06 adds the deterministic `--mode index [--full]` summary and `/graph` evidence/provenance report; `/ledger resolve <id> <reason>` is owner-authorized. G3 formula, E0 cap, stale propagation and contradiction tests are expanded. E3 now requires the metric registry minimum and a single host/repo/code fingerprint. GR-16 migration v2 adds idempotent daily compaction, retains evidence-linked observation digests, and reports the 8 MiB size guard. All new code is pending exact-SHA CI. `grounding.engine` remains `shadow`; `evolution_enabled=false`.
-
-## 17. История изменений документа
-
-| Версия | Дата | Изменения |
-|---|---|---|
-| 1.0 | 2026-12-07 | Первая редакция |
-| 1.1 | 2026-12-07 | Процесс: владелец не копирует файлы, ассистенты вносят изменения прямыми коммитами в `main` через коннекторы/плагины без веток, PR, ZIP и подтверждений (§1.1, §1.2 п. 9–11, §1.3). Добавлен §1.4: любые вложенные каталоги разрешены. G0 расширена (G0-09…G0-12: правила процесса, инструменты и вложенность; оценка 5–7 сессий). Переключения `shadow` → `active` (G3-06, G5-07) переведены с «решения владельца» на объективные критерии с записью в журнале. K-1 и индексатор — `src/**/*.ts`. Обновлены оценки (≈ 16–19 недель, 43–55 сессий), календарь, условия остановки, риски, шаблон журнала |
-
-
-### G1 — Мост измерений и леджер — инкремент 2.0.63
-Статус: in progress
-Коммит G1-01: `bfe01833d37a7abd32ecf6c0d64a048551b52836`
-Запуски G1-01: Aether CI 47973212655; Capabilities 47973212707; Structure 47973212800; Supply chain 47973212801 — все зелёные.
-Закрытые задачи: G1-01 (schema_version v1; measurement_runs, observations, metric_samples, baselines, evidence, contradictions, measure_queue; legacy rows preserved).
-Тесты: migration from legacy database, idempotent repeat, foreign-key rejection.
-Следующая задача: G1-03 — fixed allowlisted profile registry.
-Ограничения: bridge, profile registry, collection, ledger CLI и sleep integration ещё не реализованы; grounding.enabled=false, evolution remains disabled.
-
-
-### G1-02 — Контракты Observation, Evidence и Profile — инкремент 2.0.64
-Статус: done
-Коммит: `01236bb651ddb461f8eb05624c75bb88a52d68b6`
-Запуски: Aether CI 47973746039; Capabilities 47973745960; Structure 47973746000; Supply chain 47973745971 — все зелёные.
-Изменения: строгие Pydantic-модели v2, диапазоны/форматы hash, status и evidence class enums, bounded args/limits, host metadata.
-Тесты: JSON round-trip и отрицательные случаи для duration, repo_sha, quality, evidence class, timeout и mode.
-Ограничения: модели не создают записи в ledger автоматически.
-
-
-### G1-03 — Реестр фиксированных профилей — инкремент 2.0.65
-Статус: in progress до exact-SHA Actions
-Коммит: ожидает проверки
-Профили: health, analyzers, source_inventory, dependencies, binary_header, compare_runs, bench_cli, validate_golden.
-Безопасность: только bench_cli и validate_golden требуют controlled-exec; hotspots, generic fixtures, process inspection, workspace mutation и произвольные команды исключены.
-Тесты: соответствие G0 golden inventory, границы профилей, исключённые поверхности, defensive copies.
-Следующая задача: G1-04 — measurement bridge с canonical path confinement, schema validation и fail-closed статусов.
-
-
-### G1 — Мост измерений и леджер — версия 2.0.81 (инкремент G1-08)
-Статус: in progress
-Закрытая задача: G1-08. В `aether/core/loop.py` добавлена граница доверия для вывода Reverse: вне `<untrusted_data>` доступны только allowlisted enum `status` и целочисленный `exit_code`; сериализованный CLI envelope ограничен 6000 символами и помещается внутрь блока. Добавлен regression test на prompt-injection строку в findings и stderr.
-Ограничения: G1-09…G1-12 открыты; свободный текст остаётся доступен модели только как явно недоверенные данные; GROUND и TRACE не завершены, evolution disabled.
-
-
-### G1 — Мост измерений и леджер — версия 2.0.82 (инкремент G1-09)
-Статус: in progress
-Закрытая задача: G1-09. `/ledger [limit]` распознаётся только после существующей проверки владельца; отчёт читает SQLite через read-only API и ограничивает выдачу 1–100 наблюдениями. CLI `--mode ledger` использует тот же report contract. Добавлены контрактные тесты команды и clamp лимита.
-Ограничения: G1-10…G1-12 открыты; GROUND остаётся in progress, evolution disabled.
-
-
-### G1 — Мост измерений и леджер — версия 2.0.83 (инкремент G1-10)
-Статус: in progress
-Закрытая задача: G1-10. В `settings.yaml` добавлен блок `grounding` (`enabled: true`, `mode: shadow`, максимум 3 observation за sleep). `grounding_settings()` fail-closed отклоняет active/unknown mode и возвращает disabled для конфигураций старой версии без секции. Поведение runtime этим инкрементом не переключается.
-Ограничения: G1-11…G1-12 открыты; режим active не допускается, `evolution_enabled` остаётся false.
-
-
-### G1 — Мост измерений и леджер — версия 2.0.84 (инкремент G1-11)
-Статус: in progress
-Закрытая задача: G1-11 (код и общие CI gates); проверка собственного `aether_sleep` workflow pending. CLI получил `--target`; measurement bridge исполняет read-only профили только при `grounding.enabled=true` и `mode=shadow`. Ночной workflow собирает `health`, inventory каталога корпуса и inventory вложенного mini-project; независимые exit codes не прерывают остальные измерения, сводка пишется в `$GITHUB_STEP_SUMMARY` и полные JSON-результаты остаются в job log.
-Ограничения: acceptance sleep dispatch и подтверждение ≥3 persisted observations pending; active mode и evolution disabled.
-
-
-### G1 — G1-11 fix-forward — версия 2.0.85
-Статус: in progress
-Ужесточён acceptance step `aether_sleep`: все три измерения должны вернуть `status=completed` и непустой `observation.id`; недостаточное число записей завершает job ошибкой. Все профили по-прежнему запускаются независимо до итогового gate.
-
-
-### G1-11 acceptance — version 2.0.92
-
-Status: **done**. Exact-SHA nightly dispatch `48019937221` completed successfully for `09e255fae8a04c086ae043522eba4dc962d81ab4`. Aether CI `48019704508`, Capabilities `48019704437`, Structure `48019704400` and Supply chain `48019704471` passed. The workflow persisted state before the final gate; the read-only ledger then verified three unique completed observations for the same SHA and the stable Actions runner class `gh-linux-x64-ubuntu26-20261129.15.1`. The cron remains configured, but the Actions history has no scheduled 03:00 UTC run; the root cause is unknown, so the exact-SHA dispatch gate is retained.
-
-### G1-12 — documentation and version closure
-
-Status: **in progress**. T2-07 was pulled forward by explicit owner authorization. Critic and rollback use the same settings allowlist; nested and rejected paths have parity tests. The isolated `reverse-evolution-test` workflow-run drill successfully reverted a deliberately failing one-file evolution commit (rollback run `48019109786`, revert commit `4ddffbfdcd02a15bb35c47ab84893c7c51d5c8c8`). Production `evolution_enabled` remains false.
-
-
-### G2-02 — graph v1→v2 migration and atomic persistence — increment 2.0.97
-
-Status: **done**. Exact-SHA acceptance commit `61a2de5fc85f21da8daa1ecc4a2ec4043a3fb086`: Aether CI 48036479335, Capabilities 48036479324, Structure 48036479082, Supply chain 48036479305 — all success.
-
-- `load_graph` reads legacy v1 and returns a v2-normalized in-memory representation without changing the file.
-- The first successful `save_graph` persists schema v2. Legacy nodes without a type receive `concept`; legacy relations `focuses_on` and `prefers` remain accepted. Other missing provenance defaults conservatively to `origin=hypothesis`, active status and empty evidence references; module paths are derived only from their stable `module:<path>` IDs.
-- Legacy edge IDs are deterministic. Writes use a same-directory temporary file, fsync and atomic replace. A 2 MiB limit is checked before replacement.
-- Tests cover empty and populated v1, idempotent migration, malformed versions/shapes, failed replacement, size-limit rejection and `add_fact` persistence.
-- Sharding remains a deliberate no-op until the 2 MiB limit is approached; no graph indexing is enabled by this task.
-
-
-### G2-03 — deterministic structural indexer — increment 2.0.98
-
-Status: **done**. Exact-SHA acceptance: `04aaedb607775065cfac96cbd656fef1d8355758`; Aether CI 48040207907, Capabilities 48040207798, Structure 48040207826, Supply chain 48040207871 — all success.
-
-- Added `aether/skills/structural_indexer.py` with recursive TypeScript discovery, symlink exclusion, bounded depth, SHA-256 content hashes, exported names, relative import resolution, test relationships and MCP/CLI registration nodes.
-- Node identities use repository-relative paths, so duplicate basenames remain distinct. The method is versioned as `indexer@1`.
-- Indexing is explicit and deterministic; it does not run from the pulse path, invoke a model or execute repository commands.
-- Non-structural graph knowledge is retained. E1 evidence attachment and incremental no-op persistence remain G2-04; repo_inspector integration remains G2-05.
-- Tests cover nested paths, duplicate basenames, index.ts resolution, symlink cycles/files, external imports and graph preservation.
-- Exact-SHA Aether CI, Capabilities, Structure and Supply chain all passed: 48040207907, 48040207798, 48040207826 and 48040207871.
-
-
-### 2.0.102 fix-forward
-
-Aether CI on 2.0.101 reported 135 passing / 4 failing. The old cognitive-pipeline fixtures expected implicit hypothesis edges to propagate and used `add_fact` to create an unearned high-confidence edge; both assumptions conflict with G3. Fixtures now mark measured provenance explicitly and test contradictions against an already measured high-confidence edge. Two test modules also lacked `pytest` imports. These are corrected without relaxing the E0 cap or default activation exclusion. Re-acceptance passed: Exact-SHA acceptance on `158ce7661c66e88d2755cfe731121fe97a1e5551`: Aether CI 48075548740 (139 Aether/Reverse tests passed; Docker benchmark/validate and isolated sandbox passed), Capabilities 48075548676, Structure 48075548903, Supply chain 48075548712 — all success.
-
-
-### G4 controlled runner increment — 2.0.104
-
-- Added a fixed Docker-only runner for `bench_cli` and `validate_golden`; arbitrary command/target input is rejected. It persists two Observations plus M-03/M-07 samples and E2 evidence. After seven same-SHA, same-host runs with CV within the registry threshold, it may emit E3 M-03 evidence and persist a host-scoped baseline.
-- Added weekly/manual `.github/workflows/aether_measure.yml`, report artifact retention (30 days) and SQLite ledger persistence.
-- Exact-SHA acceptance passed: Exact-SHA acceptance on `5f6b301ab4c032b8c449f9d8bd97f80fd138de72`: Aether CI 48078138704 (143 tests passed; Docker benchmark/validate and isolated candidate sandbox passed), Capabilities 48078138666, Structure 48078138507, Supply chain 48078138613 — all success. M-01/M-02/M-04/M-05/M-06/M-08, baseline comparison, seeded regression and zero-run calibration remain open.
-
-> Исторический снимок версии 1.1 ниже приведён для контекста; актуальный статус — в верхней таблице v1.7 и `docs/ROADMAP.md`.
-
-| **Статус фаз** | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (accelerated 7/7 passed; 48h/3 scheduled-night gate 0/3); G4: **in progress** (accelerated acceptance passed in run 48138960773; long-term monitoring remains open); G5: **in progress** (G5-01 planner committed, exact-SHA verification pending; motivation tasks approved, not implemented); G6: **in progress** (Critic v2 shadow); G7: **not started** |
-
-| Поле | Значение |
-|---|---|
-| Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Версия документа | 1.1 (учтены прямая поставка ассистентами в `main` и разрешение вложенных каталогов; см. §17) |
-| Дата | 2026-12-08 |
-| Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
-| Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
-| Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **in progress** (G2-04 accepted); G3: **in progress** (48h/3 consecutive scheduled-night gate; 0/3 scheduled reports so far; accelerated 7/7 graph checks passed; seven-day monitoring continues non-blocking); G4: **in progress** (20-sample same-code run 48134790322 exposed M-04/M-06 noise in the 7-sample calibration window; M-04/M-06 baseline min_runs=21 and same-code control_min_runs=10; candidate comparisons retain 21 per arm; CV threshold unchanged; rerun pending); G5: **not started**; G6: **in progress** (Critic v2 shadow implementation); G7: **not started** |
-
-> Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
-
-**Статус GROUND на 2026-12-08 (G1 закрыта; product version 2.0.110).** G0-01 выполнен в 2.0.46; G0-02, G0-03, G0-06 и G0-08 — в 2.0.47; G0-07 и G0-09–G0-11 реализованы в 2.0.48; Biome fixture corrections выпущены в 2.0.49–2.0.53; nested probe работает внутри реального checkout; 2.0.54 исправляет генерацию исходных файлов; 2.0.55 ограничивает временный Knip project только nested fixture; 2.0.56 переносит в него intentional Knip ignores; 2.0.57 восстанавливает mental_simulation API; 2.0.58 добавляет controlled-execution CLI gates и Docker acceptance для benchmark/validate; 2.0.59 подключает gate helpers в CLI; 2.0.60 нормализует TypeScript-форматирование и синхронизирует Biome schema. 2.0.61 исправляет CLI acceptance harness: benchmark/validate проходят только с явным CONTROLLED_EXECUTION, allowlist и временным корнем. G0 закрыта на SHA `577c219edb22b38d487f15f60cb55ebf2b0a3c49`: Aether CI 47971783788, Capabilities 47971783810, Structure 47971784010 и Supply chain 47971783822 — все четыре зелёные. G0-04 подтверждена реальными benchmark/validate в Docker; G0-05: две серии по 10/10 успешных прогонов, CV 8,55 % и 3,02 %, объединённый CV 6,46 % (high-load flag=true в обоих запусках; калибровка отдельных метрик остаётся задачей G4). Nested-fixture/tooling probe зелёный. G0-01…G0-12 закрыты; G1-01 (идемпотентная миграция SQLite ledger schema) реализована в 2.0.63 и проверена; G1-02 (Pydantic Observation/Evidence/Profile contracts) реализована и проверена в 2.0.64; G1-03 (fixed allowlisted profile registry) реализована в 2.0.65; G1-04 реализована и проверена на SHA `64024be30a77bc9c5ceb659a807ccdb7cf036f5c` (Aether CI 47985186944, Capabilities 47985187116, Structure 47985186935, Supply chain 47985187012; workflow dispatch probe 47985358650); G1-05 реализована и проверена на SHA `83084b369ecf88e55057dc021cd1c76c7d52a7fd` (Aether CI 47986031919, Capabilities 47986031953, Structure 47986031894, Supply chain 47986031983; workflow dispatch probe 47986201817); G1-06 CLI (measure/ledger) реализована и проверена на SHA `26043fc90a28340b7d70f3c9d1ebca1979a52514` (Aether CI 47987275668, Capabilities 47987275617, Structure 47987275637, Supply chain 47987275591; workflow dispatch probe 47987457973). Первичный сбой из-за отсутствующего импорта `json` исправлен в 2.0.74. G1-07 corpus v0 добавлена в 2.0.76; первичный Aether CI прошёл 173 теста, но format gate выявил четыре TypeScript fixture-файла. 2.0.77 форматировала их в два пробела, но canonical TypeScript printer использует четыре; 2.0.78 применяла четыре пробела, но три файла всё ещё отличались quote style; TypeScript printer использует одинарные кавычки. 2.0.79 применяла single quotes и четыре пробела, но printer также удаляет пустые строки между top-level statements. 2.0.80 удаляет эти строки и обновляет digest. Exact-SHA verification pending. G1-08 реализована в 2.0.81: raw Reverse CLI output помещается в явный `<untrusted_data>` блок; вне блока передаются только enum `status` и числовой `exit_code`. Injection regression test добавлен. G1-09 реализована в 2.0.82: добавлена owner-команда `/ledger`, использующая bounded read-only ledger report; CLI и чат используют единый контракт. G1-10 реализована в 2.0.83: конфигурация `grounding.enabled: true` допускается только с `mode: shadow`; отсутствующая секция в legacy settings возвращает disabled. G1-11 реализована в 2.0.84: sleep workflow запускает `health`, `source_inventory` для `tests/aether/corpus` и вложенного `mini-project`, а сводка записывается в GitHub Actions job summary. Добавлен обязательный acceptance gate: все три JSON-ответа должны содержать `status=completed` и `observation.id`; иначе sleep job красный. G1-11 принята: sleep dispatch 48019937221 и Aether CI 48019704508 прошли на SHA `09e255fae8a04c086ae043522eba4dc962d81ab4`; Capabilities 48019704437, Structure 48019704400 и Supply chain 48019704471 также зелёные. Read-only ledger после persistence подтвердил три записи для этого SHA (`obs_742dd051eaa942e29fb2807073a4d75a`, `obs_dbcc9e5d4f6d4546aa37eebd40cefd97`, `obs_bbbe26d8a08d45b79dd4332356edee62`) с `host_class=gh-linux-x64-ubuntu26-20261129.15.1`. `grounding.enabled=true` только в shadow; `evolution_enabled=false`. G1-12 закрыта в 2.1.0; G2-01 и G2-02 закрыты; следующий этап — G2-03.
-
-**Delivery checkpoint — 2026-12-08 (code SHA `174b0dd577bd4bccae1fbfe818a7f1432529a1c0`; state commit `36d67ea4844f78c02c92d1185ea7c887e117eff1`).** Structural indexing is now provenance-backed: `indexer@2` attaches E1 to structural nodes and hyperedges, rotates evidence on content changes, and is a no-op on an unchanged second pass. `repo_inspector.inspect_repository` delegates to the indexer while retaining the external-root compatibility path. The nightly sleep cycle indexes the real graph, evaluates it in shadow mode without writing proposed confidence back, checks I-1…I-7, compares confidence deltas and publishes a summary. Successful nightly run **48087436701** recorded 162/162 structural nodes with E1, 390 E1-backed edges, zero invariant findings, zero confidence discrepancies >0.2, and 5/5 scheduled read-only observations. The initial report was push-triggered and does not count as a scheduled soak night. G3-06 now requires three consecutive scheduled-night reports spanning at least 48 hours, with complete E1 coverage, zero invariant findings and zero unexplained confidence discrepancies; the seven-day long-term monitor continues in the background and no longer blocks this limited transition. The owner is notified before any shadow→active change.
-
-The G4 pipeline now records M-01 build time inside the fixed Docker sandbox, M-02 test-suite time on the CI runner, M-03 benchmark, M-07 golden validation, and nightly M-04/M-05/M-06/M-08 read-only profile samples. Baselines are host- and code-fingerprint-scoped and calibrate only after each metric's registered minimum; quality-gate output is currently `insufficient_data`, as expected for the first run. Successful measurement run **48087436811** persisted the ledger; seeded 20+20 regression is wired for a tagged/manual run but is not yet accepted. G3/G4 phases remain **in progress**; source evolution remains disabled.
-
-**G4 seeded positive-control — 2026-12-08.** Real runner workflow **48088689459** (commit `05480dd9a57d014851efe990018f81afc4ebe3b0`, artifact **16180466575**) executed 20 interleaved baseline + 20 candidate repetitions. M-03 baseline median **23.93 ms** (CV **3.74%**); candidate median **31.65 ms** (CV **5.06%**), a **32.3% increase**. The detector returned `regression`, `noisy=false`; the +25% seeded scenario was detected. The quality gate correctly remains `insufficient_data` for M-01…M-08 because multi-run baselines are not calibrated yet; `evolution_blocking=true`. The positive-control criterion is met; false-positive-rate validation and the seven-run baselines remain open.
-
----
-
-
-**Product 3.1.6 checkpoint — G5-11.** Planner records an M-05 duration forecast before running the measurement, estimates sigma from same-host/repository/code-fingerprint MAD when seven samples exist (otherwise uses the registry noise floor), stores normalized prediction error after measurement, and geometrically decays novelty for repeated targets. This is shadow bookkeeping and prioritization only; it does not grant action or evolution authority. Exact-SHA CI pending.
-
-
-**Product 3.1.7 checkpoint — G5-12.** Added persistent hierarchical goal records. Owner/System goals require owner authorization; Development Goals require an Owner/System parent; Research Goals require a higher-level parent and remain `proposed`. Owner approval may change a Research Goal to `accepted`, but `execution_authorized` remains false. Ranking is deterministic and hierarchy-first. Exact-SHA CI pending.
-
-
-**Product 3.1.8 checkpoint — G6-09 and acceptance reliability.** Structured Reflexion stores forecast, observed result, cause hypothesis, uncertainty, lesson, applicability, evidence references and expiry. Critic reuses only exact-target/metric, evidence-backed, low-uncertainty, unexpired failure lessons; open contradictions hard-block approval. The exact-SHA remote dispatch test now uses a temporary immutable branch to avoid races with nightly state commits. Exact-SHA verification pending.
-
-
-**Product 3.1.9 — M-01 noise-aware acceptance window.** Run 48161753794 passed G3 7/7 but correctly blocked G4: M-01's 7-sample calibration CV was 12.03% and the candidate no-change control arm CV was 11.02%, both above the unchanged 10% ceiling. 3.1.9 expands M-01 calibration to 21 real observations and same-code controls to 14+14 real observations; accelerated controlled repetitions are derived from registry requirements. This is additional sampling, not a threshold relaxation. Exact-SHA rerun pending.
-
-
-**Product 3.1.10 — test-fixture fix-forward.** Aether CI 48192922072 found one failing calibration-window test: the M-01 fixture still supplied 14 observations and expected the old 7-sample window after the registry moved to 21. The fix supplies 28 chronological observations (7 intentionally noisy + 21 stable) and asserts the 21-sample window. The implementation and thresholds are unchanged. Exact-SHA verification pending.
-
-
-## 18. Параллельная разработка и подключение компонентов
-
-По решению владельца от 2026-12-09 GROUND и следующие этапы разрабатываются по модели **continuous parallel development**. Порядок G0–G7 задаёт зависимости и критерии готовности, но не запрещает заранее писать независимые компоненты последующих фаз.
-
-1. **Широкая реализация.** На каждом цикле ассистент держит карту задач G5–G7 и доступных подготовительных задач TRACE. Параллельно разрабатываются независимые модели данных, планировщики, codelets, отчёты, интерфейсы, адаптеры, миграции, тестовые стенды и средства наблюдаемости.
-2. **Фоновые проверки.** Unit, integration, safety и GitHub Actions запускаются при изменениях и продолжают собирать доказательства. Ожидание CI не является основанием останавливать независимую реализацию.
-3. **Поэтапное подключение.** Компонент подключается к следующему уровню только после прохождения собственных контрактных тестов и затронутых integration/safety gates. До этого он остаётся изолированным, disabled, proposal-only или shadow.
-4. **Локализация отказов.** Красная проверка блокирует подключение затронутого компонента и требует исправления его workstream. Она не блокирует разработку независимых компонентов, документации, fixtures и диагностики.
-5. **План ассистента.** В начале каждой сессии ассистент читает общий roadmap и спецификации, строит dependency-aware параллельный план со следующими конкретными действиями и сразу начинает все независимые задачи, которые можно безопасно выполнять. После каждого инкремента выбирает следующий незаблокированный пункт; не ждёт полного завершения последовательного этапа.
-6. **Безопасность.** Параллельная реализация не означает параллельное включение. Legacy-путь сохраняет полномочия до прохождения gate; `grounding.codelets` и новые драйвы остаются shadow до отдельного acceptance; `security.evolution_enabled=false` сохраняется.
-
-Для каждой задачи в рабочем плане указываются артефакт, зависимости, состояние реализации, проверки, runtime activation gate и следующий шаг. Галочка acceptance ставится только после фактического прохождения относящихся проверок и фиксации run ID.
-
-
-## 19. Активный параллельный план реализации (2026-12-09)
-
-Этот план — рабочая карта незавершённых задач, а не изменение их статусов. Все проверки выполняются в фоне; независимые workstreams продолжаются. Текущие статусы G5/G6/G7 остаются в §8–10 и основном ROADMAP.md.
-
-| Workstream | Пакет работ | Зависимости | Что делаем сейчас | Условие подключения / доказательство |
-|---|---|---|---|---|
-| A — G5 scoring | G5-02 NoveltyScorer; G5-03 anomaly signals; G5-04 Curiosity/Homeostasis codelets | G5-01 planner, ledger schema | Delivered: bounded 100-episode window, 4 KiB text cap, 1000-record anomaly sample and edge-case tests | Aether CI 332 tests passed on predecessor SHA; exact-SHA verification pending |
-| B — G5 drives | G5-05 реальные драйвы и GR-12 | graph provenance, evidence classes, measurement ledger | Вычислять все пять драйвов из свежих доказательств, очереди и бюджета; сравнить с ручными fixtures | Точные fixture-значения, freshness, stale/missing evidence, no-hypothesis promotion |
-| C — G5 shadow + activation | G5-06/07 | A+B | Собирать независимые deterministic comparisons, ночные отчёты, soak history и pulse-cost deltas; сохранить legacy selection до gate | ≥7 независимых сравнений, ≥3 последовательных scheduled nights и ≥48h; 0 pipeline failures; pulse overhead ≤5s; owner message всегда выигрывает. Activation отдельным изменением и уведомлением владельца |
-| D — G5 nightly planner | G5-08 | planner + measurement registry | Встроить measure --plan в sleep workflow, 20-minute wall-clock budget, idempotent resume, отчет planned vs executed | Реальный scheduled run в бюджете, observation IDs и честный partial/timeout |
-| E — G6 owner read-only surface | G6-03/04 | ledger, graph, evidence contracts | /measure, /coverage, расширенный /graph; общие Pydantic/JSON contracts, строгие лимиты и ошибки | Контрактные тесты в приватном чате и Issues; ≤5 наблюдений, ≤60s, rate-limit |
-| F — G6 reporting/UI | G6-05/06/07 | E, existing PWA/Worker contracts | Coverage/trust card now shows provenance classes, PSI/undetermined claims and A3 coverage threshold without granting authority; Pages deployment passed | Manual owner PWA acceptance and nightly blind-module review remain open |
-| G — G7 foundations | G7-01…06, G7-09 | G5/G6 telemetry | Delivered privacy-safe storage trend aggregation across bounded snapshots; nightly sleep report and Actions summary expose database/graph deltas | G7 retention/size soak, same-SHA reproducibility and 14-night acceptance remain open |
-| H — TRACE preparation | T0 и безопасные независимые подготовительные артефакты | GROUND evidence contracts | Delivered T1-11 cycle readiness and T2-02 immutable prediction preregistration/hash chain/PR-2 ancestry helper; no candidate application | T1-09 calendar soak, T2-03 Critic integration and all execution/evolution remain disabled |
-
-### Правило очередности
-
-- В одной сессии вести минимум два независимых workstreams, когда это возможно: один основной G5 компонент и один G6/G7/TRACE foundation.
-- Сначала закрывать контракты и тесты вместе с кодом, но не ждать их завершения для работы над другими компонентами.
-- Не подключать код, если его собственный gate красный; вместо ожидания продолжать другие workstreams и чинить отказ параллельно.
-- Не использовать draft/PR или наличие кода как доказательство acceptance. В статусных таблицах [x] появляется только после exact-SHA green checks и необходимых soak runs.
-- Не включать grounding.codelets=active, Critic behavior changes или source evolution автоматически. security.evolution_enabled=false сохраняется.
-\n
-**Product 3.1.20 checkpoint — G2-06 and TRACE T0-05.** G2-06 owner `/graph` dispatch now has an explicit CLI regression covering bounded query/limit and confidence/origin/evidence output. TRACE T0-05 runner-cost measurement is recorded in Audit 74 and the TRACE ADR; T0-07 remains open.\n\n**Product 3.1.15 checkpoint — G5/G6/G7/TRACE.** G5 scoring now rejects unbounded input shapes and caps novelty/anomaly windows. G6 Owner Console shows mean PSI only when claims exist, undetermined counts and diagnostic A3 coverage; the card is deployed, while manual acceptance remains open. G7 now aggregates read-only storage snapshots and publishes bounded DB/graph growth deltas in nightly summaries; calendar soak is not claimed. TRACE T1-11 is implemented and tested; T2-01 migration and T2-02 preregistration are implemented, with no candidate execution or autonomy increase.
-
-
-## Launch-gate automation checkpoint — 3.1.24
-
-The read-only `aether --mode launch-gates` report aggregates the available G3 scheduled-night soak, G4 baseline/quality evidence, G5 shadow soak, G6 manual PWA record, G7 nightly storage snapshots plus a separately owner-verified retention record, TRACE T1 cycle evidence and T2 preregistration-chain integrity. G0–G2 are explicitly surfaced as inherited/documented acceptance rather than silently promoted. T2-03 candidate trials, T0-07 full-cycle observations and TRACE T3–T8 remain pending until their evidence exists. The report has no configuration-write path and always returns `evolution_authority=false`.

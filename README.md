@@ -196,3 +196,6 @@ New contributors and assistants: read [AGENTS.md](AGENTS.md), then *Status at a 
 ## License
 
 MIT (see `package.json`).
+
+
+Aether readiness is measured in evidence-backed verification iterations: see [Iteration Readiness](docs/ITERATION_READINESS.md).

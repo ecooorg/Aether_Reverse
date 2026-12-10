@@ -7,6 +7,9 @@ from pathlib import Path
 
 from aether.config_loader import load_settings
 from aether.core.metrics import load_metric_registry
+from aether.core.iteration_verification import (
+    G3_SCENARIOS, G7_SCENARIOS, T2_03_SCENARIOS, T2_04_SCENARIOS, load_iteration_manifest,
+)
 from aether.core.trace_preregistration import verify_prediction_chain
 from aether.core.trace_uncertainty import evaluate_trace_cycle_gate
 from aether.storage.db import connect
@@ -33,24 +36,14 @@ def evaluate_launch_gates(repo_root=None):
         "GROUND-G2": _item("documented", "graph schema and structural indexing acceptance is tracked in the stage roadmap"),
     }
     try:
-        from aether.core.sleep_engine import (
-            _g3_soak_status,
-            _g5_codelet_soak_status,
-            _g6_quality_gate_report,
-        )
-        g3 = _g3_soak_status()
+        from aether.core.sleep_engine import _g5_codelet_iteration_status, _g6_quality_gate_report
+        g3 = load_iteration_manifest(root, "g3", G3_SCENARIOS)
         gates["GROUND-G3"] = _item(
-            "passed" if g3.get("eligible") is True else "pending",
-            "three consecutive valid scheduled nights spanning at least 48 hours" if g3.get("eligible") is True
-            else "G3 scheduled-night soak is incomplete or invalid",
-            g3,
+            g3["status"], "independent graph-verification scenario coverage", g3,
         )
-        g5 = _g5_codelet_soak_status()
+        g5 = _g5_codelet_iteration_status(root)
         gates["GROUND-G5"] = _item(
-            "passed" if g5.get("eligible") is True else "pending",
-            "independent shadow comparison and scheduled-night criteria" if g5.get("eligible") is True
-            else "G5 shadow comparison or calendar soak is incomplete",
-            g5,
+            g5["status"], "independent shadow-selection scenarios and runtime safety evidence", g5,
         )
         quality = _g6_quality_gate_report()
         registry = load_metric_registry()
@@ -58,7 +51,6 @@ def evaluate_launch_gates(repo_root=None):
         with connect() as db:
             baseline_rows = db.execute(
                 """SELECT metric_id,n,noisy,created_at FROM baselines
-                   WHERE created_at >= datetime('now','-14 days')
                    ORDER BY created_at DESC"""
             ).fetchall()
         latest = {}
@@ -75,7 +67,9 @@ def evaluate_launch_gates(repo_root=None):
             "passed" if g4_passed else "pending",
             "fresh calibrated baselines and quality gate" if g4_passed
             else "one or more metric baselines or quality-gate evidence are missing",
-            {"quality_gate": quality, "missing_or_noisy_metrics": missing},
+            {"quality_gate": quality, "missing_or_noisy_metrics": missing,
+             "tasks_remaining": len(missing) if not g4_passed else 0,
+             "iterations_remaining": max(1, len(missing)) if not g4_passed else 0},
         )
     except Exception as exc:
         gates["GROUND-G3/G4/G5"] = _item("undetermined", type(exc).__name__)
@@ -97,64 +91,21 @@ def evaluate_launch_gates(repo_root=None):
     gates["GROUND-G6-PWA"] = _item(
         "passed" if pwa_passed else "pending",
         "owner-recorded manual PWA acceptance" if pwa_passed else "manual owner PWA acceptance record is absent",
-        {"record_present": bool(pwa), "run_ref": pwa.get("run_ref") if isinstance(pwa, dict) else None},
+        {"record_present": bool(pwa), "run_ref": pwa.get("run_ref") if isinstance(pwa, dict) else None,
+         "tasks_remaining": 0 if pwa_passed else 1,
+         "iterations_required": 1, "iterations_completed": 1 if pwa_passed else 0,
+         "iterations_remaining": 0 if pwa_passed else 1,
+         "next_iterations": [] if pwa_passed else [{"scenario_id": "manual_pwa_acceptance", "time_model": "real"}]},
         manual=True,
     )
 
-    try:
-        with connect() as db:
-            rows = db.execute(
-                """SELECT created_at,content FROM telemetry_reports
-                   WHERE outcome='g7_storage_nightly_report'
-                   ORDER BY created_at DESC LIMIT 100"""
-            ).fetchall()
-        nights = set()
-        valid_snapshots = 0
-        for row in rows:
-            try:
-                snapshot = json.loads(row["content"] or "{}")
-                created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
-                if created.tzinfo is None:
-                    created = created.replace(tzinfo=timezone.utc)
-                database = snapshot.get("database") if isinstance(snapshot, dict) else None
-                graph = snapshot.get("graph") if isinstance(snapshot, dict) else None
-                if (
-                    isinstance(snapshot, dict)
-                    and snapshot.get("schema") == "aether_storage_snapshot@1"
-                    and isinstance(database, dict) and database.get("status") == "available"
-                    and isinstance(graph, dict) and graph.get("status") == "available"
-                ):
-                    nights.add(created.date().isoformat())
-                    valid_snapshots += 1
-            except (TypeError, ValueError):
-                continue
-        retention_path = root / "aether" / "state" / "g7_retention_acceptance.json"
-        retention = {}
-        try:
-            retention = json.loads(retention_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            retention = {}
-        retention_verified = (
-            isinstance(retention, dict)
-            and retention.get("retention_soak_passed") is True
-            and retention.get("owner_verified") is True
-            and isinstance(retention.get("run_ref"), str)
-            and bool(retention.get("run_ref"))
-            and int(retention.get("distinct_nights", 0)) >= 14
-        )
-        g7_passed = len(nights) >= 14 and retention_verified
-        gates["GROUND-G7-RETENTION"] = _item(
-            "passed" if g7_passed else "pending",
-            "14-night storage snapshots and separately verified retention report"
-            if g7_passed else "14-night retention/size soak and owner-verified result are required",
-            {"distinct_nights": len(nights), "valid_snapshots": valid_snapshots,
-             "selected_nights": sorted(nights)[-14:],
-             "retention_record_present": bool(retention),
-             "retention_run_ref": retention.get("run_ref") if isinstance(retention, dict) else None},
-            manual=True,
-        )
-    except Exception as exc:
-        gates["GROUND-G7-RETENTION"] = _item("undetermined", type(exc).__name__)
+    g7 = load_iteration_manifest(root, "g7", G7_SCENARIOS, owner_required=True)
+    gates["GROUND-G7-RETENTION"] = _item(
+        g7["status"],
+        "logical-time retention plus real storage/recovery scenario coverage",
+        g7,
+        manual=True,
+    )
 
     try:
         chain = verify_prediction_chain()
@@ -171,7 +122,14 @@ def evaluate_launch_gates(repo_root=None):
     gates["TRACE-T2-03"] = _item(
         "pending",
         "requires exact candidate SHA, registered intent, evidence IDs, S3 PSI and independent Critic result",
-        {"pipeline_integration": "implemented_fail_closed", "candidate_trials": "not_yet_recorded"},
+        {"pipeline_integration": "implemented_fail_closed", "candidate_trials": "not_yet_recorded",
+         "tasks_remaining": 1,
+         "iterations_required": len(T2_03_SCENARIOS), "iterations_completed": 0,
+         "iterations_remaining": len(T2_03_SCENARIOS),
+         "missing_scenarios": list(T2_03_SCENARIOS),
+         "next_iterations": [
+             {"scenario_id": scenario, "time_model": "real"} for scenario in T2_03_SCENARIOS
+         ]},
     )
 
     try:
@@ -209,36 +167,84 @@ def evaluate_launch_gates(repo_root=None):
         cost_report = verification_cycle_cost_report()
     except Exception:
         cost_report = {"status": "undetermined", "sample_count": 0}
+    cost_passed = cost_report.get("status") == "measured"
+    cost_report.update({
+        "tasks_remaining": 0 if cost_passed else 1,
+        "iterations_required": 1,
+        "iterations_completed": 1 if cost_passed else 0,
+        "iterations_remaining": 0 if cost_passed else 1,
+        "next_iterations": [] if cost_passed else [
+            {"scenario_id": "full_candidate_verification_cycle", "time_model": "real"}
+        ],
+    })
     gates["TRACE-T0-07"] = _item(
-        "passed" if cost_report.get("status") == "measured" else "pending",
+        "passed" if cost_passed else "pending",
         "at least one complete candidate verification cycle has been measured"
-        if cost_report.get("status") == "measured"
+        if cost_passed
         else "full candidate-cycle cost requires an observed end-to-end candidate cycle",
         cost_report,
     )
-    gates["TRACE-T1-calendar"] = _item(
-        "pending", "seven-day calendar soak and owner acceptance are not inferred from development-cycle tests"
+    gates["TRACE-T0-08"] = _item("not_started", "full verification-cost budget decision remains open",
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
+    gates["TRACE-T0-09"] = _item("not_started", "verification-run policy and owner budget decision remain open",
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
+    gates["TRACE-T2-04"] = _item(
+        "pending", "three probation iterations on three distinct source SHAs are required",
+        {"tasks_remaining": 1, "iterations_required": len(T2_04_SCENARIOS),
+         "iterations_completed": 0, "iterations_remaining": len(T2_04_SCENARIOS),
+         "next_iterations": [
+             {"scenario_id": scenario, "time_model": "real"} for scenario in T2_04_SCENARIOS
+         ]},
     )
-    gates["TRACE-T0-08"] = _item("not_started", "full verification-cost budget decision remains open")
-    gates["TRACE-T0-09"] = _item("not_started", "verification-run cadence and owner budget remain open")
-    gates["TRACE-T2-04+"] = _item("not_started", "remaining T2 safety-envelope tasks are not accepted")
-    gates["TRACE-T3"] = _item("not_started", "Evolution Launch Gates phase acceptance is not complete")
+    gates["TRACE-T2-04+"] = _item("not_started", "remaining T2 safety-envelope tasks are not accepted",
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
+    gates["TRACE-T3"] = _item("not_started", "Evolution Launch Gates phase acceptance is not complete", {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
     gates["TRACE-T4"] = _item(
-        "not_started", "T4-01/T4-03 are preparatory components only; retrodiction benchmarks and full /why acceptance remain open"
+        "not_started", "T4-01/T4-03 are preparatory components only; retrodiction benchmarks and full /why acceptance remain open",
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False},
     )
     for phase in ("TRACE-T5", "TRACE-T6", "TRACE-T7", "TRACE-T8"):
-        gates[phase] = _item("not_started", "phase-specific acceptance harness or calendar evidence not yet registered")
+        gates[phase] = _item("not_started", "phase-specific acceptance harness and scenario iterations are not yet registered", {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
 
     evolution_enabled = settings.get("security", {}).get("evolution_enabled") is True
     passed = [key for key, value in gates.items() if value["status"] == "passed"]
     pending = [key for key, value in gates.items() if value["status"] != "passed"]
+    pending_gates = len(pending)
+    pending_tasks = sum(
+        max(1, int(value.get("evidence", {}).get("tasks_remaining", 0)))
+        for value in pending
+    )
+    remaining_iterations = sum(
+        max(0, int(value["evidence"]["iterations_remaining"]))
+        for value in pending
+        if isinstance(value.get("evidence", {}).get("iterations_remaining"), int)
+        and not isinstance(value.get("evidence", {}).get("iterations_remaining"), bool)
+    )
+    iterations_not_yet_estimated = [
+        gate_id for gate_id, value in gates.items()
+        if value["status"] != "passed"
+        and value.get("evidence", {}).get("iterations_remaining") is None
+    ]
+    next_iterations = [
+        {"gate": gate_id, **iteration}
+        for gate_id, value in gates.items()
+        for iteration in value.get("evidence", {}).get("next_iterations", [])
+    ]
     return {
-        "schema": "aether-launch-readiness@1",
+        "schema": "aether-launch-readiness@2",
+        "readiness_model": "evidence_based_iterations",
+        "pending_gates": pending_gates,
+        "pending_tasks": pending_tasks,
+        "remaining_iterations": remaining_iterations,
+        "iterations_not_yet_estimated": iterations_not_yet_estimated,
+        "iteration_inventory_complete": not iterations_not_yet_estimated,
+        "next_iterations": next_iterations,
+        "iteration_count_basis": "only explicitly registered missing scenarios; open tasks without a defined scenario inventory are reported separately",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "overall": "blocked" if pending or not evolution_enabled else "ready_for_owner_decision",
         "launch_gates_passed": len(passed),
         "launch_gates_total": len(gates),
-        "pending_gates": pending,
+        "pending_gate_ids": pending,
         "gates": gates,
         "evolution_enabled": evolution_enabled,
         "evolution_authority": False,

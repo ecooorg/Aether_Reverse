@@ -6,7 +6,7 @@ import math
 import os
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from statistics import median
 from pathlib import Path
 
@@ -294,9 +294,11 @@ def build_plan(budget_runs=5, budget_seconds=1200, now=None):
             ):
                 continue
             repeat_count = db.execute(
-                """SELECT COUNT(*) FROM prediction_records
-                   WHERE node_id=? AND registered_at>=?""",
-                (node_id, (now - timedelta(days=7)).isoformat()),
+                """SELECT COUNT(*) FROM (
+                       SELECT 1 FROM prediction_records
+                       WHERE node_id=? ORDER BY registered_at DESC LIMIT 7
+                   )""",
+                (node_id,),
             ).fetchone()[0]
             measurement_target = Path(path).parent.as_posix()
             if measurement_target in queued_targets:

@@ -1,7 +1,5 @@
 """TRACE T1 uncertainty family and DI proxies; shadow-only, no action authority."""
 import math
-from datetime import date
-
 from aether.core.evidence import WEIGHTS, confidence_from_evidence, score_evidence
 
 TRACE_ORIGINS = {"ANCHORED", "DERIVED", "SIMULATED", "COUNTERFACTUAL"}
@@ -154,76 +152,6 @@ def actionable(claim, stakes):
     return True
 
 
-def evaluate_trace_activation_gate(daily_reports, owner_authorized=False):
-    """Evaluate the seven-day TRACE soak; this gate never enables active mode."""
-    if not isinstance(daily_reports, list):
-        raise ValueError("daily_reports_must_be_list")
-    parsed = {}
-    malformed = False
-    for report in daily_reports:
-        if not isinstance(report, dict):
-            malformed = True
-            continue
-        try:
-            day = date.fromisoformat(str(report.get("date", "")))
-            violations = report.get("pv_violations")
-            if isinstance(violations, bool) or not isinstance(violations, int) or violations < 0:
-                raise ValueError
-            status = report.get("status")
-            nominal_matches = report.get("nominal_matches_ground")
-            if not isinstance(nominal_matches, bool):
-                raise ValueError
-        except (TypeError, ValueError):
-            malformed = True
-            continue
-        parsed[day] = {
-            "pv_violations": violations,
-            "status": status,
-            "nominal_matches_ground": nominal_matches,
-        }
-    days = sorted(parsed)
-    consecutive = bool(days) and all(
-        (days[index] - days[index - 1]).days == 1
-        for index in range(1, len(days))
-    )
-    enough_days = len(days) >= 7 and consecutive
-    pv_violations = sum(item["pv_violations"] for item in parsed.values())
-    all_complete = bool(days) and all(item["status"] == "completed" for item in parsed.values())
-    nominal_matches = bool(days) and all(
-        item["nominal_matches_ground"] for item in parsed.values()
-    )
-    passed = (
-        not malformed and enough_days and all_complete
-        and pv_violations == 0 and nominal_matches
-    )
-    if malformed:
-        status = "undetermined"
-    elif not enough_days or not all_complete:
-        status = "soak_pending"
-    elif pv_violations:
-        status = "pv_violation"
-    elif not nominal_matches:
-        status = "nominal_mismatch"
-    elif owner_authorized is True:
-        status = "ready_for_owner_commit"
-    else:
-        status = "ready_for_owner_review"
-    return {
-        "status": status,
-        "report_days": len(days),
-        "consecutive_days": consecutive,
-        "pv_violations": pv_violations,
-        "nominal_matches_ground": nominal_matches,
-        "activation_gate_passed": passed,
-        "owner_authorized": owner_authorized is True,
-        "ready_for_owner_commit": passed and owner_authorized is True,
-        "active_mode_enabled": False,
-        "mode": "shadow",
-        "runtime_blocking": False,
-        "evolution_authority": False,
-    }
-
-
 def evaluate_trace_cycle_gate(cycle_reports, owner_authorized=False):
     """Evaluate seven unique completed cycles; never enables active mode."""
     if not isinstance(cycle_reports, list):
@@ -279,9 +207,23 @@ def evaluate_trace_cycle_gate(cycle_reports, owner_authorized=False):
         status = "ready_for_owner_commit"
     else:
         status = "ready_for_owner_review"
+    missing_cycles = max(0, 7 - count)
+    corrective_iteration = bool(malformed or (cycles and (pv_violations or not nominal_matches)))
+    iterations_remaining = missing_cycles + int(corrective_iteration)
+    next_iterations = [
+        {"scenario_id": f"trace_cycle_{index}", "time_model": "real"}
+        for index in range(count + 1, 8)
+    ]
+    if corrective_iteration:
+        next_iterations.append({"scenario_id": "trace_cycle_remediation", "time_model": "real"})
     return {
         "status": status,
         "cycle_count": count,
+        "iterations_required": 7,
+        "iterations_completed": min(count, 7),
+        "iterations_remaining": iterations_remaining,
+        "next_iterations": next_iterations,
+        "readiness_model": "evidence_based_iterations",
         "distinct_run_ids": count,
         "distinct_repo_shas": len({item["repo_sha"] for item in cycles}),
         "pv_violations": pv_violations,
@@ -290,8 +232,6 @@ def evaluate_trace_cycle_gate(cycle_reports, owner_authorized=False):
         "owner_authorized": owner_authorized is True,
         "ready_for_owner_commit": passed and owner_authorized is True,
         "active_mode_enabled": False,
-        "calendar_wait_required_for_development": False,
-        "calendar_soak_remains_operational_monitoring": True,
         "mode": "shadow",
         "runtime_blocking": False,
         "evolution_authority": False,
