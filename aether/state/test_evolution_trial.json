@@ -1,5 +1,5 @@
 {
-  "attempt_count": 8,
+  "attempt_count": 9,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -49,10 +49,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48538031860"
+    },
+    {
+      "attempt_count": 8,
+      "base_sha": "87ebd00ec89b53492e06877e936c16fe130ac82b",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48563043136"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10",
-  "base_sha": "87ebd00ec89b53492e06877e936c16fe130ac82b",
+  "base_sha": "ceec260a82e18fde7dae27a9f726423c9d856458",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -60,19 +67,95 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 14,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T14:03:57.099274+00:00",
+  "recorded_at": "2026-12-10T14:15:03.007579+00:00",
   "remote_checks": null,
   "result": {
-    "details": {
-      "reason": "Sandbox baseline validation failed; refusing candidate",
-      "rollback": "isolated worktree discarded; main was not modified"
+    "critic": {
+      "approval_score": 0.9,
+      "approved": true,
+      "matched_prior_failures": 0,
+      "path_check": "allowlisted",
+      "simulation": "Static counterfactual risk scan only; no files changed."
     },
-    "status": "rolled_back"
+    "critic_v2_shadow": {
+      "approval_score": 0.4,
+      "approved": false,
+      "baseline": null,
+      "components": {
+        "fresh_baseline": 0.0,
+        "graph_safety": 0.0,
+        "path_safety": 1.0,
+        "prior_outcomes": 1.0
+      },
+      "critic_version": "critic@2",
+      "evidence_refs": [],
+      "graph": {
+        "dependent_modules": 0,
+        "graph_risk": 1.0,
+        "node_present": false,
+        "open_contradictions": 0,
+        "regressed_by_count": 0,
+        "tested_by_strength": 0.0
+      },
+      "matching_prior_failures": [],
+      "metric_id": "M-03",
+      "minimum_score": 0.7,
+      "reason": "no_baseline",
+      "trace_gate": {
+        "actionable": false,
+        "evidence_count": 0,
+        "evolution_authority": false,
+        "leave_one_out": [],
+        "reason": "no_evidence",
+        "robustness": 0.0,
+        "runtime_blocking": false,
+        "stakes": "S2",
+        "status": "shadow",
+        "uncertainty": {
+          "confidence_hi": 0.0,
+          "confidence_lo": 0.0,
+          "di": {
+            "hi": 0.0,
+            "lo": 0.0
+          },
+          "evidence_count": 0,
+          "evolution_authority": false,
+          "family": {
+            "conservative": 0.0,
+            "correlated": 0.0,
+            "logit-pool": 0.0,
+            "no-model": 0.0,
+            "nominal": 0.0
+          },
+          "mode": "shadow",
+          "psi": 0.0,
+          "runtime_blocking": false,
+          "undetermined": true
+        }
+      },
+      "trace_gate_runtime_blocking": false,
+      "trace_mode": "shadow"
+    },
+    "hypothesis": {
+      "expected_effect": "Reduces unhandled ClientError exceptions and improves metric M-03 stability during high concurrency reasoning calls.",
+      "intervention": "Introduce exponential backoff retry logic and specific status code filtering for external API ClientError states.",
+      "metric_id": "M-03",
+      "min_effect": 0.15,
+      "risk_factors": [
+        "Potential timeout extensions on persistent upstream outages",
+        "Increased memory overhead from excessive retry queue accumulation"
+      ],
+      "stop_rule": "Roll back if retry handler introduces regression in request latency exceeding 250ms or fails unit test suites.",
+      "target_component": "src/analysis/analysis-resiliency.ts"
+    },
+    "note": "No candidate was generated or applied.",
+    "reason": "trace_preregistration_requires_evidence",
+    "status": "proposal_only"
   },
   "schema": "aether-test-evolution-trial@1",
-  "status": "rolled_back",
+  "status": "proposal_only",
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48563043136"
+  "workflow_run_id": "48565301334"
 }
