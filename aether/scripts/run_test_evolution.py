@@ -29,6 +29,26 @@ def _sha() -> str:
     ).stdout.strip()
 
 
+def _main_contains_candidate(candidate_sha: str | None) -> bool | None:
+    if not candidate_sha:
+        return False
+    fetched = subprocess.run(
+        ["git", "fetch", "origin", "main"], cwd=ROOT,
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    if fetched.returncode != 0:
+        return None
+    check = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", candidate_sha, "FETCH_HEAD"],
+        cwd=ROOT, capture_output=True, text=True, timeout=10, check=False,
+    )
+    if check.returncode == 0:
+        return True
+    if check.returncode == 1:
+        return False
+    return None
+
+
 def main() -> int:
     previous = {}
     try:
@@ -43,6 +63,18 @@ def main() -> int:
         result = {"status": "unavailable", "reason": str(exc)[:500]}
     status = result.get("status", "undetermined") if isinstance(result, dict) else "undetermined"
     details = result.get("details", {}) if isinstance(result, dict) else {}
+    candidate_sha = result.get("commit") if isinstance(result, dict) else None
+    mainline_contains_candidate = _main_contains_candidate(candidate_sha)
+    if status == "test_validated" and mainline_contains_candidate is not False:
+        status = "test_candidate_unverified"
+        result = {
+            **result,
+            "status": status,
+            "mainline_candidate_check": (
+                "failed" if mainline_contains_candidate is None
+                else "candidate_is_ancestor_of_main"
+            ),
+        }
     complete = status == "test_validated" or attempts >= MAX_ATTEMPTS
     record = {
         "schema": "aether-test-evolution-trial@1",
@@ -56,12 +88,12 @@ def main() -> int:
         "global_evolution_enabled": False,
         "base_sha": base_sha,
         "workflow_run_id": os.getenv("GITHUB_RUN_ID", ""),
-        "candidate_sha": result.get("commit") if isinstance(result, dict) else None,
+        "candidate_sha": candidate_sha,
         "target": details.get("target"),
         "test_branch": details.get("test_branch"),
         "remote_checks": details.get("remote_checks"),
         "branch_cleanup": details.get("test_branch_cleanup"),
-        "mainline_modified_by_candidate": False,
+        "mainline_modified_by_candidate": mainline_contains_candidate,
         "result": result,
         "recorded_at": datetime.now(timezone.utc).isoformat(),
     }
