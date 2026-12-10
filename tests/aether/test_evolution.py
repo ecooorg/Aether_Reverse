@@ -619,7 +619,7 @@ def test_test_evolution_publishes_only_to_a_disposable_ref(monkeypatch, tmp_path
     calls = []
     responses = [
         SimpleNamespace(returncode=0, stdout=sha + "\trefs/heads/main\n", stderr=""),
-        SimpleNamespace(returncode=0, stdout=sha + "\\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout=sha + "\n", stderr=""),
         SimpleNamespace(returncode=0, stdout="evo(reverse): isolated test\n", stderr=""),
         SimpleNamespace(returncode=0, stdout="", stderr=""),
         SimpleNamespace(returncode=0, stdout=candidate + "\trefs/heads/" + branch + "\n", stderr=""),
