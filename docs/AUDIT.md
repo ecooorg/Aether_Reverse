@@ -73,7 +73,7 @@ The 280-second / 4.67-runner-minute figure remains a preliminary Linux remote-ga
 - Safe rollback guard acceptance 48378044058 passed. Its negative child workflow 48378073766 exited by refusing to roll back the supplied non-evolution commit; this was the expected fail-closed result and no rollback was applied.
 - Exact-SHA sleep acceptance 48378128170 passed. It published G3 shadow graph/invariant summary, finalized G5 read-only nightly evidence, and captured two G7 same-SHA reproducibility windows across five read-only profiles.
 - The sleep workflow persisted only Aether state/memory commits `e13f410f229f80415fc4f09251b674faf23e7d3a` and `b6041635ce1f5c7a35475bf727ff336320304a6f`.
-- G5 activation remained skipped: `owner_authorization_ref=null`; seven independent shadow scenario iterations and ≥7 independent comparisons are not met. G3 manual sleep does not count toward the three scheduled-night gate; G7's G7 retention and recovery scenario iterations remains open. `mode=shadow` and `evolution_enabled=false` remain unchanged.
+- G5 activation remained skipped: `owner_authorization_ref=null`; eight G5 scenario iterations including runtime-safety evidence are not met. G3 manual sleep telemetry does not substitute for the seven registered graph-verification scenarios; G7's G7 retention and recovery scenario iterations remain open. `mode=shadow` and `evolution_enabled=false` remain unchanged.
 
 ---
 
@@ -171,7 +171,7 @@ T0-05 remains a bounded synthetic-workload measurement, not a production retrodi
 - State: `PROVISIONALLY_ACCEPTED`; full acceptance remains pending scenario-iteration evidence and long-term baselines.
 - iteration-based soak was not waived; evolution authorization was false.
 
-This is a second independent accelerated run after 48361501728. It strengthens repeatability evidence but does not replace scheduled-night/48-hour G3 soak or long-term G4 baseline monitoring. G5 remains shadow; `evolution_enabled=false`.
+This is a second independent accelerated run after 48361501728. It strengthens repeatability evidence but does not replace G3 scenario-iteration acceptance or long-term G4 baseline monitoring. G5 remains shadow; `evolution_enabled=false`.
 
 ---
 
