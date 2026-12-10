@@ -1,3 +1,9 @@
+## 3.1.48 — Restore explicit first-tranche exhaustion evidence
+
+- Keep the TRACE roadmap's historical assertion that the first 14/14 controlled-trial tranche is exhausted while separately recording the owner-authorized attempts 15–21 tranche.
+- Update the current roadmap dashboard and architecture records for the seven-key Gemini failover delivered in 3.1.47.
+- Record exact-SHA verification: the 3.1.47 Aether CI run passed 431 tests but failed one stale roadmap assertion; Capabilities, Structure, Supply chain, Sleep push and Aether measurement passed. The corrected exact-SHA Aether CI rerun remains required.
+
 ## 3.1.47 — Add seven-key Gemini failover carousel
 
 - Use the primary `GEMINI_API_KEY` first, then `GEMINI_API_KEY_4` through `GEMINI_API_KEY_9` in deterministic order, deduplicating repeated values.

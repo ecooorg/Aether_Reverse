@@ -514,3 +514,6 @@ G3/G5/G7 iteration manifests are accepted only when their Ed25519 signatures ver
 - The private chat UI now polls sequentially every 10 seconds, reconciles messages by stable ID/signature, preserves reading position, and does not redraw the full message list on every poll. This checkpoint is deployed.
 - Package 1 remains open: exact-final-SHA Aether CI/measurement/sleep and accelerated G3/G4 acceptance must be green; G4's latest measured run failed unchanged noise limits; G3/G5/G7 signed scenario evidence, G6 manual PWA acceptance, owner-provisioned Ed25519 key pair and owner OAuth chat round-trip remain explicit blockers.
 - This status does not infer owner approval and does not change `evolution_enabled=false` or G5 shadow mode.
+
+
+**Gemini transport reliability (3.1.47).** Aether's direct Gemini client tries the primary credential and six ordered project fallbacks, each with the configured model cascade. Duplicate secret values are skipped, failure diagnostics are sanitized, and the 14-request/12,000-token per-pulse budgets remain explicit. Global source evolution remains disabled.

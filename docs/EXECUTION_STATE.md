@@ -134,3 +134,9 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 - Per-pulse ceiling is now 14 API requests (seven keys × two configured models); token ceiling remains 12,000. Unit tests cover all six secondary-key fallbacks, two-model traversal, request accounting and sanitized errors.
 - Both Gemini smoke and isolated test-evolution workflows inject all seven secrets only into their relevant steps. The owner explicitly authorized a new bounded trial tranche, extending the cumulative attempt ceiling from 14 to 21; prior attempt records are retained. No production/live evolution authority is implied.
 - Exact-SHA verification and live provider/trial outcome remain pending. Keep `evolution_enabled=false`, G5 shadow and candidate publication to `main` disabled.
+
+
+## 3.1.48 documentation-contract correction — 2026-12-10
+
+- Aether CI `48587634402` on `5f1e776748afb21f03d8e571bbb16795d1fd65c5` ran 431 tests successfully and failed only the TRACE roadmap regression assertion because the 3.1.47 text no longer contained the historical first-tranche phrase. The first 14/14 tranche is indeed exhausted; the new attempts 15–21 authorization is a separate tranche. Both are now explicitly stated.
+- Exact-SHA Aether CI rerun is required on the corrected documentation SHA. Capabilities `48587634774`, Structure `48587634899`, Supply chain `48587634877`, Aether Sleep push `48587634851`, and Aether measurement `48587634928` passed on 3.1.47 SHA. Accelerated G3/G4 `48587634354` was still in progress. Evolution run `48587634443` was cancelled before job start; attempt 15 was not consumed.

@@ -71,3 +71,8 @@ The G5 novelty/anomaly scorers use bounded inputs; G6 coverage/trust reporting s
 - G5 remains shadow; G6 installed-PWA owner acceptance is PASS, while automated coverage/trust scenarios remain open; G7 has regression coverage and same-SHA sleep windows, but the nine signed scenario iterations remain open.
 - Private chat Worker deployment `48511531099` and Pages deployment `48511531273` succeeded on `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. Owner OAuth and private send/reply acceptance was explicitly confirmed PASS by the owner. The owner also reports that the Ed25519 signing secret and trusted public-key variable are configured; signed scenario artifacts and independent Critic runs remain open.
 - `evolution_enabled=false`; no autonomy or candidate-execution authority is implied by this checkpoint.
+
+
+### Gemini credential failover (3.1.47)
+
+The direct Gemini client selects the primary `GEMINI_API_KEY` followed by six independently provisioned project keys (`GEMINI_API_KEY_4`…`GEMINI_API_KEY_9`). It runs the configured model cascade for each key before advancing, deduplicates identical secret values, and emits only sanitized error categories/key indexes. A 14-request and 12,000-token per-pulse budget bounds the full seven-key/two-model traversal. Actions workflows inject secrets only into the relevant steps; no key values are written to artifacts, state or logs. This reliability improvement does not change the global evolution-off guard.
