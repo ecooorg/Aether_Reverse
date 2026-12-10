@@ -1,0 +1,62 @@
+# AETHER Iteration Readiness
+
+## Purpose
+
+Replace calendar-based development readiness with evidence-backed Verification Iterations. Progress is communicated as remaining tasks and remaining iterations. No assistant should report a calendar-day countdown for development completion or gate closure.
+
+## Seven architectural decisions
+
+1. **No calendar countdowns.** Days, nights, elapsed hours and cron frequency are not development completion units.
+2. **Verification Iteration is the unit of work.** Each iteration is a named scenario with a unique iteration ID and run ID, pinned source SHA, expected outcome, evidence IDs and canonical evidence digest.
+3. **Gate completion is evidence-driven.** A scenario counts only when it passed, the independent Critic approved it, the evidence integrity proof verifies, and its source/evidence bindings are valid. Duplicate IDs, malformed records, missing evidence and conflicting outcomes fail closed.
+4. **Logical time accelerates only simulatable behavior.** Timer, expiry and schedule logic can use a deterministic virtual clock. The evidence record must say time_model=logical.
+5. **Real time is retained only as a test property, not a countdown.** Storage reopen, process restart, crash/WAL recovery and backup/restore are tested against real infrastructure. They count as completed scenarios, never as elapsed days.
+6. **Adaptive iteration planning.** Each gate publishes missing scenario IDs, next recommended iterations, completed/required counts and iterations remaining. The plan is recomputed from current evidence; no arbitrary duration estimates.
+7. **Safety remains independent.** The iteration engine and dashboard cannot change autonomy, enable candidate execution or grant owner authority. evolution_enabled=false stays in force until all launch gates pass and the owner separately authorizes activation.
+
+## Verification Iteration contract
+
+A manifest uses schema aether-iteration-manifest@1 and contains:
+
+- gate: gate ID bound into the manifest.
+- iterations[]: one record per scenario execution.
+- iteration_id and run_id: unique identifiers.
+- scenario_id: one of the gate's registered scenarios.
+- status=passed: only passed iterations count.
+- base_sha: exact 40-character source commit SHA.
+- evidence_ids[] and evidence_sha256: evidence references and 64-character digest.
+- critic: status=passed, independent=true, and a Critic identity.
+- integrity: verified Ed25519 or HMAC-SHA256 proof, signer fingerprint and signature reference.
+- time_model: logical or real, according to the scenario contract.
+
+G7 additionally requires owner_verified=true and a verifiable run_ref.
+
+## Initial scenario catalogs
+
+| Gate | Required unique scenario iterations | Required count |
+|---|---|---:|
+| G3 | graph invariant replay; structural evidence coverage; confidence drift detection; contradiction detection; stale-node handling; independent graph rebuild; same-SHA reproducibility | 7 |
+| G5 | shadow selection determinism; selection-authority isolation; owner-priority safety; shadow overhead bound; capacity/overlap; drive-comparison replay; pipeline-failure refusal | 7 |
+| G7 | logical-time retention expiry; real storage reopen; process restart recovery; crash/WAL recovery; backup restore; corruption detection; evidence tamper detection; storage-growth bound; same-SHA replay reproducibility | 9 |
+
+The G7 real-infrastructure scenarios require time_model=real. Logical-time expiry requires time_model=logical. Passing simulated expiry cannot close any real-storage scenario.
+
+## Implementation and reporting
+
+- Evaluator: aether/core/iteration_verification.py.
+- Gate integration: aether/core/launch_gates.py.
+- CLI report: aether --mode launch-gates.
+- State manifests: aether/state/g3_iteration_acceptance.json, g5_iteration_acceptance.json, and g7_iteration_acceptance.json.
+- Report fields: pending_tasks, remaining_iterations, iterations_required, iterations_completed, iterations_remaining, missing_scenarios, and next_iterations.
+
+For gates whose scenario inventory is not yet defined, first create the task/scenario breakdown. Do not invent a numeric iteration estimate. Until that breakdown exists, the dashboard reports the gate as one minimum open task, not as a fabricated duration.
+
+## Reporting rule for all AI assistants
+
+Use formulations such as:
+
+- "Осталось закрыть 6 задач и выполнить 14 verification iterations."
+- "G7: выполнено 3 из 9 итераций; осталось 6."
+- "Следующая итерация: backup_restore с реальным восстановлением из резервной копии."
+
+Never say "осталось N дней", "через N дней", "ждём N ночей" or "N дней до готовности" for development planning. When a real infrastructure test has a time-dependent behavior, describe the scenario to execute and its evidence requirements, not a calendar countdown.
