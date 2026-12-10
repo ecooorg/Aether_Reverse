@@ -1,3 +1,7 @@
+## 3.1.66 — Align workflow safety contract with six-package queue
+
+- Update the append-only package-queue regression assertion from five to six packages after the owner-directed Package 6 transfer. The test still asserts ordered, authoritative package headings.
+
 ## 3.1.65 — Reconcile current product version in roadmap dashboard
 
 - Update the ROADMAP status dashboard version row to the shipped version so the capability consistency assertion matches the version heading.

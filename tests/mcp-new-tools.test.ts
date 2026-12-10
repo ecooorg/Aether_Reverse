@@ -249,7 +249,7 @@ test('MCP 2026-07-28: stateless discovery and per-request metadata coexist with 
         assert.equal(discovery.result.cacheScope, 'private');
         assert.equal(discovery.result.resultType, 'complete');
         assert.deepEqual(discovery.result._meta['io.modelcontextprotocol/serverInfo'], {
-            name: 'reverse', version: '3.1.65'
+            name: 'reverse', version: '3.1.66'
         });
         const listing = await request('tools/list');
         assert.equal(listing.result.tools.length > 0, true);
