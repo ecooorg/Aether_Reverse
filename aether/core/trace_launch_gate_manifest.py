@@ -95,11 +95,15 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
         else:
             try:
                 canonical_payload = json.dumps(
-                    payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+                    payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
                 ).encode("utf-8")
                 expected_digest = "sha256:" + hashlib.sha256(canonical_payload).hexdigest()
                 if digest != expected_digest:
                     errors.append("evidence_digest_mismatch")
+                if (payload.get("run_id") != run_id
+                        or payload.get("base_sha") != manifest.get("base_sha")
+                        or payload.get("candidate_sha") != manifest.get("candidate_sha")):
+                    errors.append("evidence_payload_binding_mismatch")
             except (TypeError, ValueError):
                 errors.append("evidence_payload_invalid")
         if item.get("base_sha") != manifest.get("base_sha"):
