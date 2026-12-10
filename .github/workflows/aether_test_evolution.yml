@@ -39,9 +39,8 @@ jobs:
           except (OSError, ValueError):
               state = {}
           attempts = int(state.get("attempt_count", 0))
-          complete = state.get("complete") is True or attempts >= 14
-          run_trial = not complete
-          print(f"Prior attempts: {attempts}; complete: {complete}; run: {run_trial}")
+          run_trial = attempts < 14
+          print(f"Prior attempts: {attempts}; remaining budget: {max(0, 14 - attempts)}; run: {run_trial}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("run_trial=" + ("true" if run_trial else "false") + "\n")
           PY

@@ -1,3 +1,9 @@
+## 3.1.36 — Bind headerless candidate hunks and resume bounded trial
+
+- Safely bind a headerless unified diff hunk to the already prevalidated single target path; reject malformed/headerless patches when no trusted target is supplied or when Git metadata is ambiguous.
+- Fix the bounded trial guard to use the remaining cumulative 14-attempt budget, rather than treating the previous tranche's `complete=true` marker as a permanent stop; all prior attempt records remain preserved.
+- Restore the existing evolution test fixtures and add focused parser tests without rewriting their embedded shell/JSON newline semantics.
+
 ## 3.1.35 — Repair Sleep workflow YAML block scalar
 
 - Correct the Sleep step's YAML block scalar: the previous edit emitted literal backslash-n characters, which caused Knip's workflow parser to reject the file before Aether CI and Capabilities tests could run.

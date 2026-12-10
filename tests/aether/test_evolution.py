@@ -58,7 +58,7 @@ JSON
       ;;
     *"commits?sha=main"*)
       cat <<'JSON'
-[{"sha":"rollback-sha","commit":{"message":"Revert test\n\nThis reverts commit __SHA__."}}]
+[{"sha":"rollback-sha","commit":{"message":"Revert test\\n\\nThis reverts commit __SHA__."}}]
 JSON
       ;;
     *) exit 0 ;;
@@ -220,7 +220,7 @@ def _seed_repo(tmp_path, source_relative="src/analysis-demo.ts"):
     _git(["config","user.email","test@example.invalid"],cwd=repo)
     source=repo/source_relative
     source.parent.mkdir(parents=True)
-    source.write_text("export const value = 1;\n",encoding="utf-8")
+    source.write_text("export const value = 1;\\n",encoding="utf-8")
     settings=repo/"aether"/"config"/"settings.yaml"
     settings.parent.mkdir(parents=True)
     settings.write_text(
@@ -246,7 +246,7 @@ def test_direct_main_evolution_is_fast_forward_and_reversible_locally(tmp_path):
     worktree=tmp_path/"candidate"
     _git(["worktree","add","--detach",str(worktree),head],cwd=repo)
     candidate=worktree/"src"/"analysis-demo.ts"
-    candidate.write_text("export const value = 2;\n",encoding="utf-8")
+    candidate.write_text("export const value = 2;\\n",encoding="utf-8")
     settings={"security":{"evolution_enabled":True,"protected_paths":["aether/core/","aether/llm/","aether/storage/","aether/comms/"],
                           "allowed_evolution_paths":["src/analysis-*.ts"],"max_changed_files":1}}
     commit=commit_evolution(worktree,["src/analysis-demo.ts"],"evo(reverse): test fast-forward",head,settings)
@@ -262,7 +262,7 @@ def test_remote_rollback_script_reverts_failed_evolution_on_bare_remote(tmp_path
     import os
     from pathlib import Path
     bare,repo,source,baseline_sha=_seed_repo(tmp_path)
-    source.write_text("export const value = 2;\n",encoding="utf-8")
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
     _git(["add","src/analysis-demo.ts"],cwd=repo)
     _git(["commit","-m","evo(reverse): test rollback"],cwd=repo)
     evolution_sha=_git(["rev-parse","HEAD"],cwd=repo)
@@ -283,12 +283,12 @@ def test_remote_rollback_preserves_unrelated_concurrent_main_update(tmp_path):
     import os
     from pathlib import Path
     bare,repo,source,baseline_sha=_seed_repo(tmp_path)
-    source.write_text("export const value = 2;\n",encoding="utf-8")
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
     _git(["add","src/analysis-demo.ts"],cwd=repo)
     _git(["commit","-m","evo(reverse): concurrent preservation test"],cwd=repo)
     evolution_sha=_git(["rev-parse","HEAD"],cwd=repo)
     _git(["push","origin","main"],cwd=repo)
-    (repo/"concurrent-note.txt").write_text("keep this unrelated update\n",encoding="utf-8")
+    (repo/"concurrent-note.txt").write_text("keep this unrelated update\\n",encoding="utf-8")
     _git(["add","concurrent-note.txt"],cwd=repo)
     _git(["commit","-m","concurrent unrelated main update"],cwd=repo)
     _git(["push","origin","main"],cwd=repo)
@@ -298,20 +298,20 @@ def test_remote_rollback_preserves_unrelated_concurrent_main_update(tmp_path):
     assert result.returncode==0,result.stderr
     remote_source=_git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])
     remote_note=_git(["--git-dir",str(bare),"show","refs/heads/main:concurrent-note.txt"])
-    assert remote_source=="export const value = 1;\n"
-    assert remote_note=="keep this unrelated update\n"
+    assert remote_source=="export const value = 1;\\n"
+    assert remote_note=="keep this unrelated update\\n"
 
 
 def test_remote_rollback_refuses_conflicting_concurrent_target_update(tmp_path):
     import os
     from pathlib import Path
     bare,repo,source,baseline_sha=_seed_repo(tmp_path)
-    source.write_text("export const value = 2;\n",encoding="utf-8")
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
     _git(["add","src/analysis-demo.ts"],cwd=repo)
     _git(["commit","-m","evo(reverse): conflicting rollback test"],cwd=repo)
     evolution_sha=_git(["rev-parse","HEAD"],cwd=repo)
     _git(["push","origin","main"],cwd=repo)
-    source.write_text("export const value = 3;\n",encoding="utf-8")
+    source.write_text("export const value = 3;\\n",encoding="utf-8")
     _git(["add","src/analysis-demo.ts"],cwd=repo)
     _git(["commit","-m","concurrent conflicting main update"],cwd=repo)
     concurrent_sha=_git(["rev-parse","HEAD"],cwd=repo)
@@ -321,14 +321,14 @@ def test_remote_rollback_refuses_conflicting_concurrent_target_update(tmp_path):
                           env={**os.environ,"EVOLUTION_SHA":evolution_sha},timeout=30)
     assert result.returncode==7
     assert _git(["--git-dir",str(bare),"rev-parse","refs/heads/main"])==concurrent_sha
-    assert _git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])=="export const value = 3;\n"
+    assert _git(["--git-dir",str(bare),"show","refs/heads/main:src/analysis-demo.ts"])=="export const value = 3;\\n"
 
 
 def test_remote_rollback_script_refuses_non_evolution_commit(tmp_path):
     import os
     from pathlib import Path
     bare,repo,source,baseline_sha=_seed_repo(tmp_path)
-    source.write_text("export const value = 2;\n",encoding="utf-8")
+    source.write_text("export const value = 2;\\n",encoding="utf-8")
     _git(["add","src/analysis-demo.ts"],cwd=repo)
     _git(["commit","-m","ordinary maintenance"],cwd=repo)
     ordinary_sha=_git(["rev-parse","HEAD"],cwd=repo)
@@ -344,8 +344,8 @@ def test_evolution_refuses_a_moved_remote_main(tmp_path):
     bare,repo,source,head=_seed_repo(tmp_path)
     worktree=tmp_path/"candidate"
     _git(["worktree","add","--detach",str(worktree),head],cwd=repo)
-    (worktree/"src"/"analysis-demo.ts").write_text("export const value = 2;\n",encoding="utf-8")
-    source.write_text("export const value = 3;\n",encoding="utf-8")
+    (worktree/"src"/"analysis-demo.ts").write_text("export const value = 2;\\n",encoding="utf-8")
+    source.write_text("export const value = 3;\\n",encoding="utf-8")
     _git(["add","src/analysis-demo.ts"],cwd=repo)
     _git(["commit","-m","concurrent main update"],cwd=repo)
     _git(["push","origin","main"],cwd=repo)
@@ -438,7 +438,7 @@ def test_remote_rollback_script_accepts_nested_allowlisted_path(tmp_path):
     bare, repo, source, baseline_sha = _seed_repo(
         tmp_path, "src/nested/deep/analysis-demo.ts"
     )
-    source.write_text("export const value = 2;\n", encoding="utf-8")
+    source.write_text("export const value = 2;\\n", encoding="utf-8")
     relative = source.relative_to(repo).as_posix()
     _git(["add", relative], cwd=repo)
     _git(["commit", "-m", "evo(reverse): nested rollback test"], cwd=repo)
@@ -467,7 +467,7 @@ def test_remote_rollback_refuses_unallowlisted_nested_path(tmp_path):
     bare, repo, source, baseline_sha = _seed_repo(
         tmp_path, "src/nested/deep/unapproved.ts"
     )
-    source.write_text("export const value = 2;\n", encoding="utf-8")
+    source.write_text("export const value = 2;\\n", encoding="utf-8")
     relative = source.relative_to(repo).as_posix()
     _git(["add", relative], cwd=repo)
     _git(["commit", "-m", "evo(reverse): disallowed nested rollback test"], cwd=repo)
@@ -698,12 +698,20 @@ def test_preregistration_at_current_head_is_valid_base(tmp_path):
 
 
 def test_patch_parser_requires_one_complete_unified_diff_file_header():
-    with pytest.raises(ValueError, match="exactly one complete unified-diff"):
+    with pytest.raises(ValueError, match="Headerless candidate"):
         _patch_paths("@@ -1 +1 @@\n+replacement\n")
     with pytest.raises(ValueError, match="exactly one complete unified-diff"):
         _patch_paths("--- a/src/analysis-a.ts\n")
-    assert _patch_paths(
-        "diff --git a/src/analysis-a.ts b/src/analysis-a.ts\n"
-        "--- a/src/analysis-a.ts\n+++ b/src/analysis-a.ts\n"
-        "@@ -1 +1 @@\n-old\n+new\n"
-    ) == ["src/analysis-a.ts"]
+    hunk_only = "\n".join(["@@ -1 +1 @@", "-old", "+new"]) + "\n"
+    assert _patch_paths(hunk_only, expected_target="src/analysis-a.ts") == [
+        "src/analysis-a.ts"
+    ]
+    complete = "\n".join([
+        "diff --git a/src/analysis-a.ts b/src/analysis-a.ts",
+        "--- a/src/analysis-a.ts",
+        "+++ b/src/analysis-a.ts",
+        "@@ -1 +1 @@",
+        "-old",
+        "+new",
+    ]) + "\n"
+    assert _patch_paths(complete) == ["src/analysis-a.ts"]

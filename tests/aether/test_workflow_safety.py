@@ -187,7 +187,7 @@ def test_controlled_test_evolution_keeps_history_and_uses_extended_bounded_cap()
     runner = (ROOT / "aether/scripts/run_test_evolution.py").read_text(encoding="utf-8")
     workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
     assert "MAX_ATTEMPTS = 14" in runner
-    assert "attempts >= 14" in workflow
+    assert "run_trial = attempts < 14" in workflow
     assert '"attempt_history": history[-MAX_ATTEMPTS:]' in runner
     assert '"global_evolution_enabled": False' in runner
 
@@ -197,3 +197,9 @@ def test_sleep_pipeline_propagates_python_failures_and_only_counts_dispatch_fail
     assert "set -o pipefail" in sleep
     assert sleep.count('.event == "workflow_dispatch"') == 2
     assert '.conclusion == "cancelled"' not in sleep
+
+
+def test_controlled_trial_guard_allows_only_remaining_cumulative_attempts():
+    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
+    assert "run_trial = attempts < 14" in workflow
+    assert "complete = state.get(\"complete\") is True" not in workflow

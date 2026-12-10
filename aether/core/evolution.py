@@ -92,9 +92,24 @@ def _run(command,cwd,timeout=300,sandbox_env=None):
                 "exit_code":-1,"sandbox":"docker-network-none"}
 
 
-def _patch_paths(patch):
+def _patch_paths(patch, expected_target=None):
     if len(patch.encode("utf-8")) > 100_000:
         raise ValueError("Patch exceeds the 100 KB safety limit")
+    lines = patch.splitlines()
+    old_headers = [line for line in lines if line.startswith("--- a/")]
+    new_headers = [line for line in lines if line.startswith("+++ b/")]
+    if not old_headers and not new_headers:
+        if (
+            not isinstance(expected_target, str)
+            or not expected_target
+            or expected_target.startswith("/")
+            or "\\" in expected_target
+            or ".." in Path(expected_target).parts
+            or not any(line.startswith("@@ ") for line in lines)
+            or any(line.startswith(("diff --git ", "index ", "new file mode ", "deleted file mode ")) for line in lines)
+        ):
+            raise ValueError("Headerless candidate must be a unified hunk bound to the prevalidated target")
+        patch = f"--- a/{expected_target}\n+++ b/{expected_target}\n" + patch
     old_paths=[]
     new_paths=[]
     for line in patch.splitlines():
@@ -297,7 +312,7 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
         response=json.loads(generate(prompt,deep=True,response_schema=schema))
         phase_timings["candidate_generation_seconds"]=round(time.monotonic()-phase_started,3)
         patch=str(response.get("patch",""))
-        paths=_patch_paths(patch)
+        paths=_patch_paths(patch, target)
         decision=validate_changed_paths(paths,settings)
         if not decision["approved"] or paths!=[target]:
             raise RuntimeError("Generated patch paths rejected: "+str(decision))
