@@ -1,104 +1,56 @@
 # Product and Verification Iteration Plan
 
 **Repository:** `ecooorg/reverse`  
-**Execution branch:** `main`  
+**Delivery branch:** `main`  
+**Authoritative queue:** [root NEXT.md](../NEXT.md)  
 **Product scope:** Reverse maintenance and Patch Q residuals; Aether GROUND and TRACE.  
-**Safety baseline:** `evolution_enabled=false`; G5 remains shadow; candidate execution remains isolated and separately authorized.
+**Safety baseline:** `evolution_enabled=false`; G5 remains shadow; candidate execution remains separately authorized.
 
-This plan is dependency-aware. Independent product, test, documentation and observability work may proceed in parallel, while a failing surface remains blocked from activation until its own checks pass. Scheduled workflow frequency is not a readiness unit.
+## Package execution contract
+
+Development is delivered in four ordered packages defined by `NEXT.md`. Within the active package, implement all planned product-code changes and run the maximum feasible number of independent verification iterations in parallel. Continue safe work while CI runs; do not exit or close the package while executable tasks, feasible iterations, documentation or exact-SHA CI remain open. Product changes go directly to `main`; branches are only for isolated tests and experiments. New tasks are appended to the end of `NEXT.md`.
+
+A package closes only after all executable tasks and feasible iterations are complete, documentation/version/changelog are synchronized, and required CI is green on the exact final SHA. Manual owner actions and explicit owner decisions are external blockers; never infer or fabricate them.
 
 ## Current delivery health
 
-The post-migration mainline run exposed integration defects. The following repairs have been committed directly to main and are awaiting exact-SHA CI confirmation:
+On main SHA `9184199c76d51d52607bf0edbf375653b4cc5647`:
+- Aether CI `48483579827`: success.
+- Capabilities `48483579763`: success.
+- Structure `48483579793`: success.
+- Supply chain `48483579877`: success.
+- Accelerated G3/G4 acceptance `48483579856`: failure in `Run accelerated G4 repetitions and controls`; diagnosis and fix-forward are required in Package 1.
+- Aether Sleep push run `48483579831`: cancelled by concurrency; it is not acceptance evidence.
 
-- Launch readiness aggregated pending gate IDs as if they were gate objects.
-- G5 sleep reporting indexed a comparison-span field that the runtime evaluator did not provide; the report now represents the unavailable span as `null`, not a fabricated measurement.
-- Storage telemetry tests expected a retired report name rather than the current iteration report.
-- Workflow safety tests expected a retired seven-day failure field rather than same-SHA pipeline tracking.
-- Push-triggered sleep workflow runs skipped the non-persistent sleep step but still attempted to finalize a G5 report that could not exist; the finalizer is now excluded from push events.
+Earlier mainline repairs remain in the audit trail. A green workflow on a different SHA does not close a current exact-SHA gate.
 
-A green result must be observed on the final commit SHA. Earlier failed runs remain part of the audit trail and are not erased by a later pass.
+## Five Priority 1 execution streams
 
-## Priority 0 — Restore a reliable mainline
-
-| Work item | Target | Dependencies | Verification / completion evidence | Runtime gate |
-|---|---|---|---|---|
-| P0.1 Fix launch-gate aggregation | `aether/core/launch_gates.py` | None | Launch-gate unit test; full Aether CI | Diagnostic only |
-| P0.2 Make G5 report schema honest | `aether/core/sleep_engine.py` | None | Sleep-cycle regression; report schema assertions | G5 stays shadow |
-| P0.3 Align storage telemetry contract | `tests/aether/test_telemetry.py` | Current storage report API | Telemetry test verifies compact → checkpoint → snapshot → persist order | No authority |
-| P0.4 Align workflow safety regression | `tests/aether/test_workflow_safety.py` | Current same-SHA failure field | Offline workflow safety tests | No authority |
-| P0.5 Prevent push-only finalizer failure | `.github/workflows/aether_sleep.yml` | Push events skip persistent sleep | Push workflow run succeeds without sleep/finalization; scheduled/dispatch run still executes acceptance | No authority |
-| P0.6 Verify final mainline | GitHub Actions | P0.1–P0.5 | Aether CI, sleep push, Structure, Capabilities, Supply chain all green on same SHA | No activation |
-
-## Priority 1 — Product reliability and observability
-
-These streams can proceed independently after P0 code is stable.
-
-| Work item | Product outcome | Tests / evidence | Gate |
+| ID | Deliverable | Required verification | Safety boundary |
 |---|---|---|---|
-| P1.1 Launch readiness contract | Stable, typed diagnostic report with counts, IDs, unestimated tasks and next iterations | Unit tests for empty, malformed, partially estimated and fully enumerated gate inventories | Read-only |
-| P1.2 G5 pipeline evidence | Every non-push nightly run produces exactly one report keyed to its run ID; failed upstream steps remain visible | Exact-SHA dispatch, missing-report negative test, duplicate-run test, pipeline-failure refusal test | Shadow only |
-| P1.3 G7 storage telemetry | Snapshot only aggregate sizes/counts; preserve compaction/checkpoint ordering; real recovery evidence separate from logical time | Storage reopen, restart, WAL/crash, backup restore and corruption fixtures | Read-only |
-| P1.4 G6 owner experience | Readiness dashboard is privacy-safe and accurately links manual acceptance requirements | Browser acceptance plus owner-recorded PWA acceptance | No implied owner approval |
-| P1.5 Documentation parity | Roadmap, capabilities, changelog, architecture and operational docs agree with code and run IDs | Structure/link checks and capability documentation checks | None |
+| P1.1 | Typed/stable launch-readiness contract; malformed, empty, partial and complete inventory behavior | Unit tests for gate shape, counts, unestimated work, next iterations and diagnostic-only fields | Read-only; no authority |
+| P1.2 | G5 report lifecycle keyed to exact workflow run and SHA | Missing/duplicate report, upstream failure, push skip, exact-SHA dispatch | Shadow only |
+| P1.3 | G7 retention and real recovery evidence | Reopen, restart, WAL/crash, backup restore, corruption/tamper, growth and replay fixtures | Read-only |
+| P1.4 | Privacy-safe accessible G6 dashboard and browser acceptance | Browser harness plus owner-recorded installed-PWA acceptance | No inferred owner approval |
+| P1.5 | Documentation parity across roadmap, capability, architecture, stage and operational docs | Structure/link/capability checks and exact run references | No authority change |
 
-## Priority 2 — GROUND verification iterations
+These five streams and P0.6 exact-SHA stabilization are Package 1 work in `NEXT.md`.
 
-An iteration counts only when the manifest binds a unique scenario, iteration ID, run ID, exact source SHA, evidence IDs/digest, independent Critic approval and verified signature/integrity. Repeated workflow executions do not automatically count as separate accepted scenarios.
+## Remaining task inventory
 
-| Gate | Required iterations | Remaining work / acceptance |
-|---|---:|---|
-| G3 graph correctness | 7 | graph invariant replay; structural evidence coverage; confidence drift; contradiction detection; stale-node handling; independent rebuild; same-SHA reproducibility |
-| G4 measurement calibration | Inventory to be decomposed | Establish valid source fingerprint, runner class, sample count and noise constraints; collect calibrated baselines and correctness evidence. Do not invent an iteration count until scenarios are registered. |
-| G5 codelet shadow safety | 8 | selection determinism; authority isolation; owner-priority; overhead bound; capacity/overlap; drive replay; pipeline-failure refusal; live runtime guard |
-| G6 PWA | 1 manual acceptance | Owner verifies actual installed PWA flow and records the acceptance reference; static page load is insufficient |
-| G7 retention and recovery | 9 | logical-time expiry; real storage reopen; process restart; crash/WAL recovery; backup restore; corruption detection; evidence tamper detection; storage-growth bound; same-SHA replay |
+The complete task-level inventory is maintained in [NEXT.md](../NEXT.md):
+1. Package 1 — mainline reliability, P1.1–P1.5, P0.6 and GROUND G3–G7 iterations.
+2. Package 2 — TRACE T0–T2 evidence, T1/T2 iterations, probation and T3 launch prerequisites.
+3. Package 3 — TRACE T3–T8 research, calibration, safety and phase acceptance.
+4. Package 4 — Reverse Patch Q residuals, platform oracles and carry-over debt.
 
-**GROUND activation rule:** G3/G4/G5/G6/G7 evidence must be evaluated independently. G5 remains shadow and autonomous evolution remains disabled. Manual acceptance cannot be inferred from CI.
+Iteration counts are only assigned to registered scenarios. G4, T0-08/09, T2-04+ and T3–T8 remain unestimated until their scenario inventories are registered. Scheduled workflow frequency is not a readiness unit.
 
-## Priority 3 — TRACE verification and safe candidate pipeline
+## Definition of done for each package
 
-| Work item | Iterations / tasks | Dependencies | Evidence and completion |
-|---|---:|---|---|
-| T0-07 full candidate-cycle cost | 1 real end-to-end cycle | Separately authorized controlled trial; do not enable evolution to manufacture evidence | Exact candidate SHA, complete phase timings, resource cost and artifact. Current seeded-history probe is not a candidate-cycle sample. |
-| T0-08 budget decision | Not estimated | T0-07 measured sample | Define budget scenarios and owner budget decision; report task until inventory exists |
-| T0-09 verification-run policy | Not estimated | T0-07/T0-08 | Define policy scenarios and acceptance contract |
-| T1 cycle readiness | 7 unique complete cycles | Immutable preregistration and cycle telemetry | Unique cycles, zero policy violations, GROUND agreement, evidence integrity |
-| T2-03 candidate validation | 7 | Candidate sandbox and immutable intent binding | valid candidate; missing preregistration; altered intent; changed base SHA; missing evidence; incorrect metric; Critic rejection |
-| T2-04 probation | 3 | T2-03 acceptance | Three complete probation cycles on three distinct source SHAs |
-| T2-04+ | Not estimated | T2-04 | Decompose residual safety envelope into registered scenarios before assigning an iteration count |
-| T3–T8 | Not estimated | Prior phase contracts and owner launch gates | Develop isolated interfaces, threat models and test fixtures in parallel; register scenario inventories before claiming numeric readiness |
-
-**TRACE activation rule:** Candidate execution remains disabled unless all applicable launch gates pass and a fresh, separate owner authorization is verified. A measured cost or passing sandbox test alone does not authorize live evolution.
-
-## Priority 4 — Reverse Patch Q residuals
-
-Patch Q is partial; do not create a new product patch family. Continue these scoped residuals as independent streams:
-
-1. **Compatibility Knowledge Base:** sourced contradiction resolution across Windows, Linux, macOS and Android; add oracle-backed positive and negative fixtures.
-2. **Environment Registry:** read-only runtime inventory with provenance, coverage, unsupported-field disclosure and stable schema.
-3. **Evidence integrity lifecycle:** Merkle/Ed25519 export and verification, key rotation/revocation and trust-anchor lifecycle; preserve existing hash-chain compatibility.
-4. **Unified preservation:** conservative L0–L3 aggregation across compatibility families; never promote preservation based only on AI inference.
-5. **Live-agent harness:** deterministic fixtures, no target upload, no external binary redistribution, and explicit rights/consent boundaries.
-6. **Modern platform oracles:** register each supported OS/runtime/version as a scenario; report unavailable oracle coverage honestly.
-
-For each residual: add a failing-before/failing-after regression, update the relevant capability limitation, record exact CI evidence, and keep incomplete adapters diagnostic-only.
-
-## Parallel execution map
-
-- **Reliability:** P0 fixes, CI triage and regression tests.
-- **GROUND:** G3/G4/G5/G7 manifest fixtures and evaluator edge cases; G6 dashboard/browser harness.
-- **TRACE:** T2-03 negative/positive candidate fixtures, T1 cycle ledger, T0-07 measurement instrumentation.
-- **Reverse Q:** compatibility oracle corpus, registry schema and evidence lifecycle.
-- **Delivery:** workflow event isolation, same-SHA evidence correlation, dashboard privacy and documentation parity.
-
-Do not run multiple concurrent state-writing sleep workflows against the same state store. Parallelize read-only tests, fixtures and isolated experimental branches; serialize stateful acceptance runs through the existing cognitive concurrency lock.
-
-## Definition of done for each increment
-
-1. Code and a regression that would fail without the fix.
-2. Offline tests pass; exact-SHA GitHub Actions result is recorded.
-3. Product docs and changelog updated in the same increment; version metadata updated for delivered increments.
-4. No protected path, allowlist, Critic threshold, owner authorization rule or autonomy level is relaxed.
-5. Readiness report states remaining tasks and registered iterations; undefined inventories remain explicitly unestimated.
-6. Failed and skipped checks remain visible; no gate is declared passed from a skipped workflow or a documentation assertion.
+1. Every executable product task is implemented with a regression that fails without the behavior.
+2. All feasible independent verification iterations are executed; scenario evidence binds a unique ID, run ID, exact source SHA, evidence digest, independent Critic and integrity proof where required.
+3. Required exact-SHA CI is green. Failed and skipped checks remain visible and cannot count as passed.
+4. Product docs, `NEXT.md`, roadmap, capabilities, architecture, changelog and version metadata agree.
+5. No protected path, allowlist, Critic threshold, owner authorization rule or autonomy level is relaxed.
+6. Manual owner actions are recorded as external blockers until the owner supplies verifiable evidence; no package is marked complete on an inferred acceptance.
