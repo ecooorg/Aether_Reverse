@@ -18,7 +18,6 @@ from aether.core.iteration_verification import (
     SCHEMA,
     TRUSTED_PUBLIC_KEY_ENV,
     SIGNING_PRIVATE_KEY_ENV,
-    _iteration_signing_payload,
     _verify_iteration_integrity,
     sign_iteration_record,
 )
