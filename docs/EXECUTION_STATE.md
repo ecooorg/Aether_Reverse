@@ -52,7 +52,7 @@
 
 - Root cause: Worker static asset and `/config.js` handlers were behind the session gate; unauthenticated boot failed, causing the UI to fall back to public Issues.
 - Code now serves assets/config before session auth, removes Issue fallback, requires same-origin mutation headers, and validates the webhook secret/payload/idempotency.
-- Worker deployment is push-triggered for Worker/PWA changes. Awaiting exact-SHA Actions and Cloudflare deployment, then verify login and private send/reply without an Issue comment.
+- Worker deployment is push-triggered for Worker/PWA changes. Cloudflare Worker deployment/smoke `48506711446` and Pages redirect `48505858379` passed. Exact-final-SHA Actions and owner OAuth/private send-reply acceptance remain.
 
 ## Latest accepted state
 
