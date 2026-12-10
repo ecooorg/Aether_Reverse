@@ -63,12 +63,17 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 **Status:** not started  
 **Dependencies:** begin only after Packages 1–3 close; do not pull future-package tasks forward. Preserve the four-package execution order.
 
-- [ ] Q-1 Compatibility Knowledge Base — sourced Windows/Linux/macOS/Android coverage, provenance, contradiction resolution, positive/negative oracle fixtures and calibrated corpus coverage.
-- [ ] Q-2 Environment Registry — persistent lifecycle, privacy-safe provenance, image-content provenance, stable schema, unavailable/unsupported disclosure and cross-platform fixtures.
-- [ ] Q-3 Evidence integrity lifecycle — Merkle/Ed25519 export and verify commands, key rotation/revocation, trust-anchor lifecycle and hash-chain backward compatibility.
-- [ ] Q-4 Unified preservation — L0–L3 aggregation across all compatibility families and oracle versions; weakest-family cap; no AI-only promotion.
-- [ ] Q-5 Live-agent harness — deterministic fixture corpus, real-agent evaluation, rights/consent boundaries, no target upload or proprietary binary redistribution.
-- [ ] Q-6 Modern platform oracles — register OS/runtime/version scenarios; complete or explicitly limit provider-backed CFG, disassembly, profiling and compatibility claims.
+- [ ] Q-00 / step 0 — Re-check the current MCP specification and implement stateless 2026 protocol or record the explicit decision; add manual golden-result jobs for all M–P reference trials; review every carry-over debt row before Q feature work.
+- [ ] Q-01 / step 1 — Submit the unified Target Profile, evidence/confidence model, Environment Registry and report schema covering M–P and new families; define backward-compatible migration; obtain maintainer review before step 3.
+- [ ] Q-02 / step 2 — Build the versioned, sourced Compatibility Knowledge Base with source/license/retrieval date/scope/confidence, staleness flags, family/era/API queries, validators and cross-family contradiction checks; import M–P tables without loss.
+- [ ] Q-03 / step 3 — Merge M–P ground-truth corpora into one cross-platform calibration report; compare confidence meaning and surface detector contradictions; gate regressions.
+- [ ] Q-04 / step 4 — Complete newer-generation static inventory for Windows 8+, current Linux, modern macOS and Android API 23+; ARM64/ARM64EC, .NET 5+, MSIX/AppX, modern ELF/packages, signing/notarization, Android bundles/splits; evidence-backed hardening flags and support rows for every family.
+- [ ] Q-05 / step 5 — Complete sourced newer-generation diagnosis and environment providers for Windows/Linux/macOS/Android; one privacy-safe environment registry and works/fails matrix, with licensing and unsupported states explicit.
+- [ ] Q-06 / step 6 — Unify capture/replay and profiling scenarios across platforms; ingest perf, pprof, .cpuprofile, Speedscope, Firefox Profiler, bpftrace, Windows ETW and per-process network I/O; continuous Frida profiles and test-framework/build discovery or explicit limitations.
+- [ ] Q-07 / step 7 — Complete unified L0–L3 preservation and evidence-ranked migration advisor across families; differential validation reused per family; no level above L0 without oracle and provenance.
+- [ ] Q-08 / step 8 — Complete per-session Merkle roots, Ed25519 detached signatures, key/trust-anchor lifecycle, and reverse export/reverse verify; exported bundles verify without Reverse's local state.
+- [ ] Q-09 / step 9 — Complete full live-agent evaluation corpus harness and optional single-file binary; lawful fixtures, pass-rate reports, supported-platform MCP startup or explicit limitation.
+- [ ] Q-10 / step 10 — Run two lawful reference scenarios per platform family; green run-all manual CI with golden results on Linux/macOS/Windows; documentation freeze, API/tool stability and deprecation policy, full security review, final platform×era×capability support matrix, and maintainer-signed disposition of every debt and Audit 8 non-claim.
 - [ ] R-10 — Finish or explicitly disposition provider residuals: goblin, syft, osv-scanner, cargo-auditable, Go build info and related opt-in tools.
 - [ ] R-11 — Complete Mach-O and unified multi-family hardening-flag evidence; keep unavailable flags explicit.
 - [ ] R-12 — Add ingestion for perf, pprof, .cpuprofile, Speedscope, Firefox Profiler, bpftrace, ETW and per-process network I/O, or document tested limitations.
