@@ -100,7 +100,7 @@ const nextPlan = readFileSync('NEXT.md', 'utf8');
 const requiredPolicy = [
   'Package protocol',
   'maximum feasible number of independent verification iterations',
-  'do not close the package',
+  'Do not declare a package complete',
   'directly to `main`',
   'isolated tests',
 ];
