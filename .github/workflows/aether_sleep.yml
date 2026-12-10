@@ -303,8 +303,8 @@ jobs:
           print("- Timings compared: false; private payloads exported: false")
           print("- Runtime blocking: false; evolution authority: false")
           PY
-      - name: Finalize G5 nightly pipeline evidence
-        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
+      - name: Finalize G5 iteration pipeline evidence
+        if: always() && steps.install-aether.outcome == 'success'
         env:
           RUN_ID: ${{ github.run_id }}
           BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
@@ -318,18 +318,16 @@ jobs:
           import json
           import os
           import subprocess
-          from datetime import datetime, timedelta, timezone
           from aether.storage.db import connect
           run_id = str(os.environ["RUN_ID"])
           required = ("BUILD_OUTCOME", "INSTALL_OUTCOME", "SLEEP_OUTCOME",
                       "MEASUREMENTS_OUTCOME", "G5_PLAN_OUTCOME")
-          cutoff = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat(timespec="seconds").replace("+00:00", "Z")
           pipeline_failures = []
           for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
               query = subprocess.run(
                   ["gh", "api", "--paginate", "--jq",
-                   '.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .id',
-                   f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100&created=>{cutoff}"],
+                   '.workflow_runs[] | select(.head_sha == "' + os.environ["GITHUB_SHA"] + '" and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")) | .id',
+                   f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100"],
                   capture_output=True, text=True, timeout=30, check=False,
               )
               if query.returncode != 0:
@@ -346,7 +344,7 @@ jobs:
           with connect() as db:
               rows = db.execute(
                   "SELECT id,content FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT 20",
-                  ("g5_codelet_shadow_nightly_report",),
+                  ("g5_codelet_shadow_iteration_report",),
               ).fetchall()
               for row in rows:
                   try:
@@ -355,17 +353,17 @@ jobs:
                       continue
                   if payload.get("run_id") == run_id:
                       payload["pipeline_success"] = pipeline_success
-                      payload["pipeline_failure_runs"] = pipeline_failures
+                      payload["pipeline_failure_runs_same_sha"] = pipeline_failures
                       db.execute(
                           "UPDATE telemetry_reports SET content=? WHERE id=?",
                           (json.dumps(payload, sort_keys=True), row["id"]),
                       )
                       break
               else:
-                  raise RuntimeError("g5_nightly_report_for_run_missing")
-          print(f"G5 nightly pipeline accepted: {pipeline_success}")
+                  raise RuntimeError("g5_iteration_report_for_run_missing")
+          print(f"G5 iteration pipeline accepted: {pipeline_success}")
           if pipeline_failures:
-              print("Recent Aether pipeline failures: " + ", ".join(pipeline_failures))
+              print("Same-SHA Aether pipeline failures: " + ", ".join(pipeline_failures))
           PY
       - name: Persist Aether state and archival memory only
         id: persist
@@ -495,11 +493,9 @@ jobs:
           import json
           import os
           import subprocess
-          from datetime import datetime, timedelta, timezone
           from aether.storage.db import connect
 
           run_id = str(os.environ["RUN_ID"])
-          now = datetime.now(timezone.utc)
           failures = []
           for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
               query = subprocess.run(
@@ -534,7 +530,7 @@ jobs:
           with connect() as db:
               rows = db.execute(
                   "SELECT id,content FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT 30",
-                  ("g5_codelet_shadow_nightly_report",),
+                  ("g5_codelet_shadow_iteration_report",),
               ).fetchall()
               for row in rows:
                   try:
@@ -555,7 +551,7 @@ jobs:
                       )
                       break
               else:
-                  raise RuntimeError("g5_nightly_report_for_run_missing")
+                  raise RuntimeError("g5_iteration_report_for_run_missing")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"pipeline_success={str(pipeline_success).lower()}\n")
