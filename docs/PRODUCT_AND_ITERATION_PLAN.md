@@ -29,8 +29,8 @@ Earlier mainline repairs remain in the audit trail. A green workflow on a differ
 | ID | Deliverable | Required verification | Safety boundary |
 |---|---|---|---|
 | P1.1 | Typed/stable launch-readiness contract; malformed, empty, partial and complete inventory behavior | Unit tests for gate shape, counts, unestimated work, next iterations and diagnostic-only fields | Read-only; no authority |
-| P1.2 | G5 report lifecycle keyed to exact workflow run and SHA | Missing/duplicate report, upstream failure, push skip, exact-SHA dispatch | Shadow only |
-| P1.3 | G7 retention and real recovery evidence | Reopen, restart, WAL/crash, backup restore, corruption/tamper, growth and replay fixtures; subprocess WAL-recovery and SQLite backup/restore regressions are now added | Read-only |
+| P1.2 | G5 report lifecycle keyed to exact workflow run and SHA | G5/G6/G7 iteration outcomes now route to telemetry; exact run/SHA lookup tests added; missing/duplicate report, upstream failure, push skip and exact-SHA dispatch rerun required | Shadow only |
+| P1.3 | G7 retention and real recovery evidence | Reopen, restart, WAL/crash, backup restore, corruption/tamper, growth and replay fixtures; subprocess WAL-recovery, SQLite backup/restore and telemetry persistence regressions are now added | Read-only |
 | P1.4 | Privacy-safe accessible G6 dashboard and browser acceptance | Deterministic browser-contract harness is added to preflight/Aether CI; owner-recorded installed-PWA acceptance remains required | No inferred owner approval |
 | P1.5 | Documentation parity across roadmap, capability, architecture, stage and operational docs | Structure/link/capability checks and exact run references | No authority change |
 
