@@ -72,3 +72,15 @@ def test_candidate_sandbox_excludes_private_state_and_host_dependencies():
     assert "Path(src).as_posix() == '/input/aether'" in runner
     assert "{'memory','state'}" in runner
     assert "shutil.copytree('/input','/workspace'" in runner
+
+
+
+def test_g5_finalizer_binds_one_report_to_the_exact_workflow_run_and_sha():
+    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
+    assert "RUN_ID: ${{ github.run_id }}" in sleep
+    assert 'run_id = str(os.environ["RUN_ID"])' in sleep
+    assert 'os.environ["GITHUB_SHA"]' in sleep
+    assert 'payload.get("run_id") == run_id' in sleep
+    assert 'payload["pipeline_failure_runs_same_sha"] = failures' in sleep
+    assert 'raise RuntimeError("g5_iteration_report_for_run_missing")' in sleep
+    assert "if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'" in sleep
