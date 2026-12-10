@@ -92,13 +92,13 @@ jobs:
           print(f"- Invariants: **{'PASS' if invariants.get('valid') else 'FAIL'}** ({invariants.get('count', 0)} findings)")
           print(f"- Confidence discrepancies >0.2: {shadow.get('confidence_discrepancies', 0)}")
           print(f"- Max confidence delta: {shadow.get('max_confidence_delta', 0.0):.3f}")
-          soak = report.get("g3_soak") or {}
+          soak = report.get("g3_iterations") or {}
           print("### G3 verification iterations")
           print(f"- Completed / required iterations: {soak.get('iterations_completed', 0)} / {soak.get('iterations_required', 0)}")
           print(f"- Remaining iterations: {soak.get('iterations_remaining', 0)}")
           print(f"- Missing scenarios: {soak.get('missing_scenarios', [])}")
           print(f"- Iteration gate: **{soak.get('status', 'pending')}**")
-          g5 = report.get("g5_codelet_soak") or {}
+          g5 = report.get("g5_iterations") or {}
           print("### G5 motivation/codelet shadow")
           print(f"- Completed / required iterations: {g5.get('iterations_completed', 0)} / {g5.get('iterations_required', 0)}")
           print(f"- Remaining iterations: {g5.get('iterations_remaining', 0)}")
@@ -605,9 +605,9 @@ jobs:
           import os
           from pathlib import Path
           from aether.core.g5_activation import apply_g5_activation
-          from aether.core.sleep_engine import _g5_codelet_soak_status
+          from aether.core.sleep_engine import _g5_codelet_iteration_status
 
-          status = _g5_codelet_soak_status()
+          status = _g5_codelet_iteration_status()
           result = apply_g5_activation(
               Path("aether/config/settings.yaml"),
               Path("aether/state/g5_codelet_activation.json"),
