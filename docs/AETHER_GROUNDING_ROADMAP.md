@@ -405,3 +405,8 @@ GROUND iteration signatures use a pinned Actions public-key variable, not a key 
 ## Package 1 transport and signature integration checkpoint — 2026-12-10
 
 Private chat deployment is complete on the current deployed UI SHA: Worker `48511531099` and Pages `48511531273` succeeded. The PWA now reconciles messages incrementally and preserves reading position; owner OAuth and private send/reply acceptance remain manual. The iteration verifier and Ed25519 signer helper are implemented, but the dedicated artifact-to-signing workflow is not yet connected. G3/G5/G7 scenario evidence therefore remains pending. G4's latest accelerated run `48490179256` failed M-04/M-05/M-06 noise/same-code checks at unchanged limits. G5 remains shadow and `evolution_enabled=false`.
+
+
+## Pinned G4 runner result — 2026-12-10
+
+The accelerated G3/G4 workflow is pinned to `ubuntu-24.04` so runner-image drift does not contaminate the host-specific baseline. Run `48518198484` on SHA `6a0ba6bac0731b7eb499422dea9ffa7589bf6bff` passed all seven independent G3 graph evaluations, all eight G4 metric calibrations and the same-code no-change control. `max_cv=0.10` and all metric thresholds are unchanged. This is accelerated acceptance evidence only; registered signed G3/G5/G7 scenarios and long-term baselines remain required.
