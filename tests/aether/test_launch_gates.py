@@ -22,3 +22,28 @@ def test_launch_gate_report_is_diagnostic_and_never_grants_authority():
     assert len([item for item in report["next_iterations"] if item["gate"] == "TRACE-T2-03"]) == 7
     assert report["gates"]["GROUND-G6-PWA"]["manual_acceptance_required"] is True
     assert report["gates"]["TRACE-T2-03"]["status"] == "pending"
+
+
+
+def test_launch_readiness_contract_exposes_consistent_counts_and_no_authority():
+    report = evaluate_launch_gates()
+    assert isinstance(report["pending_gates"], int)
+    assert isinstance(report["pending_tasks"], int)
+    assert isinstance(report["remaining_iterations"], int)
+    assert report["pending_tasks"] >= report["pending_gates"] >= 0
+    assert report["remaining_iterations"] >= 0
+    assert report["iteration_inventory_complete"] == (
+        len(report["iterations_not_yet_estimated"]) == 0
+    )
+    assert all(
+        isinstance(gate_id, str) and gate_id
+        for gate_id in report["pending_gate_ids"]
+    )
+    assert all(
+        isinstance(item, dict) and isinstance(item.get("gate"), str)
+        and isinstance(item.get("scenario_id"), str)
+        for item in report["next_iterations"]
+    )
+    assert report["evolution_enabled"] is False
+    assert report["evolution_authority"] is False
+    assert report["candidate_execution_authorized"] is False
