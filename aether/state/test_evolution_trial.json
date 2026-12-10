@@ -1,5 +1,5 @@
 {
-  "attempt_count": 7,
+  "attempt_count": 8,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -42,22 +42,29 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48533989163"
+    },
+    {
+      "attempt_count": 7,
+      "base_sha": "6a9216b0b9956736462bd1cbb524fb514d7aae5a",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48538031860"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10",
-  "base_sha": "6a9216b0b9956736462bd1cbb524fb514d7aae5a",
+  "base_sha": "87ebd00ec89b53492e06877e936c16fe130ac82b",
   "branch_cleanup": null,
   "candidate_sha": null,
-  "complete": true,
+  "complete": false,
   "global_evolution_enabled": false,
   "mainline_modified_by_candidate": false,
-  "max_attempts": 7,
+  "max_attempts": 14,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T11:42:50.557693+00:00",
+  "recorded_at": "2026-12-10T14:03:57.099274+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "Generated patch paths rejected: {'approved': True, 'rejected': []}",
+      "reason": "Sandbox baseline validation failed; refusing candidate",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -67,5 +74,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48538031860"
+  "workflow_run_id": "48563043136"
 }
