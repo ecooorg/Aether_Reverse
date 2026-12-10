@@ -66,8 +66,8 @@ The G5 novelty/anomaly scorers use bounded inputs; G6 coverage/trust reporting s
 ## GROUND evidence and owner readiness checkpoint — 2026-12-10
 
 - The iteration verifier and negative tests are implemented, but signed scenario acceptance remains blocked until the owner provisions the Ed25519 Actions secret/public-key variable pair.
-- G3 accelerated graph evaluation passed 7/7 with zero invariant violations in run `48490179256`, but registered signed/Critic-reviewed G3 scenario iterations remain 0/7.
-- G4 run `48490179256` failed the unchanged noise gate for M-04/M-05/M-06 and same-code control; run `48489069225` is historical calibration evidence, not a replacement for the failed rerun. Threshold remains CV ≤ 0.10.
-- G5 remains shadow; G6 installed-PWA owner acceptance remains manual; G7 has regression coverage and same-SHA sleep windows, but the nine signed scenario iterations remain open.
-- Private chat Worker deployment `48511531099` and Pages deployment `48511531273` succeeded on `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. Owner OAuth and private send/reply acceptance remain manual.
+- G3 accelerated graph evaluation passed 7/7 with zero invariant violations in runs `48490179256` and `48553814596`; registered signed/Critic-reviewed G3 scenario iterations remain open.
+- G4 pinned-runner run `48553814596` passed all eight metric calibrations and the same-code no-change control; the earlier noisy run `48490179256` is superseded for the pinned-runner calibration. Threshold remains CV ≤ 0.10; long-term baselines and registered scenario evidence remain open.
+- G5 remains shadow; G6 installed-PWA owner acceptance is PASS, while automated coverage/trust scenarios remain open; G7 has regression coverage and same-SHA sleep windows, but the nine signed scenario iterations remain open.
+- Private chat Worker deployment `48511531099` and Pages deployment `48511531273` succeeded on `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. Owner OAuth and private send/reply acceptance was explicitly confirmed PASS by the owner. The owner also reports that the Ed25519 signing secret and trusted public-key variable are configured; signed scenario artifacts and independent Critic runs remain open.
 - `evolution_enabled=false`; no autonomy or candidate-execution authority is implied by this checkpoint.

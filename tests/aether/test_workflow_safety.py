@@ -180,4 +180,4 @@ def test_package_one_documentation_matches_owner_acceptance_and_signing_state():
     assert "owner OAuth/send/reply manual acceptance remains pending" not in roadmap
     assert "dedicated workflow that signs real scenario artifacts is not yet wired" not in operations
     assert "G6-05 PWA manual review remains open" not in grounding
-    assert "source workflows still need real scenario artifacts" in operations
+    assert "source workflows do not yet emit the required `iteration-evidence.json` batches" in operations

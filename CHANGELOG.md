@@ -1,3 +1,10 @@
+## 3.1.32 — Documentation acceptance parity and CI contract repair
+
+- Align README, Architecture, Security, Capabilities, Audit, Roadmap and operations documentation with owner-confirmed installed-PWA PASS and owner-reported Ed25519 key configuration.
+- Record the latest accelerated G3/G4 acceptance `48553814596`: seven independent G3 evaluations, all eight G4 metric calibrations and same-code no-change control passed; long-term baselines and signed scenario evidence remain open.
+- Correct the two documentation-contract assertions exposed by Aether CI `48554487856`; retain the exact workflow-dispatch and scenario-artifact requirements.
+- Keep all Ruff, Python, and acceptance checks enabled; `evolution_enabled=false` and G5 shadow remain unchanged.
+
 ## 3.1.31 — Aether CI lint repair
 
 - Remove the unused `verify_prediction_ancestor` import from the isolated evolution path; preserve all Ruff/Pyflakes checks.

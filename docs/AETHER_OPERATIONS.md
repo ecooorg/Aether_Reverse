@@ -8,7 +8,7 @@ GitHub Actions must have read/write access to repository contents and issues for
 
 ## Iteration evidence signing
 
-The G3/G5/G7 iteration verifier requires a pinned Ed25519 public key. The repository contains the signing/verification helper, fail-closed tests, and the owner-only `.github/workflows/aether_sign_iterations.yml` workflow. The remaining gap is that the G3/G5/G7 source workflows do not yet emit the required `iteration-evidence.json` batches with distinct scenario and independent Critic run IDs. The owner reports that the matching PEM values are configured in GitHub Actions:
+The G3/G5/G7 iteration verifier requires a pinned Ed25519 public key. The repository contains the signing/verification helper, fail-closed tests, and the owner-only `.github/workflows/aether_sign_iterations.yml` workflow. The remaining gap is that source workflows do not yet emit the required `iteration-evidence.json` batches with distinct scenario and independent Critic run IDs. The owner reports that the matching PEM values are configured in GitHub Actions:
 
 - Secret: `AETHER_ITERATION_SIGNING_PRIVATE_KEY` — private Ed25519 PEM exposed only to the dedicated owner-approved signing step.
 - Variable: `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` — matching public Ed25519 PEM used by the read-only verifier.

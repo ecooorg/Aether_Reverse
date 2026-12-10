@@ -86,10 +86,15 @@
 
 - Aether CI run `48526083532` failed on SHA `b5b9cd04b6af29a0f28f30cbdda6683eb14357ca` with two stale assertions: the test expected the signing workflow to be absent and treated the owner-confirmed PWA acceptance as an external blocker. The later test revisions now assert the dedicated owner-only signing workflow and owner-confirmed PWA PASS; do not reintroduce the obsolete blocker assertions.
 - The English translation batch completed the previously listed TRACE/GROUND specifications and roadmaps plus `docs/research/consciousness_opinion_2.md` by SHA `ef41beca6d8be4913d18491d2d9f1cb94a3a4d18`.
-- Current `main` SHA at this checkpoint: `bf132f20c07c59ef2486976263a288c099123e95`. Aether CI `48553814542` failed in preflight on Ruff F401 (`verify_prediction_ancestor` unused in `aether/core/evolution.py`); Structure `48553814769` and Supply chain `48553814713` passed. Aether Sleep push run `48553814461` passed but its dispatch acceptance was skipped. Accelerated G3/G4 `48553814596` and Capabilities `48553814512` were still running. The exact-SHA full matrix and Sleep dispatch remain manual owner actions.
+- Checkpoint `bf132f20c07c59ef2486976263a288c099123e95` was superseded by the 3.1.31 lint-fix increment. On that checkpoint, Aether CI `48553814542` failed with Ruff F401; Structure `48553814769`, Supply chain `48553814713`, Capabilities `48553814512`, Aether Sleep push `48553814461`, and accelerated G3/G4 `48553814596` completed successfully. The accelerated run passed seven independent G3 evaluations, all eight G4 calibrations and the same-code control; push Sleep skips dispatch acceptance.
 - PWA acceptance and key configuration are owner-reported PASS/configured; no key material is present in the repository. G3/G5/G7 signed scenario evidence is still absent, and `evolution_enabled=false` with G5 shadow remains mandatory.
 
 
 ## Aether CI lint failure and correction — 2026-12-10
 
 Aether CI `48553814542` on `bf132f20c07c59ef2486976263a288c099123e95` passed the Reverse build, nested tooling probe, Python/YAML validation, sandbox build and sandbox smoke checks. `scripts/preflight.sh` then failed Ruff with `F401`: `verify_prediction_ancestor` was imported but unused in `aether/core/evolution.py`. The import is removed in version 3.1.31; no lint rule or check is disabled. Re-run Aether CI on the resulting SHA and retain any new diagnostics.
+
+
+## Documentation regression-test correction — 2026-12-10
+
+Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed Ruff/preflight but failed two documentation assertions (403 passed, 2 failed): the queue no longer contained the exact `workflow_dispatch acceptance` phrase expected by an existing contract test, and the new parity test expected wording different from the operations guide. Both assertions are corrected to match the documented owner-triggered Sleep gate and the actual missing artifact-producer state. The run also confirms the unused-import lint error is fixed.

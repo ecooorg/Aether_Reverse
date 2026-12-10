@@ -25,7 +25,7 @@
 - Corrected stale SECURITY and GROUND D-01 claims: Reverse already has Ed25519/Merkle library APIs, but the CLI export/verify and external trust-anchor/key lifecycle remain open.
 - Required owner configuration for signed iteration evidence: Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and matching Actions variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. No private key is committed or exposed in logs.
 
-**Package 1 remains in progress:** exact-SHA CI for 3.1.28 is pending; G4 long-term baselines and registered iterations remain; G3 7, G5 8 and G7 9 scenario iterations remain; G6 manual PWA acceptance remains; full Capabilities `os: all` and Aether Sleep dispatch must be rerun on the final SHA. Evolution remains disabled and G5 shadow.
+**Package 1 remains in progress:** exact-SHA CI for 3.1.28 is pending; G4 long-term baselines and registered iterations remain; G3 7, G5 8 and G7 9 scenario iterations remain; G6 installed-PWA owner acceptance is PASS; automated coverage/trust scenarios remain open; full Capabilities `os: all` and Aether Sleep dispatch must be rerun on the final SHA. Evolution remains disabled and G5 shadow.
 
 ---
 
@@ -41,7 +41,7 @@
 - Push Sleep `48489069178` was cancelled by concurrency; it is not counted as acceptance evidence.
 - No autonomy promotion: `evolution_enabled=false`, G5 shadow and candidate-execution authorization remain unchanged.
 
-**Package 1 remains in progress:** G3 signed scenario evidence, G4 long-term baselines, G5 8 scenario iterations, G6 manual installed-PWA owner acceptance, G7 9 scenario iterations and remaining P0/P1 recovery/acceptance tasks are not complete. The accelerated checks do not waive those requirements.
+**Package 1 remains in progress:** G3 signed scenario evidence, G4 long-term baselines, G5 8 scenario iterations, G6 automated coverage/trust scenarios (owner acceptance is PASS), G7 9 scenario iterations and remaining P0/P1 recovery/acceptance tasks are not complete. The accelerated checks do not waive those requirements.
 
 ---
 
@@ -62,7 +62,7 @@
 
 **G5 exact-dispatch finding:** workflow dispatch `48488674839` on SHA `cf01750cc5c7277be6e169ea0ddcddb85ea1b583` correctly failed closed because no G5 report was visible in `telemetry_reports`; root cause was the missing telemetry outcome allowlist entry. Fix and regression tests are committed after this audit entry; exact-SHA dispatch must be rerun.
 
-**External acceptance remains open:** G6 installed-PWA owner acceptance and T0-07 controlled candidate-cycle trial require separate owner action. No such acceptance or authorization is inferred.
+**External acceptance remains open:** T0-07 controlled candidate-cycle trial requires separate owner action; G6 installed-PWA owner acceptance was explicitly confirmed PASS. No such acceptance or authorization is inferred.
 
 ---
 
