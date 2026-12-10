@@ -67,7 +67,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
         and isinstance(manifest.get("run_ref"), str) and bool(manifest["run_ref"])
     )
     schema_ok = isinstance(manifest, dict) and manifest.get("schema") == SCHEMA and manifest.get("gate") == gate
-    remaining = len(missing) + (0 if owner_ok else 1) + (0 if schema_ok else 1)
+    remaining = len(missing) + (0 if owner_ok else 1) + (0 if schema_ok else 1) + (max(1, invalid_records) if invalid_records else 0)
     passed = schema_ok and owner_ok and not missing and invalid_records == 0
     return {
         "status": "passed" if passed else "pending", "gate": gate,
