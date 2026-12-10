@@ -255,8 +255,8 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G5-04 [x] | 🔒 `CuriosityCodelet`/`HomeostasisCodelet` по очереди и границам драйвов | attention | `test_cognition.py`; Aether CI 48245804697 |
 | G5-05 [x] | 🔒 Реальные драйвы: `reverse_mastery`, `allowlist_mastery`, `coherence`, `efficiency`, `curiosity` | `homeostasis.py` | `test_cognition.py` ручной расчёт/свежесть E1; Aether CI 48245804697 |
 | G5-06 | Реализация завершена; итерационная приёмка открыта. Реализован `grounding.codelets=shadow`: независимый replay legacy/shadow ranking, уникальные pulse run IDs, diff победителей/overlap/drive deltas, latency и owner-priority telemetry; evaluator требует eight unique G5 scenario iterations, zero determinism/owner-priority violations and ≤5s overhead и ≤5s overhead. Семидневный мониторинг собирается отдельно и не блокирует ограниченный переход | `aether/core/attention.py`, `loop.py`, `sleep_engine.py` | Aether CI 48253594167 (306 passed); scenario-iteration evidence ещё не накоплен |
-| G5-07 | Автоматизация готова; фактическое переключение и итерационная приёмка открыты. Реализован owner-authorized gate: только после all eight required G5 scenario iterations required independent scenario coverage, eight registered G5 scenario iterations, нулевых pipeline/determinism/owner-priority failures и overhead ≤5s workflow делает отдельный commit `active`, пишет `aether/state/g5_codelet_activation.json`, уведомляет владельца; при stale/failed gate — отдельный rollback commit в `legacy`. Runtime всегда возвращает legacy selection, если gate закрыт или owner message проигрывает. rolling iteration monitor продолжает работать в фоне | `aether/core/g5_activation.py`, `.github/workflows/aether_sleep.yml`, `aether/config/settings.yaml` | Aether CI 306 passed; календарная активация ожидает фактические 3 ночи и required independent scenario coverage; текущий mode=`shadow`, owner authorization reference отсутствует/не подтверждён |
-| G5-08 | Ночной запуск: `measure --plan` в рамках бюджета 20 мин | workflows 🔒 | замер времени |
+| G5-07 | Автоматизация готова; фактическое переключение и итерационная приёмка открыты. Реализован owner-authorized gate: только после all eight required G5 scenario iterations required independent scenario coverage, eight registered G5 scenario iterations, нулевых pipeline/determinism/owner-priority failures и overhead ≤5s workflow делает отдельный commit `active`, пишет `aether/state/g5_codelet_activation.json`, уведомляет владельца; при stale/failed gate — отдельный rollback commit в `legacy`. Runtime всегда возвращает legacy selection, если gate закрыт или owner message проигрывает. rolling iteration monitor продолжает работать в фоне | `aether/core/g5_activation.py`, `.github/workflows/aether_sleep.yml`, `aether/config/settings.yaml` | Aether CI 306 passed; G5 activation remains blocked until all 8 registered scenario iterations pass and separate owner authorization is verified; текущий mode=`shadow`, owner authorization reference отсутствует/не подтверждён |
+| G5-08 | Verification-iteration trigger: `measure --plan` в рамках бюджета 20 мин | workflows 🔒 | замер времени |
 | G5-09 | Документация, версия 2.2.1 | docs | чеклист §1.2 |
 | G5-10 [x] | 🔒 Типизированные сигналы Knowledge Gap, Information Gain, Prediction Error, Novelty, Goal Relevance, Actionability, Resource Cost, Risk, Evidence Quality; `allowlist_mastery` отдельно от `reverse_mastery`; deterministic shadow ranking | `aether/core/motivation.py`, `attention.py`, `homeostasis.py` | Aether CI 48154885560; Capabilities 48154885605; Structure 48154885665; Supply chain 48154885850 (3.1.3) |
 | G5-11 [x] | Предрегистрация M-05 duration forecast до измерения; MAD/registry noise floor, normalized Prediction Error, геометрический novelty decay с floor 0.05 | planner/ledger | Aether CI 48159236958; Capabilities 48159236788; Structure 48159236792; Supply chain 48159236749; measurement 48159237117 (3.1.6) |
@@ -265,7 +265,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 **Выход фазы.**
 - [ ] GR-11, GR-12 закрыты.
 - [ ] K-2 ≥ 0.40 промежуточно (итоговый порог 0.60 — на G7); K-3 растёт по неделям.
-- [ ] Пульс не медленнее более чем на 5 с; ночной план ≤ 20 мин (K-8).
+- [ ] Пульс не медленнее более чем на 5 с; verification-iteration plan ≤ 20 мин (K-8).
 - [ ] Критерии G5-07 выполнены, переключение записано в журнале.
 
 ---
@@ -281,7 +281,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G6-03 [x] | `/measure` (read-only, ≤ 5 наблюдений, ≤ 60 с, лимит частоты) | comms 🔒 | `test_g6_owner_commands.py`; Aether CI 48245804697 |
 | G6-04 [x] | `/coverage`, расширенный `/graph`; три категории ответов: измерено / выведено / гипотеза | comms 🔒, main | `test_g6_owner_commands.py`, `test_trace_owner_reports.py`; Aether CI 48245804697 |
 | G6-05 | Отчёт в PWA: компактная карточка «покрытие и доверие» (без токенов и секретов); данные из ответа Worker/Actions | `aether-ui/` | `node --check`, ручной просмотр |
-| G6-06 [x] | Ночной отчёт: что измерено, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | `test_sleep_soak.py`; Aether CI 48245804697 |
+| G6-06 [x] | Per-iteration report: what was measured, что устарело, открытые противоречия, топ-5 «слепых» модулей | sleep/comms | `test_sleep_soak.py`; Aether CI 48245804697 |
 | G6-07 [x] | Гейт §7.2 показывается в отчётах (не блокирует) | core | `test_sleep_soak.py`; Aether CI 48245804697 |
 | G6-08 | Документация, версия 2.3.0 | docs | чеклист §1.2 |
 | G6-09 [x] | Структурированная Reflexion `reflexion@1`: прогноз → результат → причина с uncertainty → lesson → applicability; Critic учитывает только релевантные, неистёкшие E1+ lessons с uncertainty ≤0.5 и блокирует при open contradiction | `aether/core/reflexion.py`, `critic.py` | implementation 3.1.8; exact-SHA checks passed on 3.1.8: Aether CI 48162095167, Capabilities 48162100796, Structure 48162106170, Supply chain 48162110361 |
@@ -300,7 +300,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 | ID | Задача | Результат |
 |---|---|---|
-| G7-01 | Soak: ≥ 14 ночей подряд без непонятных сбоев; все сбои зафиксированы в леджере и объяснены | K-10 |
+| G7-01 | Soak: ≥ 9 retention/recovery scenario iterations подряд без непонятных сбоев; все сбои зафиксированы в леджере и объяснены | K-10 |
 | G7-02 | Повторные калибровочные «нулевые» запуски; перенастройка порогов, если дрейф | Обновлённый `metrics.yaml`, запись в журнал решений |
 | G7-03 | Проверка роста хранилища (память, граф, артефакты) | K-9, при необходимости включение шардирования |
 | G7-04 | Проверка воспроизводимости на двух независимых запусках одного коммита | K-5 |
