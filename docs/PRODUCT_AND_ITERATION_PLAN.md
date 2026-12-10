@@ -30,7 +30,7 @@ A green workflow on a different SHA does not close a current exact-SHA gate. Do 
 | P1.1 | Typed/stable launch-readiness contract; malformed, empty, partial and complete inventory behavior | Unit tests for gate shape, counts, unestimated work, next iterations and diagnostic-only fields | Read-only; no authority |
 | P1.2 | G5 report lifecycle keyed to exact workflow run and SHA | G5/G6/G7 iteration outcomes now route to telemetry; exact run/SHA lookup tests added; missing/duplicate report, upstream failure, push skip and exact-SHA dispatch rerun required | Shadow only |
 | P1.3 | G7 retention and real recovery evidence | Reopen, restart, WAL/crash, backup restore, corruption/tamper, growth and replay fixtures; subprocess WAL-recovery, SQLite backup/restore and telemetry persistence regressions are now added | Read-only |
-| P1.4 | Privacy-safe accessible G6 dashboard and browser acceptance | Deterministic browser-contract harness is added to preflight/Aether CI; owner-recorded installed-PWA acceptance remains required | No inferred owner approval |
+| P1.4 | Privacy-safe accessible G6 dashboard and browser acceptance | Deterministic browser-contract harness is added to preflight/Aether CI; owner-recorded installed-PWA acceptance is PASS | No inferred owner approval |
 | P1.5 | Documentation parity across roadmap, capability, architecture, stage and operational docs | Structure/link/capability checks and exact run references | No authority change |
 | P1.6 | Ed25519 iteration manifest signing and pinned trust-anchor verification | Positive/negative signature tests; owner-provisioned Actions secret/variable; exact-SHA signed scenario run | No embedded trust anchors; no private key in Git |
 | P1.7 | Private Worker chat transport and stable PWA chat experience | Worker/Pages deploy smoke; exact-SHA CI; owner OAuth and private send/reply acceptance | No public Issues fallback; private messages remain private |
@@ -63,7 +63,7 @@ Iteration counts are only assigned to registered scenarios. G4, T0-08/09, T2-04+
 - P1.3 has unit/regression coverage for WAL crash recovery, backup/restore, telemetry persistence, corruption fail-closed behavior and storage integrity. It does not yet have the nine unique signed/Critic-reviewed G7 scenario records or a completed measured growth/tamper evidence run.
 - P1.4 automated privacy/accessibility/browser-contract coverage is present. Installed-PWA owner acceptance is manual and remains unrecorded.
 - P1.5 documentation reconciliation now includes SECURITY, AETHER_OPERATIONS, AETHER_ARCHITECTURE, ARCHITECTURE and the GROUND phase journal; remaining TRACE/operational stale-claim review and exact-SHA docs checks are still required.
-- P1.6 Ed25519 verifier/signer and positive/negative unit tests exist. Owner must provision the paired Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`; the exact-SHA workflow must then verify signatures and signed scenario records.
+- P1.6 Ed25519 verifier/signer and positive/negative unit tests exist. Owner reports the paired Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` configured; source workflows still need real scenario artifact producers and exact-SHA signed-manifest acceptance.
 - P1.7 private Worker and Pages deployments succeeded on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. The authenticated owner OAuth and private send/reply round-trip remain a manual acceptance task.
 - `evolution_enabled=false`; G5 remains shadow. No deployment, dashboard, or manifest verifier grants authority.
 
@@ -71,3 +71,8 @@ Iteration counts are only assigned to registered scenarios. G4, T0-08/09, T2-04+
 ## Pinned-runner G4 acceptance checkpoint — 2026-12-10
 
 On code SHA `6a0ba6bac0731b7eb499422dea9ffa7589bf6bff`, accelerated acceptance `48518198484` passed G3 7/7, calibrated all eight G4 metrics and passed the same-code no-change control. The G4 workflow now pins `ubuntu-24.04`; `max_cv=0.10` and all metric thresholds are unchanged. Aether CI `48518198504` passed 391 tests; Structure `48518198416`, Capabilities default job `48518198328` and Supply chain `48518198509` passed. Full `os: all` matrix and exact-SHA Aether Sleep dispatch remain for final acceptance.
+
+
+## Owner decision update — 2026-12-10
+
+The owner explicitly confirmed in chat that all previously discussed owner confirmations and decisions are approved and unlocked, including commencement of controlled test evolution and Package 2. This is not a request to enable production autonomy: global `evolution_enabled=false`, G5 shadow, no candidate publication to `main`, and no autonomy promotion remain hard safety constraints. Controlled test evolution must use a separate isolated lane and produce auditable candidate, validation, Critic, remote-check and rollback evidence.
