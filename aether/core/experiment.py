@@ -71,17 +71,18 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
             settings["security"].get("evolution_enabled", False)
             and critic_mode == "active"
         )
-        if (
-            (test_evolution or production_evolution)
-            and critic_shadow.get("approved", False)
-        ):
+        test_prefilter_approved = test_evolution and legacy_critic.get("approved", False)
+        production_critic_approved = production_evolution and critic_shadow.get("approved", False)
+        if test_prefilter_approved or production_critic_approved:
             from aether.core.trace_preregistration import candidate_intent_hash, register_prediction
+            critic_for_pipeline = legacy_critic if test_evolution else critic_shadow
             evidence_ids = critic_shadow.get("evidence_refs", [])
             if not isinstance(evidence_ids, list) or not evidence_ids:
                 return {
                     "status": "proposal_only",
                     "hypothesis": hypothesis.model_dump(),
-                    "critic": critic_shadow,
+                    "critic": critic_for_pipeline,
+                    "critic_v2_shadow": critic_shadow,
                     "reason": "trace_preregistration_requires_evidence",
                     "note": "No candidate was generated or applied.",
                 }
@@ -94,7 +95,8 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
                 return {
                     "status": "proposal_only",
                     "hypothesis": hypothesis.model_dump(),
-                    "critic": critic_shadow,
+                    "critic": critic_for_pipeline,
+                    "critic_v2_shadow": critic_shadow,
                     "reason": "trace_preregistration_fields_missing",
                     "note": "No candidate was generated or applied.",
                 }
@@ -122,12 +124,15 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
                 commit_sha=base_sha,
                 repo_root=repo_root,
             )
-            critic_shadow["trace_preregistration"] = {
+            critic_for_pipeline["trace_preregistration"] = {
                 "prediction_id": preregistration["prediction_id"],
                 "evidence_ids": sorted(set(evidence_ids)),
             }
+            if test_evolution:
+                critic_for_pipeline["test_evolution_prefilter"] = "legacy_critic"
+                critic_for_pipeline["critic_v2_shadow"] = critic_shadow
             from aether.core.evolution import run_evolution
-            return run_evolution(hypothesis, critic_shadow, test_mode=test_evolution)
+            return run_evolution(hypothesis, critic_for_pipeline, test_mode=test_evolution)
 
         return {
             "status": "proposal_only",
@@ -137,7 +142,7 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
             "critic_mode": critic_mode,
             "evolution_enabled": bool(settings["security"].get("evolution_enabled", False)),
             "test_evolution_enabled": bool(settings["security"].get("test_evolution_enabled", False)),
-            "note": "No source file was changed. Critic v2 remains shadow-only until G6 acceptance; isolated worktree tests, measured candidate comparison and verified rollback are still required.",
+            "note": "No source file was changed. Critic v2 remains shadow-only until G6 automated acceptance; controlled test evolution may use the legacy prefilter only inside the disposable-ref sandbox and must pass the independent T2 Critic and exact-SHA remote checks."
         }
     except Exception as exc:
         return {
