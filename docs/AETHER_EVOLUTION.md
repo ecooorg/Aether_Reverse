@@ -32,7 +32,7 @@ This provides the hypothesis and review stage; R-21 remains open until a real mo
 
 ## Isolated evolution pipeline (implemented, disabled)
 
-When evolution_enabled is deliberately enabled, Aether can request a one-file unified diff for the Critic-approved allowlisted target. It rejects file creation/deletion, rename, binary/mode changes, path traversal, multiple files and protected paths. The candidate is applied only in a detached Git worktree.
+When evolution_enabled is deliberately enabled, Aether can request a one-file unified diff for the Critic-approved allowlisted target. The response ingester normalizes the documented JSON patch field and Gemini content-part wrapper, raw/fenced unified diffs and target-bound hunk-only diffs. It rejects malformed hunk counts, ambiguous wrappers, file creation/deletion, rename, binary/mode changes, path traversal, multiple files and paths that do not resolve to the prevalidated target. The patch file is placed inside the detached Git worktree (the sandbox-visible mount), checked before application, and removed afterward; failed application restores the authorized target. T2-03 also rejects duplicate, malformed, oversized or unregistered evidence IDs.
 
 Baseline and candidate both run npm build, npm test and the Aether/reverse pytest suite inside the disposable Docker sandbox. The source is mounted read-only, copied into a bounded writable tmpfs, and executed with no network, no host secrets or Git metadata, 2 GiB memory, 2 CPUs, 128 processes, a hard timeout and bounded output. Candidate validation runtime is compared with baseline.
 
@@ -119,3 +119,8 @@ On commit `1a3acd8748eabea4c348378dbbde85ebb2aaa4f5`:
 - Workflow dispatch child probe **47871433766** — success.
 
 The exact four-workflow dispatch acceptance passed on commit `8cb0bb7ee192d02dfb825f7a5d6a626ac5efd3d9`: Aether CI run 47872128813, Capabilities 47872135169, Structure 47872141040 and Supply chain 47872146525 all completed successfully. The acceptance workflow itself (47872074165) passed. A production-equivalent deliberately failed check followed by the GitHub remote-revert workflow, and a model-generated candidate trial, remain unproven. Production `evolution_enabled` remains false. The real GitHub rollback workflow guard was also exercised on non-evolution commit `681846053c35d2b0b01dc536bf16226c89ead516`: Aether CI 47873925900 and wrapper acceptance 47874202217 succeeded; the child rollback run 47874232136 failed at the intended refusal step, and the wrapper verified that `main` did not change. This proves the manual workflow's rejection path, not a successful production remote revert.
+
+
+## Offline launch-manifest validation (3.1.57; verification pending)
+
+The static ELG-1…ELG-9 manifest validator checks owner-authorization presence, base-SHA format and binding to evidence/rollback, evidence digest and freshness, duplicate run IDs, independent Critic identity, rollback proof, protected-ring paths, rate-limit bounds, incident downgrade and emergency-off state. It is a schema/contract validator only: it performs no drills, grants no execution authority and never changes the global evolution-off setting. Global \`evolution_enabled=false\` remains in force and G5 remains shadow.

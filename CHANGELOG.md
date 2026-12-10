@@ -1,3 +1,11 @@
+## 3.1.57 — Harden offline TRACE candidate pipeline
+
+- Add documented Gemini response-wrapper and diff-path normalization, strict single-target/hunk validation, and in-worktree atomic patch application with rollback on failure.
+- Add a sanitized patch-format compatibility corpus covering wrappers, hunk-only input, path prefixes, context drift, malformed hunk counts, multi-file/duplicate paths, traversal, binary and rename rejection.
+- Strengthen T2-03 to require unique, bounded, actually registered evidence IDs; extend deterministic positive/negative candidate-contract tests.
+- Add a static ELG-1…ELG-9 manifest validator binding authorization, evidence freshness/digests/base SHA, independent Critic identity, rollback proof, protected ring, rate limits, incident downgrade and emergency-off. It grants no execution or evolution authority.
+- Keep \`evolution_enabled=false\` and G5 shadow. Offline verification and exact-SHA Actions evidence are pending; no live Gemini call or controlled-evolution attempt was made.
+
 ## Execution checkpoint — owner-directed Package 1/2 carryover (2026-12-10; no version change)
 
 - Record the owner's instruction to transfer Package 1/2 work not completed in this session into Package 3, preserving original task IDs and evidence gates.

@@ -60,7 +60,7 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 **Package 2 exit:** the three listed foundations are complete. The 21/21 controlled-evolution tranche did not produce a candidate; no successful T0-07 cycle is claimed. All remaining TRACE gates and live trial work are in Package 5.
 
 ## Package 3 — Offline TRACE correctness and candidate-pipeline hardening
-**Status:** not started
+**Status:** in progress
 **Dependencies:** Packages 1 and 2 verified subsets. This package is deliberately limited to repository-local implementation, deterministic fixtures and automated tests; no live Gemini calls, workflow dispatches, candidate publication or autonomy activation.
 
 - [ ] P3-01 — Repair Gemini-generated diff ingestion/application using retained failure evidence and deterministic fixtures. Support the actual documented response forms; reject malformed/ambiguous paths; apply atomically; preserve the allowlist and fail-closed behavior. Tests must prove successful application, no partial writes, no out-of-scope file changes and clean rollback. Do not spend controlled-evolution attempts.
