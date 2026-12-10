@@ -76,7 +76,7 @@ def test_chat_never_falls_back_to_public_github_issues():
 
 
 def test_worker_webhook_fails_closed_and_is_idempotent():
-    assert 'env.AETHER_WORKFLOW_SECRET||""' in WORKER
+    assert '!env.AETHER_WORKFLOW_SECRET||!constantTimeEqual' in WORKER
     assert 'constantTimeEqual' in WORKER
     assert 'message_not_pending' in WORKER
     assert 'duplicate:true' in WORKER
