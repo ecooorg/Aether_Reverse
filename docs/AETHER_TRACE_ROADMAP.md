@@ -403,3 +403,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **T0-07 attempt 20/21 — 2026-12-10.** Seven M-03 baselines and sandbox validation passed; Gemini returned patch content, but patch application failed cleanly and was discarded. No candidate SHA/branch and no mainline modification by candidate. One bounded attempt remains. The exact TypeScript printer output for the PID-namespace ownership test was captured on a non-main debug branch and corrected in 3.1.55.
+
+
+**T0-07 final bounded tranche — 2026-12-10.** Attempt 21/21 passed seven M-03 baselines and sandbox validation, reached Gemini generation, then rolled back because the returned patch did not apply cleanly. No candidate SHA/branch and no mainline modification by candidate. The renewed seven-attempt tranche is exhausted; no further attempts without fresh owner authorization. Attempts 17–21 reached Gemini generation; the exact successful key index was not recorded. The seven-key credential carousel is implemented and unit-tested, while T0-07 still lacks a successful candidate cycle and end-to-end cost acceptance.

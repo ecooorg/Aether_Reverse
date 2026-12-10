@@ -242,3 +242,11 @@ New tasks discovered during execution are appended below with a stable ID, packa
 
 - Workflow `48593340395`, base SHA `474fba42bf57869b8f1ac6fbfb036b521e06fc54`: seven M-03 baselines and sandbox validation passed; Gemini generation returned a patch, but it did not apply cleanly. No candidate SHA/branch or remote checks; mainline unchanged by candidate. Attempt 20/21 consumed; one remains.
 - Aether CI `48593340357` and Capabilities `48593340276` failed only recursive formatting of `tests/process-inspector.test.ts`; Structure `48593340197` and Supply chain `48593340234` passed. Debug-branch Aether CI `48593807456` printed the canonical TypeScript 5.9.3 output. 3.1.55 removes blank lines between top-level test declarations to match it.
+
+
+### Final bounded-trial outcome — attempt 21/21 — 2026-12-10 (3.1.56)
+
+- Workflow `48594260795`, base SHA `aa03c5f661d9029c2d50880e8fb34a26bb0df218`: seven independent M-03 baselines PASS; credential-free sandbox build and tests PASS; Gemini generation returned patch content, but patch application rejected it as not cleanly applicable. Status `rolled_back`; no candidate SHA, disposable branch or remote checks; `mainline_modified_by_candidate=false`. Evidence artifact `16427434838`.
+- Attempts 17–21 all reached Gemini generation but failed patch application. This confirms the Gemini request path is now returning content under the seven-key carousel, but does not identify which credential index succeeded. Unit tests independently prove fallback across all six secondary keys and the full two-model cascade.
+- Cumulative attempt count is 21/21 and the renewed owner authorization is exhausted. Do not reset the counter or retry until a new explicit owner authorization is received. No candidate was published; `evolution_enabled=false` and G5 remains shadow.
+- Exact-SHA checks on source SHA `aa03c5f661d9029c2d50880e8fb34a26bb0df218`: Aether CI `48594260731` PASS; Capabilities `48594260718` PASS; Structure `48594260591` PASS; Supply chain `48594260705` PASS. Workflow state-only commit `c6e5a8fd28906416ee5f3d34c4a12f36de853062` records the final attempt.

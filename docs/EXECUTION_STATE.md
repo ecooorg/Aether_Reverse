@@ -185,3 +185,11 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 
 - Attempt 20 workflow `48593340395`, base SHA `474fba42bf57869b8f1ac6fbfb036b521e06fc54`: seven M-03 baselines and sandbox validation passed; Gemini generation returned patch content but it failed clean application. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. One attempt remains.
 - Aether CI `48593340357` and Capabilities `48593340276` failed only TypeScript formatting; Structure `48593340197` and Supply chain `48593340234` passed. Debug branch `debug/process-inspector-format`, run `48593807456`, exposed canonical TypeScript 5.9.3 printer output. 3.1.55 matches that output exactly by removing blank lines between top-level tests.
+
+
+## Final bounded-trial outcome — 2026-12-10 (3.1.56)
+
+- Attempt 21/21 workflow `48594260795`, source SHA `aa03c5f661d9029c2d50880e8fb34a26bb0df218`: seven M-03 baselines and credential-free sandbox validation passed; Gemini generation returned patch content, but patch application failed cleanly. Status `rolled_back`; no candidate SHA/branch or remote checks; `mainline_modified_by_candidate=false`. Artifact `16427434838`; state-only commit `c6e5a8fd28906416ee5f3d34c4a12f36de853062`.
+- Renewed tranche 15–21 is exhausted (21/21 cumulative). Do not reset or retry without fresh explicit owner authorization. Keep `evolution_enabled=false`, G5 shadow, and no candidate publication to main.
+- Attempts 17–21 reached Gemini generation, proving the request path can return content; exact key index is not recorded. The deterministic unit suite covers primary-to-six-fallback traversal, 503 recovery, two-model cascade and the 14-request per-pulse budget.
+- Exact-SHA source checks: Aether CI `48594260731` PASS; Capabilities `48594260718` PASS; Structure `48594260591` PASS; Supply chain `48594260705` PASS.

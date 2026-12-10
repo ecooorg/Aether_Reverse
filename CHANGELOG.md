@@ -1,3 +1,9 @@
+## 3.1.56 — Record final bounded-trial outcome
+
+- Record the final authorized attempt 21/21: seven M-03 baselines and sandbox validation passed, Gemini returned patch content, but patch application failed cleanly; no candidate SHA/branch and no mainline modification by candidate.
+- Mark the renewed 15–21 tranche exhausted without resetting history. Further attempts require fresh explicit owner authorization.
+- Record exact-SHA Aether CI, Capabilities, Structure and Supply chain PASS on the 3.1.55 source SHA. Seven-key failover is covered by ordered-key, all-six-fallback and two-model budget tests.
+
 ## 3.1.55 — Match canonical TypeScript printer whitespace
 
 - Remove blank lines between top-level tests in `tests/process-inspector.test.ts` to match the exact TypeScript 5.9.3 printer output; no test semantics changed.
