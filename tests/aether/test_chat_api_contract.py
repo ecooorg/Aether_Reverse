@@ -85,7 +85,9 @@ def test_worker_webhook_fails_closed_and_is_idempotent():
 
 
 def test_cookie_mutations_require_an_explicit_same_origin_header():
-    assert 'return !!origin&&origin===allowed' in WORKER
+    assert 'return !origin||origin===allowed' in WORKER
+    assert 'function sameOriginMutation(request,env)' in WORKER
+    assert 'request.method==="POST"&&!sameOriginMutation(request,env)' in WORKER
 
 
 def test_runtime_config_is_valid_javascript_and_worker_webhook_requires_configured_secret():

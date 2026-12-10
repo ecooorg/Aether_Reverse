@@ -27,7 +27,8 @@ function cors(request,env){
  if(origin!==allowed)return {};
  return {"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Credentials":"true","Vary":"Origin"};
 }
-function sameOrigin(request,env){const origin=request.headers.get("Origin"),allowed=env.APP_ORIGIN?new URL(env.APP_ORIGIN).origin:new URL(request.url).origin;return !!origin&&origin===allowed}
+function sameOrigin(request,env){const origin=request.headers.get("Origin"),allowed=env.APP_ORIGIN?new URL(env.APP_ORIGIN).origin:new URL(request.url).origin;return !origin||origin===allowed}
+function sameOriginMutation(request,env){const origin=request.headers.get("Origin");return !!origin&&sameOrigin(request,env)}
 function constantTimeEqual(left,right){
  if(typeof left!=="string"||typeof right!=="string"||!left||!right)return false;
  const a=new TextEncoder().encode(left),b=new TextEncoder().encode(right);
@@ -124,7 +125,7 @@ export default {
   if(url.pathname==="/config.js"&&request.method==="GET")return new Response("window.AETHER_API_URL = location.origin;\n",{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   // Static PWA assets and runtime config are public; only /api/* is session-protected.
   if(env.ASSETS&&["GET","HEAD"].includes(request.method)&&!url.pathname.startsWith("/api/")&&!url.pathname.startsWith("/auth/"))return env.ASSETS.fetch(request);
-  if(!sameOrigin(request,env))return json({error:"origin_forbidden"},403);
+  if(!sameOrigin(request,env)||(request.method==="POST"&&!sameOriginMutation(request,env)))return json({error:"origin_forbidden"},403);
   const current=await session(request,env);
   if(url.pathname==="/api/me"&&request.method==="GET")return json({authenticated:!!current,login:current?.login||null},200,headers);
   if(url.pathname==="/api/logout"&&request.method==="POST")return json({ok:true},200,{...headers,"Set-Cookie":secureCookie(COOKIE,"",0)});
