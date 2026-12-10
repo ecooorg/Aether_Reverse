@@ -76,6 +76,7 @@ def main() -> None:
 
     seen_scenarios: set[str] = set()
     seen_iteration_ids: set[str] = set()
+    seen_run_ids: set[str] = set()
     seen_evidence_ids: set[str] = set()
     seen_critic_run_ids: set[str] = set()
     signed_records = []
@@ -93,6 +94,7 @@ def main() -> None:
         if (
             not isinstance(record.get("run_id"), str) or not record["run_id"].isdigit()
             or record.get("run_id") == str(source_run_id)
+            or record.get("run_id") in seen_run_ids
             or record.get("base_sha") != source_sha
         ):
             fail("iteration_source_run_or_sha_mismatch")
@@ -104,13 +106,18 @@ def main() -> None:
             fail("duplicate_evidence_id")
         if not isinstance(record.get("evidence_sha256"), str) or not SHA256_RE.fullmatch(record["evidence_sha256"]):
             fail("evidence_digest_invalid")
-        if not isinstance(critic, dict) or critic.get("status") != "passed" or critic.get("independent") is not True:
+        if (
+            not isinstance(critic, dict) or critic.get("status") != "passed"
+            or critic.get("independent") is not True
+            or not isinstance(critic.get("critic_id"), str) or not critic["critic_id"]
+        ):
             fail("independent_critic_acceptance_required")
         critic_run_id = critic.get("run_id") if isinstance(critic, dict) else None
         if (
             not isinstance(critic_run_id, str) or not critic_run_id.isdigit()
             or critic_run_id == record.get("run_id")
             or critic_run_id == str(source_run_id)
+            or critic_run_id in seen_run_ids
             or critic_run_id in seen_critic_run_ids
             or critic.get("base_sha") != source_sha
         ):
@@ -127,9 +134,18 @@ def main() -> None:
             fail("signature_self_verification_failed")
         seen_scenarios.add(scenario)
         seen_iteration_ids.add(iteration_id)
+        seen_run_ids.add(record["run_id"])
+        seen_run_ids.add(critic_run_id)
         seen_evidence_ids.update(evidence_ids)
         seen_critic_run_ids.add(critic_run_id)
         signed_records.append(signed)
+
+    if gate == "g7" and (
+        manifest.get("owner_verified") is not True
+        or not isinstance(manifest.get("run_ref"), str)
+        or not manifest["run_ref"].strip()
+    ):
+        fail("g7_owner_verification_required")
 
     output = dict(manifest)
     output["iterations"] = signed_records
