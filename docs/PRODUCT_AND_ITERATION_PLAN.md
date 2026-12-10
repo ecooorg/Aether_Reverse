@@ -14,15 +14,14 @@ A package closes only after all executable tasks and feasible iterations are com
 
 ## Current delivery health
 
-On accepted code SHA `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`:
-- Aether CI `48483579827`: success.
-- Capabilities `48483579763`: success.
-- Structure `48483579793`: success.
-- Supply chain `48483579877`: success.
-- Accelerated G3/G4 acceptance `48483579856`: G3 passed 7/7 independent shadow evaluations with zero invariant violations. G4 did not pass: M-04 CV 0.167779 (21 samples), M-06 CV 0.137678 (21 samples), both exceed max_cv 0.10; same-code control therefore remains not_passed. The seeded M-03 positive control correctly detected the injected regression. Do not relax thresholds; diagnose runner/sample outliers and rerun.
-- Aether Sleep push run `48483579831`: cancelled by concurrency; it is not acceptance evidence.
+Latest mainline delivery checkpoint (SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`; documentation reconciliation continues in subsequent commits):
+- Structure `48511531235`, Capabilities `48511531300`, Supply chain `48511531470`: success.
+- Owner Console Pages `48511531273` and private chat Worker deploy `48511531099`: success. The Worker deploy job completed successfully, including deployment/configuration. This proves deployment, not manual OAuth or send/reply acceptance.
+- The PWA chat polling fix is live: sequential 10-second polling, stable-ID/signature incremental DOM reconciliation, scroll-position preservation and explicit jump-to-new-messages control.
+- Aether CI, Aether measurement, Aether Sleep/dispatch and accelerated G3/G4 have not yet been shown green on this exact final documentation SHA. The most recent accelerated G3/G4 run `48490179256` passed 7/7 graph evaluations but failed G4 noise/same-code controls for M-04/M-05/M-06; thresholds remain CV ≤ 0.10.
+- G3 registered signed/Critic-reviewed scenario iterations, G5 eight scenarios, G7 nine scenarios, G6 manual PWA acceptance, owner OAuth/private chat round-trip, and owner-provisioned Ed25519 key pair remain open.
 
-Earlier mainline repairs remain in the audit trail. A green workflow on a different SHA does not close a current exact-SHA gate.
+A green workflow on a different SHA does not close a current exact-SHA gate. Do not relax thresholds or infer owner approval.
 
 ## Five Priority 1 execution streams
 
@@ -54,3 +53,14 @@ Iteration counts are only assigned to registered scenarios. G4, T0-08/09, T2-04+
 4. Product docs, `NEXT.md`, roadmap, capabilities, architecture, changelog and version metadata agree.
 5. No protected path, allowlist, Critic threshold, owner authorization rule or autonomy level is relaxed.
 6. Manual owner actions are recorded as external blockers until the owner supplies verifiable evidence; no package is marked complete on an inferred acceptance.
+
+
+## Package 1 current blockers and delivered foundations — 2026-12-10
+
+- P1.1 and P1.2 implementation and regression contracts are already present; exact-SHA rerun is still required after the final package changes.
+- P1.3 has unit/regression coverage for WAL crash recovery, backup/restore, telemetry persistence, corruption fail-closed behavior and storage integrity. It does not yet have the nine unique signed/Critic-reviewed G7 scenario records or a completed measured growth/tamper evidence run.
+- P1.4 automated privacy/accessibility/browser-contract coverage is present. Installed-PWA owner acceptance is manual and remains unrecorded.
+- P1.5 documentation reconciliation now includes SECURITY, AETHER_OPERATIONS, AETHER_ARCHITECTURE, ARCHITECTURE and the GROUND phase journal; remaining TRACE/operational stale-claim review and exact-SHA docs checks are still required.
+- P1.6 Ed25519 verifier/signer and positive/negative unit tests exist. Owner must provision the paired Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`; the exact-SHA workflow must then verify signatures and signed scenario records.
+- P1.7 private Worker and Pages deployments succeeded on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. The authenticated owner OAuth and private send/reply round-trip remain a manual acceptance task.
+- `evolution_enabled=false`; G5 remains shadow. No deployment, dashboard, or manifest verifier grants authority.
