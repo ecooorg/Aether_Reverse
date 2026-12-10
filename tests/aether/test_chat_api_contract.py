@@ -150,3 +150,7 @@ def test_package_one_records_deployment_and_unclosed_owner_signing_gates():
     assert "owner OAuth login and private send/reply round-trip" in queue
     assert "owner-recorded installed-PWA acceptance remains an external blocker" in queue
     assert "G5 shadow" in queue
+    assert "48518198484" in queue
+    assert "ubuntu-24.04" in queue
+    assert "full matrix acceptance" in queue
+    assert "sleep acceptance dispatch" in queue
