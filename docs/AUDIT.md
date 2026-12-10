@@ -169,7 +169,7 @@ T0-05 remains a bounded synthetic-workload measurement, not a production retrodi
 - Seeded positive control detected regression; same-code no-change control passed.
 - Acceptance errors: none.
 - State: `PROVISIONALLY_ACCEPTED`; full acceptance remains pending scenario-iteration evidence and long-term baselines.
-- iteration-based soak was not waived; evolution authorization was false.
+- iteration evidence was not waived; evolution authorization was false.
 
 This is a second independent accelerated run after 48361501728. It strengthens repeatability evidence but does not replace G3 scenario-iteration acceptance or long-term G4 baseline monitoring. G5 remains shadow; `evolution_enabled=false`.
 
@@ -203,10 +203,10 @@ The helper never applies a candidate and always returns `candidate_execution_aut
 - Seeded positive control detected a regression.
 - Same-code no-change control passed.
 - Acceptance errors: none.
-- Acceptance state: `PROVISIONALLY_ACCEPTED`; full acceptance remains `PENDING_iteration-based_SOAK_AND_LONG_TERM_BASELINES`.
+- Acceptance state: `PROVISIONALLY_ACCEPTED`; full acceptance remains `PENDING_ITERATION_EVIDENCE_AND_LONG_TERM_BASELINES`.
 - iteration-based soak was not waived; evolution authorization was false.
 
-G3 scenario-iteration acceptance remains 0/3 in the recorded status; no shadow→active transition is claimed. G4's accelerated evidence does not replace long-term baseline monitoring. `evolution_enabled=false` remains unchanged.
+G3 scenario-iteration acceptance remains 0/7 in the recorded status; no shadow→active transition is claimed. G4's accelerated evidence does not replace long-term baseline monitoring. `evolution_enabled=false` remains unchanged.
 
 ---
 
