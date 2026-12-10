@@ -1,5 +1,5 @@
 {
-  "attempt_count": 16,
+  "attempt_count": 17,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -105,10 +105,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48588322126"
+    },
+    {
+      "attempt_count": 16,
+      "base_sha": "eeddba1243110a765613b893e6c5b63655ac7a73",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48590362638"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
-  "base_sha": "eeddba1243110a765613b893e6c5b63655ac7a73",
+  "base_sha": "e8b4de4f7aaf2284864c8f4c6eb5bd15638494dd",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -116,11 +123,11 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 21,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T16:17:14.040812+00:00",
+  "recorded_at": "2026-12-10T16:21:23.211042+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"node_tests\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 195 - verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 17.755, \"stderr\": \"\", \"stdout\": \"m for structured output\\nok 207 - wrapUntrusted keeps arrays as arrays in text and wraps them for structured output\\n  ---\\n  duration_ms: 0.5913\\n  type: 'test'\\n  ...\\n# Subtest: wrapUntrusted enforces the total response budget and marks omitted findings\\nok 208 - wrapUntrusted enforces the total response budget and marks omitted findings\\n  ---\\n  duration_ms: 31.839741\\n  type: 'test'\\n  ...\\n1..208\\n# tests 208\\n# suites 0\\n# pass 207\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 16950.230613\\n\"}}",
+      "reason": "Patch does not apply cleanly: ",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -130,5 +137,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48590362638"
+  "workflow_run_id": "48591328392"
 }
