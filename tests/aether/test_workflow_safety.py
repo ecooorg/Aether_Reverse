@@ -103,7 +103,7 @@ def test_package_queue_is_authoritative_and_append_only():
     ]
     assert "maximum feasible number of independent verification iterations" in agents
     assert "Do not declare a package complete" in agents
-    assert "package execution order is defined by `NEXT.md`" in agents
+    assert "the ordered package sequence is defined by `NEXT.md`" in agents
     assert "do not pull future-package tasks forward" in queue
     assert "committed directly to `main`" in agents
     assert "Branches are permitted **only** for isolated tests" in agents
