@@ -29,6 +29,7 @@ def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback
     assert "id: g5-finalize-final" in sleep
     assert "steps.nightly-acceptance.outcome" in sleep
     assert "pipeline_failure_runs_same_sha" in sleep
+    assert "if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'" in sleep
     assert "id: g5-activation" in sleep
     assert "steps.g5-finalize-final.outcome == 'success'" in sleep
     assert "from aether.core.g5_activation import apply_g5_activation" in sleep
