@@ -401,7 +401,8 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
                  "safety_ledger_id":ledger_id,"t2_03_gate":t2_gate,
                  "independent_critic":independent_gate,"verification_cycle":phase_timings,
                  "remote_checks":remote_checks,"test_evolution":test_mode,
-                 "test_branch":test_branch,"test_publication":test_publication,\n                 "global_evolution_enabled":bool(security.get("evolution_enabled",False))}
+                 "test_branch":test_branch,"test_publication":test_publication,
+                 "global_evolution_enabled":bool(security.get("evolution_enabled",False))}
         if test_mode:
             cleanup=delete_test_candidate_branch(worktree,test_branch)
             details["test_branch_cleanup"]=cleanup
@@ -442,7 +443,8 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
                     remote_checks={"ok":False,"reason":"Test-lane remote checks raised: "+str(remote_exc)[:1000]}
             cleanup=delete_test_candidate_branch(worktree,test_branch) if worktree is not None and test_branch else {"verified":True,"reason":"candidate_ref_not_created"}
             details={"reason":str(exc)[:1500],"commit":published_commit,"remote_checks":remote_checks,
-                     "test_branch":test_branch,"test_branch_cleanup":cleanup,\n                     "global_evolution_enabled":False,
+                     "test_branch":test_branch,"test_branch_cleanup":cleanup,
+                     "global_evolution_enabled":False,
                      "publication_state":"isolated test ref only; main was not modified"}
             if cleanup.get("verified") is True:
                 _update_safety_ledger(ledger_id,"test_rolled_back",details,pushed_sha=published_commit,close=True)
