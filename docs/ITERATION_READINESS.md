@@ -38,6 +38,8 @@ G7 additionally requires owner_verified=true and a verifiable run_ref.
 | G3 | graph invariant replay; structural evidence coverage; confidence drift detection; contradiction detection; stale-node handling; independent graph rebuild; same-SHA reproducibility | 7 |
 | G5 | shadow selection determinism; selection-authority isolation; owner-priority safety; shadow overhead bound; capacity/overlap; drive-comparison replay; pipeline-failure refusal; live runtime-safety guard | 8 |
 | G7 | logical-time retention expiry; real storage reopen; process restart recovery; crash/WAL recovery; backup restore; corruption detection; evidence tamper detection; storage-growth bound; same-SHA replay reproducibility | 9 |
+| TRACE T2-03 | valid candidate; missing preregistration; altered intent; changed base SHA; missing evidence; incorrect metric; Critic rejection | 7 |
+| TRACE T2-04 | three probation cycles, each pinned to a distinct source SHA | 3 |
 
 The G7 real-infrastructure scenarios require time_model=real. Logical-time expiry requires time_model=logical. Passing simulated expiry cannot close any real-storage scenario.
 
@@ -47,9 +49,9 @@ The G7 real-infrastructure scenarios require time_model=real. Logical-time expir
 - Gate integration: aether/core/launch_gates.py.
 - CLI report: aether --mode launch-gates.
 - State manifests: aether/state/g3_iteration_acceptance.json, g5_iteration_acceptance.json, and g7_iteration_acceptance.json.
-- Report fields: pending_tasks, remaining_iterations, iterations_required, iterations_completed, iterations_remaining, missing_scenarios, and next_iterations.
+- Report fields: pending_tasks, pending_gates, remaining_iterations, tasks_remaining, iterations_required, iterations_completed, iterations_remaining, missing_scenarios, and next_iterations.
 
-For gates whose scenario inventory is not yet defined, first create the task/scenario breakdown. Do not invent a numeric iteration estimate. Until that breakdown exists, the dashboard reports the gate as one minimum open task, not as a fabricated duration.
+For gates whose scenario inventory is not yet defined, first create the task/scenario breakdown. Do not invent a numeric iteration estimate. Until that breakdown exists, the report counts the open task separately and leaves its iteration estimate unassigned.
 
 ## Reporting rule for all AI assistants
 
