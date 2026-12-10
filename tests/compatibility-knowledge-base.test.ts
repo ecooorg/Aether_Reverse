@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCompatibilityKnowledgeBase, allSourcedCompatibilityTables, validateCompatibilityKnowledgeRecord } from '../dist/compatibility-knowledge-base.js';
+import { buildCompatibilityKnowledgeBase, allSourcedCompatibilityTables } from '../dist/compatibility-knowledge-base.js';
+import { validateCompatibilityKnowledgeRecord } from '../dist/compatibility-knowledge-base.js';
 test('compatibility knowledge base includes sourced tables from all four platform families', () => {
     const report = buildCompatibilityKnowledgeBase();
     assert.equal(report.schemaVersion, '1.0');

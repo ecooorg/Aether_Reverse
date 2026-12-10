@@ -1710,7 +1710,17 @@ check('Patch Q', 'newer-generation inventory recognizes PE MZ header safely', as
     buf[0x81] = 0x45;
     buf[0x82] = 0;
     buf[0x83] = 0;
-    const inv = inventoryNewerGeneration({ buffer: buf, entryNames: ['AppxManifest.xml'], authorization: { basis: 'open_source', licenseOrConsentReference: 'capability-fixture', declaredBy: 'capability-suite', declaredAt: new Date().toISOString() } });
+    const authorization = {
+        basis: 'open_source' as const,
+        licenseOrConsentReference: 'capability-fixture',
+        declaredBy: 'capability-suite',
+        declaredAt: new Date().toISOString(),
+    };
+    const inv = inventoryNewerGeneration({
+        buffer: buf,
+        entryNames: ['AppxManifest.xml'],
+        authorization,
+    });
     assert.ok(Array.isArray(inv.familyHints));
     assert.ok(inv.windows.msixMarkers.length >= 1);
 });
