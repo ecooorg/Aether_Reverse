@@ -1,3 +1,9 @@
+## 3.1.46 — Record bounded evolution budget exhaustion
+
+- Record attempt 14/14 as unavailable after Gemini HTTP 503 across both configured keys and both model fallbacks; preserve the trial artifact and do not retry under the exhausted authorization.
+- Synchronize the TRACE stage roadmap and execution checkpoint: T2-04+ decomposition is complete, while behavior tests, three probation cycles and T0-07 full-cycle cost remain open.
+- Keep evolution globally disabled and require fresh owner authorization for any new bounded test-evolution tranche.
+
 ## 3.1.45 — Reconcile the roadmap version contract
 
 - Synchronize the status-dashboard version row with package metadata (3.1.45), fixing the sole Capabilities failure on 3.1.44.

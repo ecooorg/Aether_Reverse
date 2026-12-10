@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Document | `docs/AETHER_TRACE_ROADMAP.md` |
-| Document version | 1.2 (T4-04 read-only Git-history `/why` preparation delivered; attribution remains undetermined) |
+| Document version | 1.3 (T4-04 read-only Git-history `/why` preparation delivered; attribution remains undetermined) |
 | Date | 2026-12-09 |
 | Companion document | `docs/AETHER_TRACE_SPEC.md` (requirements TR-xx, metrics T-Kx, hypotheses H-Tx, decisions D-n, invariants PV/RP/PR) |
 | Preceding stage | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, versions up to 2.3.x) |
 | Versions | **2.4.0 … 2.11.0** |
-| Phase status | T0: **in progress** (T0-01…T0-06 delivered; T0-07 instrumentation awaits a real full-cycle observation; T0-08 safe defaults are recorded with D-5 explicitly pending; T0-09 frozen T-K1…T-K9 target registry and zero scorecard are implemented; verification-run policy still depends on T0-07/D-5); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (T2-01/02 foundations delivered; T2-03 integrated in the isolated candidate pipeline, exact-SHA negative/positive acceptance pending; T2-04+ remain open; rollback parity delivered early as T2-07); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). The stage status is maintained in `docs/ROADMAP.md`; this document contains plans and logs. |
+| Phase status | T0: **in progress** (T0-01…T0-06 delivered; T0-07 instrumentation awaits a real full-cycle observation; the 14/14 controlled-trial budget is exhausted after the final attempt returned unavailable due Gemini HTTP 503; T0-08 safe defaults are recorded with D-5 explicitly pending; T0-09 frozen T-K1…T-K9 target registry and zero scorecard are implemented; verification-run policy still depends on T0-07/D-5); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (T2-01/02 foundations delivered; T2-03 integrated in the isolated candidate pipeline, exact-SHA negative/positive acceptance pending; T2-04+ decomposition is delivered as nine non-authoritative scenarios with 18 positive/negative test contracts; T2-04 probation cycles and behavior-level acceptance remain open; rollback parity delivered early as T2-07); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). The stage status is maintained in `docs/ROADMAP.md`; this document contains plans and logs. |
 
 > Status vocabulary is the same as in `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. A checkmark `[x]` is used only when code, an automated check, and a recorded run ID are available. Delivery rules: `AGENTS.md` §§2 and 11.
 
@@ -212,6 +212,12 @@ Any incident (`I1…I5`) lowers the level by one step and freezes promotion for 
 
 ---
 
+### 6.1. T2-04+ residual safety-envelope decomposition (3.1.44)
+
+The remaining safety envelope is decomposed in `aether/core/trace_safety_scenarios.py` into nine read-only scenario records: probation window, correctness rollback, performance rollback, probation acceptance, verification pace limit, rollback taint propagation, probation-file visibility, protected-ring guard, and incident downgrade/owner-off. Each record declares prerequisites, scenario dependencies, positive and negative test-contract IDs, required evidence, and a real/logical time model.
+
+The registry is descriptive and fail-closed: all scenarios remain `not_started`, estimated iteration counts are unset, and execution authority is false. Registry tests validate the decomposition only. They do not claim that the safety behaviors are implemented or accepted. T2-04 still requires three complete probation cycles on three distinct source SHAs, and behavior-level positive/negative acceptance remains open.
+
 ## 7. T3 — Evolution Launch (2.6.0)
 
 **Goal.** Pass the ELG gates, complete the missing drills, and launch evolution at level A2 strictly under an owner decision.
@@ -373,3 +379,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **T0-07 attempt 11 — 2026-12-10.** Seven real current-SHA M-03 baseline observations were recorded. The candidate reached the isolated validation phase, but the runner executed build, Node tests and Python tests in separate disposable containers; the generated build outputs therefore did not survive between steps. 3.1.41 changes baseline and candidate validation to run all stages sequentially in one container with bounded per-stage diagnostics. No candidate was applied.
+
+
+**T0-07 attempts 12–14 — 2026-12-10.** Attempt 12 (48575874399) and attempt 13 (48577269883) passed seven independent M-03 baselines but rolled back on sandbox test-environment assumptions; 3.1.43/3.1.44 corrected noexec/Git CLI/Git metadata and deterministic run-ID fixtures. Attempt 14 (48579157425) passed seven baselines but generation returned Gemini HTTP 503 across both configured keys and both model fallbacks. The cumulative 14-attempt budget is exhausted; artifact 16420643351 is retained; no candidate or branch was created and mainline was not modified by a candidate.
