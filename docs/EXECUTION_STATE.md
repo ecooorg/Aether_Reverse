@@ -1,7 +1,7 @@
 # Execution State
 
 **Status:** IN_PROGRESS  
-**Objective:** Migrate AETHER readiness from calendar-based gates to evidence-based verification iterations, update assistant reporting policy, and preserve all owner-controlled safety boundaries.
+**Objective:** Migrate AETHER readiness from elapsed-time gates to evidence-based verification iterations, update assistant reporting policy, and preserve all owner-controlled safety boundaries.
 
 ## Governing constraints
 
@@ -16,7 +16,7 @@
 
 - Added a common iteration-manifest evaluator with scenario coverage, unique run/iteration IDs, SHA binding, evidence digest, independent Critic and signed integrity requirements.
 - Defined explicit G3, G5 and G7 scenario catalogs; G7 separates logical-time expiry from real storage/recovery scenarios.
-- Replaced G3/G5/G7 launch-gate calendar conditions with fail-closed iteration manifests.
+- Replaced G3/G5/G7 launch-gate elapsed-time conditions with fail-closed iteration manifests.
 - Replaced G4 baseline age windows with source-fingerprint, runner-class, sample-count and noise validity.
 - Removed the TRACE T1 day-based activation evaluator; T1 readiness is measured through unique completed verification cycles.
 - Added remaining-task and remaining-iteration fields to the launch readiness report.
