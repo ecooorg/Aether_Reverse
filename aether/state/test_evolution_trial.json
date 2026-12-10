@@ -1,44 +1,44 @@
 {
-  "attempt_count": 5,
+  "attempt_count": 6,
   "attempt_history": [
     {
       "attempt_count": 1,
-      "status": "proposal_only",
-      "workflow_run_id": "48532182147",
       "base_sha": "8b794ba9669b4bb15c634a1e3b69e700dee109f1",
-      "candidate_sha": null
+      "candidate_sha": null,
+      "status": "proposal_only",
+      "workflow_run_id": "48532182147"
     },
     {
       "attempt_count": 2,
-      "status": "rejected_worktree",
-      "workflow_run_id": "48532552327",
       "base_sha": "057684716eba1593704b5a62a064f1438670570a",
-      "candidate_sha": null
+      "candidate_sha": null,
+      "status": "rejected_worktree",
+      "workflow_run_id": "48532552327"
     },
     {
       "attempt_count": 3,
-      "status": "unavailable",
-      "workflow_run_id": "48532670868",
       "base_sha": "f32195b8d9c1da0f2b19b56b3f3c101cd592da80",
-      "candidate_sha": null
+      "candidate_sha": null,
+      "status": "unavailable",
+      "workflow_run_id": "48532670868"
     },
     {
       "attempt_count": 4,
-      "status": "unavailable",
-      "workflow_run_id": "48533244707",
       "base_sha": "be2ace464410d13b4b8d55b1cadaecc136ab94f1",
-      "candidate_sha": null
+      "candidate_sha": null,
+      "status": "unavailable",
+      "workflow_run_id": "48533244707"
     },
     {
       "attempt_count": 5,
-      "status": "rejected_t2_03",
-      "workflow_run_id": "48533598162",
       "base_sha": "be8a4a81e667a27b580fbe82517d76717ba69fca",
-      "candidate_sha": null
+      "candidate_sha": null,
+      "status": "rejected_t2_03",
+      "workflow_run_id": "48533598162"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10",
-  "base_sha": "be8a4a81e667a27b580fbe82517d76717ba69fca",
+  "base_sha": "c5c244e2d115915a27fd1fa5ae371258c0050c56",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -46,21 +46,19 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 7,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T11:16:33.517284+00:00",
+  "recorded_at": "2026-12-10T11:18:52.571664+00:00",
   "remote_checks": null,
   "result": {
-    "ancestry": {
-      "is_ancestor": false,
-      "reason": "candidate_must_follow_preregistration",
-      "status": "rejected"
+    "details": {
+      "reason": "Generated patch paths rejected: {'approved': True, 'rejected': []}",
+      "rollback": "isolated worktree discarded; main was not modified"
     },
-    "reason": "preregistration_not_current_head_ancestor",
-    "status": "rejected_t2_03"
+    "status": "rolled_back"
   },
   "schema": "aether-test-evolution-trial@1",
-  "status": "rejected_t2_03",
+  "status": "rolled_back",
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48533598162"
+  "workflow_run_id": "48533989163"
 }
