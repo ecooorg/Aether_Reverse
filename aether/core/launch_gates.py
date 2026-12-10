@@ -244,7 +244,7 @@ def evaluate_launch_gates(repo_root=None):
         "overall": "blocked" if pending or not evolution_enabled else "ready_for_owner_decision",
         "launch_gates_passed": len(passed),
         "launch_gates_total": len(gates),
-        "pending_gates": pending,
+        "pending_gate_ids": pending,
         "gates": gates,
         "evolution_enabled": evolution_enabled,
         "evolution_authority": False,
