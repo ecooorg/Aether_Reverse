@@ -5,8 +5,9 @@
 - No green check from a different SHA closes the active package; Aether Sleep push run 48483579831 was cancelled and is not evidence.
 - Later accelerated rerun `48490179256` on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093` passed G3 7/7 but failed G4 because M-04/M-05/M-06 were noisy and the same-code control failed; no threshold was changed.
 - Ed25519 iteration-manifest verification requires the pinned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`; missing or invalid signatures fail closed. Owner key provisioning and exact-SHA CI remain pending.
-- The private Owner Console now boots public static assets/runtime config before session auth, has no GitHub Issues fallback, and requires explicit same-origin cookie mutations; the Worker deploy is push-triggered. Live deployment/OAuth acceptance remains pending.
+- The private Owner Console now boots public static assets/runtime config before session auth, has no GitHub Issues fallback, and requires explicit same-origin cookie mutations. Worker deployment `48511531099` and Pages deployment `48511531273` succeeded on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`; this is deployment evidence only. Owner OAuth and private send/reply acceptance remain manual and unverified.
 - G5 remains shadow and `evolution_enabled=false`.
+- Package 1 also includes P1.3 G7 real recovery evidence, P1.4 manual PWA acceptance, P1.5 documentation parity, P1.6 owner-provisioned Ed25519 signing keys and P1.7 private chat delivery. Regression foundations are present; signed scenario evidence and owner actions remain open.
 
 ## Aether safety and readiness increment — 3.1.24
 
