@@ -72,7 +72,7 @@ def _g3_soak_status():
     return load_iteration_manifest(Path(__file__).resolve().parents[2], "g3", G3_SCENARIOS)
 
 
-def _g5_codelet_soak_status():
+def _g5_codelet_soak_status(repo_root=None):
     """Combine live runtime safety telemetry with signed scenario-iteration acceptance."""
     from aether.core.iteration_verification import G5_SCENARIOS, load_iteration_manifest
 
@@ -155,7 +155,7 @@ def _g5_codelet_soak_status():
         and owner_priority_violations == 0
     )
     manifest = load_iteration_manifest(
-        Path(__file__).resolve().parents[2], "g5", G5_SCENARIOS
+        Path(repo_root or Path(__file__).resolve().parents[2]).resolve(), "g5", G5_SCENARIOS
     )
     passed = manifest.get("status") == "passed" and comparison_gate
     missing = list(manifest.get("missing_scenarios", []))
