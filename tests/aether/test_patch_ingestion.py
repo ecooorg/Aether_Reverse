@@ -13,6 +13,7 @@ PATCH_FORMAT_CORPUS = [
     ("code_fence", "\x60\x60\x60diff\n" + VALID + "\x60\x60\x60", True),
     ("workspace_prefix", VALID.replace("a/src/", "a/workspace/src/").replace("b/src/", "b/workspace/src/"), True),
     ("repo_prefix", VALID.replace("a/src/", "a/repo/src/").replace("b/src/", "b/repo/src/"), True),
+    ("context_drift", VALID.replace("-old", "-stale-context"), True),
     ("multi_file", VALID + VALID.replace("analysis-demo", "analysis-other"), False),
     ("duplicate_paths", VALID.replace("--- a/", "--- a/src/analysis-demo.ts\n--- a/"), False),
     ("binary", "GIT binary patch\n", False),
