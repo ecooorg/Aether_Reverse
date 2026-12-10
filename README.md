@@ -1,4 +1,4 @@
-# Reverse and Aether
+# Reverse and Aether (R&A)
 
 The CLI exposes `environment-registry` for a read-only compatibility-runtime inventory, `compatibility-knowledge` for the sourced Windows/Linux/Mac/Android knowledge base, and `unified-preservation --input FILE` for conservative cross-family L0–L3 oracle reporting. The Aether PWA includes an evidence-backed [Evolution Readiness dashboard](./aether-ui/readiness.html); it is diagnostic-only.
 
