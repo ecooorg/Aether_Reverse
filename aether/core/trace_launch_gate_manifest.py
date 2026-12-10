@@ -41,7 +41,7 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
     errors = []
     if not isinstance(manifest, dict):
         return {"valid": False, "errors": ["manifest_not_object"], "authority_granted": False}
-    if manifest.get("schema_version") != 1:
+    if type(manifest.get("schema_version")) is not int or manifest.get("schema_version") != 1:
         errors.append("schema_version_invalid")
     if not isinstance(manifest.get("base_sha"), str) or not _SHA.fullmatch(manifest["base_sha"]):
         errors.append("base_sha_invalid")
@@ -81,10 +81,13 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
                 errors.append("evidence_stale")
         except (AttributeError, TypeError, ValueError):
             errors.append("evidence_timestamp_invalid")
+    producer = manifest.get("producer_identity")
+    if not isinstance(producer, str) or not producer.strip():
+        errors.append("producer_identity_invalid")
     critic = manifest.get("critic")
     if (not isinstance(critic, dict) or critic.get("approved") is not True
             or not isinstance(critic.get("identity"), str) or not critic.get("identity")
-            or critic.get("identity") == manifest.get("producer_identity")):
+            or critic.get("identity") == producer):
         errors.append("critic_not_independent")
     rollback = manifest.get("rollback")
     if (not isinstance(rollback, dict) or rollback.get("verified") is not True
