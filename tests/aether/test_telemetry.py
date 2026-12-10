@@ -212,3 +212,56 @@ def test_g7_sqlite_backup_can_be_restored_and_verified(tmp_path, monkeypatch):
 
     assert integrity == "ok"
     assert row == ("backup-recovery-record",)
+
+
+
+def test_g5_g6_g7_iteration_reports_are_persisted_as_telemetry(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "memory.db")
+    reports = {
+        "g5_codelet_shadow_iteration_report": {
+            "run_id": "workflow-123",
+            "repo_sha": "a" * 40,
+            "pipeline_success": False,
+        },
+        "g6_grounding_iteration_report": {"status": "read_only"},
+        "g7_storage_iteration_report": {"mode": "read_only", "repo_sha": "a" * 40},
+    }
+    for outcome, payload in reports.items():
+        result = db_module.reflect(json.dumps(payload, sort_keys=True), outcome)
+        assert result["status"] == "recorded"
+
+    for outcome, payload in reports.items():
+        rows = db_module.recent_telemetry(outcome, limit=5)
+        assert rows
+        assert json.loads(rows[0]["content"]) == payload
+
+    with db_module.connect() as db:
+        legacy_reflections = db.execute(
+            "SELECT COUNT(*) AS n FROM reflections WHERE outcome IN (?, ?, ?)",
+            tuple(reports),
+        ).fetchone()["n"]
+    assert legacy_reflections == 0
+
+
+def test_g5_report_is_queryable_by_exact_workflow_run_and_sha(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "memory.db")
+    expected = {"run_id": "workflow-456", "repo_sha": "b" * 40}
+    db_module.reflect(
+        json.dumps(expected, sort_keys=True),
+        "g5_codelet_shadow_iteration_report",
+    )
+    with db_module.connect() as db:
+        rows = db.execute(
+            "SELECT id,content FROM telemetry_reports WHERE outcome=?",
+            ("g5_codelet_shadow_iteration_report",),
+        ).fetchall()
+    matches = [
+        json.loads(row["content"]) for row in rows
+        if json.loads(row["content"]).get("run_id") == expected["run_id"]
+    ]
+    assert matches == [expected]
+    assert matches[0]["repo_sha"] == expected["repo_sha"]
