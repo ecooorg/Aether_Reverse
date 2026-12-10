@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { listProcesses, inspectProcess, compareProcessOwnership, } from '../dist/process-inspector.js';
+import { listProcesses, inspectProcess, compareProcessOwnership } from '../dist/process-inspector.js';
 test('process inventory pagination returns stable offsets and a continuation marker', async () => {
     const first: any = await listProcesses(1, 0);
     assert.equal(first.pagination.offset, 0);

@@ -1,3 +1,8 @@
+## 3.1.54 — Correct canonical process-inspector import formatting
+
+- Use the canonical single-line TypeScript printer form for the new process ownership test import; preserve multiline object assertions.
+- Record attempt 19/21: sandbox validation passed and Gemini generation returned patch content, but patch application rejected it as not cleanly applicable; no candidate or branch was created.
+
 ## 3.1.53 — Match the canonical TypeScript import printer
 
 - Apply the exact TypeScript printer formatting to the process-inspector ownership test import, resolving the recursive source-format gate without changing test behavior.
