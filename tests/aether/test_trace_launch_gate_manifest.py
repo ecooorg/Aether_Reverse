@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from aether.core.trace_launch_gate_manifest import validate_elg_manifest
+from aether.core.trace_launch_gate_manifest import ELG_MANIFEST_SCHEMA, validate_elg_manifest
 
 NOW = datetime(2026, 12, 10, tzinfo=timezone.utc)
 
@@ -74,3 +74,13 @@ def test_elg_manifest_rejects_malformed_manifest_and_gate_inventory():
     value["gates"].pop()
     report = validate_elg_manifest(value, now=NOW)
     assert "gate_inventory_invalid" in report["errors"]
+
+
+def test_elg_manifest_schema_declares_all_required_static_fields():
+    assert ELG_MANIFEST_SCHEMA["type"] == "object"
+    assert set(ELG_MANIFEST_SCHEMA["required"]) == {
+        "schema_version", "base_sha", "authorization", "producer_identity",
+        "evidence", "critic", "rollback", "changed_paths", "rate_limit",
+        "incident", "emergency_off", "gates",
+    }
+    assert len(ELG_MANIFEST_SCHEMA["properties"]["gates"]["const"]) == 9
