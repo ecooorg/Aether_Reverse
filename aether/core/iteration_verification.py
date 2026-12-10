@@ -263,6 +263,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             continue
         seen_iteration_ids.add(iteration_id)
         seen_run_ids.add(run_id)
+        seen_run_ids.add(critic["run_id"])
         seen_critic_run_ids.add(critic["run_id"])
         seen_scenarios.add(scenario)
         seen_evidence_ids.update(evidence_ids)
