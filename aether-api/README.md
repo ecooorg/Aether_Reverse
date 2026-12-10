@@ -55,5 +55,5 @@ If the first deployment ran before the GitHub App was configured, add the GitHub
 - The API is owner-only and rate-limited to ten messages per minute.
 - The Worker keeps at most the latest 100 messages in the UI and applies a 30-day KV TTL.
 - The GitHub workflow accepts private chat dispatch only from the repository owner.
-- The old public Issue #27 remains available for legacy operations but is no longer the private-chat transport.
+- The old public Issue channel is not a supported chat fallback. The PWA fails closed if the private Worker API is unavailable; messages are never copied to public Issues.
 - Revoke the GitHub App authorization from GitHub settings if the session/device is lost. Access tokens expire after eight hours; sign in again after expiry.

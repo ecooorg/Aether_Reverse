@@ -1,11 +1,21 @@
 name: Deploy Aether authenticated chat API
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "aether-api/**"
+      - "aether-ui/**"
+      - ".github/workflows/aether_api_deploy.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
   actions: write
+
+concurrency:
+  group: aether-chat-api-deploy
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -26,6 +36,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
           response=$(curl --fail --silent --show-error \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces?per_page=100")
@@ -51,9 +64,14 @@ jobs:
           SESSION_ENCRYPTION_KEY: ${{ secrets.SESSION_ENCRYPTION_KEY }}
           AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
         run: |
+          set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           test -n "$AETHER_CHAT_KV_ID"
+          test -n "$GITHUB_APP_CLIENT_ID"
+          test -n "$GITHUB_APP_CLIENT_SECRET"
+          test -n "$SESSION_ENCRYPTION_KEY"
+          test -n "$AETHER_API_WEBHOOK_SECRET"
           cat > wrangler.toml <<EOF
           name = "aether-chat-api"
           main = "aether-api/worker.js"
@@ -73,13 +91,13 @@ jobs:
           GITHUB_APP_CLIENT_ID = "$GITHUB_APP_CLIENT_ID"
           EOF
           wrangler deploy --config wrangler.toml | tee /tmp/wrangler-deploy.log
-          if [ -n "$GITHUB_APP_CLIENT_SECRET" ]; then printf '%s' "$GITHUB_APP_CLIENT_SECRET" | wrangler secret put GITHUB_APP_CLIENT_SECRET --config wrangler.toml; fi
-          if [ -n "$SESSION_ENCRYPTION_KEY" ]; then printf '%s' "$SESSION_ENCRYPTION_KEY" | wrangler secret put SESSION_ENCRYPTION_KEY --config wrangler.toml; fi
-          if [ -n "$AETHER_API_WEBHOOK_SECRET" ]; then printf '%s' "$AETHER_API_WEBHOOK_SECRET" | wrangler secret put AETHER_WORKFLOW_SECRET --config wrangler.toml; fi
+          printf '%s' "$GITHUB_APP_CLIENT_SECRET" | wrangler secret put GITHUB_APP_CLIENT_SECRET --config wrangler.toml
+          printf '%s' "$SESSION_ENCRYPTION_KEY" | wrangler secret put SESSION_ENCRYPTION_KEY --config wrangler.toml
+          printf '%s' "$AETHER_API_WEBHOOK_SECRET" | wrangler secret put AETHER_WORKFLOW_SECRET --config wrangler.toml
           url=$(grep -Eo 'https://[^[:space:]]+workers\.dev' /tmp/wrangler-deploy.log | tail -1)
           if [ -n "$url" ]; then
             echo "::notice::Worker deployed at $url"
-            echo "::notice::Add repository Variables AETHER_API_URL=$url and AETHER_CHAT_URL=$url, then run the Aether Owner Console Pages workflow."
+            echo "::notice::Ensure repository Variables AETHER_API_URL and AETHER_CHAT_URL point to this Worker origin."
           else
             echo "::warning::Worker URL was not parsed. Review Wrangler deploy output above."
           fi

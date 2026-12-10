@@ -28,15 +28,16 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **3.1.28** (2026-12-10). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with iteration/manual acceptance gates open. TRACE T0–T2 remain in progress: T0-05 is measured; T0-07 now records end-to-end candidate-cycle timings but has no real cycle sample while evolution is disabled; T2-03 is integrated into the isolated candidate pipeline with immutable intent binding, exact candidate SHA, PSI/S3 and independent Critic checks, pending exact-SHA acceptance. The read-only GROUND/TRACE launch-gate aggregator and Evolution Readiness dashboard are available. The four-family sourced Compatibility Knowledge Base, Merkle/Ed25519 evidence verification and independent Critic foundations are implemented, with their full acceptance still open. T3–T8 remain not started. Autonomous source evolution remains disabled.
+State as of **3.1.29** (2026-12-10). Product patches A–P are complete; Q remains partial. GROUND G0–G2 are done; G3–G7 remain in progress with iteration/manual acceptance gates open. TRACE T0–T2 remain in progress: T0-05 is measured; T0-07 now records end-to-end candidate-cycle timings but has no real cycle sample while evolution is disabled; T2-03 is integrated into the isolated candidate pipeline with immutable intent binding, exact candidate SHA, PSI/S3 and independent Critic checks, pending exact-SHA acceptance. The read-only GROUND/TRACE launch-gate aggregator and Evolution Readiness dashboard are available. The four-family sourced Compatibility Knowledge Base, Merkle/Ed25519 evidence verification and independent Critic foundations are implemented, with their full acceptance still open. T3–T8 remain not started. Autonomous source evolution remains disabled.
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **3.1.28** | T2-03 candidate-pipeline integration, T0-07 timing instrumentation, launch-gate aggregator, four-family Compatibility KB, Merkle/Ed25519, independent Critic and readiness dashboard; exact-SHA verification pending |
+| What is the product version? | **3.1.29** | T2-03 candidate-pipeline integration, T0-07 timing instrumentation, launch-gate aggregator, four-family Compatibility KB, Merkle/Ed25519, independent Critic and readiness dashboard; exact-SHA verification pending |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed (latest run 48490179256); seven signed scenario iterations remain. G4 run 48489069225 passed, but latest rerun 48490179256 failed with noisy M-04/M-05/M-06 and failed same-code control; keep thresholds unchanged and recalibrate |
 | G5-06/07 | Implementation delivered; iteration acceptance open | Exact-SHA sleep acceptance 48490837769 completed G5 evidence and read-only comparisons; owner reference remains null, eight independent shadow scenario iterations still gate activation; mode stays shadow |
-| G6/G7 | In progress | G6 trust/coverage card deployed; manual PWA acceptance open. G7 exact-SHA sleep acceptance 48490837769 recorded two reproducibility windows and five read-only profiles; G7 retention and recovery scenario iterations remain open |
+| G6/G7 | In progress |
+| Owner chat | In progress | Worker serves PWA/config before session auth; composer is private-API-only and has no public Issues fallback; deployment and live OAuth/send/reply acceptance pending | G6 trust/coverage card deployed; manual PWA acceptance open. G7 exact-SHA sleep acceptance 48490837769 recorded two reproducibility windows and five read-only profiles; G7 retention and recovery scenario iterations remain open |
 | TRACE T0 | In progress | T0-05 200-history probe measured (artifact 48351150085); T0-07 full candidate-cycle phase instrumentation/reporting added, but no real end-to-end candidate sample exists while evolution is disabled; T0-08/09 remain open |
 | TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 immutable Safety Ledger + preregistration foundations implemented; T2-03 now binds the preregistered intent, exact candidate SHA, S3 PSI and independent Critic before sandbox validation, with negative/positive end-to-end acceptance still pending; T1-09 iteration gate and T2-04+ remain open |
 | TRACE T3–T8 | Not started | T4-04 read-only Git-history `/why` adapter delivered as preparation; attribution remains undetermined without registered benchmark observations. Preserve phase launch gates |
@@ -1729,3 +1730,11 @@ Authoritative narrative: **Audit 27**. Summary:
 | 3.1.22 | TRACE T4 toy-world and Bayesian-bisect preparation | T4 phase remains not started |
 | 3.1.23 | Patch Q Environment Registry and unified L0–L3 foundation | PR #58 merged; full KB and oracle coverage remain open |
 | 3.1.24 | T2-03 candidate-pipeline integration, T0-07 cycle instrumentation, automated launch-gate report, four-family KB, Merkle/Ed25519, independent Critic and readiness dashboard | Exact-SHA acceptance pending; evolution remains disabled |
+
+
+### 3.1.29 — Owner chat transport repair
+
+- Fixed Worker routing so static PWA assets and `/config.js` are served before the owner-session gate; only `/api/*` endpoints require authentication.
+- Removed the chat UI's legacy public GitHub Issues fallback. Missing API configuration now fails closed.
+- Hardened the runner callback with fail-closed webhook-secret validation, constant-time comparison, bounded JSON parsing and duplicate-reply protection; cookie-authenticated mutations require an explicit same-origin header.
+- Added regression coverage and bumped the service-worker cache. Exact-SHA CI and Cloudflare deployment/live acceptance remain pending.

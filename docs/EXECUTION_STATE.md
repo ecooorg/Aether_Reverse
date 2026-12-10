@@ -1,6 +1,7 @@
 # Execution State
 
-**Status:** IN_PROGRESS  
+**Status:** IN_PROGRESS
+**Latest increment:** 3.1.29 — Owner Console private-chat routing and webhook hardening; deployment/round-trip acceptance pending.  
 **Objective:** Complete Package 1 — mainline reliability, GROUND evidence closure and owner readiness — on `main`, then continue the ordered queue in `NEXT.md`.
 
 ## Governing constraints
@@ -46,6 +47,12 @@
 - Install/review the Owner Console PWA and record the manual G6 acceptance; assistant must not infer it.
 - After the final package commit, manually dispatch Capabilities with `os: all` and Aether Sleep `workflow_dispatch`; the current GitHub connector is read-only for workflow dispatch.
 - Generate an Ed25519 key pair; store the private PEM as Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and the matching public PEM as Actions variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. Never paste either key into repository files or commit them.
+
+## Owner chat repair (3.1.29)
+
+- Root cause: Worker static asset and `/config.js` handlers were behind the session gate; unauthenticated boot failed, causing the UI to fall back to public Issues.
+- Code now serves assets/config before session auth, removes Issue fallback, requires same-origin mutation headers, and validates the webhook secret/payload/idempotency.
+- Worker deployment is push-triggered for Worker/PWA changes. Awaiting exact-SHA Actions and Cloudflare deployment, then verify login and private send/reply without an Issue comment.
 
 ## Latest accepted state
 

@@ -1,3 +1,12 @@
+## 3.1.29 — Private Aether chat transport and Worker security
+
+- Serve the Owner Console static assets and runtime API configuration before session authorization; protect only API routes.
+- Remove the public GitHub Issues fallback from chat loading and message sending. Missing API configuration now fails closed and leaves the composer disabled.
+- Require explicit same-origin headers for cookie-authenticated mutations.
+- Harden the runner webhook with fail-closed secret validation, constant-time comparison, bounded payload parsing and idempotent reply correlation.
+- Bump the PWA service-worker cache so deployed clients receive the fixed application.
+- Keep all private owner messages out of public Issues.
+
 ## 3.1.28 — Package 1 integrity and storage-recovery hardening
 
 - Verify G3/G5/G7 iteration records with Ed25519 against the pinned Actions public-key variable; bind signatures to scenario, run ID, source SHA, evidence digest and Critic result.

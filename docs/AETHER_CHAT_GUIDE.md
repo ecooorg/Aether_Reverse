@@ -13,4 +13,4 @@ Commands:
 The response is posted to the same Issue. The GitHub Actions workflow uses the repository's `GITHUB_TOKEN`; no external server is required.
 
 
-For a graphical interface, use the [Aether Owner Console](AETHER_UI.md). It discovers the open Issue titled Aether Direct Channel, displays comments and recent Actions runs, and prepares messages for owner-confirmed submission in GitHub. It does not embed a GitHub token. Issues in a public repository are public.
+For a graphical interface, use the [Aether Owner Console](AETHER_UI.md). The preferred transport is the owner-authenticated private Worker chat. Messages and replies stay in encrypted private KV storage and are not posted to Issues. The legacy Issues channel is for operational compatibility only; the PWA must never silently fall back to it.

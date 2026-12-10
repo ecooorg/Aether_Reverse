@@ -1,3 +1,18 @@
+## Audit 93 — 2026-12-10 — Owner Console private-chat routing and webhook boundary
+
+**Version:** 3.1.29. **Inspection SHA:** `cdf4a1de4a687918b86d8751312ce7f86738e380`.
+
+- The Worker placed the static asset and `/config.js` routes after the owner-session guard. Anonymous requests to the Worker origin therefore received 401 instead of the PWA/configuration; the frontend saw an empty `AETHER_API_URL` and silently selected the public GitHub Issues fallback.
+- The frontend fallback could publish owner messages in the public repository. Removed Issue discovery, Issue links and clipboard-to-Issue sending. A missing API now fails closed and disables sending.
+- Moved public static assets and runtime configuration ahead of the session gate while retaining owner authentication for `/api/*`.
+- Hardened the workflow callback: missing webhook secrets fail closed, comparisons are constant-time, payload size is bounded, duplicate replies are idempotent, and cookie mutations require an explicit same-origin Origin header.
+- The Cloudflare Worker deployment now runs on relevant `main` pushes and fails before deployment if any required Cloudflare/GitHub App/encryption/webhook secret is absent. The PWA service-worker cache was bumped.
+- Remaining verification: Actions on the exact final SHA, successful Cloudflare deployment, unauthenticated PWA/config smoke tests, owner OAuth login, private message/reply round trip and proof that no Issue comment is created. Do not claim the live Worker is fixed until deployment and the end-to-end check succeed.
+
+**Security disposition:** public Issues are not an acceptable chat transport. Private chat stays in encrypted KV and encrypted dispatch payloads; G5/evolution authority is unchanged.
+
+---
+
 ## Audit 92 — 2026-12-10 — Package 1 G4 rerun, iteration trust and documentation integrity
 
 **Version:** 3.1.28. **Inspection SHA:** `8c9e38e81bb2f649039cf00f8d817cfcefbef112`.

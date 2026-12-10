@@ -56,3 +56,37 @@ def test_restricted_app_secret_names_and_api_url_fallback():
     assert 'GITHUB_APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}' in DEPLOY
     assert 'GITHUB_APP_CLIENT_SECRET: ${{ secrets.APP_CLIENT_SECRET }}' in DEPLOY
     assert 'vars.AETHER_API_URL || vars.AETHER_CHAT_URL' in PULSE
+
+
+def test_worker_serves_public_pwa_assets_before_session_authentication():
+    config_route=WORKER.index('if(url.pathname==="/config.js"')
+    asset_route=WORKER.index('if(env.ASSETS&&["GET","HEAD"].includes(request.method)')
+    auth_gate=WORKER.index('if(!current||current.login.toLowerCase()!==OWNER)')
+    assert config_route < auth_gate
+    assert asset_route < auth_gate
+    assert 'window.AETHER_API_URL = location.origin;' in WORKER
+
+
+def test_chat_never_falls_back_to_public_github_issues():
+    assert 'issues?state=open' not in APP
+    assert 'channel.html_url' not in APP
+    assert 'github-send-link' not in APP
+    assert 'Создать канал' not in (ROOT/'aether-ui/index.html').read_text(encoding='utf-8')
+    assert 'Публичная отправка через GitHub Issues отключена' in APP
+
+
+def test_worker_webhook_fails_closed_and_is_idempotent():
+    assert 'env.AETHER_WORKFLOW_SECRET||""' in WORKER
+    assert 'constantTimeEqual' in WORKER
+    assert 'message_not_pending' in WORKER
+    assert 'duplicate:true' in WORKER
+    assert 'boundedJson(request,20000)' in WORKER
+
+
+def test_cookie_mutations_require_an_explicit_same_origin_header():
+    assert 'return !!origin&&origin===allowed' in WORKER
+
+
+def test_runtime_config_is_valid_javascript_and_worker_webhook_requires_configured_secret():
+    assert r'window.AETHER_API_URL = location.origin;\n' in WORKER
+    assert '!env.AETHER_WORKFLOW_SECRET||!constantTimeEqual' in WORKER
