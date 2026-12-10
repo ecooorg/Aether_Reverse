@@ -110,6 +110,15 @@ def evaluate_preregistered_candidate_gate(
             }
         if not isinstance(evidence_ids, list) or not evidence_ids:
             return {**rejected, "reason": "candidate_evidence_missing"}
+        if (
+            len(evidence_ids) > 128
+            or any(not isinstance(item, str) or not item for item in evidence_ids)
+            or len(set(evidence_ids)) != len(evidence_ids)
+        ):
+            return {**rejected, "reason": "candidate_evidence_ids_invalid"}
+        registered_evidence = evidence_for_edge(sorted(evidence_ids))
+        if len(registered_evidence) != len(evidence_ids):
+            return {**rejected, "reason": "candidate_evidence_not_registered"}
         trace = evaluate_critic_trace_gate(
             evidence_ids, stakes="S3", metric_preregistered=True
         )
