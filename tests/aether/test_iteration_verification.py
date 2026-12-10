@@ -1,7 +1,7 @@
 import copy
 
 from aether.core.iteration_verification import (
-    G3_SCENARIOS, G5_SCENARIOS, G7_SCENARIOS, evaluate_iteration_manifest,
+    G3_SCENARIOS, G5_SCENARIOS, G7_SCENARIOS, LogicalClock, evaluate_iteration_manifest,
 )
 
 
@@ -71,3 +71,22 @@ def test_gate_and_schema_binding_are_required():
     result = evaluate_iteration_manifest(_manifest("g3", G3_SCENARIOS), "g5", G5_SCENARIOS)
     assert result["status"] == "pending"
     assert result["manifest_valid"] is False
+
+
+def test_logical_clock_advances_without_wall_clock_sleep():
+    clock = LogicalClock()
+    assert clock.monotonic() == 0.0
+    assert clock.sleep(30 * 24 * 60 * 60) == 2_592_000.0
+    assert clock.monotonic() == 2_592_000.0
+
+
+def test_logical_clock_rejects_invalid_advances():
+    clock = LogicalClock()
+    for value in (-1, float("nan"), float("inf"), True, "10"):
+        try:
+            clock.advance(value)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid logical time advance was accepted")
+    assert clock.monotonic() == 0.0
