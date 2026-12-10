@@ -78,6 +78,37 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 
 **Package 2 exit:** T0/T1/T2 evidence and T3 gate manifests complete; no candidate/live evolution unless all gates pass and a fresh separate owner authorization is present.
 
+## Owner-directed carryover from Packages 1 and 2 — 2026-12-10
+
+The owner directed that work which cannot be completed in this session be transferred into Package 3 rather than represented as complete. This is a scope-transfer instruction, **not evidence that the original Package 1/2 exit gates passed**. Preserve the original task IDs, evidence requirements and safety boundaries. Package 1 and Package 2 remain unclosed until the transferred work is actually completed; no checkbox or status is upgraded by this transfer.
+
+### Transferred Package 1 work (GROUND / mainline acceptance)
+- [ ] P3-C1 (source P1.3/G7): execute and sign all nine registered G7 scenarios, including real reopen/restart/WAL recovery/backup restore, corruption and tamper rejection, measured storage-growth bound and same-SHA replay; obtain independent Critic review.
+- [ ] P3-C2 (source P1.5): complete line-by-line stale-claim/documentation parity audit against code, exact evidence and current version; retain the translated-document inventory.
+- [ ] P3-C3 (source P1.6): produce real per-scenario G3/G5/G7 `iteration-evidence.json`, distinct independent Critic runs, Ed25519 signing and signature verification bound to exact SHA/run IDs/evidence digests.
+- [ ] P3-C4 (source P0.6): obtain owner-triggered Aether Sleep `workflow_dispatch` acceptance and full Capabilities `os: all` matrix on one exact final SHA, together with Aether CI, Structure, Supply chain and applicable G3/G4 gates.
+- [ ] P3-C5 (source G3): seven unique signed/Critic-approved scenario iterations: graph invariant replay, structural evidence coverage, confidence drift, contradiction detection, stale-node handling, independent rebuild and same-SHA reproducibility.
+- [ ] P3-C6 (source G4): long-term calibrated baselines and registered signed scenario evidence; preserve `max_cv=0.10` and same-code controls.
+- [ ] P3-C7 (source G5): eight unique signed/Critic-approved scenarios; remain shadow.
+- [ ] P3-C8 (source G6): automated coverage/trust scenario evidence and exact-SHA acceptance; manual installed-PWA owner acceptance remains PASS.
+- [ ] P3-C9 (source G7): retain the nine scenario requirements in P3-C1; do not count unit tests or logical-time simulation as real recovery evidence.
+
+### Transferred Package 2 work (TRACE T0–T2)
+- [ ] P3-C10 (source T0-07): repair and fixture-test Gemini diff application; then, only after a fresh explicit owner authorization, complete one full candidate cycle with exact-SHA remote checks, independent Critic, verified disposable-ref cleanup and measured end-to-end cost. The cumulative 21/21 trial budget remains exhausted; do not reset it.
+- [ ] P3-C11 (source T0-09/D-5): define verification-run frequency, Actions-minute budget and acceptance policy from a successful T0-07 cost sample and explicit owner decision.
+- [ ] P3-C12 (source T1): seven unique complete verification cycles with distinct run IDs, pinned SHAs, integrity evidence, zero policy violations and GROUND agreement.
+- [ ] P3-C13 (source T2-03): exact-SHA full candidate-pipeline positive/negative acceptance for all seven registered scenarios.
+- [ ] P3-C14 (source T2-04): three complete probation cycles on three distinct source SHAs, with all registered safety checks.
+- [ ] P3-C15 (source T3 preparation): register ELG-1…ELG-9 manifests and negative controls; verify authorization, rollback, ring guard, rate limits, incident downgrade and emergency-off without enabling evolution.
+- [ ] P3-C16 (source D/QT): resolve D-1…D-6 and QT-1…QT-6 only at documented dependency gates and record ADRs; D-6 live activation remains a separate explicit owner decision.
+
+### Transfer verification and constraints
+- Final source SHA at transfer: `fd22fbf92b000346162dc8a19a39b32bac6d2d9c`.
+- Exact-SHA push workflows observed successful on that SHA: Aether CI `48594961915`, Capabilities `48594961902`, Structure `48594962115`, Supply chain `48594961966`. Controlled evolution workflow `48594962183` completed successfully as a workflow, but the trial itself remained `rolled_back` at attempt 21/21; it is not a successful candidate cycle.
+- No workflow-dispatch acceptance is claimed from those push runs. No signed scenario manifests or full GROUND/TRACE phase acceptance are inferred.
+- The GitHub connector available in this session can inspect and update repository files and inspect workflow runs, but cannot dispatch the required workflow_dispatch jobs or run the repository test suite locally. Those items remain explicit blockers, not silently passed.
+- Keep `evolution_enabled=false`, G5 shadow, no candidate publication to `main`, and no autonomy promotion. No new Gemini trial is authorized by this transfer instruction.
+
 ## Package 3 — TRACE T3–T8 research, calibration and phase acceptance
 **Status:** not started  
 **Dependencies:** Package 2 launch prerequisites; each phase remains isolated until its own contract and evidence pass.
