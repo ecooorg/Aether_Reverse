@@ -1,3 +1,9 @@
+## 3.1.49 — Improve sandbox baseline failure diagnostics
+
+- Preserve concise Node test failure names and a bounded stderr/stdout excerpt in isolated sandbox validation results, without relaxing any acceptance gate.
+- Add a regression contract for failure-summary capture so future sandbox baseline failures are diagnosable before consuming further controlled-trial attempts.
+- Record attempt 15/21: seven M-03 baselines passed; sandbox Node suite reported 207/208 and Python suite passed; candidate generation was not reached and no candidate or branch was created.
+
 ## 3.1.48 — Restore explicit first-tranche exhaustion evidence
 
 - Keep the TRACE roadmap's historical assertion that the first 14/14 controlled-trial tranche is exhausted while separately recording the owner-authorized attempts 15–21 tranche.

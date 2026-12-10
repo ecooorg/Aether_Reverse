@@ -184,12 +184,20 @@ for name, argv in commands.items():
         completed = subprocess.run(
             argv, capture_output=True, text=True, timeout=240, check=False
         )
+        failure_summary = [
+            line.strip()[:160]
+            for line in completed.stdout.splitlines()
+            if line.lstrip().startswith("not ok ")
+            or "AssertionError" in line
+            or "ERR_" in line
+        ][:5]
         results[name] = {
             "ok": completed.returncode == 0,
             "exit_code": completed.returncode,
             "seconds": round(time.monotonic() - started, 3),
-            "stdout": completed.stdout[-1800:],
-            "stderr": completed.stderr[-1800:],
+            "failure_summary": failure_summary,
+            "stdout": completed.stdout[-500:],
+            "stderr": completed.stderr[-500:],
         }
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         results[name] = {
@@ -218,8 +226,8 @@ sys.exit(0 if all(item["ok"] for item in results.values()) else 1)
         and all(item.get("ok") is True for item in steps.values()),
         "seconds": float(result.get("seconds", 0.0)),
         "steps": steps,
-        "stdout": str(result.get("stdout", ""))[-1800:],
-        "stderr": str(result.get("stderr", ""))[-1800:],
+        "stdout": str(result.get("stdout", ""))[-1000:],
+        "stderr": str(result.get("stderr", ""))[-1000:],
     }
 
 

@@ -140,3 +140,10 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 
 - Aether CI `48587634402` on `5f1e776748afb21f03d8e571bbb16795d1fd65c5` ran 431 tests successfully and failed only the TRACE roadmap regression assertion because the 3.1.47 text no longer contained the historical first-tranche phrase. The first 14/14 tranche is indeed exhausted; the new attempts 15–21 authorization is a separate tranche. Both are now explicitly stated.
 - Exact-SHA Aether CI rerun is required on the corrected documentation SHA. Capabilities `48587634774`, Structure `48587634899`, Supply chain `48587634877`, Aether Sleep push `48587634851`, and Aether measurement `48587634928` passed on 3.1.47 SHA. Accelerated G3/G4 `48587634354` was still in progress. Evolution run `48587634443` was cancelled before job start; attempt 15 was not consumed.
+
+
+## Attempt 15/21 and sandbox diagnostics — 2026-12-10 (3.1.49)
+
+- Attempt 15 workflow `48588322126`, base SHA `d9f28fc7a36d5700522faf81203dd8fbb1e2e97a`: seven M-03 baseline observations passed. The credential-free sandbox then reported 207/208 Node tests and Python tests PASS; the candidate generation step was not reached. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. Retained artifact `16425876400`; workflow state was persisted in state-only commit `bfbc2b6f83f3925409c60d0e26c396a118c843b2`.
+- The existing bounded diagnostic discarded the failing TAP test name. 3.1.49 adds up to five concise failure lines to each failed sandbox command result and regression coverage. No tests or safety gates are weakened. Six attempts remain in the renewed 15–21 tranche.
+- Exact-SHA Aether CI `48588322141`, Capabilities `48588321975`, Structure `48588322224`, Supply chain `48588322000` passed on SHA `d9f28fc7`. The 3.1.47 accelerated G3/G4 run `48587634354` passed. Full Capabilities matrix and owner-dispatched Sleep acceptance remain separate gates.

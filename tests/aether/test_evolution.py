@@ -815,3 +815,12 @@ def test_sandbox_build_and_both_test_suites_share_one_container(tmp_path, monkey
     assert result["ok"] is True
     assert set(result["steps"]) == {"build", "node_tests", "python_tests"}
     assert result["seconds"] == 6.0
+
+
+def test_sandbox_validation_preserves_concise_node_failure_names():
+    import aether.core.evolution as evolution
+
+    source = open(evolution.__file__, encoding="utf-8").read()
+    assert 'line.lstrip().startswith("not ok ")' in source
+    assert '"failure_summary": failure_summary' in source
+    assert 'completed.stdout[-500:]' in source

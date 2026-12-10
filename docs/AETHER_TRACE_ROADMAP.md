@@ -385,3 +385,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **3.1.47 Gemini availability update.** The controlled trial now uses the primary `GEMINI_API_KEY` and six ordered project fallbacks `GEMINI_API_KEY_4`…`GEMINI_API_KEY_9`, with the configured model cascade attempted for each key. The request budget is 14 per pulse and the token budget remains 12,000. The owner authorized a second bounded tranche (attempts 15–21); this does not authorize live evolution or candidate publication to main. Exact-SHA checks and a successful candidate cycle remain pending.
+
+
+**T0-07 attempt 15/21 — 2026-12-10.** Seven independent M-03 baselines passed. Candidate sandbox baseline validation rejected the source checkout after 207/208 Node tests passed; Python tests passed. Candidate generation was not reached, no candidate or disposable branch was created, and mainline was not modified by a candidate. 3.1.49 adds bounded TAP failure-name diagnostics before the next attempt; six attempts remain in the owner-authorized tranche.
