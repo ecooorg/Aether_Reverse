@@ -537,7 +537,7 @@ def sleep_cycle(dry_run=False, experiment=False):
                 else "legacy"
             ),
         }
-        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_nightly_report")
+        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_iteration_report")
         reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
         reflect(
             f"Sleep consolidation indexed {inspection['total']} Reverse source files "
