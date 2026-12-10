@@ -1,6 +1,6 @@
 # Execution state
 
-**Status:** IN_PROGRESS  
+**Status:** in progress  
 **Objective:** Package 5 — final evidence, external validation and pre-evolution launch gate.  
 **Authoritative queue:** `NEXT.md`, Packages 5 and 6.  
 **Verified implementation SHA:** `4b9e1d8dad239d9508ecd57590499c79300c3974`.  

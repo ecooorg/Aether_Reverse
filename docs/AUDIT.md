@@ -1,3 +1,19 @@
+## Audit 97 — 2026-12-10 — M–P reference-trial golden acceptance gap
+
+**Version:** 3.1.69. **Inspection base SHA:** `c24f145b0cb7b64c548b383e0c40184b35c5e1c3`.
+
+- The manual Nightly Full Verification workflow ran the Windows and Linux reference-trial test plus Android L0 trials, but did not assert a unified golden result for all four M–P platform families; classic Mac had no corresponding manual golden-result gate.
+- Added `tests/legacy-platform-reference-golden.test.ts` and a machine-readable golden fixture covering the Windows, Linux, classic Mac and Android reference-trial IDs/statuses. The manual Nightly Full Verification job now executes this suite.
+- Added explicit negative tests for modern `tasks/get`, `subscriptions/listen` and `completion/complete` dispatch. Unsupported methods fail closed with method-not-found; no unsupported capability is advertised.
+- The reference fixtures are crafted, local and L0. They do not establish behavior on licensed OS images, hardware, emulators or operator platforms, nor cross-family behavioral equivalence.
+- The official MCP 2026-07-28 specification was re-checked. The product continues to claim only its bounded stateless stdio subset; Streamable HTTP, MRTR, Tasks, subscriptions, pagination, completions and extension negotiation remain explicit limitations.
+
+**Verification:** exact-SHA CI pending. The manual Nightly Full Verification workflow is workflow_dispatch-only and has not been run on this increment.
+
+**Status:** pending verification in 3.1.69; maintainer acceptance of the bounded MCP limitation and real platform-oracle evidence remain open in Package 6.
+
+---
+
 ## Audit 96 — 2026-12-10 — MCP 2026-07-28 stateless stdio compatibility
 
 **Version:** 3.1.59. **Inspection base SHA:** `8d10b22ad69f3d376ac5eb62b8e29449a7a446dd`.
@@ -8,7 +24,7 @@
 
 **Verification:** exact-SHA Actions pending.
 
-**Status:** pending verification in 3.1.59; residual full-protocol and golden-trial acceptance is transferred to Package 6.
+**Status:** closed in 3.1.68 for the bounded stateless stdio slice; full-protocol and manual golden-trial residuals remain open in Package 6.
 
 ---
 

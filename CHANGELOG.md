@@ -1,3 +1,10 @@
+## 3.1.69 — Add M–P cross-platform reference-trial golden acceptance
+
+- Add one deterministic golden-result suite covering the Windows, Linux, classic Mac and Android reference-trial families (M–P), with explicit L0/oracle limitations retained.
+- Wire the suite into the manual Nightly Full Verification golden job and the normal unit-test matrix.
+- Re-check the official MCP 2026-07-28 specification; keep the implemented stateless stdio slice explicit and fail closed for unsupported Tasks, subscriptions and completions methods.
+- Keep full cross-platform protocol conformance, owner/maintainer acceptance, real platform oracles and empirical GROUND/TRACE evidence open in Package 6.
+
 ## 3.1.68 — Record Package 5 exact-SHA verification
 
 - Record the passing Aether CI, Linux/Node 22 Capabilities, Structure, Supply chain and no-attempt controlled-test workflow results on the Package 5 implementation SHA.

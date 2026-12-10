@@ -249,7 +249,7 @@ test('MCP 2026-07-28: stateless discovery and per-request metadata coexist with 
         assert.equal(discovery.result.cacheScope, 'private');
         assert.equal(discovery.result.resultType, 'complete');
         assert.deepEqual(discovery.result._meta['io.modelcontextprotocol/serverInfo'], {
-            name: 'reverse', version: '3.1.68'
+            name: 'reverse', version: '3.1.69'
         });
         const listing = await request('tools/list');
         assert.equal(listing.result.tools.length > 0, true);
@@ -262,6 +262,10 @@ test('MCP 2026-07-28: stateless discovery and per-request metadata coexist with 
         assert.equal(resources.result.cacheScope, 'private');
         const oldHandshake = await request('initialize');
         assert.equal(oldHandshake.error.code, -32601);
+        for (const method of ['tasks/get', 'subscriptions/listen', 'completion/complete']) {
+            const unsupported = await request(method);
+            assert.equal(unsupported.error.code, -32601, method);
+        }
     }
     finally {
         child.stdin!.end();

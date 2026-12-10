@@ -2,11 +2,11 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.68). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.69). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## Delivery protocol
 
-R&A development is delivered in five ordered packages from the root [NEXT.md](../NEXT.md). The assistant works the active package only, parallelizing independent product changes and the maximum feasible verification iterations; product changes land directly on `main`, while branches are reserved for isolated tests and experiments. A package is not complete until all executable tasks and feasible iterations are evidenced and required CI is green on the exact final SHA. External manual/owner actions remain explicit blockers, never inferred approvals. See [AGENTS.md](../AGENTS.md) for the mandatory execution protocol.
+R&A development is delivered in six ordered packages from the root [NEXT.md](../NEXT.md). The assistant works the active package only, parallelizing independent product changes and the maximum feasible verification iterations; product changes land directly on `main`, while branches are reserved for isolated tests and experiments. A package is not complete until all executable tasks and feasible iterations are evidenced and required CI is green on the exact final SHA. External manual/owner actions remain explicit blockers, never inferred approvals. See [AGENTS.md](../AGENTS.md) for the mandatory execution protocol.
 
 ## TRACE
 

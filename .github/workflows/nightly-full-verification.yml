@@ -102,13 +102,13 @@ jobs:
         run: |
           mkdir -p ci-logs
           node tests/check-structure.mjs --built 2>&1 | tee ci-logs/structure.log
-      - name: Legacy reference-trial golden test and Android L0 trials
+      - name: Legacy Windows/Linux/Mac/Android reference-trial golden tests
         id: golden
         if: always() && steps.build.outcome == 'success'
         continue-on-error: true
         run: |
           mkdir -p ci-logs
-          node --test --test-reporter=spec dist-tests/legacy-reference-trials.test.js dist-tests/legacy-android.test.js 2>&1 | tee ci-logs/reference-golden.log
+          node --test --test-reporter=spec dist-tests/legacy-platform-reference-golden.test.js dist-tests/legacy-reference-trials.test.js dist-tests/legacy-android.test.js 2>&1 | tee ci-logs/reference-golden.log
       - name: Write verification status table
         if: always()
         env:
