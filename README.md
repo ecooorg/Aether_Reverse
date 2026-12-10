@@ -8,7 +8,7 @@ This repository contains two cooperating systems.
 
 **Aether** is an optional Python 3.12 cognitive subsystem that works with Reverse. It keeps persistent memory and a truth-valued knowledge graph, talks to its owner through a private chat and GitHub Issues, consolidates memory nightly, and contains a guarded pipeline for autonomous source evolution that is **currently disabled**.
 
-> **Project status (3.1.26):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
+> **Project status (3.1.27):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
 
 ## Contents
 
@@ -147,6 +147,8 @@ A static, installable PWA deployed through GitHub Pages and a Cloudflare Worker.
 The single source of truth for product version, GROUND/TRACE phase status, verification evidence, next actions and open limitations is [docs/ROADMAP.md](docs/ROADMAP.md). Stage specifications and phase journals describe contracts and implementation plans; they do not override the roadmap status.
 
 ## How changes are delivered
+
+R&A development is delivered in four ordered packages from [NEXT.md](NEXT.md). Assistants complete all executable product changes and the maximum feasible verification iterations in the active package, then close it only after required CI is green on the exact final `main` SHA. Product changes land directly on `main`; branches are reserved for isolated tests and experiments. New work is appended to `NEXT.md`.
 
 AI assistants deliver changes through the connected GitHub integration using small atomic commits and fast-forward updates guarded by the expected SHA. Independent or not-yet-validated work uses short-lived branches and pull requests; safe, small changes may land directly on `main`. Force-push, history rewriting, ZIP archives and manual copying by the owner are not used. Safety comes from automated tests, structure checks, disabled-by-default or shadow-mode features, backward-compatible migrations and fix-forward or revert after a red run. The owner works from GitHub's website and has no local terminal, so every check that matters is encoded in tests and workflows. The full rules for assistants are in [AGENTS.md](AGENTS.md).
 
