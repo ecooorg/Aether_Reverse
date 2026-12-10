@@ -1,32 +1,61 @@
 import copy
 
 from aether.core.iteration_verification import (
-    G3_SCENARIOS, G5_SCENARIOS, G7_SCENARIOS, LogicalClock, evaluate_iteration_manifest,
+    G3_SCENARIOS,
+    G5_SCENARIOS,
+    G7_SCENARIOS,
+    LogicalClock,
+    evaluate_iteration_manifest,
 )
 
 
 def _record(scenario, index):
     real = scenario in {
-        "real_storage_reopen", "process_restart_recovery",
-        "crash_and_wal_recovery", "backup_restore",
+        "real_storage_reopen",
+        "process_restart_recovery",
+        "crash_and_wal_recovery",
+        "backup_restore",
     }
+    digest = "b" * 64
+    run_id = f"run-{index}"
+    base_sha = "a" * 40
     return {
-        "iteration_id": f"iteration-{index}", "scenario_id": scenario,
-        "run_id": f"run-{index}", "status": "passed", "base_sha": "a" * 40,
-        "evidence_ids": [f"evidence-{index}"], "evidence_sha256": "b" * 64,
+        "iteration_id": f"iteration-{index}",
+        "scenario_id": scenario,
+        "run_id": run_id,
+        "status": "passed",
+        "base_sha": base_sha,
+        "evidence_ids": [f"evidence-{index}"],
+        "evidence_sha256": digest,
         "time_model": "real" if real else "logical",
-        "critic": {"status": "passed", "independent": True, "critic_id": "critic-v1",\n                  "run_id": f"run-{index}", "base_sha": "a" * 40,\n                  "evidence_sha256": "b" * 64},
-        "integrity": {"verified": True, "algorithm": "ed25519",
-                      "signer_fingerprint": "key-fingerprint",
-                      "signature_ref": f"signature-{index}"},
+        "critic": {
+            "status": "passed",
+            "independent": True,
+            "critic_id": "critic-v1",
+            "run_id": run_id,
+            "base_sha": base_sha,
+            "evidence_sha256": digest,
+        },
+        "integrity": {
+            "verified": True,
+            "algorithm": "ed25519",
+            "signer_fingerprint": "key-fingerprint",
+            "signature_ref": f"signature-{index}",
+            "signed_evidence_sha256": digest,
+            "verification_run_id": f"verify-{index}",
+            "trusted_anchor_ref": "local-trust-anchor-v1",
+        },
     }
 
 
 def _manifest(gate, scenarios):
-    return {"schema": "aether-iteration-manifest@1", "gate": gate,
-            "iterations": [_record(scenario, i) for i, scenario in enumerate(scenarios)],
-            "owner_verified": True,
-            "run_ref": "https://github.com/ecooorg/reverse/actions/runs/1"}
+    return {
+        "schema": "aether-iteration-manifest@1",
+        "gate": gate,
+        "iterations": [_record(scenario, index) for index, scenario in enumerate(scenarios)],
+        "owner_verified": True,
+        "run_ref": "https://github.com/ecooorg/reverse/actions/runs/1",
+    }
 
 
 def test_g3_and_g5_require_unique_scenario_iterations():
@@ -38,10 +67,15 @@ def test_g3_and_g5_require_unique_scenario_iterations():
 
 
 def test_g7_requires_logical_and_real_time_evidence_classes():
-    result = evaluate_iteration_manifest(_manifest("g7", G7_SCENARIOS), "g7", G7_SCENARIOS, True)
+    result = evaluate_iteration_manifest(
+        _manifest("g7", G7_SCENARIOS), "g7", G7_SCENARIOS, True
+    )
     assert result["status"] == "passed"
     altered = copy.deepcopy(_manifest("g7", G7_SCENARIOS))
-    next(item for item in altered["iterations"] if item["scenario_id"] == "backup_restore")["time_model"] = "logical"
+    next(
+        item for item in altered["iterations"]
+        if item["scenario_id"] == "backup_restore"
+    )["time_model"] = "logical"
     result = evaluate_iteration_manifest(altered, "g7", G7_SCENARIOS, True)
     assert result["status"] == "pending"
     assert "backup_restore" in result["missing_scenarios"]
@@ -68,7 +102,9 @@ def test_missing_manifest_fails_closed_and_counts_missing_owner_record():
 
 
 def test_gate_and_schema_binding_are_required():
-    result = evaluate_iteration_manifest(_manifest("g3", G3_SCENARIOS), "g5", G5_SCENARIOS)
+    result = evaluate_iteration_manifest(
+        _manifest("g3", G3_SCENARIOS), "g5", G5_SCENARIOS
+    )
     assert result["status"] == "pending"
     assert result["manifest_valid"] is False
 
