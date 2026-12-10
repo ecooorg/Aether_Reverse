@@ -1,3 +1,10 @@
+## 3.1.30 — Stable private chat polling and Package 1 checkpoint
+
+- Replace five-second full chat-list redraws with ID/signature-based incremental DOM reconciliation, sequential polling and scroll-position preservation; add a new-message jump affordance and session-expiry login action.
+- Deploy the private chat Worker and Pages redirect on final UI SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`: Worker run `48511531099` and Pages run `48511531273` both succeeded; the Worker deployment job completed its secret/configuration step.
+- Record the remaining owner OAuth/send/reply acceptance and Package 1 GROUND evidence as open; no manual acceptance is inferred.
+- Keep `evolution_enabled=false`, G5 in shadow and all existing authority boundaries.
+
 ## 3.1.29 — Private Aether chat transport and Worker security
 
 - Serve the Owner Console static assets and runtime API configuration before session authorization; protect only API routes.
