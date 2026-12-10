@@ -38,7 +38,17 @@ Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) i
 7. After package closure, update its status and evidence in `NEXT.md`, then take the next package. The assistant does not wait for a new prompt between packages while work remains authorized and executable.
 8. New work discovered during execution is appended to the end of `NEXT.md` with a stable ID, package assignment, dependency, test/evidence contract and safety gate. Do not silently delete or reorder existing tasks.
 
-### 2.2 Mainline and branches
+#
+
+## 2.4 Critical execution protocol — atomic package completion
+
+Execute the active package in one uninterrupted work sequence. At the beginning, enumerate every task in that package. For each task, implement, verify, and immediately continue to the next independent task. Never stop merely to report partial progress or ask whether to continue. Do not end while any task remains unprocessed. If a task is genuinely blocked, exhaust independent approaches, mark only that task `[!] BLOCKED`, record the concrete reason and exact owner action (if any), and continue every other independent task. Run all applicable tests, linters, and exact-SHA workflows before package closure. A package may be reported only when every task is `[x]` complete or `[!]` blocked and `TASKS_UNPROCESSED: 0`. End the package report with:
+
+`[PACKAGE_STATUS: PROCESSED | DONE: X | BLOCKED: Y | TASKS_UNPROCESSED: 0]`
+
+This protocol does not permit fabricated evidence, bypassing safety gates, or treating an external blocker as completed. Keep working on all authorized, unblocked tasks; an actual platform/context/tool limit must be recorded in the durable execution checkpoint.
+
+## 2.2 Mainline and branches
 
 - Product work is committed directly to `main` in small, atomic, forward-only commits. Do not create feature branches or pull requests.
 - Branches are permitted **only** for isolated tests, experiments, disposable fixtures or reproductions that must not affect product delivery. Such branches are not the delivery source of truth and are not merged as a substitute for direct `main` work.
@@ -93,7 +103,7 @@ docs/           Documentation
 - New top-level folders need the owner's approval unless a stage specification names them.
 - Source files under `src/` are named `<area>-<name>.ts` and imported as `./area-name.js`; nested folders, once enabled, keep the same naming inside the folder.
 - Run `node tests/check-structure.mjs` (and `--built` after a build). It checks Markdown links, the TypeScript import graph and package targets. Every Markdown link you add must resolve, so add linked documents in the same change.
-- Language: code, comments, commit messages and documentation are English. The stage planning documents `docs/AETHER_GROUNDING_*.md` and `docs/AETHER_TRACE_*.md` are written in Russian at the owner's request; keep their language when editing them. Reply to the user in the user's language.
+- Language: code, comments, commit messages and all project documentation are English. Translate existing Russian documentation accurately without changing technical meaning, evidence, identifiers, or status. Reply to the user in the user's language.
 
 ## 6. Definition of done
 
