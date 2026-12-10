@@ -236,3 +236,9 @@ New tasks discovered during execution are appended below with a stable ID, packa
 
 - Workflow `48592783266`, base SHA `9beacc82308b28f8c9879fead2082a4480b846b0`: seven M-03 baselines and sandbox validation passed; Gemini generation returned a patch, but it did not apply cleanly. No candidate SHA/branch or remote checks; mainline unchanged by candidate. Attempt 19/21 consumed; two remain.
 - Aether CI `48592783371` and Capabilities `48592783416` failed only recursive TypeScript formatting of the process-inspector import; all 209 Node tests passed. Structure `48592783337` and Supply chain `48592783283` passed. 3.1.54 applies the single-line import form; exact-SHA reruns are required.
+
+
+### Attempt 20/21 and final TypeScript formatting correction — 2026-12-10 (3.1.55)
+
+- Workflow `48593340395`, base SHA `474fba42bf57869b8f1ac6fbfb036b521e06fc54`: seven M-03 baselines and sandbox validation passed; Gemini generation returned a patch, but it did not apply cleanly. No candidate SHA/branch or remote checks; mainline unchanged by candidate. Attempt 20/21 consumed; one remains.
+- Aether CI `48593340357` and Capabilities `48593340276` failed only recursive formatting of `tests/process-inspector.test.ts`; Structure `48593340197` and Supply chain `48593340234` passed. Debug-branch Aether CI `48593807456` printed the canonical TypeScript 5.9.3 output. 3.1.55 removes blank lines between top-level test declarations to match it.

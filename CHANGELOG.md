@@ -1,3 +1,8 @@
+## 3.1.55 — Match canonical TypeScript printer whitespace
+
+- Remove blank lines between top-level tests in `tests/process-inspector.test.ts` to match the exact TypeScript 5.9.3 printer output; no test semantics changed.
+- Record attempt 20/21: sandbox validation passed and Gemini generation returned patch content, but patch application rejected it as not cleanly applicable; no candidate or branch was created.
+
 ## 3.1.54 — Correct canonical process-inspector import formatting
 
 - Use the canonical single-line TypeScript printer form for the new process ownership test import; preserve multiline object assertions.

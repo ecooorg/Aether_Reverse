@@ -29,7 +29,6 @@ test('inspectProcess finds the current process on this host', async () => {
         assert.match(r.coverage?.notes?.join(' ') ?? '', /ps -p fast path/i);
     }
 });
-
 test('process ownership comparison fails closed for foreign and unknown UIDs', () => {
     assert.deepEqual(compareProcessOwnership(1000, 1000), {
         owned: true,

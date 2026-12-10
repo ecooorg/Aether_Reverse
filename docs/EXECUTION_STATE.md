@@ -179,3 +179,9 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 
 - Attempt 19 workflow `48592783266`, base SHA `9beacc82308b28f8c9879fead2082a4480b846b0`: seven M-03 baselines and sandbox validation passed; Gemini generation returned patch content but it failed clean application. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. Two attempts remain.
 - Aether CI `48592783371` and Capabilities `48592783416` failed only recursive TypeScript formatting for the process-inspector import; all 209 Node tests passed. Structure `48592783337` and Supply chain `48592783283` passed. 3.1.54 changes the import to the canonical single-line printer form.
+
+
+## Attempt 20/21 and canonical formatting correction — 2026-12-10 (3.1.55)
+
+- Attempt 20 workflow `48593340395`, base SHA `474fba42bf57869b8f1ac6fbfb036b521e06fc54`: seven M-03 baselines and sandbox validation passed; Gemini generation returned patch content but it failed clean application. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. One attempt remains.
+- Aether CI `48593340357` and Capabilities `48593340276` failed only TypeScript formatting; Structure `48593340197` and Supply chain `48593340234` passed. Debug branch `debug/process-inspector-format`, run `48593807456`, exposed canonical TypeScript 5.9.3 printer output. 3.1.55 matches that output exactly by removing blank lines between top-level tests.
