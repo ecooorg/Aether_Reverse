@@ -27,6 +27,7 @@ security:
   critic_min_score: 0.70
   remote_checks_timeout_seconds: 720
   evolution_enabled: false
+  test_evolution_enabled: true
   max_changed_files: 1
 grounding:
   enabled: true
