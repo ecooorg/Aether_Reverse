@@ -68,3 +68,14 @@ Unified and newer-generation APIs inherit the same authorization gate and untrus
 
 Full Q step-10 narrative security review is not a separate long-form paper in-tree. Controls in force: authorization gates on legacy tools, EXEC_TOOLS + command allowlist for runners, untrusted wrapping of device text, sandbox isolation best-effort on Linux, no bundled OS images, no protection-bypass features. Residual risks (operator Frida/proxy, host kernel shared with containers, incomplete tree-kill on some hosts) stay in CAPABILITIES.
 
+
+
+## Aether Owner Console private transport (2026-12-10)
+
+The Owner Console is a static PWA served independently of the owner session. Its runtime configuration is public configuration only and contains no credentials. Private chat and mutation routes are served by the authenticated Worker API and require a valid owner session; an unauthenticated `/api/messages` request must return `401`. The chat client must fail closed when API configuration is absent and must never fall back to public GitHub Issues or publish private owner messages as Issue comments. Cookie-authenticated mutations require an explicit same-origin request header. The runner callback validates its webhook secret in constant time, bounds the request body and correlates replies idempotently.
+
+Deployment evidence on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`: Worker deployment run `48511531099` and Pages run `48511531273` succeeded. This is deployment evidence, not proof of an owner OAuth login or a successful private send/reply round-trip; those require manual owner acceptance. Keep the Worker secret in the platform secret store, never in PWA assets or repository files.
+
+## Iteration manifest trust anchor operations
+
+G3/G5/G7 scenario manifests are counted only when Ed25519 verification succeeds against the separately provisioned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` Actions variable. The matching `AETHER_ITERATION_SIGNING_PRIVATE_KEY` belongs only in an Actions secret and must be exposed solely to the dedicated signing step. Rotate the key pair by changing both values together and rerunning the signature-verification acceptance suite; do not accept embedded self-signed public keys as trust anchors. Until both values are provisioned and the exact-SHA positive/negative workflow passes, signed scenario acceptance remains pending.
