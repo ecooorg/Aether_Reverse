@@ -80,6 +80,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
     records = manifest.get("iterations", []) if isinstance(manifest, dict) else []
     valid_by_scenario = {}
     seen_iteration_ids = set()
+    seen_run_ids = set()
     invalid_records = 0
     if not isinstance(records, list):
         records = []
@@ -101,6 +102,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             and iteration_id not in seen_iteration_ids
             and isinstance(run_id, str)
             and bool(run_id)
+            and run_id not in seen_run_ids
             and scenario in required
             and record.get("status") == "passed"
             and isinstance(record.get("base_sha"), str)
@@ -108,6 +110,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             and isinstance(evidence_ids, list)
             and bool(evidence_ids)
             and all(isinstance(item, str) and item for item in evidence_ids)
+            and len(set(evidence_ids)) == len(evidence_ids)
             and isinstance(record.get("evidence_sha256"), str)
             and SHA256_RE.fullmatch(record["evidence_sha256"]) is not None
             and isinstance(critic, dict)
@@ -115,6 +118,9 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             and critic.get("independent") is True
             and isinstance(critic.get("critic_id"), str)
             and bool(critic["critic_id"])
+            and critic.get("run_id") == run_id
+            and critic.get("base_sha") == record.get("base_sha")
+            and critic.get("evidence_sha256") == record.get("evidence_sha256")
             and isinstance(integrity, dict)
             and integrity.get("verified") is True
             and integrity.get("algorithm") in {"ed25519", "hmac-sha256"}
@@ -122,6 +128,11 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             and bool(integrity["signer_fingerprint"])
             and isinstance(integrity.get("signature_ref"), str)
             and bool(integrity["signature_ref"])
+            and integrity.get("signed_evidence_sha256") == record.get("evidence_sha256")
+            and isinstance(integrity.get("verification_run_id"), str)
+            and bool(integrity["verification_run_id"])
+            and isinstance(integrity.get("trusted_anchor_ref"), str)
+            and bool(integrity["trusted_anchor_ref"])
         )
         if scenario in REAL_TIME_SCENARIOS:
             valid = valid and record.get("time_model") == "real"
@@ -131,6 +142,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             invalid_records += 1
             continue
         seen_iteration_ids.add(iteration_id)
+        seen_run_ids.add(run_id)
         valid_by_scenario.setdefault(scenario, record)
 
     missing = [scenario for scenario in required if scenario not in valid_by_scenario]
