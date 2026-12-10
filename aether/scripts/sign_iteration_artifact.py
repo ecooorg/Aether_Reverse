@@ -23,7 +23,7 @@ from aether.core.iteration_verification import (
     sign_iteration_record,
 )
 
-GATE_SCENARIOS = {"G3": set(G3_SCENARIOS), "G5": set(G5_SCENARIOS), "G7": set(G7_SCENARIOS)}
+GATE_SCENARIOS = {"g3": set(G3_SCENARIOS), "g5": set(G5_SCENARIOS), "g7": set(G7_SCENARIOS)}
 SHA1_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
