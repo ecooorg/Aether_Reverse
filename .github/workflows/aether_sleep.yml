@@ -304,7 +304,7 @@ jobs:
           print("- Runtime blocking: false; evolution authority: false")
           PY
       - name: Finalize G5 iteration pipeline evidence
-        if: always() && steps.install-aether.outcome == 'success'
+        if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
         env:
           RUN_ID: ${{ github.run_id }}
           BUILD_OUTCOME: ${{ steps.build-reverse.outcome }}
