@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Replace calendar-based development readiness with evidence-backed Verification Iterations. Progress is communicated as remaining tasks and remaining iterations. No assistant should report a calendar-day countdown for development completion or gate closure.
+Replace elapsed-time-based development readiness with evidence-backed Verification Iterations. Progress is communicated as remaining tasks and remaining iterations. No assistant should report an elapsed-time countdown for development completion or gate closure.
 
 ## Seven architectural decisions
 
-1. **No calendar countdowns.** Days, nights, elapsed hours and cron frequency are not development completion units.
+1. **No elapsed-time countdowns.** Days, nights, elapsed hours and cron frequency are not development completion units.
 2. **Verification Iteration is the unit of work.** Each iteration is a named scenario with a unique iteration ID and run ID, pinned source SHA, expected outcome, evidence IDs and canonical evidence digest.
 3. **Gate completion is evidence-driven.** A scenario counts only when it passed, the independent Critic approved it, the evidence integrity proof verifies, and its source/evidence bindings are valid. Duplicate IDs, malformed records, missing evidence and conflicting outcomes fail closed.
 4. **Logical time accelerates only simulatable behavior.** Timer, expiry and schedule logic can use a deterministic virtual clock. The evidence record must say time_model=logical.
@@ -59,4 +59,4 @@ Use formulations such as:
 - "G7: выполнено 3 из 9 итераций; осталось 6."
 - "Следующая итерация: backup_restore с реальным восстановлением из резервной копии."
 
-Never say "осталось N дней", "через N дней", "ждём N ночей" or "N дней до готовности" for development planning. When a real infrastructure test has a time-dependent behavior, describe the scenario to execute and its evidence requirements, not a calendar countdown.
+Never give a time-based development countdown; state the remaining tasks and verification iterations. When a real infrastructure test has a time-dependent behavior, describe the scenario to execute and its evidence requirements, not a calendar countdown.
