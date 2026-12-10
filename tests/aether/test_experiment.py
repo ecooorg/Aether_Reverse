@@ -50,6 +50,11 @@ def test_active_experiment_preregisters_before_entering_candidate_pipeline(monke
         experiment, "critic_v2",
         lambda *args: {"approved": True, "evidence_refs": ["ev-a", "ev-b"]},
     )
+    from types import SimpleNamespace
+    monkeypatch.setattr(
+        experiment.subprocess, "run",
+        lambda *_args, **_kwargs: SimpleNamespace(stdout="a" * 40),
+    )
 
     import aether.core.trace_preregistration as prereg
     def fake_register(**kwargs):

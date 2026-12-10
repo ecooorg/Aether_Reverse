@@ -85,7 +85,6 @@ def _mock_gh(monkeypatch, commit_sha, capabilities_result="success", candidate_s
 
 
 def test_remote_check_dispatch_requires_all_four_workflows(monkeypatch,tmp_path):
-    import os
     sha="a"*40
     _mock_gh(monkeypatch, sha)
     monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")
@@ -96,7 +95,6 @@ def test_remote_check_dispatch_requires_all_four_workflows(monkeypatch,tmp_path)
 
 
 def test_remote_rollback_refuses_non_evolution_sha_before_dispatch(monkeypatch,tmp_path):
-    import os
     import aether.core.git_sync as git_sync
     sha="c"*40
     calls=_mock_gh(monkeypatch, sha, candidate_subject="ordinary maintenance")
@@ -109,7 +107,6 @@ def test_remote_rollback_refuses_non_evolution_sha_before_dispatch(monkeypatch,t
 
 
 def test_failed_remote_check_dispatches_and_verifies_rollback(monkeypatch,tmp_path):
-    import os
     sha="b"*40
     calls=_mock_gh(monkeypatch, sha, capabilities_result="failure")
     monkeypatch.setenv("GITHUB_REPOSITORY","ecooorg/reverse")

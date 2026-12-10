@@ -1,3 +1,10 @@
+## 3.1.44 — Register the remaining TRACE T2 safety envelope
+
+- Remove the three unused test imports found by Aether CI 48577269884 on 3.1.43.
+- Make the experiment preregistration-order test supply a deterministic Git HEAD SHA; the sandbox intentionally excludes .git metadata.
+- Add a read-only T2-04+ registry covering probation duration, correctness/performance rollback, acceptance, pace limits, taint propagation, probation visibility, ring guard, incident downgrade and owner-off dependencies. Scenario behavior remains unimplemented/unaccepted; no iterations are estimated before T0-07/D-5 evidence.
+- Attempt 13 (48577269883) completed seven M-03 baselines but rolled back on the remaining experiment test's implicit Git metadata dependency; no candidate or mainline modification.
+
 ## 3.1.43 — Make candidate sandbox tests independent of host CI metadata
 
 - Reject missing T2-03 preregistration before reading Git HEAD, so the negative gate is testable in the source-only sandbox.
