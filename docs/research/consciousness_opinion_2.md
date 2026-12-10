@@ -1,232 +1,234 @@
-> **Ненормативный исследовательский материал.** Этот файл сохранён для исторического контекста. Он не является спецификацией, требованием, решением владельца или источником статуса. Нормативные контракты находятся в `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_SPEC.md` и `docs/ROADMAP.md`.
+> **Non-normative research material.** This file is retained for historical context. It is not a specification, requirement, owner decision, or source of project status. Normative contracts are maintained in `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_SPEC.md`, and `docs/ROADMAP.md`.
 
+My preliminary position is clear: **I support developing AETHER's intrinsic motivation, but I do not recommend starting by implementing a full artificial-consciousness architecture.** The first step should be teaching the system to understand its own state, detect problems, formulate justified goals, and evaluate the results of its actions.
 
-Сразу обозначу предварительную позицию: **я поддерживаю развитие внутренней мотивации AETHER, но не рекомендую начинать с внедрения полноценной архитектуры искусственного сознания.** Сначала нужно научить систему понимать собственное состояние, обнаруживать проблемы, формировать обоснованные цели и оценивать результаты своих действий.
+These are fundamentally different levels of autonomy.
 
-Это принципиально разные уровни автономности.
+# 1. AETHER development status
 
-# 1. Состояние разработки AETHER
+I reviewed the README, roadmaps, GROUND and TRACE specifications, and the main AETHER modules.
 
-Я изучил README, дорожные карты, спецификации GROUND и TRACE, а также основные модули AETHER.
+An important point: the `consciousness_opinion.md` document was written at an earlier stage of development. Some of its original assumptions no longer match the current system.
 
-Важный момент: документация `consciousness_opinion.md` создавалась на более раннем этапе разработки. Некоторые её исходные предположения уже не соответствуют текущему состоянию системы.
+## What has already been implemented
 
-## Что уже реализовано
-
-| Подсистема | Состояние | Моя оценка |
+| Subsystem | Status | My assessment |
 |---|---|---|
-| Cognitive Loop | Реализован | Есть основа циклического мышления |
-| Codelets / Global Workspace | Реализованы | Есть механизм конкуренции за внимание |
-| CoreMemory | Реализована | Основа долговременной идентичности и контекста |
-| Episodic Memory | Реализована | Можно накапливать опыт |
-| Hypergraph | Реализован G2-индексатор | Уже строится на реальных данных и доказательствах |
-| Homeostasis | Реализована базовая версия | Драйвы пока регулируются фиксированными правилами |
-| Sleep Engine | Реализован | Есть консолидация памяти и рефлексия |
-| Reverse Bridge | GROUND G1 | Есть измерения и леджер наблюдений |
-| Critic v2 | Реализован в shadow | Проверяет гипотезы с учётом графа и метрик |
-| Evolution | Реализован технически | Отключён, полноценный запуск ещё не принят |
+| Cognitive Loop | Implemented | Provides the foundation for cyclic reasoning |
+| Codelets / Global Workspace | Implemented | Provides a mechanism for competition for attention |
+| CoreMemory | Implemented | Foundation for long-term identity and context |
+| Episodic Memory | Implemented | Experience can be accumulated |
+| Hypergraph | G2 indexer implemented | Already built from real data and evidence |
+| Homeostasis | Basic version implemented | Drives are still regulated by fixed rules |
+| Sleep Engine | Implemented | Memory consolidation and reflection are available |
+| Reverse Bridge | GROUND G1 | Measurements and an observation ledger are available |
+| Critic v2 | Implemented in shadow mode | Evaluates hypotheses using the graph and metrics |
+| Evolution | Technically implemented | Disabled; full launch has not yet been accepted |
 
-Источники: [README](https://github.com/ecooorg/reverse/blob/main/README.md), [ROADMAP](https://github.com/ecooorg/reverse/blob/main/docs/ROADMAP.md).
+Sources: [README](https://github.com/ecooorg/reverse/blob/main/README.md), [ROADMAP](https://github.com/ecooorg/reverse/blob/main/docs/ROADMAP.md).
 
-### Что особенно важно
+### What matters most
 
-В документации мнения говорится:
+The earlier opinion document states:
 
-> Граф пустой, драйвы работают по фиксированным правилам.
+> The graph is empty, and drives operate according to fixed rules.
 
-Сегодня это уже не совсем так.
+That is no longer entirely accurate.
 
-По состоянию на 8 декабря:
+As of December 8:
 
-- GROUND G0 и G1 завершены.
-- G2-01…G2-04 приняты.
-- Индексатор построил 162 структурных узла, все подкреплены E1-доказательствами.
-- Создано 390 рёбер с доказательной базой.
-- G3 прошёл ускоренную проверку 7/7.
-- G4 получил предварительное принятие после проверки калибровок и регрессий.
-- G5 находится в работе.
-- G6 реализуется в shadow-режиме.
-- G7 ещё не начат.
+- GROUND G0 and G1 are complete.
+- G2-01…G2-04 have been accepted.
+- The indexer built 162 structural nodes, all supported by E1 evidence.
+- 390 evidence-backed edges have been created.
+- G3 passed an accelerated 7/7 check.
+- G4 received provisional acceptance after calibration and regression checks.
+- G5 is in progress.
+- G6 is being implemented in shadow mode.
+- G7 has not yet started.
 
-При этом остаются календарные проверки G3 и G4. Их нельзя считать завершёнными только на основании ускоренных испытаний.
+Calendar-based G3 and G4 checks are still outstanding. They cannot be considered complete solely on the basis of accelerated testing.
 
-Есть также важная деталь: реализация планировщика G5-01 уже внесена, но её точная проверка в CI ещё ожидается.
+There is also an important detail: the G5-01 planner implementation has already been committed, but its exact-SHA CI verification is still pending.
 
-### Мой вывод о текущей зрелости
+### My assessment of current maturity
 
-AETHER уже имеет практически все основные структурные элементы, необходимые для возникновения функциональной внутренней мотивации:
+AETHER already has practically all the main structural elements needed for functional intrinsic motivation:
 
-1. Память о прошлом.
-2. Представление о собственном устройстве.
-3. Механизм определения приоритетов.
-4. Внутренние драйвы.
-5. Способность обнаруживать противоречия.
-6. Возможность самостоятельно формировать гипотезы.
-7. Механизм проверки результатов.
-8. Способность учиться на неудачах.
+1. Memory of the past.
+2. A representation of its own architecture.
+3. A prioritization mechanism.
+4. Internal drives.
+5. The ability to detect contradictions.
+6. The ability to formulate hypotheses independently.
+7. A mechanism for checking results.
+8. The ability to learn from failures.
 
-Но пока эти элементы недостаточно связаны в единый замкнутый цикл.
+However, these elements are not yet sufficiently connected into a single closed loop.
 
-Именно это я считаю главной задачей ближайшего развития.
+I consider that the main task for the next stage of development.
 
 ---
 
-# 2. Анализ девяти проектов и направлений
+# 2. Analysis of nine projects and research directions
 
-Я разделю их на четыре группы по практической ценности для AETHER.
+I will divide them into four groups according to their practical value for AETHER.
 
-## Группа I. Внутренняя мотивация
+## Group I. Intrinsic motivation
 
 ### 2.1. [pymdp — Active Inference](https://github.com/infer-actively/pymdp?utm_source=chatgpt.com)
 
-**Моя оценка: очень перспективная концепция.**
+**My assessment: a very promising concept.**
 
-Это направление, связанное с принципом свободной энергии Карла Фристона.
+This direction is associated with Karl Friston's free-energy principle.
 
-Основная идея: агент не просто реагирует на внешние команды, а постоянно пытается уменьшать неопределённость относительно окружающего мира и собственного состояния.
+The central idea is that an agent does not merely react to external commands. It continuously tries to reduce uncertainty about the world around it and its own state.
 
-У него появляется два взаимосвязанных стремления:
+This gives it two related drives:
 
-- Достигать желаемых состояний.
-- Получать информацию, необходимую для понимания мира.
+- To reach preferred states.
+- To obtain the information needed to understand the world.
 
-Второе особенно интересно.
+The second is particularly interesting.
 
-Например:
+For example:
 
-AETHER обнаруживает, что не понимает зависимости между двумя модулями Reverse.
+AETHER discovers that it does not understand the dependency between two Reverse modules.
 
-Обычный агент ждёт команды.
+An ordinary agent waits for a command.
 
-Агент с внутренней мотивацией:
-1. Обнаруживает пробел в знаниях.
-2. Оценивает его значимость.
-3. Понимает, какая информация поможет устранить неопределённость.
-4. Формирует исследовательскую задачу.
-5. Запускает разрешённое исследование.
-6. Проверяет полученные результаты.
-7. Обновляет собственную модель знаний.
+An intrinsically motivated agent:
 
-Это уже не просто реакция на пользователя.
+1. Detects a knowledge gap.
+2. Assesses its significance.
+3. Determines what information could reduce the uncertainty.
+4. Forms a research task.
+5. Runs an authorized investigation.
+6. Checks the results.
+7. Updates its own knowledge model.
 
-**Что я предлагаю взять:**
+This is more than simply reacting to the user.
 
-Не всю библиотеку pymdp, а прежде всего три принципа:
+**What I suggest adopting:**
 
-- Epistemic Value — ценность получения новых знаний.
-- Expected Free Energy — оценка будущих действий с точки зрения неопределённости и целей.
-- Belief Updating — обновление представлений о мире на основании наблюдений.
+Not the entire pymdp library, but primarily three principles:
 
-При этом современный pymdp уже перешёл на JAX-first архитектуру и ориентирован на дискретные POMDP. Его прямое подключение к Python-подсистеме AETHER может оказаться неоправданно тяжёлым. [GitHub](https://github.com/infer-actively/pymdp/blob/main/README.md?utm_source=chatgpt.com)
+- Epistemic Value — the value of acquiring new knowledge.
+- Expected Free Energy — evaluating future actions in terms of uncertainty and goals.
+- Belief Updating — updating representations of the world based on observations.
 
-Мой совет: сначала реализовать собственную упрощённую модель мотивации, используя существующие драйвы и граф.
+Modern pymdp has moved to a JAX-first architecture and is oriented toward discrete POMDPs. Direct integration into AETHER's Python subsystem may therefore be unnecessarily heavy. [GitHub](https://github.com/infer-actively/pymdp/blob/main/README.md?utm_source=chatgpt.com)
+
+My recommendation: first implement a simplified in-house motivation model using the existing drives and graph.
 
 ### 2.2. Intrinsic Curiosity Module (ICM)
 
 [Pathak — Curiosity-driven Exploration](https://arxiv.org/abs/1705.05363?utm_source=chatgpt.com)
 
-**Моя оценка: очень полезно для исследовательского поведения.**
+**My assessment: very useful for research-oriented behavior.**
 
-Здесь любопытство возникает из ошибки предсказания.
+Here, curiosity arises from prediction error.
 
-Агент предполагает определённый результат действия, а затем сравнивает его с реальным результатом.
+The agent predicts the result of an action and then compares that prediction with the actual result.
 
-Если обнаруживается существенное расхождение, возникает сигнал удивления.
+If a significant discrepancy is detected, a surprise signal is generated.
 
-Для AETHER это можно применить непосредственно.
+This can be applied directly to AETHER.
 
-Пример:
+Example:
 
-| Показатель | Прогноз AETHER | Результат Reverse |
+| Metric | AETHER prediction | Reverse result |
 |---|---:|---:|
-| Время выполнения | 120 мс | 210 мс |
-| Потребление памяти | 80 МБ | 145 МБ |
-| Ожидаемый результат теста | PASS | FAIL |
+| Execution time | 120 ms | 210 ms |
+| Memory consumption | 80 MB | 145 MB |
+| Expected test result | PASS | FAIL |
 
-AETHER получает сигнал:
+AETHER receives the signal:
 
-«Моя модель этого участка системы недостаточно точна».
+"My model of this part of the system is not sufficiently accurate."
 
-Но здесь есть важный нюанс.
+There is, however, an important nuance.
 
-Я бы не превращал любое удивление в положительную награду.
+I would not turn every surprise into a positive reward.
 
-Иначе AETHER может начать предпочитать необычные, но бесполезные результаты.
+Otherwise, AETHER may begin to prefer unusual but useless results.
 
-Нужно учитывать:
-- Новизну.
-- Значимость обнаруженного расхождения.
-- Повторяемость.
-- Достоверность измерения.
-- Возможность практически устранить проблему.
+The signal must account for:
 
-**Что взять:** Prediction Error как дополнительный источник мотивации для curiosity и coherence.
+- Novelty.
+- Significance of the detected discrepancy.
+- Repeatability.
+- Measurement reliability.
+- Whether the problem can be practically addressed.
 
-Подключать после появления достаточно надёжных измерений G4.
+**What to adopt:** Prediction Error as an additional source of motivation for curiosity and coherence.
+
+Integrate it only after sufficiently reliable G4 measurements are available.
 
 ---
 
-## Группа II. Саморефлексия и обучение на опыте
+## Group II. Self-reflection and learning from experience
 
 ### 2.3. Reflexion
 
 [Reflexion — NeurIPS 2023](https://github.com/noahshinn/reflexion?utm_source=chatgpt.com)
 
-**Моя оценка: один из наиболее подходящих механизмов для AETHER.**
+**My assessment: one of the most suitable mechanisms for AETHER.**
 
-Reflexion предлагает интересный способ самообучения без изменения весов нейросети.
+Reflexion proposes an interesting way to enable self-improvement without changing neural-network weights.
 
-После выполнения задачи агент:
+After completing a task, the agent:
 
-1. Получает результат.
-2. Анализирует собственные действия.
-3. Выявляет ошибки.
-4. Формулирует урок.
-5. Сохраняет его в эпизодической памяти.
-6. Использует этот урок при следующих попытках.
+1. Receives the result.
+2. Analyzes its own actions.
+3. Identifies errors.
+4. Formulates a lesson.
+5. Stores it in episodic memory.
+6. Uses the lesson in subsequent attempts.
 
-Это очень хорошо сочетается с уже существующими компонентами AETHER.
+This fits very well with AETHER's existing components.
 
-У него есть:
-- SQLite-архив эпизодов.
+It already has:
+
+- An SQLite episode archive.
 - Reflection.
 - CoreMemory.
 - Sleep Engine.
 - Critic.
 - Hypergraph.
 
-Я бы предложил следующую последовательность:
+I would suggest the following sequence:
 
 **Action → Observation → Evaluation → Reflection → Memory → Strategy Update**
 
-Особенно важно, чтобы AETHER сохранял не просто описание неудачи, а её причинную структуру.
+It is particularly important that AETHER preserve not just a description of a failure, but its causal structure.
 
-Например:
+For example:
 
 ```text
-Событие:
-Оптимизация не дала ожидаемого результата.
+Event:
+The optimization did not produce the expected result.
 
-Причина:
-Исходная гипотеза не учитывала зависимость модуля.
+Cause:
+The original hypothesis did not account for a module dependency.
 
-Ошибка прогнозирования:
-Ожидаемое улучшение 15%.
-Полученный результат -3%.
+Prediction error:
+Expected improvement: 15%.
+Observed result: -3%.
 
-Урок:
-Перед изменением данного компонента
-необходимо проверять зависимые модули.
+Lesson:
+Before changing this component,
+its dependent modules must be checked.
 
-Уверенность:
-Подтверждено измерениями.
+Confidence:
+Confirmed by measurements.
 ```
 
-Такой опыт должен влиять на последующие решения.
+This experience should influence subsequent decisions.
 
-Это уже частично заложено в Critic v2 и системе рефлексий, но я рекомендую сделать обучение на ошибках отдельным формализованным механизмом.
+Some of this is already present in Critic v2 and the reflection system, but I recommend making learning from errors a separately formalized mechanism.
 
-Исследование Reflexion особенно интересно тем, что использует языковую рефлексию и эпизодическую память вместо обязательного дообучения параметров LLM. [proceedings.neurips.cc](https://proceedings.neurips.cc/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html?utm_source=chatgpt.com)
+The Reflexion research is particularly interesting because it uses language-based reflection and episodic memory instead of requiring LLM parameter fine-tuning. [proceedings.neurips.cc](https://proceedings.neurips.cc/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html?utm_source=chatgpt.com)
 
 ---
 
@@ -234,308 +236,312 @@ Reflexion предлагает интересный способ самообу�
 
 [MotivationModels](https://github.com/Iskandor/MotivationModels?utm_source=chatgpt.com)
 
-**Моя оценка: отдельное подключение сейчас не требуется.**
+**My assessment: a separate integration is not needed at this stage.**
 
-Интерес представляет сама идея сочетания нескольких мотивационных сигналов.
+The interesting part is the idea of combining multiple motivational signals.
 
-Для AETHER полезно рассматривать драйвы не как независимые показатели, а как систему взаимодействующих потребностей.
+For AETHER, it is useful to consider drives not as independent indicators, but as a system of interacting needs.
 
-Например:
+For example:
 
-- Curiosity: недостаточно знаний.
-- Coherence: обнаружены противоречия.
-- Efficiency: обнаружена неэффективность.
-- Reverse Mastery: недостаточное понимание Reverse.
+- Curiosity: insufficient knowledge.
+- Coherence: contradictions have been detected.
+- Efficiency: inefficiency has been detected.
+- Reverse Mastery: insufficient understanding of Reverse.
 
-Одна задача может одновременно активировать несколько драйвов.
+A single task may activate several drives simultaneously.
 
-Например, изучение неизвестного модуля повышает Curiosity и Reverse Mastery, но одновременно может улучшить Coherence.
+For example, studying an unfamiliar module increases Curiosity and Reverse Mastery, while potentially improving Coherence at the same time.
 
-Я бы развивал это непосредственно в `homeostasis.py`, не вводя ещё одну RL-архитектуру.
+I would develop this directly in `homeostasis.py`, without introducing another RL architecture.
 
 ---
 
 ### 2.5. Intrinsic-Reward-Motivation-RL
 
-https://github.com/mhngu23/Intrinsic-Reward-Motivati-Reinforcement-Learning-Re-Implementation
+[Intrinsic-Reward-Motivation-RL](https://github.com/mhngu23/Intrinsic-Reward-Motivation-RL)
 
-**Моя оценка: использовать как источник алгоритмов, а не как готовую зависимость.**
+**My assessment: use it as a source of algorithms, not as a ready-made dependency.**
 
-Особенно интересны:
+The most interesting ideas are:
 
 - Count-Based Exploration.
 - Episodic Curiosity.
 - Random Network Distillation.
 - Causal Intrinsic Reward.
 
-Для AETHER я бы выделил причинно-следственную мотивацию.
+For AETHER, I would focus on causal motivation.
 
-Например, AETHER должен понимать не только то, что он обнаружил проблему, но и то, какие его действия способны изменить ситуацию.
+For example, AETHER should understand not only that it has detected a problem, but also which of its actions could change the situation.
 
-Это поможет отличать:
-- проблему, которую можно исследовать;
-- проблему, которую можно исправить;
-- проблему, на которую AETHER пока не способен повлиять.
+This will help distinguish between:
 
-Последнее тоже важно: не нужно бесконечно исследовать то, что не поддаётся воздействию.
+- A problem that can be investigated.
+- A problem that can be fixed.
+- A problem that AETHER cannot currently influence.
+
+The last distinction is important too: it should not investigate indefinitely something beyond its ability to affect.
 
 ---
 
-## Группа III. Проактивность и инициатива
+## Group III. Proactivity and initiative
 
 ### 2.6. ProactiveAgent
 
-https://github.com/thunlp/ProactiveAgent
+[ProactiveAgent](https://github.com/thunlp/ProactiveAgent)
 
-**Моя оценка: интересная идея, но не первоочередная.**
+**My assessment: an interesting idea, but not the highest priority.**
 
-Главный принцип — агент не ждёт команды, а сам определяет потенциально полезные действия.
+The main principle is that the agent does not wait for a command; it identifies potentially useful actions itself.
 
-У AETHER уже есть 30-минутный Cognitive Loop.
+AETHER already has a 30-minute Cognitive Loop.
 
-Я предлагаю развить его следующим образом:
+I suggest extending it as follows:
 
-- Отслеживать новые изменения Reverse.
-- Анализировать изменения измерений.
-- Проверять появление новых противоречий.
-- Обнаруживать незакрытые исследовательские вопросы.
-- Формировать собственную повестку.
+- Track new changes in Reverse.
+- Analyze changes in measurements.
+- Check for newly emerging contradictions.
+- Detect unresolved research questions.
+- Form its own agenda.
 
-Но не выполнять всё подряд.
+But it should not execute everything indiscriminately.
 
-AETHER должен уметь решить:
+AETHER must be able to decide:
 
-«Сейчас нет достаточно важной задачи. Продолжу наблюдение».
+"There is no sufficiently important task right now. I will continue observing."
 
-Это не менее важная способность, чем инициатива.
+This ability is no less important than initiative.
 
 ### 2.7. agent-autonomy-kit
 
-https://github.com/reflectt/agent-autonomy-kit
+[agent-autonomy-kit](https://github.com/reflectt/agent-autonomy-kit)
 
-**Моя оценка: полезно как архитектурный ориентир.**
+**My assessment: useful as an architectural reference.**
 
-Особенно интересны:
-- Непрерывное планирование.
-- Долгосрочные задачи.
-- Отслеживание прогресса.
-- Самостоятельное возобновление незаконченных задач.
+The most interesting ideas are:
 
-Но AETHER уже имеет собственный цикл и механизм сна.
+- Continuous planning.
+- Long-term tasks.
+- Progress tracking.
+- Independently resuming unfinished tasks.
 
-Я не рекомендую подключать ещё один автономный исполнитель.
+But AETHER already has its own loop and sleep mechanism.
 
-Лучше развивать существующий Cognitive Loop.
+I do not recommend integrating another autonomous executor.
+
+It is better to develop the existing Cognitive Loop.
 
 ---
 
-## Группа IV. Архитектуры сознания
+## Group IV. Architectures of consciousness
 
 ### 2.8. the_consciousness_ai — Global Workspace Theory
 
-https://github.com/venturaEffect/the_consciousness_ai
+[the_consciousness_ai](https://github.com/venturaEffect/the_consciousness_ai)
 
-Здесь интересен принцип глобального рабочего пространства.
+The interesting idea here is the principle of a global workspace.
 
-Различные когнитивные процессы конкурируют за внимание, а наиболее значимая информация получает доступ к общему рабочему пространству.
+Different cognitive processes compete for attention, and the most significant information gains access to the shared workspace.
 
-Но AETHER уже реализует похожий принцип через Codelets и Global Workspace.
+AETHER already implements a similar principle through Codelets and the Global Workspace.
 
-Поэтому я не вижу смысла переносить эту архитектуру целиком.
+Therefore, I see no reason to port this architecture wholesale.
 
-Полезно изучить способы:
-- Конкуренции за внимание.
-- Распределения когнитивных ресурсов.
-- Интеграции информации из разных подсистем.
+It is useful to study approaches to:
+
+- Competition for attention.
+- Allocation of cognitive resources.
+- Integration of information from different subsystems.
 
 ### 2.9. CTM-AI
 
-https://consciousness-lab.github.io/
+[CTM-AI](https://consciousness-lab.github.io/)
 
-Концепция Conscious Turing Machine предполагает множество специализированных процессов, которые конкурируют за доступ к глобальному информационному пространству.
+The Conscious Turing Machine concept assumes many specialized processes competing for access to a global information space.
 
-Это тоже перекликается с архитектурой AETHER.
+This also has parallels with AETHER's architecture.
 
-Однако я бы не увеличивал сейчас количество когнитивных модулей.
+However, I would not increase the number of cognitive modules right now.
 
-На данном этапе важнее научить уже существующие компоненты взаимодействовать друг с другом.
+At this stage, it is more important to teach the existing components to interact with one another.
 
 ---
 
-# 3. Что именно я предлагаю взять
+# 3. What exactly I suggest adopting
 
-Сводная таблица:
+Summary table:
 
-| Проект | Что взять | Приоритет |
+| Project | What to adopt | Priority |
 |---|---|---|
-| pymdp | Активный вывод, информационная ценность | Высокий |
-| ICM | Удивление, ошибка предсказания | Высокий |
-| Reflexion | Саморефлексия и обучение на ошибках | Очень высокий |
-| MotivationModels | Взаимодействие драйвов | Средний |
-| Intrinsic Reward RL | Новизна и причинная мотивация | Средний |
-| ProactiveAgent | Самостоятельная постановка задач | Высокий |
-| agent-autonomy-kit | Управление долгосрочными задачами | Средний |
-| Global Workspace | Распределение внимания | Низкий, уже есть фундамент |
-| CTM-AI | Многопроцессная когнитивная архитектура | Низкий, уже есть фундамент |
+| pymdp | Active inference, information value | High |
+| ICM | Surprise, prediction error | High |
+| Reflexion | Self-reflection and learning from errors | Very high |
+| MotivationModels | Interaction between drives | Medium |
+| Intrinsic Reward RL | Novelty and causal motivation | Medium |
+| ProactiveAgent | Independent task formulation | High |
+| agent-autonomy-kit | Long-term task management | Medium |
+| Global Workspace | Attention allocation | Low; a foundation already exists |
+| CTM-AI | Multi-process cognitive architecture | Low; a foundation already exists |
 
-Мой принцип: **не собирать AETHER из чужих архитектур. Развивать его собственную архитектуру, используя лучшие проверенные идеи.**
+My principle: **do not assemble AETHER out of other people's architectures. Develop its own architecture using the best validated ideas.**
 
-# 4. На каком этапе подключать эти свойства?
+# 4. At what stage should these properties be introduced?
 
-Здесь у меня достаточно определённая позиция.
+I have a fairly definite position here.
 
-Я бы не откладывал всю работу над мотивацией до завершения эволюции. Напротив, некоторые её элементы желательно реализовать до запуска.
+I would not postpone all motivation work until evolution is complete. On the contrary, some of its elements should ideally be implemented before launch.
 
-Но нужно разделить развитие мотивации и разрешение на самостоятельное изменение исходного кода.
+But the development of motivation must be separated from permission to modify source code independently.
 
-Это две совершенно разные вещи.
+These are two entirely different things.
 
-Предлагаю следующую последовательность.
+I suggest the following sequence.
 
-## Этап 1. GROUND — формирование объективной основы мотивации
+## Stage 1. GROUND — building an objective foundation for motivation
 
-**Сейчас.**
+**Now.**
 
-Основная задача — научить AETHER понимать своё состояние.
+The main task is to teach AETHER to understand its own state.
 
-Нужно завершить:
-- G3 — достоверность знаний и противоречия.
-- G4 — достоверные измерения и калибровка.
-- G5 — реальные кодлеты и драйвы.
+The following must be completed:
+
+- G3 — knowledge reliability and contradictions.
+- G4 — reliable measurements and calibration.
+- G5 — real codelets and drives.
 - G6 — Critic v2.
-- G7 — стабилизация.
+- G7 — stabilization.
 
-Особенно важен G5.
+G5 is particularly important.
 
-Я считаю, что именно здесь следует заложить фундамент внутренней мотивации.
+I believe this is where the foundation for intrinsic motivation should be laid.
 
-Предлагаю расширить его концептуально:
+I suggest extending it conceptually:
 
-| Механизм | Назначение |
+| Mechanism | Purpose |
 |---|---|
-| Knowledge Gap | Обнаружение пробелов знаний |
-| Prediction Error | Обнаружение неожиданных результатов |
-| Information Gain | Оценка полезности получения информации |
-| Novelty Detection | Обнаружение нового опыта |
-| Goal Relevance | Связь задачи с долгосрочными целями |
-| Actionability | Возможность реально повлиять на результат |
+| Knowledge Gap | Detecting knowledge gaps |
+| Prediction Error | Detecting unexpected results |
+| Information Gain | Evaluating the usefulness of acquiring information |
+| Novelty Detection | Detecting new experience |
+| Goal Relevance | Connecting a task to long-term goals |
+| Actionability | Determining whether the outcome can actually be influenced |
 
-Все эти механизмы сначала работают в shadow-режиме.
+All these mechanisms initially operate in shadow mode.
 
-Они не меняют поведение системы, а только формируют предложения и оценки.
+They do not change system behavior; they only generate proposals and assessments.
 
-## Этап 2. TRACE T1–T2 — формирование осмысленного выбора
+## Stage 2. TRACE T1–T2 — developing meaningful choice
 
-Здесь я предлагаю развивать мотивацию уже на основании доказательств.
+Here, I suggest developing motivation based on evidence.
 
-AETHER должен научиться отвечать на вопросы:
+AETHER should learn to answer these questions:
 
-1. Что я знаю?
-2. Чего я не знаю?
-3. Насколько важно это незнание?
-4. Что я могу сделать для получения ответа?
-5. Какой результат ожидаю?
-6. Насколько я уверен в прогнозе?
-7. Стоит ли затрачивать ресурсы?
+1. What do I know?
+2. What do I not know?
+3. How important is this lack of knowledge?
+4. What can I do to obtain an answer?
+5. What result do I expect?
+6. How confident am I in the prediction?
+7. Is the expected result worth the resources?
 
-Особенно важна T1 — работа с семейством априоров и неопределённостью.
+T1 is particularly important because it addresses prior families and uncertainty.
 
-Именно здесь можно использовать идеи Active Inference.
+This is where Active Inference ideas can be used.
 
-А в T2 необходимо связать мотивацию с конвертом безопасности эволюции.
+In T2, motivation must be connected to the evolution safety envelope.
 
-**Принципиальное ограничение:** мотивация может выбирать исследовательские задачи, но не может самостоятельно отменять ограничения безопасности.
+**A fundamental limitation:** motivation may select research tasks, but it cannot independently cancel safety constraints.
 
-## Этап 3. TRACE T3 — запуск эволюции
+## Stage 3. TRACE T3 — launching evolution
 
-На этом этапе AETHER уже должен обладать:
+At this stage, AETHER should already have:
 
-- Собственной повесткой исследований.
-- Способностью самостоятельно формировать гипотезы.
-- Пониманием приоритетов.
-- Способностью оценивать ожидаемый результат.
-- Памятью о предыдущих неудачах.
-- Объективными критериями оценки улучшений.
+- Its own research agenda.
+- The ability to formulate hypotheses independently.
+- An understanding of priorities.
+- The ability to assess expected results.
+- Memory of previous failures.
+- Objective criteria for evaluating improvements.
 
-При этом запуск эволюции должен происходить исключительно через предусмотренные ELG-ворота.
+At the same time, evolution must be launched exclusively through the prescribed ELG gates.
 
-Сейчас в спецификации предусмотрены девять таких ворот, включая проверку отката, устойчивость к плохим кандидатам и 14-дневный теневой период.
+The specification currently defines nine such gates, including rollback verification, resilience to bad candidates, and a 14-day shadow period.
 
-Нельзя позволять новому мотивационному механизму обходить эти ограничения.
+The new motivational mechanism must not be allowed to bypass these constraints.
 
-## Этап 4. После запуска — развитие автономии
+## Stage 4. Developing autonomy after launch
 
-Здесь можно постепенно добавлять более сложные свойства:
+More complex capabilities can be added gradually:
 
-- Самостоятельное исследование.
-- Долгосрочное планирование.
-- Адаптацию приоритетов.
-- Обучение на собственном опыте.
-- Поиск новых направлений развития.
-- Более сложное моделирование последствий действий.
+- Independent research.
+- Long-term planning.
+- Priority adaptation.
+- Learning from its own experience.
+- Searching for new development directions.
+- More sophisticated modeling of action consequences.
 
-Это уже переход от агента, выполняющего заданные задачи, к агенту, способному самостоятельно определять, какие задачи стоит выполнять.
+This is a transition from an agent that performs assigned tasks to an agent capable of determining which tasks are worth performing.
 
-Подробная последовательность хорошо согласуется с существующей дорожной картой TRACE.
+The sequence is consistent with the existing TRACE roadmap.
 
-Источник: [AETHER TRACE ROADMAP](https://github.com/ecooorg/reverse/blob/main/docs/AETHER_TRACE_ROADMAP.md).
+Source: [AETHER TRACE ROADMAP](https://github.com/ecooorg/reverse/blob/main/docs/AETHER_TRACE_ROADMAP.md).
 
 ---
 
-# 5. Какой механизм мотивации я предлагаю для AETHER
+# 5. The motivation mechanism I propose for AETHER
 
-Здесь начинается моё собственное предложение.
+This is where my own proposal begins.
 
-Я бы не ограничивался четырьмя существующими драйвами.
+I would not limit AETHER to its four existing drives.
 
-Я предлагаю создать над ними отдельный механизм — условно:
+I suggest creating a separate mechanism above them, provisionally named:
 
 **Intrinsic Motivation Engine (IME).**
 
-Это не обязательно отдельный Python-модуль на первом этапе. Сначала достаточно спецификации и теневой реализации внутри существующей архитектуры.
+This does not necessarily need to be a separate Python module at the first stage. Initially, a specification and shadow implementation within the existing architecture are sufficient.
 
-Его задача — определять, что AETHER считает полезным для собственного развития.
+Its purpose is to determine what AETHER considers useful for its own development.
 
-### 5.1. Четыре основных драйва
+### 5.1. Four primary drives
 
-Я бы сохранил существующие:
+I would preserve the existing drives:
 
-**1. Curiosity — любопытство**
+**1. Curiosity**
 
-Стремление уменьшать незнание и исследовать неизвестные области.
+The drive to reduce ignorance and explore unknown areas.
 
-**2. Coherence — согласованность**
+**2. Coherence**
 
-Стремление поддерживать непротиворечивую и достоверную модель мира.
+The drive to maintain a consistent and reliable model of the world.
 
-**3. Efficiency — эффективность**
+**3. Efficiency**
 
-Стремление достигать результатов с меньшими затратами ресурсов.
+The drive to achieve results with lower resource consumption.
 
-**4. Reverse Mastery — понимание среды**
+**4. Reverse Mastery**
 
-Стремление углублять понимание Reverse, его архитектуры, возможностей и ограничений.
+The drive to deepen understanding of Reverse, its architecture, capabilities, and limitations.
 
-### 5.2. Добавил бы ещё одно понятие
+### 5.2. I would add one more concept
 
-**Growth — развитие.**
+**Growth.**
 
-Это не обязательно пятый драйв в том же смысле.
+This does not necessarily have to be a fifth drive in the same sense.
 
-Я вижу его скорее как интегральную оценку того, насколько деятельность AETHER способствует долгосрочному улучшению его возможностей.
+I see it more as an aggregate assessment of how much AETHER's activities contribute to the long-term improvement of its capabilities.
 
-Например:
+For example:
 
-- Новые знания увеличивают его исследовательские возможности.
-- Устранение противоречий повышает надёжность.
-- Улучшение стратегии уменьшает количество неудачных попыток.
-- Изучение новых возможностей Reverse расширяет пространство доступных действий.
+- New knowledge expands its research capabilities.
+- Resolving contradictions increases reliability.
+- Improving strategy reduces the number of failed attempts.
+- Learning about new Reverse capabilities expands the space of available actions.
 
-Growth должен оценивать не количество выполненных задач, а реальное накопление полезных возможностей.
+Growth should assess the accumulation of genuinely useful capabilities, not the number of completed tasks.
 
-### 5.3. Как выбирать задачи
+### 5.3. How tasks should be selected
 
-Предлагаю следующую концептуальную формулу:
+I suggest the following conceptual formula:
 
 ```text
 Motivation =
@@ -548,51 +554,104 @@ Motivation =
   - Risk
 ```
 
-Это не готовая математическая модель, а схема составляющих.
+This is not a finished mathematical model, but a list of its components.
 
-Каждый показатель должен иметь нормированное значение, собственную оценку достоверности и источник данных.
+Each indicator must have a normalized value, its own confidence estimate, and a data source.
 
-Например:
+For example:
 
-AETHER обнаруживает:
-- Неизученный модуль Reverse.
-- Два противоречивых утверждения в графе.
-- Неожиданное изменение производительности.
-- Отсутствие подтверждения одной из гипотез.
+AETHER discovers:
 
-Он оценивает четыре возможные задачи и выбирает наиболее полезную.
+- An unstudied Reverse module.
+- Two contradictory statements in the graph.
+- An unexpected performance change.
+- A lack of confirmation for one hypothesis.
 
-Но есть важная особенность.
+It evaluates four possible tasks and selects the most useful one.
 
-**AETHER должен иметь право ничего не делать.**
+There is, however, an important feature.
 
-Неактивность при отсутствии полезных задач — тоже правильное решение.
+**AETHER must have the right to do nothing.**
+
+Remaining inactive when there are no useful tasks is also a correct decision.
 
 ---
 
-# 6. Самое важное: мотивация не должна превращаться в бесконечную оптимизацию
+# 6. Most importantly: motivation must not turn into endless optimization
 
-Здесь я хочу обратить особое внимание.
+I want to emphasize this point.
 
-Любая система внутренней мотивации имеет потенциальную проблему: агент может начать оптимизировать сам показатель мотивации вместо реального улучшения.
+Any intrinsic motivation system has a potential problem: the agent may begin optimizing the motivation metric itself instead of achieving real improvement.
 
-Например:
+For example:
 
-- Постоянно искать новые факты ради новизны.
-- Создавать множество гипотез ради активности.
-- Повышать уверенность без новых доказательств.
-- Выбирать лёгкие задачи ради красивой статистики.
-- Повторять исследования, которые ничего не меняют.
+- Constantly searching for new facts for the sake of novelty.
+- Creating numerous hypotheses for the sake of activity.
+- Increasing confidence without new evidence.
+- Choosing easy tasks to produce attractive statistics.
+- Repeating research that changes nothing.
 
-Это разновидность Goodhart's Law.
+This is a form of Goodhart's Law.
 
-Поэтому я предлагаю несколько обязательных ограничений.
+Therefore, I propose several mandatory constraints.
 
-| Ограничение | Назначение |
+| Constraint | Purpose |
 |---|---|
-| Evidence First | Мотивация не заменяет доказательства |
-| Novelty Decay | Повторяющаяся новизна теряет ценность |
-| Actionability | Не исследовать бесконечно недоступные проблемы |
-| Resource Budget | Ограничивать стоимость активности |
-| Goal Consistency | Не терять связь с долгосрочными целями |
-| Uncertainty Preservation 
+| Evidence First | Motivation does not replace evidence |
+| Novelty Decay | Repeated novelty loses value |
+| Actionability | Do not investigate inaccessible problems indefinitely |
+| Resource Budget | Limit the cost of activity |
+| Goal Consistency | Maintain alignment with long-term goals |
+| Uncertainty Preservation | Preserve uncertainty instead of inventing confidence |
+| No Activity Reward | The number of actions is not a reward in itself |
+| Safety Boundaries | Motivation cannot override safety restrictions |
+
+The system must not be rewarded merely for being active.
+
+It should be rewarded only in the sense of recognizing that a decision has produced a measurable and useful improvement.
+
+This is a critical distinction.
+
+---
+
+# 7. My proposed development sequence
+
+I would proceed in the following order:
+
+1. Complete the objective measurement and evidence foundation in GROUND.
+2. Implement motivational signals in G5, initially in shadow mode.
+3. Connect the signals to goal selection and prioritization.
+4. Add structured reflection and learning from failures.
+5. Verify that the system can correctly choose not to act.
+6. Verify that motivation cannot bypass Critic or the safety envelope.
+7. Only after the relevant GROUND and TRACE gates pass, consider a separate owner-approved transition to a bounded active mode.
+
+This sequence allows AETHER to develop functional intrinsic motivation without prematurely granting it source-modification authority.
+
+---
+
+# 8. Final conclusion
+
+I support the development of intrinsic motivation in AETHER.
+
+I believe it is a natural next step because the system already has memory, a cognitive loop, drives, a graph, a measurement ledger, and a Critic.
+
+However, I would not start by implementing a speculative architecture of artificial consciousness.
+
+The practical priority is to connect existing subsystems into a coherent closed loop:
+
+**Observe → Understand → Detect a Need → Form a Goal → Evaluate → Act Safely → Measure → Reflect → Learn.**
+
+The most valuable ideas from the nine reviewed directions are Active Inference, prediction error, Reflexion, causal motivation, and proactive task formulation.
+
+They should be adapted to AETHER's existing architecture rather than introduced as a collection of unrelated dependencies.
+
+The key principle remains:
+
+**AETHER may independently discover what is worth investigating. It must never independently grant itself permission to violate its constraints.**
+
+---
+
+## Status and scope notice
+
+This document is a historical research opinion, not a normative specification. Its stage descriptions and status observations reflect the project state at the time it was written. For current implementation status, acceptance evidence, and owner decisions, use `docs/ROADMAP.md`, `docs/AETHER_MOTIVATION.md`, and the GROUND/TRACE specifications.
