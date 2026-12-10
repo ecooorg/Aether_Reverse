@@ -1,3 +1,26 @@
+# Session checkpoint — owner-directed Package 1/2 processing (2026-12-10)
+
+**Delivery source before this checkpoint:** `fd22fbf92b000346162dc8a19a39b32bac6d2d9c` (3.1.56).
+**Documentation checkpoint commits:** NEXT carryover `df718f0b9e96410bfa4e9842c58f12d00ea068be`; roadmap reconciliation `fbd44e1028c45911efcd4a8f1e6bec7203ffbf92`; Package 3 queue update `c3f6e5ebafdbc6f1e6addea89163a5c1a23f9594`; changelog `82bdf781812e1e392b4b9fa1456113f129c1f4bc`; audit `3dbfc2b8557b6e3ad0907f2e41d43a8533410fb1`.
+
+The owner instructed the assistant to process six stages consecutively, skip tasks that cannot be completed, and transfer remaining work to Package 3. The authoritative transfer register is `NEXT.md` P3-C1…P3-C16. This records an owner-directed scheduling change; it does **not** certify that Package 1 or Package 2 met their technical exit criteria. Their missing evidence remains open and must not be described as passed.
+
+## Verified during this session
+- The final 3.1.56 source SHA `fd22fbf92b000346162dc8a19a39b32bac6d2d9c` had successful push runs: Aether CI `48594961915`, Capabilities `48594961902`, Structure `48594962115`, Supply chain `48594961966`.
+- The same SHA's controlled-evolution workflow `48594962183` completed as a workflow, but attempt 21/21 ended `rolled_back`: seven M-03 baselines and sandbox validation passed; Gemini returned patch content; patch application failed; no candidate SHA/branch or mainline candidate modification.
+- Gemini key carousel implementation and deterministic fallback tests are present. The live key index is not recorded.
+- Safety state remains global `evolution_enabled=false`, G5 shadow, no mainline candidate publication and no autonomy promotion.
+
+## Not executable with the available GitHub connector in this session
+- Dispatching Aether Sleep `workflow_dispatch` and the full Capabilities `os: all` matrix (the available connector exposes run inspection and reruns, but no workflow-dispatch action).
+- Running the repository test suite locally or debugging/reproducing the generated diff application in a working checkout.
+- Producing real signed per-scenario G3/G5/G7 evidence and independent Critic runs without their source workflow runs/artifacts.
+- A new controlled evolution attempt: the cumulative authorization is exhausted at 21/21. This session does not reset the counter or infer renewed authorization.
+
+These tasks were transferred to Package 3 without weakening their acceptance criteria. The technical exit gates for Packages 1 and 2 remain unpassed.
+
+---
+
 # Execution State
 
 **Status:** IN_PROGRESS
