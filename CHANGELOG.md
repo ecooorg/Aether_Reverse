@@ -1,3 +1,13 @@
+## 3.1.26 — Mainline reliability and iteration plan
+
+- Fix launch-readiness pending-task aggregation to dereference gate records rather than gate IDs.
+- Make unavailable G5 comparison-span telemetry explicit as null instead of raising or fabricating a value.
+- Align G7 storage telemetry regression coverage with the current iteration-report contract.
+- Align G5 workflow-safety coverage with same-source-SHA pipeline failure tracking.
+- Skip G5 nightly finalization on push events, where persistent sleep execution is intentionally skipped.
+- Add a dependency-aware product and verification iteration plan spanning Reverse Patch Q, GROUND and TRACE.
+- Preserve `evolution_enabled=false`, G5 shadow mode, owner authorization and candidate isolation.
+
 ## 3.1.25 — Evidence-based iteration readiness
 
 - Replace G3/G5/G7 time-based acceptance criteria with unique scenario-iteration manifests.
