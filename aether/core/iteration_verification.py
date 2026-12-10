@@ -13,7 +13,7 @@ G3_SCENARIOS = ("graph_invariant_replay", "structural_evidence_coverage",
     "independent_graph_rebuild", "same_sha_reproducibility")
 G5_SCENARIOS = ("shadow_selection_determinism", "selection_authority_isolation",
     "owner_priority_safety", "shadow_overhead_bound", "capacity_and_overlap",
-    "drive_comparison_replay", "pipeline_failure_refusal")
+    "drive_comparison_replay", "pipeline_failure_refusal", "shadow_runtime_safety")
 G7_SCENARIOS = ("logical_time_retention_expiry", "real_storage_reopen",
     "process_restart_recovery", "crash_and_wal_recovery", "backup_restore",
     "corruption_detection", "evidence_tamper_detection", "storage_growth_bound",
@@ -67,12 +67,13 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
         and isinstance(manifest.get("run_ref"), str) and bool(manifest["run_ref"])
     )
     schema_ok = isinstance(manifest, dict) and manifest.get("schema") == SCHEMA and manifest.get("gate") == gate
-    remaining = len(missing) + (0 if owner_ok else 1) + (0 if schema_ok else 1) + (max(1, invalid_records) if invalid_records else 0)
+    remaining = len(missing) + (max(1, invalid_records) if invalid_records else 0)
+    tasks_remaining = int(not owner_ok) + int(not schema_ok) + int(invalid_records > 0)
     passed = schema_ok and owner_ok and not missing and invalid_records == 0
     return {
         "status": "passed" if passed else "pending", "gate": gate,
         "iterations_required": len(required), "iterations_completed": len(valid_by_scenario),
-        "iterations_remaining": remaining, "missing_scenarios": missing,
+        "iterations_remaining": remaining, "tasks_remaining": tasks_remaining, "missing_scenarios": missing,
         "next_iterations": [{"scenario_id": scenario,
             "time_model": "real" if scenario in REAL_TIME_SCENARIOS else "logical"} for scenario in missing],
         "invalid_records": invalid_records, "owner_verified": owner_ok,
