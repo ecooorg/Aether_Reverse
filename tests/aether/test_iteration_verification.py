@@ -56,13 +56,15 @@ def test_iteration_gate_rejects_duplicate_ids_unreviewed_and_unsigned_evidence()
     assert result["status"] == "pending"
     assert result["invalid_records"] == 3
     assert result["iterations_remaining"] == 6
+    assert result["tasks_remaining"] == 1
 
 
 def test_missing_manifest_fails_closed_and_counts_missing_owner_record():
     result = evaluate_iteration_manifest({}, "g7", G7_SCENARIOS, True)
     assert result["status"] == "pending"
     assert result["iterations_completed"] == 0
-    assert result["iterations_remaining"] == len(G7_SCENARIOS) + 2
+    assert result["iterations_remaining"] == len(G7_SCENARIOS)
+    assert result["tasks_remaining"] == 2
 
 
 def test_gate_and_schema_binding_are_required():
