@@ -1,5 +1,5 @@
 {
-  "attempt_count": 13,
+  "attempt_count": 14,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -84,30 +84,35 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48575874399"
+    },
+    {
+      "attempt_count": 13,
+      "base_sha": "beddfda640a31a3934963b89716bc947cab7590e",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48577269883"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10",
-  "base_sha": "beddfda640a31a3934963b89716bc947cab7590e",
+  "base_sha": "ca9cdc895b6f65cc01e36d877dba1be98f231bd8",
   "branch_cleanup": null,
   "candidate_sha": null,
-  "complete": false,
+  "complete": true,
   "global_evolution_enabled": false,
   "mainline_modified_by_candidate": false,
   "max_attempts": 14,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T15:14:05.710416+00:00",
+  "recorded_at": "2026-12-10T15:22:35.282652+00:00",
   "remote_checks": null,
   "result": {
-    "details": {
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"ok\": false, \"seconds\": 23.497249515999997, \"stderr\": \"\", \"stdout\": \"payload))\\\\n        monkeypatch.setattr(experiment, \\\\\\\"mental_simulation\\\\\\\", lambda *args: {\\\\\\\"approved\\\\\\\": True})\\\\n        monkeypatch.setattr(\\\\n            experiment, \\\\\\\"critic_v2\\\\\\\",\\\\n            lambda *args: {\\\\\\\"approved\\\\\\\": True, \\\\\\\"evidence_refs\\\\\\\": [\\\\\\\"ev-a\\\\\\\", \\\\\\\"ev-b\\\\\\\"]},\\\\n        )\\\\n    \\\\n        import aether.core.trace_preregistration as prereg\\\\n        def fake_register(**kwargs):\\\\n            events.append((\\\\\\\"preregister\\\\\\\", kwargs))\\\\n            assert kwargs[\\\\\\\"candidate_hash\\\\\\\"] == candidate_intent_hash(hypothesis)\\\\n            assert kwargs[\\\\\\\"correctness_metric_ids\\\\\\\"] == [\\\\\\\"M-08\\\\\\\"]\\\\n            return {\\\\\\\"status\\\\\\\": \\\\\\\"preregistered\\\\\\\", \\\\\\\"prediction_id\\\\\\\": \\\\\\\"pred-test\\\\\\\"}\\\\n        monkeypatch.setattr(prereg, \\\\\\\"register_prediction\\\\\\\", fake_register)\\\\n    \\\\n        def fake_evolution(candidate, critic, test_mode=False):\\\\n            events.append((\\\\\\\"evolution\\\\\\\", critic, test_mode))\\\\n            return {\\\\\\\"status\\\\\\\": \\\\\\\"candidate_pipeline_called\\\\\\\"}\\\\n        import aether.core.evolution as evolution\\\\n        monkeypatch.setattr(evolution, \\\\\\\"run_evolution\\\\\\\", fake_evolution)\\\\n    \\\\n        result = experiment.propose_hypothesis(\\\\\\\"reduce latency\\\\\\\", reset_budget=False)\\\\n>       assert result[\\\\\\\"status\\\\\\\"] == \\\\\\\"candidate_pipeline_called\\\\\\\"\\\\nE       Assertion",
-      "rollback": "isolated worktree discarded; main was not modified"
-    },
-    "status": "rolled_back"
+    "note": "No source file was changed.",
+    "reason": "Gemini request failed after 2 key(s) and 2 model(s); sanitized attempts: gemini-3.5-flash-lite:503, gemini-3.1-flash-lite:503, gemini-3.5-flash-lite:503, gemini-3.1-flash-lite:503. Check key validity, API enablement, model access and quota.",
+    "status": "unavailable"
   },
   "schema": "aether-test-evolution-trial@1",
-  "status": "rolled_back",
+  "status": "unavailable",
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48577269883"
+  "workflow_run_id": "48579157425"
 }
