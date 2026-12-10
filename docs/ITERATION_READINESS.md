@@ -36,7 +36,7 @@ G7 additionally requires owner_verified=true and a verifiable run_ref.
 | Gate | Required unique scenario iterations | Required count |
 |---|---|---:|
 | G3 | graph invariant replay; structural evidence coverage; confidence drift detection; contradiction detection; stale-node handling; independent graph rebuild; same-SHA reproducibility | 7 |
-| G5 | shadow selection determinism; selection-authority isolation; owner-priority safety; shadow overhead bound; capacity/overlap; drive-comparison replay; pipeline-failure refusal | 7 |
+| G5 | shadow selection determinism; selection-authority isolation; owner-priority safety; shadow overhead bound; capacity/overlap; drive-comparison replay; pipeline-failure refusal; live runtime-safety guard | 8 |
 | G7 | logical-time retention expiry; real storage reopen; process restart recovery; crash/WAL recovery; backup restore; corruption detection; evidence tamper detection; storage-growth bound; same-SHA replay reproducibility | 9 |
 
 The G7 real-infrastructure scenarios require time_model=real. Logical-time expiry requires time_model=logical. Passing simulated expiry cannot close any real-storage scenario.
