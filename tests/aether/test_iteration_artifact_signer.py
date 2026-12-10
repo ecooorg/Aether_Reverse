@@ -95,3 +95,23 @@ def test_signer_rejects_mismatched_keypair(tmp_path, monkeypatch):
     )
     with pytest.raises(SystemExit, match="signing_key_does_not_match_trusted_public_key"):
         main()
+
+
+def test_signer_rejects_reused_evidence_ids_across_scenarios(tmp_path, monkeypatch):
+    private_pem, public_pem = _keys()
+    manifest = _manifest()
+    duplicate = dict(manifest["iterations"][0])
+    duplicate["iteration_id"] = "iteration-2"
+    duplicate["scenario_id"] = "structural_evidence_coverage"
+    duplicate["run_id"] = "12346"
+    duplicate["critic"] = dict(duplicate["critic"], run_id="12346")
+    manifest["iterations"].append(duplicate)
+    (tmp_path / "iteration-evidence.json").write_text(json.dumps(manifest))
+    monkeypatch.setenv("AETHER_ITERATION_SIGNING_PRIVATE_KEY", private_pem)
+    monkeypatch.setenv("AETHER_ITERATION_TRUSTED_PUBLIC_KEY", public_pem)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["sign_iteration_artifact.py", str(tmp_path), "g3", "12345", "a" * 40],
+    )
+    with pytest.raises(SystemExit, match="duplicate_evidence_id"):
+        main()
