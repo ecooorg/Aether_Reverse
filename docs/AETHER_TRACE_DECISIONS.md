@@ -118,4 +118,4 @@ This is a measured lower-bound remote-gate baseline for one Linux code-verificat
 
 ## Decision — evidence-based verification iterations
 
-Readiness is expressed in unique completed verification iterations and remaining scenario tasks. Calendar elapsed time is not a development completion criterion. Logical-time simulation is accepted only for logic that can be simulated; real storage, restart, crash, backup and external-service behavior requires real infrastructure evidence. Every iteration binds a run ID, source SHA, evidence digest, independent Critic result and integrity proof. Owner authorization remains a separate control.
+Readiness is expressed in unique completed verification iterations and remaining scenario tasks. Elapsed time is not a development completion criterion. Logical-time simulation is accepted only for logic that can be simulated; real storage, restart, crash, backup and external-service behavior requires real infrastructure evidence. Every iteration binds a run ID, source SHA, evidence digest, independent Critic result and integrity proof. Owner authorization remains a separate control.
