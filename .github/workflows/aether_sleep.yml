@@ -560,8 +560,8 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"pipeline_success={str(pipeline_success).lower()}\n")
           print(f"G5 complete-pipeline acceptance: {pipeline_success}")
-          print(f"48-hour pipeline failures: {failures['48h']}")
-          print(f"Seven-day pipeline failures: {failures['7d']}")
+          print("Same-SHA pipeline failures:", failures)
+
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -625,10 +625,10 @@ jobs:
                   stream.write("### G5-07 guarded mode decision\n")
                   stream.write(f"- Action: **{result['action']}** ({result['from']} → {result['to']})\n")
                   stream.write(f"- Soak eligible: {status.get('eligible')}\n")
-                  stream.write(f"- Independent comparisons: {status.get('comparison_count')} / 7 over {status.get('comparison_span_hours')} h\n")
-                  stream.write(f"- Scheduled nights: {status.get('selected_nights')} ({status.get('night_span_hours')} h)\n")
+                  stream.write(f'- Completed / required iterations: {status.get("iterations_completed")} / {status.get("iterations_required")}\\n')
+                  stream.write(f'- Remaining iterations: {status.get("iterations_remaining")}; missing scenarios: {status.get("missing_scenarios")}\\n')
                   stream.write(f"- Max shadow overhead: {status.get('max_shadow_overhead_ms')} ms / 5000 ms\n")
-                  stream.write(f"- Seven-day monitor: {status.get('seven_day_monitor')}\n")
+                  stream.write("Every accepted iteration requires independent Critic approval and integrity verification\\n")
           PY
           if [ "${{ steps.g5-activation.outputs.changed }}" = "true" ]; then
             git config user.name "github-actions[bot]"
@@ -649,7 +649,7 @@ jobs:
             if [ "${{ steps.g5-activation.outputs.action }}" = "activate" ]; then
               gh issue comment "$issue" --body "G5-07 activated shadow codelets after the verified soak. Owner authorization was present; all registered independent scenario iterations passed with verified evidence integrity and no same-SHA pipeline failures, the ≤5 s shadow overhead limit and runtime owner-priority guard were verified. Additional verification iterations are selected from the remaining scenario coverage. Rollback mode: `grounding.codelets: legacy`."
             else
-              gh issue comment "$issue" --body "G5-07 automatically rolled codelet selection back to legacy because the live soak gate is no longer eligible. The activation journal is in `aether/state/g5_codelet_activation.json`."
+              gh issue comment "$issue" --body "G5-07 automatically rolled codelet selection back to legacy because the live iteration-evidence gate is no longer eligible. The activation journal is in `aether/state/g5_codelet_activation.json`."
             fi
           else
             echo "No Aether Direct Channel issue is open; notification details are in the Actions summary."
