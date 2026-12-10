@@ -6,7 +6,7 @@ This repository holds three things, and these rules apply to every assistant tha
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded, currently disabled, autonomous evolution pipeline.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
 
-Last reviewed against product version **3.1.41**. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **3.1.59**. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ## 1. Orientation: read before you change anything
 
@@ -25,7 +25,7 @@ Status vocabulary, used everywhere: **done**, **in progress**, **not started**, 
 
 ## 2. Development and delivery model — package execution is mandatory
 
-Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) is the authoritative queue and defines exactly five ordered packages. The assistant must read it before starting work and take the next incomplete package; it must not invent a different sequence or skip open tasks.
+Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) is the authoritative queue and defines the ordered package queue. The assistant must read it before starting work and take the next incomplete package; it must not invent a different sequence or skip open tasks.
 
 ### 2.1 Package protocol
 

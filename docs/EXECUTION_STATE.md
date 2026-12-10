@@ -1,26 +1,25 @@
 # Execution state
 
 **Status:** IN_PROGRESS  
-**Objective:** Complete Reverse Package 4 — bounded compatibility and input-safety engineering.  
-**Authoritative queue:** `NEXT.md`, Package 4.  
-**Governing rules:** `AGENTS.md` sections 2, 4, 6, 10, 13 and 14.  
-**Base main SHA inspected:** `5843b02d903f40a9b77d05d3dcafe8dad71b84f7`.  
-**Product version target:** `3.1.58`.
+**Objective:** Package 5 — final evidence, external validation and pre-evolution launch gate.  
+**Authoritative queue:** `NEXT.md`, Packages 5 and 6.  
+**Base main SHA inspected:** `8d10b22ad69f3d376ac5eb62b8e29449a7a446dd`.  
+**Product version target:** `3.1.59`.
 
-## Completed implementation work
+## Work delivered in this increment
 
-- P4-01: untrusted MCP resource and prompt-data JSON wrapping; bounded strings, keys, depth, collection width and response bytes; regression fixtures for target strings, resources, manifests, package metadata and installer-script evidence.
-- P4-02: deterministic fast-check coverage for O/P/Q parser and metadata paths; bounded Info.plist, newer-generation header/name and Linux package metadata readers.
-- P4-03: newer-generation authorization/source-SHA provenance; capture scenario/record digests and replay validation; authorization checks on comparisons; unified compatibility claim evidence/confidence validation.
-- P4-04: machine-readable provider, host-platform, target-family and hardening support/limitation inventory.
-- P4-05: compatibility record schema validation for source, license metadata, calendar retrieval date, scope, confidence, staleness and contradiction references.
+- Re-checked the official MCP 2026-07-28 specification and TypeScript SDK wire schemas.
+- Implemented a bounded stateless MCP 2026-07-28 core over the existing stdio transport: `server/discover`, per-request protocol-version envelope, modern `initialize` rejection, response `resultType` and server identity metadata, plus conservative cache hints on list/read operations.
+- Preserved legacy 2024-11-05 through 2025-11-25 initialize-handshake behavior.
+- Added an end-to-end regression test for discovery, tools/prompts/resources listing, metadata, and legacy coexistence.
+- Existing Package 4 compatibility knowledge base and support inventory remain partial implementations; no full licensed corpus, external provider, or platform support is asserted.
 
-## Verification and remaining work
+## Package 5 work that cannot be completed safely in this environment
 
-- All changed TypeScript files still require the repository's exact TypeScript 5.9 printer, build, unit tests, capability suite, format/size/lint/structure checks and push-triggered Actions on the final SHA.
-- The full Capabilities matrix (`os: all`: Linux, macOS, Windows; Node 22 and 24) is a mandatory manual workflow_dispatch gate. The connected GitHub tools are read-only for workflow dispatch; they cannot start this matrix. Do not report it as passed or close Package 4 until the owner starts it in GitHub Actions and its run passes.
-- No new platform support, external provider, licensed corpus, runtime oracle or legal claim is authorized. The operator authorization remains self-declared; capture digests are not signatures.
+All remaining P5 tasks are transferred to Package 6 in `NEXT.md`, with stable source IDs preserved. They require one or more of: owner-only Ed25519 signing workflow and key custody; real GROUND recovery/storage experiments; distinct signed scenario and independent Critic runs; workflow_dispatch/full OS matrix; new owner authorization after the exhausted 21/21 controlled-trial budget; long-duration TRACE experiments; licensed/operator-provided corpora and maintainer sign-off; or Windows/macOS/Android runtime environments and external providers unavailable to this repository-only execution.
 
-## Next action
+No trial counter was reset. No live Gemini call, controlled candidate cycle, production candidate publication, owner signing, G5 promotion or autonomy activation was attempted. `evolution_enabled=false` and G5 shadow remain unchanged.
 
-Finish the package's atomic mainline commit with all version carriers and docs, inspect exact-SHA push workflows and logs, fix any failures, then request the owner-triggered full Capabilities `os: all` run. Keep Package 4 pending verification until that final manual gate passes.
+## Verification status
+
+The source and regression test changes are committed in the current increment. Exact-SHA Actions evidence is pending; no CI result is claimed here. The full MCP 2026 protocol remains partial because HTTP transport, MRTR, Tasks, subscriptions, pagination and extension negotiation are not implemented.

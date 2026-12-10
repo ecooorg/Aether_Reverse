@@ -1,3 +1,17 @@
+## Audit 96 — 2026-12-10 — MCP 2026-07-28 stateless stdio compatibility
+
+**Version:** 3.1.59. **Inspection base SHA:** `8d10b22ad69f3d376ac5eb62b8e29449a7a446dd`.
+
+- The MCP 2026-07-28 revision removes the initialize handshake and protocol sessions, carries protocol version/capabilities in per-request `_meta`, adds optional `server/discover`, and adds response identity and cache hints. The existing stdio server supported only the 2025-11-25 handshake era.
+- 3.1.59 adds the bounded stateless core over stdio, including `server/discover`, modern request metadata, legacy coexistence, response server identity and conservative private/no-cache hints on cacheable operations.
+- This is not full 2026 conformance. Streamable HTTP, MRTR, Tasks, subscriptions, pagination, completions and extension negotiation remain unsupported and are explicitly documented as such. No HTTP or platform support is inferred.
+
+**Verification:** exact-SHA Actions pending.
+
+**Status:** pending verification in 3.1.59; residual full-protocol and golden-trial acceptance is transferred to Package 6.
+
+---
+
 ## Audit 95 — 2026-12-10 — Package 4 bounded compatibility and input-safety review
 
 **Version:** 3.1.58. **Inspection base SHA:** `5843b02d903f40a9b77d05d3dcafe8dad71b84f7`.

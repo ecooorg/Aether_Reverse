@@ -6,7 +6,7 @@ Replace elapsed-time-based development readiness with evidence-backed Verificati
 
 ## Package execution rule
 
-All R&A work is delivered in four packages defined by root [NEXT.md](../NEXT.md). Within a package, assistants implement all planned product-code changes and run the maximum feasible number of independent verification iterations in parallel. They continue safe work while CI runs and do not close the package or end the work while executable tasks, feasible iterations or exact-SHA CI remain open. Product changes land directly on `main`; branches are only for isolated tests and experiments. New tasks are appended to the end of `NEXT.md`. A package closes only with complete task/iteration evidence and green required CI on the exact final SHA; manual owner acceptance remains an explicit external blocker.
+All R&A work is delivered in six packages defined by root [NEXT.md](../NEXT.md). Within a package, assistants implement all planned product-code changes and run the maximum feasible number of independent verification iterations in parallel. They continue safe work while CI runs and do not close the package or end the work while executable tasks, feasible iterations or exact-SHA CI remain open. Product changes land directly on `main`; branches are only for isolated tests and experiments. New tasks are appended to the end of `NEXT.md`. A package closes only with complete task/iteration evidence and green required CI on the exact final SHA; manual owner acceptance remains an explicit external blocker.
 
 ## Seven architectural decisions
 

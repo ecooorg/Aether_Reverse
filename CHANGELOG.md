@@ -1,3 +1,10 @@
+## 3.1.59 — Add MCP 2026 stateless stdio core
+
+- Add MCP 2026-07-28 stateless stdio discovery through `server/discover`, per-request protocol metadata, server identity metadata and conservative private/no-cache hints.
+- Preserve legacy initialize-based protocol revisions through 2025-11-25; modern requests do not use the legacy initialize handshake.
+- Add end-to-end protocol regression coverage for discovery, tool/prompt/resource listing, metadata and legacy coexistence.
+- Explicitly retain limits: no Streamable HTTP transport, MRTR, Tasks extension, subscriptions, pagination or full modern protocol acceptance is claimed. Package 5 empirical and owner-only evidence gates remain open and are transferred to Package 6.
+
 ## 3.1.58 — Harden Reverse compatibility inputs and provenance
 
 - Wrap MCP resource reads and prompt target facts as explicitly untrusted JSON data; bound untrusted strings, object keys, nesting, collection width and total response size.

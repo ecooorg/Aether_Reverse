@@ -8,7 +8,7 @@
 
 ## Package execution contract
 
-Development is delivered in four ordered packages defined by `NEXT.md`. Within the active package, implement all planned product-code changes and run the maximum feasible number of independent verification iterations in parallel. Continue safe work while CI runs; do not exit or close the package while executable tasks, feasible iterations, documentation or exact-SHA CI remain open. Product changes go directly to `main`; branches are only for isolated tests and experiments. New tasks are appended to the end of `NEXT.md`.
+Development is delivered in six ordered packages defined by `NEXT.md`. Within the active package, implement all planned product-code changes and run the maximum feasible number of independent verification iterations in parallel. Continue safe work while CI runs; do not exit or close the package while executable tasks, feasible iterations, documentation or exact-SHA CI remain open. Product changes go directly to `main`; branches are only for isolated tests and experiments. New tasks are appended to the end of `NEXT.md`.
 
 A package closes only after all executable tasks and feasible iterations are complete, documentation/version/changelog are synchronized, and required CI is green on the exact final SHA. Manual owner actions and explicit owner decisions are external blockers; never infer or fabricate them.
 
