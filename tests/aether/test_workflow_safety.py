@@ -62,7 +62,7 @@ def test_preflight_is_the_aether_ci_python_and_repository_gate():
     script = (ROOT / "scripts/preflight.sh").read_text(encoding="utf-8")
     assert "pip install -r aether/requirements-dev.txt" in workflow
     assert "bash scripts/preflight.sh" in workflow
-    for command in ("pytest -q tests/aether tests/reverse", "ruff check", "node tests/check-structure.mjs", "npm run format:check", "npm run size:check"):
+    for command in ("pytest -q tests/aether tests/reverse", "ruff check", "node tests/check-structure.mjs", "node tests/readiness-dashboard.mjs", "npm run format:check", "npm run size:check"):
         assert command in script
 
 
@@ -130,3 +130,11 @@ def test_package_documents_share_the_authoritative_next_queue():
 def test_g5_iteration_report_carries_the_exact_source_sha():
     sleep_engine = (ROOT / "aether/core/sleep_engine.py").read_text(encoding="utf-8")
     assert '"repo_sha": os.getenv("GITHUB_SHA", "").strip().lower()' in sleep_engine
+
+
+
+def test_readiness_dashboard_harness_is_in_preflight_and_ci_syntax_checks():
+    preflight = (ROOT / "scripts/preflight.sh").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/aether_ci.yml").read_text(encoding="utf-8")
+    assert "node tests/readiness-dashboard.mjs" in preflight
+    assert "node --check aether-ui/readiness.js" in workflow
