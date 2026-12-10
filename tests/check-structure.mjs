@@ -94,14 +94,6 @@ for (const workflow of files.filter(file => file.p.startsWith('.github')
   }
 }
 
-if (errors.length) {
-  for (const error of errors) console.log(`::error title=Repository structure::${error}`);
-  console.error(`${errors.length} problem(s)`);
-  process.exit(1);
-}
-console.log(`structure OK: ${files.length} files checked${built ? ' (including built targets)' : ''}`);
-
-
 // 4. Package execution policy: NEXT.md is the four-package append-only queue.
 const agentsPolicy = readFileSync('AGENTS.md', 'utf8');
 const nextPlan = readFileSync('NEXT.md', 'utf8');
@@ -132,3 +124,25 @@ if (!nextPlan.includes('Append-only discoveries and verification iterations')) {
 if (!nextPlan.includes('evolution_enabled=false')) {
   errors.push('NEXT.md must preserve the disabled evolution safety baseline');
 }
+
+// 5. G6 readiness UI accessibility and privacy contract.
+const readinessHtml = readFileSync('aether-ui/readiness.html', 'utf8');
+const readinessJs = readFileSync('aether-ui/readiness.js', 'utf8');
+for (const required of ['role="status"', 'id="readiness-grid"', 'id="refresh-readiness"', 'readiness-banner']) {
+  if (!readinessHtml.includes(required)) errors.push(`aether-ui/readiness.html missing ${required}`);
+}
+if (!readinessJs.includes('textContent') || readinessJs.includes('.innerHTML')) {
+  errors.push('aether-ui/readiness.js must render untrusted GitHub data with textContent, not innerHTML');
+}
+if (readinessJs.includes('aether/state/') || readinessJs.includes('memory.db')) {
+  errors.push('G6 public readiness UI must not request private Aether state');
+}
+
+if (errors.length) {
+  for (const error of errors) console.log(`::error title=Repository structure::${error}`);
+  console.error(`${errors.length} problem(s)`);
+  process.exit(1);
+}
+console.log(`structure OK: ${files.length} files checked${built ? ' (including built targets)' : ''}`);
+
+
