@@ -63,8 +63,8 @@ def test_sleep_cycle_includes_read_only_g7_storage_snapshot(tmp_path, monkeypatc
         "database": {"total_bytes": 1234},
         "graph": {"bytes": 567, "nodes": 12, "hyperedges": 20},
     }
-    monkeypatch.setattr(sleep_engine, "_g3_soak_status", lambda: {})
-    monkeypatch.setattr(sleep_engine, "_g5_codelet_soak_status", lambda: {})
+    monkeypatch.setattr(sleep_engine, "_g3_iteration_status", lambda: {})
+    monkeypatch.setattr(sleep_engine, "_g5_codelet_iteration_status", lambda: {})
     monkeypatch.setattr(sleep_engine, "_g6_grounding_report", lambda: {})
     monkeypatch.setattr(sleep_engine, "collect_storage_snapshot", lambda: snapshot)
     monkeypatch.setattr(sleep_engine, "spreading_activation", lambda _seeds: [])
@@ -280,7 +280,7 @@ def test_g7_coverage_completeness_rejects_invalid_ranges_and_malformed_markers()
 
 
 def test_g5_iteration_status_preserves_runtime_overhead_guard(tmp_path, monkeypatch):
-    from aether.core.sleep_engine import _g5_codelet_soak_status
+    from aether.core.sleep_engine import _g5_codelet_iteration_status
 
     monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "g5-runtime-guard.db")
     with db_module.connect() as db:
@@ -303,7 +303,7 @@ def test_g5_iteration_status_preserves_runtime_overhead_guard(tmp_path, monkeypa
             "INSERT INTO episodes(content,source,created_at) VALUES(?,?,?)",
             ("G5 codelet shadow: " + json.dumps(active), "g5_codelet_shadow", "active"),
         )
-    status = _g5_codelet_soak_status()
+    status = _g5_codelet_iteration_status()
     assert status["runtime_run_count"] == 8
     assert status["max_shadow_overhead_ms"] == 6000.0
     assert status["overhead_gate"] is False
