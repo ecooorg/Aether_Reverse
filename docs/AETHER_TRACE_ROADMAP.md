@@ -394,3 +394,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **T0-07 attempt 17/21 — 2026-12-10.** Seven M-03 baselines and sandbox validation passed. Gemini returned candidate patch text, but the patch did not apply cleanly and was discarded before candidate SHA/branch creation. Mainline remained untouched by candidate. The carousel-backed Gemini request path is operational; exact successful credential index is not logged. Four bounded attempts remain.
+
+
+**T0-07 attempt 18/21 — 2026-12-10.** Seven M-03 baselines and sandbox validation passed; Gemini generation returned patch content, but the patch failed clean application and was discarded. No candidate SHA/branch and no mainline modification by candidate. Three bounded attempts remain.

@@ -224,3 +224,9 @@ New tasks discovered during execution are appended below with a stable ID, packa
 
 - Workflow `48591328392`, base SHA `e8b4de4f7aaf2284864c8f4c6eb5bd15638494dd`: seven M-03 baselines and isolated sandbox validation passed. Gemini generation returned a patch, but patch application rejected it as not cleanly applicable. The trial rolled back without candidate SHA/branch or remote checks; `mainline_modified_by_candidate=false`. Attempt 17/21 consumed; four remain. This proves the configured Gemini request path returned content but does not reveal which credential index succeeded.
 - Exact-SHA Aether CI `48591328346` and Capabilities `48591328303` failed only the recursive formatting gate for `tests/process-inspector.test.ts`; all 209 Node tests passed. Structure `48591328339` and Supply chain `48591328409` passed. 3.1.52 formats the UID comparison test; exact-SHA reruns are required.
+
+
+### Attempt 18/21 and TypeScript format correction — 2026-12-10 (3.1.53)
+
+- Workflow `48591998281`, base SHA `2f1d7f3f51d318c76b68f1c70b63bf0636c0e505`: seven M-03 baselines and sandbox validation passed; Gemini generation returned a patch, but it did not apply cleanly. No candidate SHA/branch or remote checks; mainline unchanged by candidate. Attempt 18/21 consumed; three remain.
+- Aether CI `48591998203` and Capabilities `48591998419` failed only recursive formatting for the `tests/process-inspector.test.ts` import; all 209 Node tests passed. Structure `48591998294` and Supply chain `48591998329` passed. 3.1.53 uses the canonical TypeScript printer form.

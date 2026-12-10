@@ -1,3 +1,8 @@
+## 3.1.53 — Match the canonical TypeScript import printer
+
+- Apply the exact TypeScript printer formatting to the process-inspector ownership test import, resolving the recursive source-format gate without changing test behavior.
+- Record attempt 18/21: sandbox validation passed and Gemini generation returned a patch, but patch application rejected it as not cleanly applicable; no candidate or branch was created.
+
 ## 3.1.52 — Format ownership tests and record Gemini generation reachability
 
 - Format the new process-ownership comparison test to satisfy the recursive TypeScript format gate.
