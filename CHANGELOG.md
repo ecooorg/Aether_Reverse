@@ -1,3 +1,10 @@
+## 3.1.71 — Record exact-SHA Package 6 regression verification
+
+- Exact-SHA Aether CI `48649505477`, Capabilities `48649505501` (Linux / Node 22), Structure `48649505561`, Supply chain `48649505563` and controlled-test evolution `48649505542` passed on `4bca52e97a05d77f264f03e799538fc1a38abb7d`.
+- The M–P golden suite passed in Aether CI (test 142); all 233 Node tests and 473 repository preflight tests passed.
+- Controlled-test evolution consumed no additional attempt; the cumulative attempt count remains 21.
+- Manual Nightly Full Verification, full Capabilities `os: all`, Aether Sleep dispatch, real platform oracles and owner/maintainer acceptance remain open.
+
 ## 3.1.70 — Fix M–P golden-suite fixture resolution and canonical formatting
 
 - Resolve the golden JSON fixture relative to the compiled `dist-tests` directory.
