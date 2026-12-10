@@ -112,7 +112,7 @@ jobs:
           
           
           print(f"- Configured codelet mode: {report.get('codelet_mode', 'unknown')}; selection authority: {report.get('codelet_selection_authority', 'legacy')}")
-          print(f"- Soak eligible: **{g5.get('eligible', False)}**")
+          print(f"- Iteration gate: **{g5.get('status', 'pending')}**")
           
           drive_cmp = g5.get("latest_drive_comparison") or {}
           print(f"- Latest mean absolute legacy/shadow drive delta: {drive_cmp.get('mean_absolute_delta', 'not yet measured')}")
@@ -567,7 +567,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add aether/state aether/memory
           if ! git diff --cached --quiet; then
-            git commit -m "chore(aether): finalize G5 soak evidence"
+            git commit -m "chore(aether): finalize G5 iteration evidence"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
@@ -624,7 +624,7 @@ jobs:
               with open(summary, "a", encoding="utf-8") as stream:
                   stream.write("### G5-07 guarded mode decision\n")
                   stream.write(f"- Action: **{result['action']}** ({result['from']} → {result['to']})\n")
-                  stream.write(f"- Soak eligible: {status.get('eligible')}\n")
+                  stream.write(f"- Iteration gate status: {status.get('status')}\n")
                   stream.write(f'- Completed / required iterations: {status.get("iterations_completed")} / {status.get("iterations_required")}\\n')
                   stream.write(f'- Remaining iterations: {status.get("iterations_remaining")}; missing scenarios: {status.get("missing_scenarios")}\\n')
                   stream.write(f"- Max shadow overhead: {status.get('max_shadow_overhead_ms')} ms / 5000 ms\n")
@@ -647,7 +647,7 @@ jobs:
           issue=$(gh issue list --state open --search "Aether Direct Channel in:title" --json number --jq '.[0].number // empty')
           if [ -n "$issue" ]; then
             if [ "${{ steps.g5-activation.outputs.action }}" = "activate" ]; then
-              gh issue comment "$issue" --body "G5-07 activated shadow codelets after the verified soak. Owner authorization was present; all registered independent scenario iterations passed with verified evidence integrity and no same-SHA pipeline failures, the ≤5 s shadow overhead limit and runtime owner-priority guard were verified. Additional verification iterations are selected from the remaining scenario coverage. Rollback mode: `grounding.codelets: legacy`."
+              gh issue comment "$issue" --body "G5-07 activated shadow codelets after verified scenario iteration coverage. Owner authorization was present; all registered independent scenario iterations passed with verified evidence integrity and no same-SHA pipeline failures, the ≤5 s shadow overhead limit and runtime owner-priority guard were verified. Additional verification iterations are selected from the remaining scenario coverage. Rollback mode: `grounding.codelets: legacy`."
             else
               gh issue comment "$issue" --body "G5-07 automatically rolled codelet selection back to legacy because the live iteration-evidence gate is no longer eligible. The activation journal is in `aether/state/g5_codelet_activation.json`."
             fi
