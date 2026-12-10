@@ -22,7 +22,7 @@
 - Added remaining-task and remaining-iteration fields to the launch readiness report.
 - Changed G5 activation to accept only a passed iteration manifest and retain the separate verifiable owner-authorization requirement.
 - Changed planner repeat accounting to count the latest bounded prediction records rather than a date window.
-- Updated assistant instructions and project documentation to report remaining tasks/iterations, never calendar countdowns.
+- Updated assistant instructions and project documentation to report remaining tasks/iterations, never time countdowns.
 
 ## Acceptance still required
 
