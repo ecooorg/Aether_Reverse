@@ -46,6 +46,8 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
             seen_run_ids.add(run_id)
         if not isinstance(item.get("digest"), str) or not _DIGEST.fullmatch(item["digest"]):
             errors.append("evidence_digest_invalid")
+        if item.get("base_sha") != manifest.get("base_sha"):
+            errors.append("evidence_base_sha_mismatch")
         try:
             timestamp = item.get("timestamp")
             observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
@@ -64,7 +66,8 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
     rollback = manifest.get("rollback")
     if (not isinstance(rollback, dict) or rollback.get("verified") is not True
             or not isinstance(rollback.get("baseline_sha"), str)
-            or not _SHA.fullmatch(rollback["baseline_sha"])):
+            or not _SHA.fullmatch(rollback["baseline_sha"])
+            or rollback["baseline_sha"] != manifest.get("base_sha")):
         errors.append("rollback_proof_invalid")
     changed_paths = manifest.get("changed_paths")
     if (not isinstance(changed_paths, list)
