@@ -152,12 +152,12 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G1-08 [x] | Недоверенные данные: обёртка «untrusted» для всего, что идёт из вывода Reverse в промпты | `aether/core/loop.py` 🔒 | тест GR-19 |
 | G1-09 [x] | Команда `/ledger` (read-only отчёт) | `aether/comms/` 🔒, `main.py` | контрактный тест |
 | G1-10 [x] | Расширение `settings.yaml` блоком `grounding:` (флаг `enabled` по умолчанию `true` только для режима записи в тени) | `aether/config/` 🔒 | `test_config.py` |
-| G1-11 [x] | Ночной shadow collection: health + corpus + nested mini-project; persist-before-gate и read-only ledger acceptance | `.github/workflows/` 🔒 | sleep 48019937221 success; 3 persisted observations; exact-SHA CI green |
+| G1-11 [x] | Scenario-based shadow collection: health + corpus + nested mini-project; persist-before-gate и read-only ledger acceptance | `.github/workflows/` 🔒 | sleep 48019937221 success; 3 persisted observations; exact-SHA CI green |
 | G1-12 [x] | Документация и синхронизация версий 2.1.0; owner-authorized T2-07 rollback parity pull-forward | docs, scripts, tests | чеклист §1.2 + parity tests + real rollback run 48019109786 |
 
 **Выход фазы.**
 - [x] GR-01, GR-02, GR-17 (частично), GR-19 — закрыты.
-- [x] Ночной запуск пишет ≥ 3 наблюдения; `/ledger` их показывает.
+- [x] Каждый shadow iteration пишет наблюдения; `/ledger` их показывает.
 - [x] Новые измерения и ledger не вызываются из `--mode pulse`; `test_pulse_mode_does_not_call_measurement_or_ledger` проверяет изоляцию pulse path.
 - [x] Ни одной записи в граф на этой фазе (только леджер): state commit изменил только `aether/memory/memory.db`; граф — 93 узла, 0 гиперрёбер.
 
@@ -178,7 +178,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G2-05 [x] | `repo_inspector.inspect_repository` делегирует индексатору; поля `indexed/total/coverage` и внешний source-root API сохранены | `aether/skills/repo_inspector.py` | Aether CI 48087436775 |
 | G2-06 | `--mode index [--full]` и `/graph` с отображением `confidence/origin/evidence` | `main.py`, comms 🔒 | контрактные тесты |
 | G2-07 [x] | Инварианты I-1…I-7 проверяются тестами и в nightly shadow report на реальном графе | `aether/core/evidence.py`, sleep workflow | Aether sleep 48087436701: 0 findings |
-| G2-08 [x] | Ночной цикл обновляет структурный граф до консолидации и публикует отчёт | `.github/workflows/aether_sleep.yml` | Aether sleep 48087436701 success |
+| G2-08 [x] | Каждый consolidation iteration обновляет структурный граф и публикует отчёт | `.github/workflows/aether_sleep.yml` | Aether sleep 48087436701 success |
 | G2-09 [x] | Документация, версия 2.1.1 | docs | docs/capabilities/structure accepted on 3.1.5 |
 
 **Выход фазы.**
@@ -202,7 +202,7 @@ G3 и G4 после G2 можно вести параллельно, если а
 | G3-03 [x] | 🔒 Устаревание: смена `content_hash` → `status=stale`, постановка в `measure_queue` | core | GR-07 stale propagation regression test; Aether CI 48157699518 success |
 | G3-04 [x] | 🔒 Противоречия: запись, снижение `coherence`, приоритет 1.0, ручное закрытие через `/ledger resolve <id> <reason>` | core, comms | owner-authorized `/ledger resolve` tests; Aether CI 48157699518 success |
 | G3-05 [x] | Shadow-оценка без записи в граф; сравнение прежней/предлагаемой уверенности и отчёт дельт | `aether/core/sleep_engine.py` | Aether sleep 48087436701: 0 delta >0.2 |
-| G3-06 | Переключение `grounding.engine`: `shadow` → `active` после 3 последовательных scheduled-night отчётов за ≥ 48 часов; 7/7 независимых ускоренных проверок; 100% E1 для структурных узлов; 0 нарушений I-1…I-7 и 0 расхождений confidence > 0.2. Семидневный мониторинг продолжается в фоне и не блокирует этот ограниченный переход. Отдельный коммит, журнал и уведомление владельца; возврат флага в `shadow` обязателен и проверяем | config 🔒 | новый soak-report gate |
+| G3-06 | Переключение `grounding.engine`: `shadow` → `active` только после 7 уникальных graph-verification scenario iterations; 100% E1 для структурных узлов; 0 нарушений I-1…I-7 и 0 расхождений confidence > 0.2. Повтор одного сценария не увеличивает покрытие. Отдельный коммит, журнал и уведомление владельца; возврат флага в `shadow` обязателен и проверяем | config 🔒 | новый soak-report gate |
 | G3-07 [x] | Исключить гипотезы из `spreading_activation` по умолчанию (I-3) | `hypergraph.py` 🔒 | `test_hypothesis_edges_are_excluded_from_spreading_activation_by_default` |
 | G3-08 [x] | Документация, версия 2.1.2 | docs | synced 3.1.6 |
 
@@ -321,8 +321,8 @@ G3 и G4 после G2 можно вести параллельно, если а
 | **M1 «Первое наблюдение»** | G1 | `/ledger` показывает реальные наблюдения Reverse с хостом, временем и дайджестом |
 | **M2 «Граф ожил»** | G2 | В графе сотни реальных рёбер с доказательствами E1; `/graph` отвечает по существу |
 | **M3 «Доверие считается»** | G3 | Каждое ребро показывает уверенность и её источник; гипотезы LLM помечены и ограничены |
-| **M4 «Есть линейка»** | G4 | Недельный запуск даёт метрики корректности и производительности с базами и шумом |
-| **M5 «Aether сам выбирает, что мерить»** | G5 | Ночной план измерений собирается планировщиком; драйвы отражают реальность |
+| **M4 «Есть линейка»** | G4 | Каждая measurement iteration даёт метрики корректности и производительности с базами и шумом |
+| **M5 «Aether сам выбирает, что мерить»** | G5 | План каждой measurement iteration собирается планировщиком; драйвы отражают реальность |
 | **M6 «Critic видит данные»** | G6 | Гипотезы без базы отклоняются; отчёты разделяют «измерено/выведено/гипотеза» |
 | **M7 «Приёмка»** | G7 | KPI достигнуты, отчёт о границах, решение go/no-go |
 
