@@ -393,3 +393,10 @@ G3 и G4 после G2 можно вести параллельно, если а
 - Added a G7 corrupt-database negative regression. Snapshot telemetry must fail closed and leave the corrupted database bytes unchanged.
 - Iteration manifests now require Ed25519 verification against the pinned Actions public-key variable. The signing payload binds gate, scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Missing key material, tampering, duplicate scenarios and reused evidence IDs are rejected.
 - Owner configuration remains required: Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and matching Actions variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. No gate is promoted by this change; G3/G5/G7 stay in progress and G5 stays shadow.
+
+
+## Package 1 — current security and deployment parity (2026-12-10)
+
+The current Aether security posture has two distinct trust boundaries: (1) static Owner Console assets are public and contain only non-secret runtime routing configuration; (2) chat messages and owner mutations are private Worker API data and require an authenticated owner session. Missing API configuration fails closed, and the UI has no GitHub Issues fallback. The Worker webhook uses fail-closed secret validation, constant-time comparison, bounded JSON parsing and duplicate-reply protection. Successful deployment runs `48511531099` (Worker) and `48511531273` (Pages) on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3` establish deployment only; owner OAuth and private send/reply remain unverified until the owner performs the manual acceptance.
+
+GROUND iteration signatures use a pinned Actions public-key variable, not a key embedded in the manifest. The matching private key must remain an Actions secret. Until the owner provisions both values and the exact-SHA signature tests run, scenario evidence cannot be treated as accepted. G5 remains shadow and `evolution_enabled=false`.
