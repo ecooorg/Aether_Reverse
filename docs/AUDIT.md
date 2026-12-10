@@ -6,6 +6,7 @@
 - Added structure and Python regression checks for exactly four packages, mandatory assistant rules, package-document parity, public readiness UI privacy/accessibility, and launch-readiness counts/diagnostic-only authority.
 - Added G5 finalizer hardening: exactly one iteration report must match the current workflow run ID, and the report's `repo_sha` must equal `GITHUB_SHA`. The report producer now stamps that SHA. Missing, duplicate or mismatched reports fail closed.
 - Added G7 read-only snapshot non-mutation, abrupt-process-exit WAL recovery and SQLite backup/restore integrity regressions.
+- Added a deterministic G6 readiness-dashboard browser-contract harness, wired into preflight and Aether CI, covering mocked public GitHub data, hostile text rendering, refresh and private-state isolation.
 - Preserved `evolution_enabled=false`, G5 shadow mode, protected paths, Critic thresholds, rollback policy and owner authorization requirements.
 
 **Baseline measurement evidence:** accelerated run 48483579856 passed G3 7/7 with zero invariant violations. G4 remained not passed: M-04 CV 0.167779 and M-06 CV 0.137678 at 21 samples each, above the unchanged 0.10 maximum; same-code control was not accepted. The seeded M-03 positive control correctly detected the injected regression. No threshold was relaxed.
