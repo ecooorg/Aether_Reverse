@@ -188,7 +188,7 @@ def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
 def publish_test_candidate(worktree,commit_sha,expected_sha,branch):
     """Publish a reviewed candidate only to a disposable test ref, never to main."""
     import re
-    if not isinstance(branch,str) or re.fullmatch(r"aether-test-evolution/[0-9a-f]{32}",branch) is None:
+    if not isinstance(branch,str) or re.fullmatch(r"(?:aether-test-evolution/[0-9a-f]{32}|aether-acceptance-[0-9a-f]{40})",branch) is None:
         raise RuntimeError("Invalid isolated test-evolution ref")
     remote=_run(["ls-remote","origin","refs/heads/main"],cwd=worktree)
     if remote.returncode!=0:
@@ -242,7 +242,7 @@ def dispatch_required_checks(commit_sha,settings=None,ref="main"):
         return {"ok":False,"reason":"GITHUB_REPOSITORY and GH_TOKEN are required to dispatch remote checks"}
     if ref != "main":
         import re
-        if re.fullmatch(r"aether-test-evolution/[0-9a-f]{32}",ref) is None:
+        if re.fullmatch(r"(?:aether-test-evolution/[0-9a-f]{32}|aether-acceptance-[0-9a-f]{40})",ref) is None:
             return {"ok":False,"reason":"non-main verification is restricted to disposable test-evolution refs"}
     def rollback_candidate():
         return (_dispatch_rollback(commit_sha,repo,token) if ref == "main"
