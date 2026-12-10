@@ -34,7 +34,7 @@
 1. P1.3: finish G7 storage/recovery regressions and obtain the nine distinct real/logical scenario records.
 2. P1.4: preserve the automated dashboard privacy/accessibility/browser harness; owner-recorded installed-PWA acceptance is PASS.
 3. P1.5: reconcile ROADMAP, GROUND/TRACE roadmaps, ARCHITECTURE, CAPABILITIES, SECURITY, operational docs and CHANGELOG.
-4. P1.6: cryptographic signing/verification and fail-closed tests are implemented in code; owner must provision the signing private-key secret and pinned public-key variable, then obtain real signed scenario evidence.
+4. P1.6: cryptographic signing/verification and fail-closed tests are implemented; the owner reports the signing private-key secret and pinned public-key variable are configured. Real scenario artifacts and independent Critic runs are still missing.
 5. G3: seven distinct signed/Critic-approved scenarios remain.
 6. G4: repeat calibrated same-code controls without changing the 0.10 noise limit; long-term baselines and registered scenario evidence remain.
 7. G5: eight distinct signed/Critic-approved scenarios remain; shadow only.
@@ -54,7 +54,7 @@
 
 ## Latest accepted state
 
-- Current `main` SHA at checkpoint creation: `8c9e38e81bb2f649039cf00f8d817cfcefbef112`.
+- Checkpoint-era `main` SHA: `8c9e38e81bb2f649039cf00f8d817cfcefbef112` (superseded by the 2026-12-10 package execution commits below).
 - Latest relevant Actions: Aether Sleep `48490837769` success on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093`; Aether workflow dispatch probe `48491029397` success on SHA `8c9e38e81bb2f649039cf00f8d817cfcefbef112`; accelerated G3/G4 `48490179256` failure on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093`.
 - Required exact-SHA checks on the current/final main SHA: pending.
 
@@ -78,7 +78,7 @@
 - Controlled test-evolution attempt budget: seven attempts were consumed. State file `aether/state/test_evolution_trial.json` records the attempt history. No candidate SHA or disposable branch was produced; the final result is `rolled_back`, and `mainline_modified_by_candidate=false`. Run `48538031860` completed the seventh attempt; run `48538823129` skipped because the cap was exhausted. Do not clear or rewrite this history.
 - The final attempt's diagnostic says `Generated patch paths rejected: {'approved': True, 'rejected': []}`. The path allowlist itself approved the parsed paths; the separate exact-target comparison failed. Split these conditions and report the parsed/expected path mismatch explicitly before a new bounded tranche.
 - Documentation protocol commits are on `main`; the SHA immediately before this checkpoint refresh was `5e7c0b12549e00b579af3278dc681a6e8e71695a`. Structure `48538823149` and Supply chain `48538823107` were still processing artifacts; Capabilities `48538823169` was still running its push-triggered Linux job and its full package matrix was skipped. No Aether CI run was observed for this docs-only SHA. These checks must not be reported as all-green.
-- English translations completed in this increment: `aether/AETHER.md`, `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_DECISIONS.md`, `docs/research/AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`, `docs/research/consciousness.md`, `docs/research/consciousness_short.md`, `docs/research/consciousness_opinion.md`, `docs/research/audit_aether.md`. Remaining Russian documentation: `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md`, `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/research/consciousness_opinion_2.md`; inventory search should continue to find any further non-English documentation.
+- English translations completed in this increment: `aether/AETHER.md`, `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_DECISIONS.md`, `docs/research/AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`, `docs/research/consciousness.md`, `docs/research/consciousness_short.md`, `docs/research/consciousness_opinion.md`, `docs/research/audit_aether.md`. The previously listed TRACE/GROUND specifications and roadmaps plus `docs/research/consciousness_opinion_2.md` have since been translated on `main`; line-by-line stale-claim audit remains open.
 - Current work remains `IN_PROGRESS`; no Package 1 or Package 2 exit gate is claimed.
 
 
@@ -86,5 +86,10 @@
 
 - Aether CI run `48526083532` failed on SHA `b5b9cd04b6af29a0f28f30cbdda6683eb14357ca` with two stale assertions: the test expected the signing workflow to be absent and treated the owner-confirmed PWA acceptance as an external blocker. The later test revisions now assert the dedicated owner-only signing workflow and owner-confirmed PWA PASS; do not reintroduce the obsolete blocker assertions.
 - The English translation batch completed the previously listed TRACE/GROUND specifications and roadmaps plus `docs/research/consciousness_opinion_2.md` by SHA `ef41beca6d8be4913d18491d2d9f1cb94a3a4d18`.
-- Current `main` SHA: `ef41beca6d8be4913d18491d2d9f1cb94a3a4d18`. On this SHA, Capabilities `48548828779`, Supply chain `48548828946`, Structure `48548828997` and controlled test evolution `48548828993` completed successfully. Aether CI was not triggered by the documentation-only upload commit and must be rerun after a change under its watched paths. The exact-SHA full matrix and Sleep dispatch remain manual owner actions.
+- Current `main` SHA at this checkpoint: `bf132f20c07c59ef2486976263a288c099123e95`. Aether CI `48553814542` failed in preflight on Ruff F401 (`verify_prediction_ancestor` unused in `aether/core/evolution.py`); Structure `48553814769` and Supply chain `48553814713` passed. Aether Sleep push run `48553814461` passed but its dispatch acceptance was skipped. Accelerated G3/G4 `48553814596` and Capabilities `48553814512` were still running. The exact-SHA full matrix and Sleep dispatch remain manual owner actions.
 - PWA acceptance and key configuration are owner-reported PASS/configured; no key material is present in the repository. G3/G5/G7 signed scenario evidence is still absent, and `evolution_enabled=false` with G5 shadow remains mandatory.
+
+
+## Aether CI lint failure and correction — 2026-12-10
+
+Aether CI `48553814542` on `bf132f20c07c59ef2486976263a288c099123e95` passed the Reverse build, nested tooling probe, Python/YAML validation, sandbox build and sandbox smoke checks. `scripts/preflight.sh` then failed Ruff with `F401`: `verify_prediction_ancestor` was imported but unused in `aether/core/evolution.py`. The import is removed in version 3.1.31; no lint rule or check is disabled. Re-run Aether CI on the resulting SHA and retain any new diagnostics.

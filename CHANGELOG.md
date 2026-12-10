@@ -1,3 +1,9 @@
+## 3.1.31 — Aether CI lint repair
+
+- Remove the unused `verify_prediction_ancestor` import from the isolated evolution path; preserve all Ruff/Pyflakes checks.
+- Record Aether CI `48553814542` failure on SHA `bf132f20c07c59ef2486976263a288c099123e95` and the exact lint diagnostic as a previous-session defect; rerun the affected workflow on this increment.
+- Keep `evolution_enabled=false`, G5 shadow and the existing isolated test-evolution boundary.
+
 ## 3.1.30 — Package 1 documentation parity and stale CI assertion repair
 
 - Reconcile owner-confirmed installed-PWA acceptance and owner-reported Ed25519 key configuration across the roadmap, execution checkpoint, operations guide and iteration plan.

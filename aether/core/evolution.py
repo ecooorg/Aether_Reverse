@@ -227,7 +227,7 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
     try:
         from aether.core.evidence import evidence_for_edge
         from aether.core.trace_preregistration import (
-            candidate_intent_hash, load_prediction_record, verify_prediction_ancestor,
+            candidate_intent_hash, load_prediction_record,
             verify_prediction_chain,
         )
         chain = verify_prediction_chain()
