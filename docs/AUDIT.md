@@ -1,3 +1,18 @@
+## Audit 94 — 2026-12-10 — Package 1/2 carryover integrity and exact-SHA status reconciliation
+
+**Version:** 3.1.56. **Inspection SHA:** `fd22fbf92b000346162dc8a19a39b32bac6d2d9c`.
+
+- The owner directed that Package 1/2 work not completed in this session be transferred into Package 3. The authoritative transfer inventory is recorded in `NEXT.md` as P3-C1…P3-C16, preserving the original P1/T0/T1/T2/GROUND identifiers and evidence requirements.
+- Exact-SHA push workflows on the inspection SHA passed: Aether CI `48594961915`, Capabilities `48594961902`, Structure `48594962115`, Supply chain `48594961966`. These results are not owner-triggered Aether Sleep `workflow_dispatch` or full Capabilities `os: all` matrix acceptance.
+- Controlled evolution remains exhausted at 21/21; the final five attempts generated patch content but none produced an applicable candidate. No new attempt is authorized by this audit.
+- This audit closes the **documentation/status reconciliation only**. It does not close Packages 1 or 2 and does not claim missing signed GROUND/TRACE evidence as passed.
+
+**Security disposition:** `evolution_enabled=false`; G5 remains shadow; candidate publication to `main` and autonomy promotion remain disabled.
+
+**Status:** closed in 3.1.56, documentation/status reconciliation; technical evidence carryovers remain open in Package 3.
+
+---
+
 ## Audit 93 — 2026-12-10 — Owner Console private-chat routing and webhook boundary
 
 **Version:** 3.1.29. **Inspection SHA:** `cdf4a1de4a687918b86d8751312ce7f86738e380`.
