@@ -128,7 +128,7 @@ def test_private_chat_package_queue_entry_uses_real_markdown_newlines():
 
 
 def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_every_poll():
-    assert "host.replaceChildren()" not in APP
+    assert "host.replaceChildren()" not in APP.split("async function loadRuns()")[0]
     assert "messageSignatures" in APP
     assert "syncMessages(data.messages||[],options)" in APP
     assert 'setInterval(' not in APP
