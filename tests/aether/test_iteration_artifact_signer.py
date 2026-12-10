@@ -41,7 +41,7 @@ def _manifest():
                 "status": "passed",
                 "independent": True,
                 "critic_id": "critic-1",
-                "run_id": run_id,
+                "run_id": "22345",
                 "base_sha": sha,
                 "evidence_sha256": digest,
             },
@@ -104,7 +104,7 @@ def test_signer_rejects_reused_evidence_ids_across_scenarios(tmp_path, monkeypat
     duplicate["iteration_id"] = "iteration-2"
     duplicate["scenario_id"] = "structural_evidence_coverage"
     duplicate["run_id"] = "12346"
-    duplicate["critic"] = dict(duplicate["critic"], run_id="12346")
+    duplicate["critic"] = dict(duplicate["critic"], run_id="22346")
     manifest["iterations"].append(duplicate)
     (tmp_path / "iteration-evidence.json").write_text(json.dumps(manifest))
     monkeypatch.setenv("AETHER_ITERATION_SIGNING_PRIVATE_KEY", private_pem)
