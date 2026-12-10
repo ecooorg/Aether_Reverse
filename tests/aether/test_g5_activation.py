@@ -78,7 +78,7 @@ def test_g5_activation_records_transition_and_legacy_rollback_only_in_state(tmp_
     assert record["mode"] == "active"
     assert record["events"][0]["owner_authorization_ref"] == OWNER_REF
     assert record["events"][0]["rollback_mode"] == "legacy"
-    assert record["events"][0]["iteration_evidence"]["iterations_completed"] == 7
+    assert record["events"][0]["iteration_evidence"]["iterations_completed"] == 8
 
     rolled_back = apply_g5_activation(settings, journal, {"eligible": False}, "failed-night")
     assert rolled_back["action"] == "rollback"
