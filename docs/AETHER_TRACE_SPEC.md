@@ -441,10 +441,10 @@ trace:
   prior_family: {mode: off}      # off | shadow | active
   stakes_psi: {S0: 0.50, S1: 0.30, S2: 0.15, S3: 0.10}
   stability_min: {S2: 0.90, S3: 0.95}
-  probation: {min_cycles: 3, min_hours: 72}
+  probation: {min_cycles: 3, min_distinct_shas: 3}
   verification_runs_per_week: 0  # 0 = не задано; лимит темпа не позволит живой эволюции
   pace_max: {A2: 2, A3: 4, A4: 6}
-  autonomy: {level: A0, freeze_days_after_incident: 7}
+  autonomy: {level: A0, freeze_iterations_after_incident: 7}
   ring_guard: {rule_r1: warn, rule_r2: warn}   # off | warn | enforce
   retention: {mode: legacy}      # legacy | knee
 ```
