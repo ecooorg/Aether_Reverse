@@ -148,7 +148,8 @@ def test_package_one_records_deployment_and_unclosed_owner_signing_gates():
     assert "dedicated owner-only signing workflow" in queue
     assert "48511531099" in queue
     assert "owner OAuth login and private send/reply round-trip" in queue
-    assert "owner-recorded installed-PWA acceptance remains an external blocker" in queue
+    assert "Owner manually verified the installed PWA" in queue
+    assert "explicit result received: PASS" in queue
     assert "G5 shadow" in queue
     assert "48518198484" in queue
     assert "ubuntu-24.04" in queue
