@@ -4,7 +4,7 @@
 **Objective:** Package 5 — final evidence, external validation and pre-evolution launch gate.  
 **Authoritative queue:** `NEXT.md`, Packages 5 and 6.  
 **Base main SHA inspected:** `8d10b22ad69f3d376ac5eb62b8e29449a7a446dd`.  
-**Product version target:** `3.1.62`.
+**Product version target:** `3.1.63`.
 
 ## Work delivered in this increment
 
@@ -22,4 +22,4 @@ No trial counter was reset. No live Gemini call, controlled candidate cycle, pro
 
 ## Verification status
 
-The source and regression test changes are committed in 3.1.59; 3.1.62 shortens the discovery instruction to satisfy the recursive source-line budget. Exact-SHA Actions evidence is pending. Exact-SHA Actions evidence is pending; no CI result is claimed here. The full MCP 2026 protocol remains partial because HTTP transport, MRTR, Tasks, subscriptions, pagination and extension negotiation are not implemented.
+The source and regression test changes are committed in 3.1.59; 3.1.63 shortens the discovery instruction to satisfy the recursive source-line budget. Exact-SHA Actions evidence is pending. Exact-SHA Actions evidence is pending; no CI result is claimed here. The full MCP 2026 protocol remains partial because HTTP transport, MRTR, Tasks, subscriptions, pagination and extension negotiation are not implemented.

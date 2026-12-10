@@ -1,3 +1,7 @@
+## 3.1.63 — Apply canonical MCP protocol formatting
+
+- Apply the exact TypeScript 5.9.3 printer output to the MCP server and end-to-end protocol tests; preserve all protocol assertions and behavior.
+
 ## 3.1.62 — Expose canonical TypeScript printer output on formatting failures
 
 - Make recursive TypeScript formatting drift actionable by printing the exact normalized formatter output as base64 for each failing file. This is emitted only when the format gate fails; it does not alter formatting or bypass the gate.

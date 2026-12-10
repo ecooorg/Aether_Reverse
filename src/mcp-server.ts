@@ -470,19 +470,20 @@ async function handleLine(line: string) {
             return;
         case 'tools/list':
             send({ jsonrpc: '2.0', id: req.id, result: modern
-                ? { tools, ttlMs: 0, cacheScope: 'private' }
-                : { tools } });
+                    ? { tools, ttlMs: 0, cacheScope: 'private' }
+                    : { tools } });
             return;
         case 'tools/call':
             await handleToolCall(req);
             return;
-        case 'prompts/list': {
-            const result = listPrompts();
-            send({ jsonrpc: '2.0', id: req.id, result: modern
-                ? { ...result, ttlMs: 0, cacheScope: 'private' }
-                : result });
-            return;
-        }
+        case 'prompts/list':
+            {
+                const result = listPrompts();
+                send({ jsonrpc: '2.0', id: req.id, result: modern
+                        ? { ...result, ttlMs: 0, cacheScope: 'private' }
+                        : result });
+                return;
+            }
             return;
         case 'prompts/get': {
             try {
@@ -502,8 +503,8 @@ async function handleLine(line: string) {
         case 'resources/list': {
             const r = await listResources();
             send({ jsonrpc: '2.0', id: req.id, result: modern
-                ? { ...r, ttlMs: 0, cacheScope: 'private' }
-                : r });
+                    ? { ...r, ttlMs: 0, cacheScope: 'private' }
+                    : r });
             return;
         }
         case 'resources/read': {
@@ -515,8 +516,8 @@ async function handleLine(line: string) {
                 }
                 const r = await readResource(uri);
                 send({ jsonrpc: '2.0', id: req.id, result: modern
-                    ? { ...r, ttlMs: 0, cacheScope: 'private' }
-                    : r });
+                        ? { ...r, ttlMs: 0, cacheScope: 'private' }
+                        : r });
             }
             catch (e: any) {
                 sendError(req.id, -32602, e?.message ?? String(e));
