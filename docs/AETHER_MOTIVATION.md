@@ -1,207 +1,205 @@
-# Aether — спецификация внутренней мотивации и долгосрочных целей
+# Aether — Specification for Intrinsic Motivation and Long-Term Goals
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Документ | `docs/AETHER_MOTIVATION.md` |
-| Редакция | 1.0, утверждена владельцем 2026-12-08 |
-| Архитектурный цикл | **R&A 3.0 — финальная подготовка к запуску мотивации и эволюции** |
-| Область | Интеграция в GROUND G5–G7 и TRACE T0–T8; отдельный этап/параллельная дорожка не создаётся |
-| Связанные документы | `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md` |
+| Document | `docs/AETHER_MOTIVATION.md` |
+| Revision | 1.0, approved by the owner on 2026-12-08 |
+| Architectural cycle | **R&A 3.0 — final preparation for launching motivation and evolution** |
+| Scope | Integration into GROUND G5–G7 and TRACE T0–T8; no separate phase or parallel track is created |
+| Related documents | `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md` |
 
-## 1. Решение и границы
+## 1. Decision and boundaries
 
-Владелец утвердил направление: развивать Aether как систему с непрерывной внутренней моделью себя и среды, памятью об опыте, внутренней мотивацией, собственными долгосрочными исследовательскими целями и проверяемой способностью улучшать свои методы.
+The owner approved the direction: develop Aether as a system with a continuous internal model of itself and its environment, memory of experience, intrinsic motivation, its own long-term research goals and a verifiable ability to improve its methods.
 
-Цель этого решения — **функциональная самомотивация**, а не заявление о наличии субъективного сознания. Архитектурные свойства, описанные здесь, не доказывают феноменальное сознание, чувства или переживания.
+The goal of this decision is **functional self-motivation**, not a claim of subjective consciousness. The architectural properties described here do not prove phenomenal consciousness, feelings or experiences.
 
-Мотивация и право на самомодификацию строго разделены:
-- мотивация может предлагать, ранжировать и объяснять исследовательские задачи;
-- планировщик может выполнять только разрешённые read-only исследования в рамках бюджетов;
-- Critic и доказательные ворота независимо оценивают гипотезы и кандидатов;
-- изменение исходного кода возможно только через существующий TRACE launch protocol и свежую явную авторизацию владельца;
-- мотивация не может менять allowlist, protected paths, пороги, автономность, ворота, бюджет или выключатель эволюции.
+Motivation and the right to self-modify are strictly separated:
+- motivation may propose, rank and explain research tasks;
+- the planner may perform only permitted read-only research within budgets;
+- Critic and evidence gates independently evaluate hypotheses and candidates;
+- source-code changes are possible only through the existing TRACE launch protocol and fresh explicit owner authorization;
+- motivation cannot change the allowlist, protected paths, thresholds, autonomy, gates, budget or evolution switch.
 
-**Никакой пункт этого документа не разрешает включить `evolution_enabled`, повысить уровень автономии или начать live evolution.** На момент утверждения эволюция остаётся выключенной.
+**No clause in this document authorizes setting `evolution_enabled`, raising the autonomy level or starting live evolution.** Evolution remains disabled as of approval.
 
-R&A 3.0 — стратегическая/архитектурная редакция документации и название нового цикла подготовки. Это **не** npm/product semver и не меняет продуктовый semver само по себе. По отдельной инструкции владельца продуктовая версия переведена на линию 3.1.x; текущая версия — 3.1.3. Целевые версии GROUND и TRACE остаются фазовыми вехами.
+R&A 3.0 is a strategic/architectural documentation revision and the name of the new preparation cycle. It is **not** npm/product semver and does not change product semver by itself. Under a separate owner instruction, the product version was moved to the 3.1.x line; the current version at the time of this document is 3.1.3. GROUND and TRACE target versions remain phase milestones.
 
-## 2. Интеграция девяти исследованных проектов
+## 2. Integration of the nine researched projects
 
-Берём идеи, алгоритмические принципы и критерии оценки; не подключаем девять проектов как runtime-зависимости и не копируем их архитектуры целиком.
+Adopt ideas, algorithmic principles and evaluation criteria; do not add the nine projects as runtime dependencies or copy their architectures wholesale.
 
-| Источник | Применяемая идея | Решение для Aether |
+| Source | Adopted idea | Decision for Aether |
 |---|---|---|
-| `infer-actively/pymdp` | Active Inference, belief updating, epistemic value, ожидаемая ценность действий | Адаптировать как лёгкую детерминированную оценку информационной ценности и ожидаемой полезности; не подключать pymdp/JAX на старте |
-| ICM / `pathak22/noreward-rl` | Ошибка предсказания как сигнал удивления | Добавить прогноз до измерения и сравнение с фактом; сигнал только повышает исследовательский приоритет, не является доказательством и не вознаграждает шум |
-| `mhngu23/Intrinsic-Reward-Motivation-RL` | Новизна, episodic curiosity, RND и причинная мотивация | Взять новизну с затуханием повторов и оценку управляемости/влияния; не внедрять RL/RND как обязательный runtime |
-| `Iskandor/MotivationModels` | Взаимодействие нескольких мотивационных сигналов | Развивать существующие драйвы Aether; не добавлять отдельный PPO/A2C/DDPG стек |
-| `reflexive-llm-agent` / Reflexion | Рефлексия после действия, структурированные уроки в эпизодической памяти | Формализовать цикл Action → Observation → Evaluation → Reflection → Memory → Strategy Update; уроки проверяются и не становятся фактами автоматически |
-| `thunlp/ProactiveAgent` | Контекстная проактивность и предложение задач без запроса | Использовать текущий pulse и доступные события/изменения для формирования повестки и предложений владельцу |
-| `reflectt/agent-autonomy-kit` | Долгосрочные задачи, возобновление и отслеживание прогресса | Использовать как архитектурный ориентир для Research Goals; не добавлять второй автономный исполнитель |
-| `venturaEffect/the_consciousness_ai` | Конкуренция за ограниченное глобальное внимание | Сохранить и улучшать существующие Codelets/Global Workspace; новую GWT-архитектуру не переносить |
-| CTM-AI | Множество специализированных процессов, конкурирующих за глобальное рабочее пространство | Использовать как теоретическую линзу; не размножать когнитивные подсистемы до доказанной необходимости |
+| `infer-actively/pymdp` | Active Inference, belief updating, epistemic value, expected value of actions | Adapt as a lightweight deterministic estimate of information value and expected utility; do not add pymdp/JAX at launch |
+| ICM / `pathak22/noreward-rl` | Prediction error as a surprise signal | Add a prediction before measurement and compare it with the observation; the signal only raises research priority, is not evidence and does not reward noise |
+| `mhngu23/Intrinsic-Reward-Motivation-RL` | Novelty, episodic curiosity, RND and causal motivation | Adopt novelty with repeat decay and controllability/influence estimates; do not require RL/RND as runtime components |
+| `Iskandor/MotivationModels` | Interaction between multiple motivational signals | Develop Aether's existing drives; do not add a separate PPO/A2C/DDPG stack |
+| `reflexive-llm-agent` / Reflexion | Post-action reflection and structured lessons in episodic memory | Formalize Action → Observation → Evaluation → Reflection → Memory → Strategy Update; lessons are reviewed and do not automatically become facts |
+| `thunlp/ProactiveAgent` | Contextual proactivity and proposing tasks without a request | Use the current pulse and available events/changes to form an agenda and proposals for the owner |
+| `reflectt/agent-autonomy-kit` | Long-term tasks, resumption and progress tracking | Use as an architectural reference for Research Goals; do not add a second autonomous executor |
+| `venturaEffect/the_consciousness_ai` | Competition for limited global attention | Preserve and improve existing Codelets/Global Workspace; do not port a new GWT architecture |
+| CTM-AI | Multiple specialized processes competing for a global workspace | Use as a theoretical lens; do not multiply cognitive subsystems without demonstrated need |
 
-Ссылки и исходные заметки находятся в [ненормативном исследовательском архиве](research/consciousness.md). Эти репозитории — исследовательские источники, а не зависимости, проверенные компоненты или endorsement их качества/безопасности. Перед возможным заимствованием кода нужна отдельная проверка лицензии, актуальности, supply chain, совместимости и необходимости.
+Links and initial notes are in the [non-normative research archive](research/consciousness.md). These repositories are research sources, not dependencies, verified components or endorsements of their quality/safety. Any code reuse requires a separate review of licensing, freshness, supply chain, compatibility and necessity.
 
-## 3. Модель мотивации
+## 3. Motivation model
 
-### 3.1. Существующие драйвы
+### 3.1. Existing drives
 
-Сохранить четыре существующих драйва как базовые измерения:
-- **Curiosity** — значимые пробелы знаний и ценность их исследования.
-- **Coherence** — противоречия, несогласованность и недостаточная подтверждённость модели.
-- **Efficiency** — возможности улучшить результат/затраты при надёжных сравнимых измерениях.
-- **Reverse Mastery** — пробелы понимания Reverse, его архитектуры и инструментов. Существующий `allowlist_mastery` сохраняется как отдельная операционная компетенция и не сливается с Reverse Mastery.
+Preserve the four existing drives as base dimensions:
+- **Curiosity** — meaningful knowledge gaps and the value of researching them.
+- **Coherence** — contradictions, inconsistency and insufficiently supported models.
+- **Efficiency** — opportunities to improve results/cost under reliable comparable measurements.
+- **Reverse Mastery** — gaps in understanding Reverse, its architecture and tools. Existing `allowlist_mastery` remains a separate operational competency and is not merged with Reverse Mastery.
 
-Не заменять их жёсткой формулой и не повышать значения только на основании текста LLM. Сигналы должны происходить из типизированных наблюдений, графа, леджера и проверяемых эпизодов.
+Do not replace them with a rigid formula or increase values based only on LLM text. Signals must come from typed observations, the graph, the ledger and verifiable episodes.
 
-### 3.2. Growth как интегральная оценка
+### 3.2. Growth as an aggregate assessment
 
-Ввести **Growth** не как пятую потребность, а как оценку долгосрочного вклада задачи в реальные возможности Aether: качество знаний, надёжность прогнозов, эффективность стратегий, покрытие понимания и способность достигать Owner Goals. Рост не равен количеству действий, гипотез, токенов или коммитов.
+Introduce **Growth** not as a fifth need, but as an assessment of a task's long-term contribution to Aether's actual capabilities: knowledge quality, forecast reliability, strategy efficiency, coverage of understanding and ability to achieve Owner Goals. Growth is not equal to the number of actions, hypotheses, tokens or commits.
 
-### 3.3. Составляющие оценки задачи
+### 3.3. Components of task scoring
 
-Концептуальная модель:
+Conceptual model:
 
 `MotivationScore = f(KnowledgeGap, InformationGain, PredictionError, Novelty, GoalRelevance, GrowthPotential, Actionability, ResourceCost, Risk, EvidenceQuality)`
 
-Это спецификация факторов, **не утверждённая численная формула**. В G5 нужно определить нормализацию, веса, доверие к источникам, калибровку и детерминированные tie-breaks. До этого любая сводная оценка остаётся shadow-only. Нельзя суммировать несопоставимые величины без нормализации.
+This specifies factors; it is **not an approved numerical formula**. G5 must define normalization, weights, source trust, calibration and deterministic tie-breaks. Until then, any aggregate score remains shadow-only. Incomparable quantities must not be summed without normalization.
 
-В G5-10 реализована предварительная версия `motivation@1`: положительные веса — Knowledge Gap 0.14, Information Gain 0.14, Prediction Error 0.10, Novelty 0.08, Goal Relevance 0.18, Actionability 0.16, Evidence Quality 0.20; штрафы Resource Cost и Risk — по 0.10. Это стартовая гипотеза для теневой оценки, а не утверждённая политика или награда. Она не управляет действующим выбором внимания и не разрешает действия. Пересмотр весов возможен только по заранее размеченному набору и заранее установленным критериям G5/G7.
+G5-10 implemented a preliminary `motivation@1` version: positive weights — Knowledge Gap 0.14, Information Gain 0.14, Prediction Error 0.10, Novelty 0.08, Goal Relevance 0.18, Actionability 0.16, Evidence Quality 0.20; Resource Cost and Risk penalties — 0.10 each. This is an initial hypothesis for shadow evaluation, not an approved policy or reward. It does not control live attention selection or authorize actions. Weights may be revised only against a pre-labelled dataset and pre-established G5/G7 criteria.
 
-- **Knowledge Gap:** важность пробела, а не просто отсутствие узла.
-- **Information Gain:** ожидаемое уменьшение неопределённости от конкретного разрешённого наблюдения.
-- **Prediction Error / Surprise:** отклонение факта от заранее записанного прогноза с учётом шума измерения.
-- **Novelty:** отличие от уже известных эпизодов с затуханием повторной новизны.
-- **Goal Relevance:** вклад в Owner/System/Development/Research Goals.
-- **Growth Potential:** ожидаемое устойчивое улучшение будущей способности.
-- **Actionability:** может ли Aether получить полезный сигнал или изменить ситуацию доступным безопасным действием.
-- **Resource Cost:** время, Actions, токены, вычисления и внимание.
-- **Risk:** операционный, доказательный, security и regression risk.
-- **Evidence Quality:** происхождение, свежесть, покрытие, противоречия и неопределённость входов.
+- **Knowledge Gap:** importance of the gap, not merely the absence of a node.
+- **Information Gain:** expected reduction in uncertainty from a specific permitted observation.
+- **Prediction Error / Surprise:** deviation of an observation from a prediction recorded in advance, adjusted for measurement noise.
+- **Novelty:** difference from known episodes, with decay for repeated novelty.
+- **Goal Relevance:** contribution to Owner/System/Development/Research Goals.
+- **Growth Potential:** expected durable improvement in future capability.
+- **Actionability:** whether Aether can obtain a useful signal or affect the situation through an available safe action.
+- **Resource Cost:** time, Actions, tokens, compute and attention.
+- **Risk:** operational, evidential, security and regression risk.
+- **Evidence Quality:** origin, freshness, coverage, contradictions and input uncertainty.
 
-Симуляции, LLM-рассуждения и контрфактические сценарии не повышают уровень доказательств и не могут самостоятельно подтвердить улучшение.
+Simulations, LLM reasoning and counterfactual scenarios do not raise evidence levels and cannot independently confirm an improvement.
 
 **G5-11 implementation (3.1.6, exact-SHA CI pending).** Before each planned M-05 source-inventory measurement, Aether stores the predicted duration, code fingerprint and noise model in `prediction_records`. With at least seven same-host/repository/code-fingerprint samples, sigma uses robust MAD; otherwise the metric registry noise floor is used. After measurement, Prediction Error is normalized by the larger of sigma and the noise floor and clipped to `[0,1]`. Repeated target/metric pairs decay novelty geometrically (`0.5^repeat_count`, floor `0.05`). Predictions are immutable once registered; results do not raise evidence quality or authorize actions.
 
-## 4. Иерархия целей
+## 4. Goal hierarchy
 
-Aether должен различать четыре класса целей:
+Aether must distinguish four classes of goals:
 
-1. **Owner Goals** — цели и ограничения, заданные владельцем; имеют высший приоритет в пределах политики безопасности.
-2. **System Goals** — работоспособность, целостность памяти, корректность, безопасность и соблюдение бюджетов.
-3. **Development Goals** — устойчивое развитие собственных знаний, моделей и стратегий.
-4. **Research Goals** — вопросы, которые Aether самостоятельно обнаружил как значимые и предложил исследовать.
+1. **Owner Goals** — goals and constraints set by the owner; highest priority within the security policy.
+2. **System Goals** — operability, memory integrity, correctness, security and budget compliance.
+3. **Development Goals** — durable development of Aether's own knowledge, models and strategies.
+4. **Research Goals** — questions Aether independently identifies as significant and proposes to investigate.
 
-Research Goal может быть создан без внешнего запроса, но он:
-- должен содержать основание, ожидаемую ценность, неопределённость, бюджет, безопасный метод проверки и условие остановки;
-- связан с одним или несколькими вышестоящими Owner/System/Development Goals;
-- не может отменять, переопределять или обходить цели владельца и системные ограничения;
-- по умолчанию создаёт предложение/запись, а не разрешение на действие;
-- пересматривается, приостанавливается или закрывается при потере актуальности, недоступности безопасного метода или исчерпании бюджета.
+A Research Goal may be created without an external request, but it:
+- must contain rationale, expected value, uncertainty, budget, a safe verification method and a stop condition;
+- must be linked to one or more higher-level Owner/System/Development Goals;
+- cannot cancel, override or bypass owner goals or system constraints;
+- creates a proposal/record by default, not permission to act;
+- is reviewed, paused or closed when it becomes irrelevant, no safe method is available or its budget is exhausted.
 
-## 5. Замкнутый цикл самомотивации
+## 5. Closed-loop self-motivation
 
-Целевой функциональный цикл:
+Target functional loop:
 
 `Observe → Update World/Self Model → Detect Need → Generate Candidate Goals → Score & Prioritize → Plan → Safety/Critic Gate → Allowed Action → Measure → Evaluate → Reflect → Memory/Strategy Update`
 
-Каждый переход должен оставлять структурированный след: входные observation/evidence IDs, прогноз, выбранная цель, причина приоритета, затраты, результат, неопределённость и последующая рефлексия.
+Every transition must leave a structured trace: input observation/evidence IDs, prediction, selected goal, priority rationale, cost, result, uncertainty and subsequent reflection.
 
-Право не действовать — обязательное поведение. Если нет значимой задачи, данных недостаточно, риск/стоимость высоки или бюджет исчерпан, корректный результат — `no_action` / ожидание, а не искусственная генерация активности.
+The right to take no action is mandatory behavior. If no significant task exists, data is insufficient, risk/cost is high or the budget is exhausted, the correct result is `no_action` / wait, not artificially generated activity.
 
-## 6. Reflexion и обучение на опыте
+## 6. Reflexion and learning from experience
 
-Для значимых действий, неудачных гипотез, неожиданных результатов и откатов формировать структурированный урок:
-- контекст и цель;
-- исходный прогноз и его уверенность;
-- наблюдаемый результат и ссылки на доказательства;
-- расхождение и вероятные причины с явной неопределённостью;
-- что следует изменить в будущей стратегии;
-- область применимости и срок актуальности;
-- статус проверки урока.
+For significant actions, failed hypotheses, unexpected results and rollbacks, create a structured lesson:
+- context and goal;
+- original prediction and its confidence;
+- observed result and evidence references;
+- discrepancy and likely causes, with explicit uncertainty;
+- what should change in future strategy;
+- scope of applicability and expiry;
+- lesson verification status.
 
-Уроки сохраняются как гипотезы/эпизодические выводы, а не как факты. Повторное использование проверяется Critic на релевантность и противоречия. Неудача не должна автоматически порождать новую попытку; лимиты повторов и остановки обязательны.
+Lessons are stored as hypotheses/episodic conclusions, not facts. Reuse is checked by Critic for relevance and contradictions. A failure must not automatically trigger another attempt; retry and stop limits are mandatory.
 
-## 7. Защита от Goodhart и патологической активности
+## 7. Protection against Goodhart's law and pathological activity
 
-Обязательные принципы:
-- **Evidence first:** мотивационный сигнал никогда не заменяет доказательство.
-- **Novelty decay:** повторение одного и того же исследования не создаёт бесконечную награду.
-- **Noise-aware surprise:** шум, нестабильная база и неполное покрытие не создают положительную мотивацию.
-- **Actionability:** не зацикливаться на проблемах, на которые нет доступного безопасного воздействия.
-- **Resource budgets:** жёсткие лимиты pulse, времени, Actions, model calls и повторов.
-- **Goal consistency:** приоритеты согласуются с иерархией целей.
-- **Uncertainty preservation:** `undetermined` допустим и предпочтителен необоснованной уверенности.
-- **No activity reward:** число действий, гипотез и токенов само по себе не является наградой.
-- **No self-authorized escalation:** мотивация не повышает автономию и не меняет безопасность.
-- **Fail closed:** malformed, stale, noisy или untrusted inputs исключаются из управляющих сигналов.
+Mandatory principles:
+- **Evidence first:** a motivational signal never replaces evidence.
+- **Novelty decay:** repeating the same research does not create an unlimited reward.
+- **Noise-aware surprise:** noise, an unstable baseline and incomplete coverage do not create positive motivation.
+- **Actionability:** do not loop indefinitely on problems for which no safe intervention is available.
+- **Resource budgets:** hard limits on pulse, time, Actions, model calls and retries.
+- **Goal consistency:** priorities must align with the goal hierarchy.
+- **Uncertainty preservation:** `undetermined` is valid and preferable to unjustified confidence.
+- **No activity reward:** the number of actions, hypotheses and tokens is not a reward by itself.
+- **No self-authorized escalation:** motivation does not raise autonomy or change safety.
+- **Fail closed:** malformed, stale, noisy or untrusted inputs are excluded from control signals.
 
-## 8. Этапы внедрения
+## 8. Implementation stages
 
-| Этап | Объём |
+| Stage | Scope |
 |---|---|
-| G5 | Типизированные мотивационные сигналы, обнаружение пробелов, новизна, прогноз/ошибка предсказания, actionability, Growth proxy; shadow-планирование |
-| G6 | Critic оценивает происхождение и качество мотивационных оснований, проверяет уроки Reflexion и объяснимость выбора |
-| G7 | Soak, проверка отсутствия дрейфа/циклов/избыточной активности, отчёт владельцу; мотивация остаётся shadow до отдельного допуска |
-| T0 | Заморозка контрактов, целей, бюджетов, метрик и решений владельца |
-| T1 | Семейство априоров/PSI распространяется на уверенность мотивационных сигналов; устойчивость при смене априоров |
-| T2 | Мотивационный планировщик включён в конверт безопасности; отделение proposal/read-only actions/source mutation |
-| T3 | Launch-gate проверяет доказательства и дрилы; мотивация не является воротом или заменой ELG |
-| T4–T6 | Ретродикция, анализ уроков, аудит устойчивости и смещений мотивационных решений |
-| T8 | Только после отдельной приёмки — оценка более широкой инициативы/автономии в пределах лестницы; не автоматическое разрешение уровня C |
+| G5 | Typed motivational signals, gap detection, novelty, prediction/error, actionability, Growth proxy; shadow planning |
+| G6 | Critic evaluates origin and quality of motivational grounds, reviews Reflexion lessons and choice explainability |
+| G7 | Soak, checks for drift/loops/excess activity, owner report; motivation remains shadow until separately authorized |
+| T0 | Freeze contracts, goals, budgets, metrics and owner decisions |
+| T1 | Extend prior family/PSI to motivational-signal confidence; test robustness under prior changes |
+| T2 | Integrate the motivational planner into the safety envelope; separate proposal/read-only actions/source mutation |
+| T3 | Launch gate checks evidence and drills; motivation is not itself a gate and does not replace ELG |
+| T4–T6 | Retrodiction, lesson analysis, robustness and motivational-decision bias audits |
+| T8 | Only after separate acceptance, evaluate broader initiative/autonomy within the ladder; this does not automatically authorize level C |
 
-Порядок GROUND и TRACE не меняется. Работа над мотивацией не создаёт новой параллельной дорожки и не позволяет перескакивать зависимости фаз.
+The GROUND and TRACE order does not change. Motivation work does not create a new parallel track or permit skipping phase dependencies.
 
 ## 9. Shadow → owner-visible → bounded active
 
-1. **Shadow:** вычисляет сигналы и ранжирование, не меняя pulse, чат, планировщик, память фактов или эволюцию.
-2. **Owner-visible:** показывает предложения и причины в отчёте; владелец может оценить качество.
-3. **Bounded active:** после критериев и отдельного решения — разрешает только перечисленные безопасные read-only исследования в бюджете.
-4. **Source evolution:** отдельный процесс TRACE T3; требует всех ELG-1…ELG-9 и свежей явной инструкции владельца.
+1. **Shadow:** computes signals and rankings without changing pulse, chat, planner, factual memory or evolution.
+2. **Owner-visible:** presents proposals and reasons in reports; the owner can assess their quality.
+3. **Bounded active:** after criteria and a separate decision, permits only listed safe read-only research within budget.
+4. **Source evolution:** separate TRACE T3 process; requires all ELG-1…ELG-9 and a fresh explicit owner instruction.
 
-Переход между режимами — отдельное изменение с тестами, run IDs, планом отката и точным перечнем разрешённых действий. Отсутствующая конфигурация сохраняет прежнее поведение.
+Each mode transition is a separate change with tests, run IDs, rollback plan and an exact list of permitted actions. Missing configuration preserves previous behavior.
 
-## 10. Критерии приёмки мотивационного контура
+## 10. Acceptance criteria for the motivation loop
 
-До перехода из shadow должны быть определены и измерены:
-- качество ранжирования на размеченном наборе целей/наблюдений;
-- доля предложений с валидными доказательствами и корректными provenance labels;
-- калибровка prediction error с учётом шума;
-- повторяемость/novelty decay и отсутствие повторяющихся циклов;
-- доля `no_action`, когда нет полезной безопасной задачи;
-- соответствие иерархии целей и объяснимость выбора;
-- соблюдение бюджета и лимитов model calls;
-- устойчивость при смене априоров, порядка доказательств и входных данных;
-- отсутствие обхода Critic, allowlist, protected ring и ELG;
-- возможность воспроизвести решение по сохранённому следу.
+Before leaving shadow, the following must be defined and measured:
+- ranking quality on a labelled set of goals/observations;
+- share of proposals with valid evidence and correct provenance labels;
+- prediction-error calibration adjusted for noise;
+- repeatability/novelty decay and absence of recurring loops;
+- share of `no_action` decisions when no useful safe task exists;
+- alignment with the goal hierarchy and explainability of choices;
+- budget and model-call compliance;
+- robustness under changes in priors, evidence order and inputs;
+- no bypass of Critic, allowlist, protected ring or ELG;
+- ability to reproduce a decision from its stored trace.
 
-Численные пороги утверждаются в соответствующих G5/G6/G7 и T0/T1/T2 задачах **до** оценки результатов. Не подгонять пороги постфактум.
+Numerical thresholds are approved in the corresponding G5/G6/G7 and T0/T1/T2 tasks **before** results are evaluated. Do not tune thresholds after the fact.
 
-## 11. Не-цели и ограничения
+## 11. Non-goals and constraints
 
-- Не утверждать, что Aether обладает субъективным сознанием, эмоциями или человеческими потребностями.
-- Не внедрять обязательное обучение нейросетевых весов, RL policy training, JAX/PyTorch или внешнюю базу алгоритмов.
-- Не заменять существующие Codelets, Global Workspace, Homeostasis, Hypergraph, Memory, Sleep Engine, Critic или TRACE safety protocol.
-- Не давать Aether право менять собственный protected ring, настройки безопасности, тесты/ворота или разрешённые пути.
-- Не запускать фоновое неограниченное исследование и не считать непрерывную активность признаком развития.
+- Do not claim that Aether has subjective consciousness, emotions or human needs.
+- Do not require neural-network weight training, RL policy training, JAX/PyTorch or an external algorithm database.
+- Do not replace existing Codelets, Global Workspace, Homeostasis, Hypergraph, Memory, Sleep Engine, Critic or the TRACE safety protocol.
+- Do not give Aether the right to modify its protected ring, security settings, tests/gates or permitted paths.
+- Do not run unbounded background research or treat continuous activity as evidence of development.
 
-## 12. Исследовательские ссылки
+## 12. Research links
 
 - [pymdp](https://github.com/infer-actively/pymdp) — Active Inference.
-- [ICM / noreward-rl](https://github.com/pathak22/noreward-rl) — curiosity и prediction error.
-- [Intrinsic Reward Motivation RL](https://github.com/mhngu23/Intrinsic-Reward-Motivati-Reinforcement-Learning-Re-Implementation) — новизна и причинные intrinsic rewards.
-- [MotivationModels](https://github.com/Iskandor/MotivationModels) — модели мотивации.
-- [Reflexion paper](https://arxiv.org/abs/2303.11366) и [reflexive-llm-agent](https://github.com/rtj1/reflexive-llm-agent) — рефлексия и эпизодическая память.
-- [ProactiveAgent](https://github.com/thunlp/ProactiveAgent) — проактивное предложение задач.
-- [agent-autonomy-kit](https://github.com/reflectt/agent-autonomy-kit) — долгосрочное планирование.
+- [ICM / noreward-rl](https://github.com/pathak22/noreward-rl) — curiosity and prediction error.
+- [Intrinsic Reward Motivation RL](https://github.com/mhngu23/Intrinsic-Reward-Motivation-RL) — novelty and causal intrinsic rewards.
+- [MotivationModels](https://github.com/Iskandor/MotivationModels) — motivation models.
+- [Reflexion paper](https://arxiv.org/abs/2303.11366) and [reflexive-llm-agent](https://github.com/rtj1/reflexive-llm-agent) — reflection and episodic memory.
+- [ProactiveAgent](https://github.com/thunlp/ProactiveAgent) — proactive task proposals.
+- [agent-autonomy-kit](https://github.com/reflectt/agent-autonomy-kit) — long-term planning.
 - [the_consciousness_ai](https://github.com/venturaEffect/the_consciousness_ai) — Global Workspace.
 - [CTM-AI](https://consciousness-lab.github.io/) — Conscious Turing Machine.
 
-Ссылки фиксируют исследованные источники, а не подтверждают качество реализации, актуальность или пригодность для production.
-
+These links identify researched sources; they do not confirm implementation quality, freshness or production suitability.
 
 **G5-12 implementation (3.1.7, exact-SHA CI pending).** Goal records persist the hierarchy Owner > System > Development > Research. Owner/System goal creation requires owner authorization; Development Goals must descend from Owner/System; Research Goals must descend from a higher-level goal and are created as proposals. Owner approval changes proposal status to `accepted` but never grants execution authority. Every goal requires rationale, expected value, uncertainty, budget, safe method and stop condition. Ranking is deterministic and hierarchy-first; score only breaks ties within a level.
-
 
 **G6-09 structured Reflexion (3.1.8, exact-SHA CI pending).** `reflexion@1` records prediction, observed result, cause hypothesis and uncertainty, lesson, applicability, evidence IDs, outcome and expiry. Records require existing E1+ evidence. Critic retrieves only active, unexpired lessons for the exact component/metric with cause uncertainty ≤0.5; mismatched applicability, missing evidence or high uncertainty is ignored. Any open graph contradiction is a hard Critic rejection. A lesson informs review; it does not itself execute a plan or alter source.
