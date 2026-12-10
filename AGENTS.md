@@ -322,8 +322,8 @@ This policy does not grant permissions or authorize actions outside the owner's 
 | `capabilities.yml` | push to `main`/`develop`; manual `os: all` | Build, tests, capability suite, cross-platform matrix |
 | `structure.yml`, `supply-chain.yml` | push; manual | Layout and link checks; dependency and package audit |
 | `aether_ci.yml` | push on Aether paths | Python tests, Docker sandbox build and smoke test, dispatch probe |
-| `aether_pulse.yml` | every 30 minutes; owner issue or comment | Cognitive pulse and owner replies |
-| `aether_sleep.yml` | daily 03:00 UTC; manual | Memory consolidation, source indexing, reflection |
+| `aether_pulse.yml` | scheduled/event trigger; owner issue or comment | Cognitive pulse and owner replies |
+| `aether_sleep.yml` | scheduled/manual trigger | Memory consolidation, source indexing, reflection |
 | `aether_rollback.yml` | after required workflows complete; manual | Reverts a failed evolution commit |
 | `aether_api_deploy.yml`, `aether_pages.yml` | manual; push to `aether-ui/` | Deploy the chat Worker and the Owner Console |
 | `aether_gemini_smoke.yml`, `aether_dispatch_probe.yml`, `aether_remote_dispatch_test.yml`, `aether_rollback_guard_test.yml` | manual | Live-model, dispatch and rollback acceptance probes |
