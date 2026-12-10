@@ -61,7 +61,7 @@ def test_nightly_storage_report_uses_post_compaction_checkpointed_snapshot():
     compact = source.index("compact_telemetry_reports")
     checkpoint = source.index("checkpoint()", compact)
     snapshot = source.index("collect_storage_snapshot()", checkpoint)
-    persist = source.index('reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_nightly_report")', snapshot)
+    persist = source.index('reflect(json.dumps(g7_storage_snapshot, sort_keys=True), "g7_storage_iteration_report")', snapshot)
     assert compact < checkpoint < snapshot < persist
 
 
