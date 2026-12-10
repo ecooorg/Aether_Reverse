@@ -13,6 +13,29 @@ _PROTECTED_PREFIXES = (
 )
 
 
+ELG_MANIFEST_SCHEMA = {
+    "type": "object",
+    "required": [
+        "schema_version", "base_sha", "authorization", "producer_identity",
+        "evidence", "critic", "rollback", "changed_paths", "rate_limit",
+        "incident", "emergency_off", "gates",
+    ],
+    "properties": {
+        "schema_version": {"const": 1},
+        "base_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "authorization": {"type": "object", "required": ["owner_authorized"]},
+        "producer_identity": {"type": "string", "minLength": 1},
+        "evidence": {"type": "array", "minItems": 1},
+        "critic": {"type": "object", "required": ["approved", "identity"]},
+        "rollback": {"type": "object", "required": ["verified", "baseline_sha"]},
+        "changed_paths": {"type": "array"},
+        "rate_limit": {"type": "object", "required": ["used", "maximum"]},
+        "incident": {"type": "object", "required": ["downgrade_verified"]},
+        "emergency_off": {"type": "object", "required": ["verified", "evolution_enabled"]},
+        "gates": {"const": [f"ELG-{number}" for number in range(1, 10)]},
+    },
+}
+
 def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
     """Validate static evidence only; never execute a launch gate or grant authority."""
     errors = []
