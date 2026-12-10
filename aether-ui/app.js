@@ -100,19 +100,20 @@ function syncMessages(items,{initial=false,forceBottom=false}={}){
   host.innerHTML='<div class="welcome"><div class="welcome-mark">A</div><b>Aether</b><p>Привет! Я на связи. Напиши, что будем делать.</p></div>';
   return;
  }
- let added=0;
+ let added=0,changed=false;
  for(const item of items){
   if(!item||!item.id)continue;
   const signature=JSON.stringify(item),previous=messageSignatures.get(item.id);
   if(previous===signature)continue;
   const node=renderPrivateMessage(item);node.dataset.messageId=item.id;
   const existing=Array.from(host.children).find(child=>child.dataset.messageId===item.id);
-  if(existing)existing.replaceWith(node);
-  else{host.append(node);if(previous===undefined)added++}
+  if(existing){existing.replaceWith(node);changed=true}
+  else{host.append(node);if(previous===undefined)added++;changed=true}
   messageSignatures.set(item.id,signature);
  }
- if(initial||forceBottom||wasAtBottom){host.scrollTop=host.scrollHeight;showNewMessages(0)}
- else if(added){showNewMessages(newMessageCount+added);host.scrollTop=oldTop}
+ if(initial||forceBottom){host.scrollTop=host.scrollHeight;showNewMessages(0)}
+ else if(wasAtBottom&&changed){host.scrollTop=host.scrollHeight;showNewMessages(0)}
+ else if(!wasAtBottom&&changed){if(added)showNewMessages(newMessageCount+added);host.scrollTop=oldTop}
 }
 async function pollMessages(options={}){
  if(polling||!authenticated||document.hidden)return;
@@ -124,7 +125,7 @@ async function pollMessages(options={}){
   $("connection").textContent="● Защищено";
   if(!$("notice").dataset.error)$("notice").textContent="Защищённое соединение установлено. Новые сообщения появляются автоматически.";
  }catch(e){
-  if(e.status===401){authenticated=false;$("send").disabled=true;$("connection").textContent="Сессия истекла";$("notice").textContent="Сессия истекла. Войди через GitHub снова."}
+  if(e.status===401){authenticated=false;$("send").disabled=true;$("connection").textContent="Сессия истекла";$("notice").textContent="Сессия истекла. Войди через GitHub снова.";const action=$("auth-action");action.textContent="Войти через GitHub ↗";action.href=CHAT_API+"/auth/login";action.onclick=null}
   else{$("connection").textContent="Повторное подключение…";$("notice").textContent="Временно нет связи. Переписка сохранена; повторяем подключение."}
  }finally{polling=false}
 }
