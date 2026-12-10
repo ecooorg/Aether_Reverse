@@ -8,12 +8,12 @@ GitHub Actions must have read/write access to repository contents and issues for
 
 ## Iteration evidence signing
 
-The G3/G5/G7 iteration verifier requires a pinned Ed25519 public key. Configure the matching PEM values in GitHub Actions:
+The G3/G5/G7 iteration verifier requires a pinned Ed25519 public key. The repository contains the signing/verification helper and fail-closed tests, but a dedicated workflow that signs real scenario artifacts is not yet wired. Before that workflow is enabled, configure the matching PEM values in GitHub Actions:
 
-- Secret: `AETHER_ITERATION_SIGNING_PRIVATE_KEY` — private Ed25519 PEM used only by the evidence-signing step.
+- Secret: `AETHER_ITERATION_SIGNING_PRIVATE_KEY` — private Ed25519 PEM exposed only to the dedicated owner-approved signing step.
 - Variable: `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` — matching public Ed25519 PEM used by the read-only verifier.
 
-The signature binds the scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Missing keys, invalid signatures, duplicate scenarios and reused evidence IDs fail closed. Never commit either key or print key material in Actions logs. These keys do not authorize candidate execution or autonomous evolution.
+The signature binds the gate, scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Missing keys, invalid signatures, duplicate scenarios and reused evidence IDs fail closed. Never commit either key or print key material in Actions logs. These keys do not authorize candidate execution or autonomous evolution.
 
 ## Run locally
 
