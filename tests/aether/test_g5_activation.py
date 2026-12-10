@@ -27,11 +27,9 @@ def _state(path, mode="shadow", owner_ref=OWNER_REF):
 
 def _eligible():
     return {
-        "eligible": True, "comparison_count": 7, "comparison_span_hours": 48.2,
-        "selected_nights": ["2026-12-07", "2026-12-08", "2026-12-09"],
-        "selected_night_run_ids": ["night-a", "night-b", "night-c"],
-        "max_shadow_overhead_ms": 4200.0, "owner_priority_violations": 0,
-        "seven_day_monitor": {"complete": False, "blocking": False},
+        "status": "passed", "iterations_required": 7, "iterations_completed": 7,
+        "iterations_remaining": 0, "missing_scenarios": [],
+        "run_ref": "https://github.com/ecooorg/reverse/actions/runs/1",
     }
 
 
@@ -56,7 +54,7 @@ def test_g5_activation_waits_until_soak_is_eligible(tmp_path):
     _settings(settings)
     _state(journal)
 
-    result = apply_g5_activation(settings, journal, {"eligible": False}, "run-2")
+    result = apply_g5_activation(settings, journal, {"status": "pending", "iterations_remaining": 1}, "run-2")
 
     assert result["action"] == "wait"
     assert result["changed"] is False
@@ -129,3 +127,17 @@ def test_owner_authorization_comment_must_exist_and_be_from_repository_owner(mon
         }), stderr="")
     monkeypatch.setattr("aether.core.g5_activation.subprocess.run", wrong_owner)
     assert verify_owner_authorization_ref(reference, "ecooorg/reverse", "ecooorg") is False
+
+
+
+def test_g5_activation_rejects_legacy_eligible_flag_without_iteration_evidence(tmp_path):
+    settings = tmp_path / "settings.yaml"
+    journal = tmp_path / "state" / "g5_codelet_activation.json"
+    _settings(settings)
+    _state(journal)
+    result = apply_g5_activation(
+        settings, journal, {"eligible": True}, "legacy-unverified",
+        owner_authorization_verified=True,
+    )
+    assert result["action"] == "wait"
+    assert result["changed"] is False
