@@ -618,11 +618,11 @@ def test_test_evolution_publishes_only_to_a_disposable_ref(monkeypatch, tmp_path
     branch = "aether-test-evolution/" + "c" * 32
     calls = []
     responses = [
-        SimpleNamespace(returncode=0, stdout=sha + "\\trefs/heads/main\\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout=sha + "\trefs/heads/main\n", stderr=""),
         SimpleNamespace(returncode=0, stdout=sha + "\\n", stderr=""),
-        SimpleNamespace(returncode=0, stdout="evo(reverse): isolated test\\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout="evo(reverse): isolated test\n", stderr=""),
         SimpleNamespace(returncode=0, stdout="", stderr=""),
-        SimpleNamespace(returncode=0, stdout=candidate + "\\trefs/heads/" + branch + "\\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout=candidate + "\trefs/heads/" + branch + "\n", stderr=""),
     ]
     def fake_run(args, cwd=None, timeout=30):
         calls.append(args)
