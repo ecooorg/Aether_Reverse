@@ -77,6 +77,16 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 - [ ] R-20 — Complete hard isolation for controlled target execution on Windows/macOS; keep READ_ONLY default and report platform limits.
 - [ ] F-06 — Complete stateless 2026 MCP protocol support or document the approved explicit limitation.
 - [ ] R-08/R-18/H-09 — Complete full live-agent evaluation harness and any approved single-file binary packaging.
+- [ ] R-02 — Complete adversarial untrusted-content wrapping and fixtures for every remaining M/O/P/Q input source (strings, resources, manifests, package metadata and statically read installer scripts).
+- [ ] R-04 — Complete fast-check/property/fuzz coverage for O/P/Q parser families and all newly added Q binary/metadata parsers; preserve bounded hostile-input fixtures.
+- [ ] F-63 — Close the remaining legacy Windows detector matrix and cross-family format-signature residuals, or list each unsupported detector as an explicit limitation.
+- [ ] F-64 — Reuse the declared authorization basis and provenance contract for every O–Q analysis, execution, capture/replay and generated compatibility report.
+- [ ] G-01…G-10 — Close or explicitly disposition the remaining compatibility diagnosis, legacy format, execution-environment, capture/replay, equivalence, migration, legal-policy, platform-order, support-matrix and preservation requirements. G-05 function-level equivalence remains open; G-01/02/03/04/06/07/09/10 partial scope must have family-specific evidence.
+- [ ] H-03/H-04/H-06/H-08 — Complete configured similarity corpora, emitted analogy provenance tags, representative calibrated reference corpus and production-sized calibration evidence; operator-supplied corpora remain clearly labelled where unavailable.
+- [ ] F-83 — Reassess the historical Linux Node 22 capability timeout only if new evidence reproduces it; otherwise retain the non-reproduction evidence and explicitly disposition the unresolved root cause without weakening timeouts.
+- [ ] F-86 — Record a dependency-security disposition for the moderate development-only npm advisories; do not update dependencies without approval and preserve the clean production dependency audit.
+- [ ] F-88 — Record the exact `os: all` capability-matrix run ID for the remaining release families, or retain it as an explicit owner-supplied evidence blocker.
+- [ ] Audit 8 residuals — For CVE/registry queries, dependency-size recommendations, test-framework discovery, continuous Frida profiles, ETW hotspots, per-process network I/O and full CFG/decompilation/xrefs/BSim without a corpus, either implement the approved provider-backed slice with tests or explicitly retain the exact limitation; never claim unavailable tooling.
 - [ ] Close or explicitly disposition every open row in the carry-over debt register and every open approved audit finding; reconcile CAPABILITIES limitations and ROADMAP backlog so no task is lost.
 
 **Package 4 exit:** all approved Q/debt items are implemented and verified or individually converted to explicit, evidence-backed limitations with the required owner sign-off; Reverse/Aether CI and full applicable platform matrix green.
