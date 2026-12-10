@@ -15,7 +15,7 @@ def _record(scenario, index):
         "run_id": f"run-{index}", "status": "passed", "base_sha": "a" * 40,
         "evidence_ids": [f"evidence-{index}"], "evidence_sha256": "b" * 64,
         "time_model": "real" if real else "logical",
-        "critic": {"status": "passed", "independent": True, "critic_id": "critic-v1"},
+        "critic": {"status": "passed", "independent": True, "critic_id": "critic-v1",\n                  "run_id": f"run-{index}", "base_sha": "a" * 40,\n                  "evidence_sha256": "b" * 64},
         "integrity": {"verified": True, "algorithm": "ed25519",
                       "signer_fingerprint": "key-fingerprint",
                       "signature_ref": f"signature-{index}"},
@@ -90,3 +90,13 @@ def test_logical_clock_rejects_invalid_advances():
         else:
             raise AssertionError("invalid logical time advance was accepted")
     assert clock.monotonic() == 0.0
+
+
+def test_iteration_gate_binds_critic_and_trusted_signature_to_same_evidence():
+    manifest = _manifest("g3", G3_SCENARIOS)
+    manifest["iterations"][0]["critic"]["evidence_sha256"] = "c" * 64
+    manifest["iterations"][1]["integrity"]["signed_evidence_sha256"] = "c" * 64
+    manifest["iterations"][2]["run_id"] = manifest["iterations"][0]["run_id"]
+    result = evaluate_iteration_manifest(manifest, "g3", G3_SCENARIOS)
+    assert result["status"] == "pending"
+    assert result["invalid_records"] == 3
