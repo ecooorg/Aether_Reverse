@@ -2,11 +2,11 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.27). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (3.1.58). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
 ## Delivery protocol
 
-R&A development is delivered in four ordered packages from the root [NEXT.md](../NEXT.md). The assistant works the active package only, parallelizing independent product changes and the maximum feasible verification iterations; product changes land directly on `main`, while branches are reserved for isolated tests and experiments. A package is not complete until all executable tasks and feasible iterations are evidenced and required CI is green on the exact final SHA. External manual/owner actions remain explicit blockers, never inferred approvals. See [AGENTS.md](../AGENTS.md) for the mandatory execution protocol.
+R&A development is delivered in five ordered packages from the root [NEXT.md](../NEXT.md). The assistant works the active package only, parallelizing independent product changes and the maximum feasible verification iterations; product changes land directly on `main`, while branches are reserved for isolated tests and experiments. A package is not complete until all executable tasks and feasible iterations are evidenced and required CI is green on the exact final SHA. External manual/owner actions remain explicit blockers, never inferred approvals. See [AGENTS.md](../AGENTS.md) for the mandatory execution protocol.
 
 ## TRACE
 
@@ -15,6 +15,18 @@ The preparatory T4 retrodiction surface includes a read-only Git-history invento
 ## Patch Q environment registry and unified preservation (3.1.23)
 
 The read-only Environment Registry inventories installed compatibility adapters without executing targets. Binary paths and image references are represented by digests. The unified preservation report aggregates Windows, Linux, Mac and Android oracle comparisons and uses the weakest family level; missing families and unavailable oracles cap the overall level at L0. This does not claim persistent environment lifecycle or full Patch Q closure.
+
+## Reverse Package 4 — bounded input safety and compatibility provenance (3.1.58)
+
+MCP resource reads and prompt-supplied target facts are encoded as untrusted JSON data. The common untrusted wrapper bounds string values and keys, nesting depth, object/array width and total response bytes; it does not turn target text into instructions. Resource metadata, manifests, package metadata and statically inspected installer-script evidence continue to cross the MCP boundary through the same wrapper.
+
+The newer-generation inventory now requires a valid operator authorization and returns the SHA-256 of its exact input buffer. Capture records bind a canonical scenario digest and a record-integrity digest; replay checks both before execution and refuses a scenario mismatch. The record digest is tamper-evident, not a signature. Unified compatibility reports reject asserted profile fields without source evidence and invalid confidence values.
+
+`buildSupportInventory` and `collectSupportInventory` expose a machine-readable snapshot of registered providers, availability/probe state, observed versus unverified/unsupported host platforms, target-family execution limits and hardening coverage. Static flags, presence-only checks and not-implemented gaps are separate states; no runtime enforcement is inferred.
+
+Compatibility knowledge records are validated for source, license metadata, real retrieval date, scope, confidence, deterministic 365-day staleness and explicit contradiction references. Confidence defaults to 0.5 only when a source row does not declare a value. License metadata remains descriptive and is not legal approval.
+
+The implementation is limited to existing local formats and providers. No external provider, platform support, licensed corpus, runtime oracle or legal claim is added; the manual cross-platform matrix remains an acceptance requirement.
 
 ## TRACE T1 cycle readiness (3.1.14)
 

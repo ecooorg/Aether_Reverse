@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { analyzeKnowledgeContradictions, type KnowledgeFact } from '../dist/unified-compatibility.js';
+import { analyzeKnowledgeContradictions, buildUnifiedReport, type KnowledgeFact } from '../dist/unified-compatibility.js';
 function fact(id: string, family: KnowledgeFact['family'], claimValue?: string, scopeKey = 'target-a'): KnowledgeFact {
     return {
         id,
@@ -50,4 +50,34 @@ test('contradiction analysis rejects duplicate IDs and invalid confidence', () =
     const duplicate = fact('same', 'windows', 'x64');
     assert.throws(() => analyzeKnowledgeContradictions([duplicate, duplicate]), /duplicate/);
     assert.throws(() => analyzeKnowledgeContradictions([{ ...duplicate, id: 'bad', confidence: 2 }]), /confidence/);
+});
+
+test('unified compatibility report fails closed without authorization or field provenance', () => {
+    const authorization = {
+        basis: 'open_source' as const,
+        licenseOrConsentReference: 'test-license',
+        declaredBy: 'unified-compatibility.test',
+        declaredAt: '2026-12-01T00:00:00.000Z',
+    };
+    const profile: any = {
+        schemaVersion: '1.0',
+        osAndEra: { value: { family: 'Windows', era: 'legacy' }, evidence: ['PE header'], confidence: 0.8 },
+        cpu: { value: 'x86', evidence: ['machine field'], confidence: 0.8 },
+        bitness: { value: 32, evidence: ['optional header'], confidence: 0.8 },
+        abi: { value: null, evidence: [], confidence: 0.2 },
+        toolchainRuntimeFramework: { value: [], evidence: [], confidence: 0.2 },
+        installer: { value: null, evidence: [], confidence: 0 },
+        dependencies: { value: [], evidence: [], confidence: 0.2 },
+    };
+    assert.throws(() => buildUnifiedReport({ authorization: null as any, profile }), /authorization/i);
+    assert.throws(() => buildUnifiedReport({
+        authorization,
+        profile: { ...profile, cpu: { ...profile.cpu, evidence: [] } },
+    }), /provenance missing:cpu/);
+    assert.throws(() => buildUnifiedReport({
+        authorization,
+        profile: { ...profile, bitness: { ...profile.bitness, confidence: 1.5 } },
+    }), /confidence invalid:bitness/);
+    const report = buildUnifiedReport({ authorization, profile });
+    assert.deepEqual(report.authorization, authorization);
 });

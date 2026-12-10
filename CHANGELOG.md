@@ -1,3 +1,12 @@
+## 3.1.58 — Harden Reverse compatibility inputs and provenance
+
+- Wrap MCP resource reads and prompt target facts as explicitly untrusted JSON data; bound untrusted strings, object keys, nesting, collection width and total response size.
+- Add deterministic hostile-input property coverage for the implemented O/P/Q parser and metadata paths; bound Info.plist extraction, newer-generation entry-name/header walks and Linux package metadata reads.
+- Require authorization and exact source SHA provenance for newer-generation inventory; bind capture records to canonical scenario and record digests, verify replay provenance and reject comparisons missing either authorization.
+- Fail closed when unified compatibility claims lack source evidence or carry invalid confidence; add a machine-readable support inventory distinguishing available/unavailable/unprobed providers, observed/unverified/unsupported host platforms and static/presence-only/not-implemented hardening flags.
+- Validate compatibility knowledge source/license metadata, real retrieval dates, scope, confidence, 365-day staleness and explicit contradiction references; no external dataset or legal approval is implied.
+- Preserve READ_ONLY defaults, operator-declared authorization limits and all existing platform/provider boundaries. Exact-SHA CI and the owner-triggered full Capabilities matrix are pending.
+
 ## 3.1.57 — Harden offline TRACE candidate pipeline
 
 - Add documented Gemini response-wrapper and diff-path normalization, strict single-target/hunk validation, and in-worktree atomic patch application with rollback on failure.

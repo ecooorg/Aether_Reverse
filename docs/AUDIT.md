@@ -1,3 +1,20 @@
+## Audit 95 — 2026-12-10 — Package 4 bounded compatibility and input-safety review
+
+**Version:** 3.1.58. **Inspection base SHA:** `5843b02d903f40a9b77d05d3dcafe8dad71b84f7`.
+
+- MCP resource reads previously returned persisted target-derived text without the common untrusted marker; prompt target facts used textual delimiters. Package 4 now wraps resource data and prompt facts as JSON data and bounds strings, keys, depth, collection width and total response size.
+- O/P/Q parser property coverage was uneven. Added deterministic fast-check coverage for Info.plist, Android binary parsers, newer-generation inventory and compatibility metadata; capped Info.plist extraction, newer-generation header/name processing and Linux package metadata file reads.
+- Newer-generation inventory previously accepted no authorization and emitted no source digest. It now requires the shared authorization gate and carries the exact source SHA. Capture/replay now binds the scenario and record digests; replay rejects scenario drift, digest mismatch and missing authorization. Unified compatibility reports reject claims without evidence and out-of-range confidence.
+- Added a machine-readable provider/platform/hardening inventory that distinguishes built-in, available, unavailable, unprobed and extension-point providers; current, unverified and unsupported hosts; static indicators, presence-only checks and not-implemented hardening gaps.
+- Compatibility records now validate source, license metadata, calendar retrieval dates, scope, confidence, 365-day staleness and contradiction references. The bundled corpus remains small; no external data or legal approval is asserted.
+- No new platform support, external provider, corpus, runtime oracle or legal claim is introduced. All changes remain local and READ_ONLY by default.
+
+**Verification:** exact-SHA CI and the owner-triggered Capabilities `os: all` matrix are pending.
+
+**Status:** pending verification in 3.1.58; do not close Package 4 until required final-SHA checks pass.
+
+---
+
 ## Audit 94 — 2026-12-10 — Package 1/2 carryover integrity and exact-SHA status reconciliation
 
 **Version:** 3.1.56. **Inspection SHA:** `fd22fbf92b000346162dc8a19a39b32bac6d2d9c`.

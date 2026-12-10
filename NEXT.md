@@ -72,7 +72,7 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 **Package 3 exit:** all five tasks passed on exact code/test SHA `f72f1a139d85d835338e88add10555ce1ad08477`; Aether CI run `48613480497` PASS, repository preflight `473 passed`, credential-free Docker sandbox and isolated candidate sandbox PASS. Structure `48613480504`, Capabilities `48613480810`, Supply chain `48613480531` and Measurement `48613480652` also PASS on the same SHA. No Gemini call, controlled-evolution attempt, candidate publication, or owner-only evidence was used. Global `evolution_enabled=false`; G5 remains shadow.
 
 ## Package 4 — Bounded Reverse compatibility and input-safety engineering
-**Status:** not started
+**Status:** in progress
 **Dependencies:** Package 3 complete. Work is restricted to deterministic local implementation and fixtures over currently supported formats and platforms; new external providers, licensed corpora, platform lab runs and maintainer sign-off are reserved for Package 5.
 
 - [ ] P4-01 — Complete adversarial untrusted-content wrapping and regression fixtures for currently implemented input sources: strings, resources, manifests, package metadata and statically read installer scripts. Preserve source boundaries and prove untrusted content cannot become instructions.

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { captureScenario, compareObservations, replayScenario, type BehaviorScenario } from '../dist/behavior-capture.js';
+import { captureScenario, compareObservations, replayScenario, loadCaptureRecord, type BehaviorScenario } from '../dist/behavior-capture.js';
 const prevMode = process.env.REVERSE_MODE;
 const auth = {
     basis: 'open_source' as const,
@@ -59,8 +59,16 @@ test('capture then replay of a deterministic node script matches', async () => {
             `stderr=${record.observation.stderr.slice(0, 120)}`;
         assert.equal(record.observation.exitCode, 0, detail);
         assert.match(record.observation.stdout, /hello-capture/);
-        const cmp = await replayScenario(scenario, record, { confirm: true, authorization: auth });
+        assert.match(record.scenarioSha256, /^[a-f0-9]{64}$/);
+        assert.match(record.recordSha256, /^[a-f0-9]{64}$/);
+        const loaded = await loadCaptureRecord(join(dir, 'record.json'));
+        const cmp = await replayScenario(scenario, loaded, { confirm: true, authorization: auth });
         assert.equal(cmp.equal, true, cmp.differences.join('; '));
+        const tampered = { ...loaded, observation: { ...loaded.observation, stdout: 'tampered' } };
+        await assert.rejects(() => replayScenario(scenario, tampered, { confirm: true, authorization: auth }), /digest mismatch/);
+        await assert.rejects(() => replayScenario({ ...scenario, command: 'different-command' }, loaded, {
+            confirm: true, authorization: auth
+        }), /scenario provenance mismatch/);
     }
     finally {
         await rm(dir, { recursive: true, force: true });
@@ -86,4 +94,12 @@ test.after(() => {
         delete process.env.REVERSE_MODE;
     else
         process.env.REVERSE_MODE = prevMode;
+});
+
+test('compareObservations rejects missing capture or replay authorization provenance', () => {
+    const observation = {
+        exitCode: 0, signal: null, stdout: '', stderr: '', outputFiles: {}, durationMs: 1, limitations: []
+    };
+    assert.throws(() => compareObservations(observation, observation, 'x', null as any, auth), /authorization/i);
+    assert.throws(() => compareObservations(observation, observation, 'x', auth, null as any), /authorization/i);
 });

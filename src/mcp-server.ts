@@ -295,11 +295,12 @@ async function call(name: string, a: any, signal?: AbortSignal) {
         }
         case 'inventory_newer_generation': {
             const engine = new EvidenceEngine();
-            await engine.requireLegacyAuthorization(a.session_id);
+            const session = await engine.requireLegacyAuthorization(a.session_id);
             const buf = await readFile(a.path);
             return inventoryNewerGeneration({
                 buffer: buf,
                 entryNames: a.entry_names,
+                authorization: session.authorization as any,
             });
         }
         case 'analyze_legacy_mac': {

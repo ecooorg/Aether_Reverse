@@ -159,7 +159,16 @@ export function buildUnifiedReport(input: {
     const generation = classifyGeneration({ family, profile: input.profile, hints: input.hints });
     const fields: UnifiedProfileField<unknown>[] = [];
     const push = (key: string, value: unknown, confidence: number, evidence: string[]) => {
-        fields.push({ family, key, value, confidence, evidence });
+        if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1)
+            throw new TypeError(`compatibility_profile_confidence_invalid:${key}`);
+        const sources = Array.isArray(evidence)
+            ? evidence.filter(item => typeof item === 'string' && item.trim().length > 0)
+            : [];
+        const hasClaim = value !== null && value !== undefined
+            && !(Array.isArray(value) && value.length === 0);
+        if (hasClaim && sources.length === 0)
+            throw new TypeError(`compatibility_profile_provenance_missing:${key}`);
+        fields.push({ family, key, value, confidence, evidence: sources });
     };
     const os = fieldValue(input.profile.osAndEra);
     const osConf = input.profile.osAndEra?.confidence ?? 0.3;
