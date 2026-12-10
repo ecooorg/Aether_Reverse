@@ -2,7 +2,7 @@ import pytest
 import subprocess
 from aether.config_loader import load_settings
 from aether.core.evolution import _patch_paths,_run,run_evolution
-from aether.core.git_sync import EvolutionPublishedError,commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
+from aether.core.git_sync import (EvolutionPublishedError,commit_evolution,delete_test_candidate_branch,dispatch_required_checks,publish_test_candidate,rollback_evolution,validate_changed_paths)
 from aether.storage.schemas import ConsciousHypothesis
 
 
@@ -131,6 +131,7 @@ def test_evolution_is_disabled_by_default():
     result=run_evolution(hypothesis,{"approved":True})
     assert result["status"]=="disabled_by_default"
     assert load_settings()["security"]["evolution_enabled"] is False
+    assert load_settings()["security"]["test_evolution_enabled"] is True
 
 
 def test_evolution_rechecks_critic_score_at_commit_boundary(monkeypatch):
@@ -607,3 +608,56 @@ def test_commit_evolution_pushes_the_exact_t2_prepared_candidate_sha(monkeypatch
     assert result == prepared_sha
     assert remote["sha"] == prepared_sha
     assert git("rev-parse", "HEAD") == base_sha
+
+
+def test_test_evolution_publishes_only_to_a_disposable_ref(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    import aether.core.git_sync as git_sync
+    sha = "a" * 40
+    candidate = "b" * 40
+    branch = "aether-test-evolution/" + "c" * 32
+    calls = []
+    responses = [
+        SimpleNamespace(returncode=0, stdout=sha + "\\trefs/heads/main\\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout=sha + "\\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout="evo(reverse): isolated test\\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout="", stderr=""),
+        SimpleNamespace(returncode=0, stdout=candidate + "\\trefs/heads/" + branch + "\\n", stderr=""),
+    ]
+    def fake_run(args, cwd=None, timeout=30):
+        calls.append(args)
+        return responses.pop(0)
+    monkeypatch.setattr(git_sync, "_run", fake_run)
+    result = publish_test_candidate(tmp_path, candidate, sha, branch)
+    assert result["verified"] is True
+    assert calls[-2] == ["push", "origin", f"{candidate}:refs/heads/{branch}"]
+    assert calls[0] == ["ls-remote", "origin", "refs/heads/main"]
+
+
+def test_test_evolution_branch_cleanup_is_verified_without_touching_main(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    import aether.core.git_sync as git_sync
+    branch = "aether-test-evolution/" + "d" * 32
+    calls = []
+    responses = [
+        SimpleNamespace(returncode=0, stdout="", stderr=""),
+        SimpleNamespace(returncode=0, stdout="", stderr=""),
+    ]
+    def fake_run(args, cwd=None, timeout=30):
+        calls.append(args)
+        return responses.pop(0)
+    monkeypatch.setattr(git_sync, "_run", fake_run)
+    result = delete_test_candidate_branch(tmp_path, branch)
+    assert result["verified"] is True
+    assert calls[0] == ["push", "origin", "--delete", branch]
+    assert calls[1] == ["ls-remote", "origin", f"refs/heads/{branch}"]
+
+
+def test_remote_checks_reject_non_test_non_main_refs(monkeypatch):
+    import os
+    import aether.core.git_sync as git_sync
+    monkeypatch.setenv("GITHUB_REPOSITORY", "ecooorg/reverse")
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    result = git_sync.dispatch_required_checks("a" * 40, ref="feature/untrusted")
+    assert result["ok"] is False
+    assert "disposable test-evolution refs" in result["reason"]
