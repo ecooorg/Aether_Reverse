@@ -114,3 +114,8 @@ def test_private_chat_workflow_uses_the_deployed_worker_when_no_url_variable_is_
 def test_deploy_worker_url_parser_uses_a_single_regex_escape():
     assert "workers\\\\.dev" not in DEPLOY
     assert "workers\\.dev" in DEPLOY
+
+
+def test_worker_smoke_probes_private_messages_endpoint_not_public_session_status():
+    assert '"$url/api/messages"' in DEPLOY
+    assert 'test "$api_status" = "401"' in DEPLOY

@@ -102,7 +102,7 @@ jobs:
           printf '%s' "$html" | grep -F '<title>Aether — Чат</title'
           config=$(curl --fail --silent --show-error "$url/config.js")
           printf '%s' "$config" | grep -F 'window.AETHER_API_URL = location.origin;'
-          api_status=$(curl --silent --show-error -o /tmp/aether-api-me.json -w '%{http_code}' -H "Origin: $url" "$url/api/me")
+          api_status=$(curl --silent --show-error -o /tmp/aether-api-me.json -w '%{http_code}' -H "Origin: $url" "$url/api/messages")
           test "$api_status" = "401"
           grep -F 'authentication_required' /tmp/aether-api-me.json
           rm -f wrangler.toml /tmp/aether-api-me.json
