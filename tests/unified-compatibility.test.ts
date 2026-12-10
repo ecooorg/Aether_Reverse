@@ -73,11 +73,11 @@ test('unified compatibility report fails closed without authorization or field p
     assert.throws(() => buildUnifiedReport({
         authorization,
         profile: { ...profile, cpu: { ...profile.cpu, evidence: [] } },
-    }), /provenance missing:cpu/);
+    }), /compatibility_profile_provenance_missing:cpu/);
     assert.throws(() => buildUnifiedReport({
         authorization,
         profile: { ...profile, bitness: { ...profile.bitness, confidence: 1.5 } },
-    }), /confidence invalid:bitness/);
+    }), /compatibility_profile_confidence_invalid:bitness/);
     const report = buildUnifiedReport({ authorization, profile });
     assert.deepEqual(report.authorization, authorization);
 });

@@ -58,7 +58,10 @@ export function validateSourcedDataTable(table: unknown): TableValidationResult 
                 errors.push(`${prefix}.retrievedAt must be YYYY-MM-DD`);
             if (e.scope !== undefined && (typeof e.scope !== 'string' || !e.scope.trim() || e.scope.length > MAX_METADATA_TEXT))
                 errors.push(`${prefix}.scope must be a non-empty string when present`);
-            if (e.confidence !== undefined && (typeof e.confidence !== 'number' || !Number.isFinite(e.confidence) || e.confidence < 0 || e.confidence > 1))
+            if (e.confidence !== undefined && (
+                typeof e.confidence !== 'number' || !Number.isFinite(e.confidence)
+                || e.confidence < 0 || e.confidence > 1
+            ))
                 errors.push(`${prefix}.confidence must be between 0 and 1 when present`);
             if (e.contradictionRefs !== undefined && (!Array.isArray(e.contradictionRefs)
                 || e.contradictionRefs.some(ref => typeof ref !== 'string' || !ID_RE.test(ref))

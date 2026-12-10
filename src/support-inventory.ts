@@ -34,21 +34,81 @@ export interface SupportInventory {
 const HOST_PLATFORMS = ['linux', 'darwin', 'win32'];
 const TARGET_FAMILIES = ['windows', 'linux', 'mac', 'android'] as const;
 const HARDENING_FLAGS: SupportInventory['hardeningFlags'] = [
-    { family: 'windows', flag: 'ASLR', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-windows.ts: PE DllCharacteristics' },
-    { family: 'windows', flag: 'DEP/NX', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-windows.ts: PE DllCharacteristics' },
-    { family: 'windows', flag: 'CFG', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-windows.ts: PE DllCharacteristics' },
-    { family: 'windows', flag: 'SEH', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-windows.ts: PE DllCharacteristics' },
-    { family: 'windows', flag: 'stack canary', evidenceMode: 'not_implemented', status: 'not_implemented', runtimeEnforcementVerified: false, source: 'not implemented by the current Windows analyzer' },
-    { family: 'linux', flag: 'PIE', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-linux.ts: ELF headers' },
-    { family: 'linux', flag: 'NX', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-linux.ts: PT_GNU_STACK' },
-    { family: 'linux', flag: 'RELRO', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-linux.ts: PT_GNU_RELRO' },
-    { family: 'linux', flag: 'stack canary', evidenceMode: 'not_implemented', status: 'not_implemented', runtimeEnforcementVerified: false, source: 'not implemented by the current Linux analyzer' },
-    { family: 'linux', flag: 'runtime ASLR', evidenceMode: 'not_implemented', status: 'not_implemented', runtimeEnforcementVerified: false, source: 'runtime policy is not inspected' },
-    { family: 'mac', flag: 'PIE', evidenceMode: 'static_indicator', status: 'static_indicator_available', runtimeEnforcementVerified: false, source: 'legacy-mac.ts: Mach-O flags' },
-    { family: 'mac', flag: 'code-signature presence', evidenceMode: 'presence_only', status: 'presence_only', runtimeEnforcementVerified: false, source: 'legacy-mac.ts: LC_CODE_SIGNATURE; signature validity is not checked' },
-    { family: 'mac', flag: 'ASLR / stack canary', evidenceMode: 'not_implemented', status: 'not_implemented', runtimeEnforcementVerified: false, source: 'not implemented by the current Mac analyzer' },
-    { family: 'android', flag: 'APK signing-scheme presence', evidenceMode: 'presence_only', status: 'presence_only', runtimeEnforcementVerified: false, source: 'legacy-android-parsers.ts: signing block markers; certificate trust is not checked' },
-    { family: 'android', flag: 'runtime hardening policy', evidenceMode: 'not_implemented', status: 'not_implemented', runtimeEnforcementVerified: false, source: 'runtime policy is not inspected' },
+    {
+        family: 'windows', flag: 'ASLR', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-windows.ts: PE DllCharacteristics',
+    },
+    {
+        family: 'windows', flag: 'DEP/NX', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-windows.ts: PE DllCharacteristics',
+    },
+    {
+        family: 'windows', flag: 'CFG', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-windows.ts: PE DllCharacteristics',
+    },
+    {
+        family: 'windows', flag: 'SEH', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-windows.ts: PE DllCharacteristics',
+    },
+    {
+        family: 'windows', flag: 'stack canary', evidenceMode: 'not_implemented',
+        status: 'not_implemented', runtimeEnforcementVerified: false,
+        source: 'not implemented by the current Windows analyzer',
+    },
+    {
+        family: 'linux', flag: 'PIE', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-linux.ts: ELF headers',
+    },
+    {
+        family: 'linux', flag: 'NX', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-linux.ts: PT_GNU_STACK',
+    },
+    {
+        family: 'linux', flag: 'RELRO', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-linux.ts: PT_GNU_RELRO',
+    },
+    {
+        family: 'linux', flag: 'stack canary', evidenceMode: 'not_implemented',
+        status: 'not_implemented', runtimeEnforcementVerified: false,
+        source: 'not implemented by the current Linux analyzer',
+    },
+    {
+        family: 'linux', flag: 'runtime ASLR', evidenceMode: 'not_implemented',
+        status: 'not_implemented', runtimeEnforcementVerified: false,
+        source: 'runtime policy is not inspected',
+    },
+    {
+        family: 'mac', flag: 'PIE', evidenceMode: 'static_indicator',
+        status: 'static_indicator_available', runtimeEnforcementVerified: false,
+        source: 'legacy-mac.ts: Mach-O flags',
+    },
+    {
+        family: 'mac', flag: 'code-signature presence', evidenceMode: 'presence_only',
+        status: 'presence_only', runtimeEnforcementVerified: false,
+        source: 'legacy-mac.ts: LC_CODE_SIGNATURE; signature validity is not checked',
+    },
+    {
+        family: 'mac', flag: 'ASLR / stack canary', evidenceMode: 'not_implemented',
+        status: 'not_implemented', runtimeEnforcementVerified: false,
+        source: 'not implemented by the current Mac analyzer',
+    },
+    {
+        family: 'android', flag: 'APK signing-scheme presence', evidenceMode: 'presence_only',
+        status: 'presence_only', runtimeEnforcementVerified: false,
+        source: 'legacy-android-parsers.ts: signing block markers; certificate trust is not checked',
+    },
+    {
+        family: 'android', flag: 'runtime hardening policy', evidenceMode: 'not_implemented',
+        status: 'not_implemented', runtimeEnforcementVerified: false,
+        source: 'runtime policy is not inspected',
+    },
 ];
 function providerAvailability(state: ProviderListEntry['state']): SupportAvailability {
     if (state === 'implemented') return 'built_in';
@@ -88,10 +148,12 @@ export function buildSupportInventory(input: {
         })).sort((a, b) => a.name.localeCompare(b.name)),
         hardeningFlags: HARDENING_FLAGS.map(item => ({ ...item })),
         limitations: [
-            'Only provider registrations and declared capability strings are inventoried; no external provider is assumed available unless its probe reports available.',
+            'Only provider registrations and declared capability strings are inventoried; '
+                + 'no external provider is assumed available unless its probe reports available.',
             'Host platforms other than the current host are not verified by this inventory.',
             'Target-family static inventory does not prove runtime execution or compatibility.',
-            'Hardening flags distinguish implemented static indicators, presence-only checks and not-implemented gaps; runtime enforcement and effective policy are unverified.',
+            'Hardening flags distinguish implemented static indicators, presence-only checks and '
+                + 'not-implemented gaps; runtime enforcement and effective policy are unverified.',
             'Android signing markers indicate scheme presence only, not certificate trust or package authenticity.',
             'No new provider, platform, corpus or external oracle is implied.',
         ],
