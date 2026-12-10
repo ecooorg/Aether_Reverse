@@ -68,6 +68,7 @@ def evaluate_launch_gates(repo_root=None):
             "fresh calibrated baselines and quality gate" if g4_passed
             else "one or more metric baselines or quality-gate evidence are missing",
             {"quality_gate": quality, "missing_or_noisy_metrics": missing,
+             "tasks_remaining": len(missing) if not g4_passed else 0,
              "iterations_remaining": max(1, len(missing)) if not g4_passed else 0},
         )
     except Exception as exc:
@@ -118,7 +119,7 @@ def evaluate_launch_gates(repo_root=None):
         "pending",
         "requires exact candidate SHA, registered intent, evidence IDs, S3 PSI and independent Critic result",
         {"pipeline_integration": "implemented_fail_closed", "candidate_trials": "not_yet_recorded",
-         "iterations_remaining": 1},
+         "tasks_remaining": 1, "iterations_remaining": 1},
     )
 
     try:
@@ -176,16 +177,28 @@ def evaluate_launch_gates(repo_root=None):
     evolution_enabled = settings.get("security", {}).get("evolution_enabled") is True
     passed = [key for key, value in gates.items() if value["status"] == "passed"]
     pending = [key for key, value in gates.items() if value["status"] != "passed"]
+    pending_gates = len(pending)
+    pending_tasks = sum(
+        max(1, int(value.get("evidence", {}).get("tasks_remaining", 0)))
+        for value in pending
+    )
     remaining_iterations = sum(
         max(1, int(value.get("evidence", {}).get("iterations_remaining", 0)))
-        for value in gates.values() if value["status"] != "passed"
+        for value in pending
     )
+    next_iterations = [
+        {"gate": gate_id, **iteration}
+        for gate_id, value in gates.items()
+        for iteration in value.get("evidence", {}).get("next_iterations", [])
+    ]
     return {
         "schema": "aether-launch-readiness@2",
         "readiness_model": "evidence_based_iterations",
-        "pending_tasks": len(pending),
+        "pending_gates": pending_gates,
+        "pending_tasks": pending_tasks,
         "remaining_iterations": remaining_iterations,
-        "iteration_count_basis": "verified missing scenario iterations; one minimum closure iteration for each other open gate",
+        "next_iterations": next_iterations,
+        "iteration_count_basis": "missing registered scenarios plus one minimum closure iteration for each other open gate",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "overall": "blocked" if pending or not evolution_enabled else "ready_for_owner_decision",
         "launch_gates_passed": len(passed),
