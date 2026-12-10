@@ -73,10 +73,132 @@ def _g3_soak_status():
 
 
 def _g5_codelet_soak_status():
-    """Evaluate G5 from unique shadow-selection and robustness iterations."""
+    """Combine live runtime safety telemetry with signed scenario-iteration acceptance."""
     from aether.core.iteration_verification import G5_SCENARIOS, load_iteration_manifest
 
-    return load_iteration_manifest(Path(__file__).resolve().parents[2], "g5", G5_SCENARIOS)
+    with connect() as db:
+        rows = db.execute(
+            """SELECT content FROM episodes
+               WHERE source='g5_codelet_shadow' ORDER BY id DESC LIMIT 500"""
+        ).fetchall()
+
+    by_run = {}
+    owner_priority_checks = 0
+    owner_priority_violations = 0
+    latest_drive_comparison = None
+    for row in rows:
+        try:
+            content = row["content"] or ""
+            prefix = "G5 codelet shadow: "
+            if not content.startswith(prefix):
+                continue
+            payload = json.loads(content[len(prefix):])
+            run_id = payload.get("run_id")
+            if (
+                not isinstance(run_id, str) or not run_id
+                or payload.get("mode") not in {"shadow", "active"}
+                or payload.get("selection_authority") not in {"legacy", "shadow"}
+            ):
+                continue
+            if run_id in by_run:
+                continue
+            overhead = payload.get("shadow_overhead_ms")
+            if (
+                isinstance(overhead, bool) or not isinstance(overhead, (int, float))
+                or not math.isfinite(float(overhead)) or overhead < 0
+            ):
+                overhead = None
+            owner_check = payload.get("owner_message") is True
+            if owner_check:
+                owner_priority_checks += 1
+                if payload.get("owner_priority_safe") is not True:
+                    owner_priority_violations += 1
+            overlap, capacity = payload.get("overlap"), payload.get("capacity")
+            drive = payload.get("drive_comparison")
+            delta = drive.get("mean_absolute_delta") if isinstance(drive, dict) else None
+            pulse = payload.get("pulse_duration_ms")
+            by_run[run_id] = {
+                "mode": payload.get("mode"),
+                "selection_authority": payload.get("selection_authority"),
+                "determinism_verified": payload.get("determinism_verified") is True,
+                "shadow_overhead_ms": float(overhead) if overhead is not None else None,
+                "pulse_duration_ms": float(pulse) if isinstance(pulse, (int, float))
+                    and not isinstance(pulse, bool) and math.isfinite(float(pulse)) and pulse >= 0 else None,
+                "selection_changed": payload.get("selection_changed") is True,
+                "overlap_ratio": max(0.0, min(1.0, float(overlap) / float(capacity)))
+                    if isinstance(overlap, (int, float)) and not isinstance(overlap, bool)
+                    and isinstance(capacity, (int, float)) and not isinstance(capacity, bool)
+                    and capacity > 0 else None,
+                "drive_delta": float(delta) if isinstance(delta, (int, float))
+                    and not isinstance(delta, bool) and math.isfinite(float(delta)) and delta >= 0 else None,
+            }
+            if latest_drive_comparison is None and isinstance(drive, dict):
+                latest_drive_comparison = drive
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+
+    records = list(by_run.values())
+    shadow = [item for item in records
+              if item["mode"] == "shadow" and item["selection_authority"] == "legacy"]
+    overhead = [item["shadow_overhead_ms"] for item in records
+                if item["shadow_overhead_ms"] is not None]
+    determinism_failures = sum(not item["determinism_verified"] for item in records)
+    overhead_gate = (
+        len(records) >= 7 and len(overhead) == len(records)
+        and max(overhead, default=math.inf) <= 5000
+    )
+    comparison_gate = (
+        len(shadow) >= 7
+        and all(item["determinism_verified"] for item in shadow)
+        and overhead_gate
+        and determinism_failures == 0
+        and owner_priority_violations == 0
+    )
+    manifest = load_iteration_manifest(
+        Path(__file__).resolve().parents[2], "g5", G5_SCENARIOS
+    )
+    passed = manifest.get("status") == "passed" and comparison_gate
+    missing = list(manifest.get("missing_scenarios", []))
+    remaining = int(manifest.get("iterations_remaining", 0))
+    if not comparison_gate and "shadow_runtime_safety" not in missing:
+        missing.append("shadow_runtime_safety")
+        remaining += 1
+    return {
+        **manifest,
+        "status": "passed" if passed else "pending",
+        "eligible": passed,
+        "iterations_remaining": remaining,
+        "missing_scenarios": missing,
+        "comparison_count": len(shadow),
+        "independent_run_count": len(shadow),
+        "runtime_run_count": len(records),
+        "determinism_failures": determinism_failures,
+        "owner_priority_checks": owner_priority_checks,
+        "owner_priority_violations": owner_priority_violations,
+        "comparison_gate": comparison_gate,
+        "overhead_sample_count": len(overhead),
+        "overhead_gate": overhead_gate,
+        "max_shadow_overhead_ms": round(max(overhead), 3) if overhead else None,
+        "max_pulse_duration_ms": max(
+            (item["pulse_duration_ms"] for item in records if item["pulse_duration_ms"] is not None),
+            default=None,
+        ),
+        "selection_change_count": sum(item["selection_changed"] for item in records),
+        "selection_change_rate": round(
+            sum(item["selection_changed"] for item in records) / len(records), 6
+        ) if records else None,
+        "mean_overlap_ratio": round(
+            sum(item["overlap_ratio"] for item in records if item["overlap_ratio"] is not None)
+            / len([item for item in records if item["overlap_ratio"] is not None]), 6
+        ) if any(item["overlap_ratio"] is not None for item in records) else None,
+        "mean_drive_absolute_delta": round(
+            sum(item["drive_delta"] for item in records if item["drive_delta"] is not None)
+            / len([item for item in records if item["drive_delta"] is not None]), 6
+        ) if any(item["drive_delta"] is not None for item in records) else None,
+        "latest_drive_comparison": latest_drive_comparison,
+        "mode": "shadow",
+        "selection_authority": "legacy",
+    }
 
 
 def _g6_quality_gate_report():
