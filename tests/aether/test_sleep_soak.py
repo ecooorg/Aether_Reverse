@@ -1,7 +1,6 @@
 import json
 from datetime import datetime, timedelta, timezone
 
-from aether.core.sleep_engine import _g3_soak_status
 from aether.storage import db as db_module
 
 
