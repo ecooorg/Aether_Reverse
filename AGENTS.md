@@ -34,7 +34,7 @@ Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) i
 3. Within the active package, execute **all planned product-code changes in parallel where dependencies permit**, and run the maximum feasible number of independent verification iterations in parallel. Add tests and fixtures alongside each implementation.
 4. Continue selecting the next unblocked task from the same package while checks run. A pending or failing check does not justify stopping unrelated safe work in that package.
 5. Do not declare a package complete, hand off, or end the work while any executable task, feasible verification iteration, required documentation update or exact-SHA CI check in that package remains incomplete.
-6. A package closes only when every task is either completed with evidence or explicitly blocked by an external owner decision/manual action, all feasible verification iterations have been run, and the required CI is green on the exact final `main` SHA. External blockers must be named with the exact missing action/evidence; never fabricate or infer owner acceptance.
+6. A package is complete only when every task is completed with evidence, all feasible verification iterations have been run, and required CI is green on the exact final `main` SHA. If an external owner decision/manual action is missing, keep the package `blocked external` and not complete; continue all other executable work. When no further authorized work can progress without that owner action, provide a precise handoff naming the missing action and evidence. Never infer or fabricate owner acceptance.
 7. After package closure, update its status and evidence in `NEXT.md`, then take the next package. The assistant does not wait for a new prompt between packages while work remains authorized and executable.
 8. New work discovered during execution is appended to the end of `NEXT.md` with a stable ID, package assignment, dependency, test/evidence contract and safety gate. Do not silently delete or reorder existing tasks.
 
@@ -97,7 +97,7 @@ docs/           Documentation
 
 ## 6. Definition of done
 
-A package is finished only when every task and feasible verification iteration in its `NEXT.md` section is complete, the package documentation and changelog are synchronized, and all required CI is green on the exact final `main` SHA. An externally blocked manual/owner action must be explicitly recorded and prevents the package from being marked complete. A change is finished only when everything that applies holds and you have actually seen it pass.
+A package is finished only when every task and feasible verification iteration in its `NEXT.md` section is complete, the package documentation and changelog are synchronized, and all required CI is green on the exact final `main` SHA. An externally blocked manual/owner action must be explicitly recorded and keeps the package status `blocked external`, never `done`. A change is finished only when everything that applies holds and you have actually seen it pass.
 
 **Reverse (TypeScript) changes**
 
