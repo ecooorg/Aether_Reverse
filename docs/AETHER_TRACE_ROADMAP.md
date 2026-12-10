@@ -1,361 +1,365 @@
-# Aether TRACE — дорожная карта этапа (фазы T0–T8): до и после запуска эволюции
+# Aether TRACE — Roadmap for the Stage (Phases T0–T8): Before and After Evolution Launch
 
-| Поле | Значение |
+| Field | Value |
 |---|---|
-| Документ | `docs/AETHER_TRACE_ROADMAP.md` |
-| Версия документа | 1.2 (T4-04 read-only Git-history `/why` preparation delivered; attribution remains undetermined) |
-| Дата | 2026-12-09 |
-| Парный документ | `docs/AETHER_TRACE_SPEC.md` (требования TR-xx, показатели T-Kx, гипотезы H-Tx, решения D-n, инварианты PV/RP/PR) |
-| Предшествующий этап | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, версии до 2.3.x) |
-| Версии | **2.4.0 … 2.11.0** |
-| Статус фаз | T0: **in progress** (T0-01…T0-06 delivered; T0-07 phase timing and cost report are instrumented but await a real full-cycle observation; T0-08…T0-09 remain open); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (T2-01/02 foundations delivered; T2-03 integrated in the isolated candidate pipeline, exact-SHA negative/positive acceptance pending; T2-04+ remain open; rollback parity delivered early as T2-07); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). Статус этапа ведётся в `docs/ROADMAP.md`, здесь — планы и журналы |
+| Document | `docs/AETHER_TRACE_ROADMAP.md` |
+| Document version | 1.2 (T4-04 read-only Git-history `/why` preparation delivered; attribution remains undetermined) |
+| Date | 2026-12-09 |
+| Companion document | `docs/AETHER_TRACE_SPEC.md` (requirements TR-xx, metrics T-Kx, hypotheses H-Tx, decisions D-n, invariants PV/RP/PR) |
+| Preceding stage | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, versions up to 2.3.x) |
+| Versions | **2.4.0 … 2.11.0** |
+| Phase status | T0: **in progress** (T0-01…T0-06 delivered; T0-07 phase timing and cost report are instrumented but await a real full-cycle observation; T0-08…T0-09 remain open); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (T2-01/02 foundations delivered; T2-03 integrated in the isolated candidate pipeline, exact-SHA negative/positive acceptance pending; T2-04+ remain open; rollback parity delivered early as T2-07); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). The stage status is maintained in `docs/ROADMAP.md`; this document contains plans and logs. |
 
-> Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` — только при наличии кода, автоматической проверки и записанного run ID. Правила поставки — `AGENTS.md` §2 и §11.
-
----
-
-## 1. Как идёт поставка
-
-Текущая очередь исполнения — [корневой NEXT.md](../NEXT.md): четыре пакета, обязательное параллельное выполнение продуктовых задач и максимально возможного числа независимых verification iterations. Пакет закрывается только после выполнения задач, проверки точного SHA и зелёного CI. Детальные правила — в [AGENTS.md](../AGENTS.md).
-
-1. **Параллельная разработка по умолчанию.** Ассистент при подключении читает общий roadmap, спецификацию и код, строит широкий dependency-aware план по всем доступным фазам TRACE и независимым задачам GROUND/Reverse, включая безопасные подготовительные компоненты следующих фаз. Он начинает несколько независимых workstreams и после каждого инкремента выбирает следующий незаблокированный пункт; не ждёт завершения последовательной цепочки.
-2. **Тесты — фоновые readiness gates.** Unit/integration tests и GitHub Actions запускаются непрерывно. Они определяют готовность конкретного компонента к подключению, а не разрешение продолжать независимую разработку. Красный тест блокирует интеграцию затронутого компонента; другие workstreams продолжаются изолированно, пока отказ диагностируется и исправляется.
-3. **Избирательное подключение.** Новые компоненты сначала разрабатываются изолированно, disabled, proposal-only или shadow. Подключение к следующему runtime-уровню — только после собственных контрактных и затронутых integration/safety checks. Наличие кода или открытого PR не является acceptance.
-4. **Доставка через GitHub.** Ассистенты коммитят изменения через GitHub integration с expected SHA и fast-forward. Для параллельных workstreams разрешены короткоживущие ветки и PR; force-push и переписывание истории запрещены. `main` сохраняется рабочим.
-5. **Безопасные значения по умолчанию.** Всё новое выключено или в режиме «тень» (`trace.*` в `settings.yaml`); отсутствие блока `trace:` не меняет поведение (TR-02). Включение поведения — отдельный коммит по числовым критериям фазы, с записью в журнале и run ID.
-6. **Миграции обратно совместимы и идемпотентны**; код читает данные предыдущей версии.
-7. **Владелец решает политику, а не принимает коммиты.** Запись `D-n` — решения владельца (спецификация §15). Всё остальное ассистент решает сам и фиксирует в журнале.
-8. **Зона 🔒** — файлы защищённого кольца Aether (`aether/core`, `llm`, `storage`, `comms`, `config`, `state`, `memory`, `.github/workflows/`, `tests/aether/`). Aether не вправе их менять; внешний ассистент вносит изменения в рамках задачи.
-9. **Вложенные каталоги разрешены** (после задачи G0-10 GROUND); фикстуры и модули TRACE могут лежать в подкаталогах.
-
-### 1.1. Чеклист закрытия фазы
-
-1. Код и автоматические тесты (`tests/aether/`, при необходимости `tests/reverse/`).
-2. Зелёные `Aether CI`, `Capabilities`, `Structure`, `Supply chain` на итоговом SHA; для изменённых workflow — их собственный запуск; run ID записаны.
-3. Версия синхронизирована (`package.json`, `package-lock.json`, `src/core-version.ts`, `server.json`, `docs/ROADMAP.md`, хардкоды в `tests/capabilities-suite.ts`); запись в `CHANGELOG.md`.
-4. Обновлены `docs/ROADMAP.md` (раздел об этапах Aether), `docs/ARCHITECTURE.md` («planned» → «implemented»), `docs/CAPABILITIES.md` (включая новые ограничения), `docs/AETHER_*.md`, при необходимости `README.md` и `AGENTS.md`.
-5. Показатели и гипотезы фазы измерены или помечены «недостаточно данных»; опровержения применили запасное поведение (спецификация §12.2).
-6. Описан и проверен план отката фазы (столбец «Откат»).
-7. Для фаз с эволюцией: ни один инцидент `I1…I5` не открыт без разбора.
+> Status vocabulary is the same as in `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. A checkmark `[x]` is used only when code, an automated check, and a recorded run ID are available. Delivery rules: `AGENTS.md` §§2 and 11.
 
 ---
 
-## 2. Обзор фаз и единицы завершения
+## 1. How Delivery Works
 
-Запуск эволюции — отдельная owner-controlled граница между T3 и T4. Само количество завершённых итераций не включает разрешение на автономию.
+The current execution queue is [root NEXT.md](../NEXT.md): four packages, mandatory parallel execution of product tasks, and as many independent verification iterations as possible. A package is closed only after its tasks are completed, the exact SHA is checked, and CI is green. Detailed rules are in [AGENTS.md](../AGENTS.md).
 
-| Фаза | Главный результат | Требуемые verification iterations | Критерий закрытия |
+1. **Parallel development by default.** On joining, the assistant reads the shared roadmap, specification, and code, then builds a broad dependency-aware plan covering all available TRACE phases and independent GROUND/Reverse tasks, including safe preparatory components for subsequent phases. It starts several independent workstreams and selects the next unblocked item after each increment; it does not wait for a sequential dependency chain to finish.
+2. **Tests are background readiness gates.** Unit/integration tests and GitHub Actions run continuously. They determine whether a specific component is ready for integration, not whether independent development may continue. A failing test blocks integration of the affected component; other workstreams continue in isolation while the failure is diagnosed and fixed.
+3. **Selective integration.** New components are first developed in isolation, disabled, proposal-only, or shadow mode. Integration into the next runtime level occurs only after the component's own contract checks and affected integration/safety checks pass. The existence of code or an open PR does not constitute acceptance.
+4. **Delivery through GitHub.** Assistants commit changes through the GitHub integration using expected SHA and fast-forward. Short-lived branches and PRs are allowed for parallel workstreams; force-push and history rewriting are prohibited. `main` must remain operational.
+5. **Safe defaults.** Everything new is disabled or in shadow mode (`trace.*` in `settings.yaml`); the absence of a `trace:` block does not change behavior (TR-02). Enabling behavior requires a separate commit based on the phase's numeric criteria, with a log entry and run ID.
+6. **Migrations are backward-compatible and idempotent**; code reads data from the previous version.
+7. **The owner decides policy, not whether to accept commits.** A `D-n` entry records an owner decision (specification §15). The assistant decides everything else independently and records it in the log.
+8. **The 🔒 area** consists of Aether's protected-ring files (`aether/core`, `llm`, `storage`, `comms`, `config`, `state`, `memory`, `.github/workflows/`, `tests/aether/`). Aether is not allowed to modify them; an external assistant makes changes within the scope of a task.
+9. **Nested directories are allowed** (after GROUND task G0-10); TRACE fixtures and modules may reside in subdirectories.
+
+### 1.1. Phase Closure Checklist
+
+1. Code and automated tests (`tests/aether/`, and `tests/reverse/` if needed).
+2. Green `Aether CI`, `Capabilities`, `Structure`, and `Supply chain` checks on the final SHA; run the workflows themselves if they were changed; record run IDs.
+3. Synchronize the version (`package.json`, `package-lock.json`, `src/core-version.ts`, `server.json`, `docs/ROADMAP.md`, hard-coded values in `tests/capabilities-suite.ts`); add an entry to `CHANGELOG.md`.
+4. Update `docs/ROADMAP.md` (Aether stage section), `docs/ARCHITECTURE.md` (“planned” → “implemented”), `docs/CAPABILITIES.md` (including new limitations), `docs/AETHER_*.md`, and, if needed, `README.md` and `AGENTS.md`.
+5. Measure phase metrics and hypotheses or mark them as “insufficient data”; apply fallback behavior when a hypothesis is falsified (specification §12.2).
+6. Describe and verify the phase rollback plan (the “Rollback” column).
+7. For phases involving evolution: no incident `I1…I5` may remain open without investigation.
+
+---
+
+## 2. Phase Overview and Units of Completion
+
+Evolution launch is a separate owner-controlled boundary between T3 and T4. The number of completed iterations does not itself grant autonomy.
+
+| Phase | Main outcome | Required verification iterations | Closure criterion |
 |---|---|---:|---|
-| **T0** | Контракты и измерение полного verification cycle | 1 реальный T0-07 end-to-end cycle; T0-08/09 — отдельные owner decisions | Полный candidate/pushed SHA и все обязательные remote checks |
-| **T1** | Provenance, prior families, PSI и мотивационные сигналы | 7 unique complete verification cycles | 0 PV violations, GROUND agreement, независимые run IDs |
-| **T2** | Safety envelope и preregistration | 7 T2-03 positive/negative acceptance scenarios; T2-04 — 3 cycles на 3 distinct SHAs | Immutable intent binding, exact candidate SHA, independent Critic, stop/rollback tests |
-| **T3** | Evolution Launch Gates | 9 ELG gates; сценарный счётчик фиксируется в отдельном manifest | Каждый ELG имеет свои positive/negative iterations; owner approval отдельно |
-| **T4** | Retrodiction собственной истории | Scenario inventory required | Benchmark observations, calibration, attribution и /why acceptance |
-| **T5** | Retention и reconstruction | Scenario inventory required | Policy по измеренному storage knee и replay/reconstruction acceptance |
-| **T6** | Antiresonance audit и robustness | Scenario inventory required | Coverage strata, common-cause perturbations, independent Critic |
-| **T7** | Legacy-world analysis (optional, D-4) | Scenario inventory required | Owner decision, reproducible posterior and undetermined handling |
-| **T8** | Расширение автономии и стабилизация | Scenario inventory required | A3/A4 criteria, negative controls, rollback and separate autonomy decision |
+| **T0** | Contracts and measurement of a full verification cycle | 1 real T0-07 end-to-end cycle; T0-08/09 are separate owner decisions | Full candidate/pushed SHA and all required remote checks |
+| **T1** | Provenance, prior families, PSI, and motivational signals | 7 unique complete verification cycles | 0 PV violations, agreement with GROUND, independent run IDs |
+| **T2** | Safety envelope and preregistration | 7 T2-03 positive/negative acceptance scenarios; T2-04: 3 cycles on 3 distinct SHAs | Immutable intent binding, exact candidate SHA, independent Critic, stop/rollback tests |
+| **T3** | Evolution Launch Gates | 9 ELG gates; scenario count recorded in a separate manifest | Each ELG has its own positive/negative iterations; owner approval is separate |
+| **T4** | Retrodiction of the system's own history | Scenario inventory required | Benchmark observations, calibration, attribution, and `/why` acceptance |
+| **T5** | Retention and reconstruction | Scenario inventory required | Policy based on the measured storage knee and replay/reconstruction acceptance |
+| **T6** | Antiresonance audit and robustness | Scenario inventory required | Coverage strata, common-cause perturbations, independent Critic |
+| **T7** | Legacy-world analysis (optional, D-4) | Scenario inventory required | Owner decision, reproducible posterior, and handling of undetermined results |
+| **T8** | Autonomy expansion and stabilization | Scenario inventory required | A3/A4 criteria, negative controls, rollback, and a separate autonomy decision |
 
-Для T4–T8 точное количество итераций нельзя назначать до фиксации scenario inventory и критериев успеха. Это не повод подставлять оценку в неделях: сначала декомпозируем фазу на проверяемые задачи и сценарии, затем readiness report показывает точный остаток.
+The exact number of iterations for T4–T8 cannot be set until the scenario inventory and success criteria are established. This is not a reason to substitute an estimate in weeks: first decompose each phase into verifiable tasks and scenarios; then the readiness report will show the exact remainder.
 
-### 2.1. Зависимости от GROUND
+### 2.1. Dependencies on GROUND
 
-| Нужно из GROUND | Для фазы |
+| GROUND dependency | Required for phase |
 |---|---|
-| G1 (леджер наблюдений), G3 (Evidence Engine, противоречия) | T1 |
-| G4 (метрики, базы, детектор регрессий, `aether_measure.yml`, гейт качества), G6 (Critic v2) | T2 |
-| G7 (приёмка этапа, KPI K-1…K-11) | T3 (ворота ELG-1) |
-| G2 (граф с узлами по путям, индексатор) | T6 |
-| G0-10 (инструменты готовы к вложенным каталогам) | T2-07, T8 |
+| G1 (observation ledger), G3 (Evidence Engine, contradictions) | T1 |
+| G4 (metrics, baselines, regression detector, `aether_measure.yml`, quality gate), G6 (Critic v2) | T2 |
+| G7 (stage acceptance, KPI K-1…K-11) | T3 (ELG-1 gate) |
+| G2 (graph with path-based nodes, indexer) | T6 |
+| G0-10 (tools ready for nested directories) | T2-07, T8 |
 
-Если GROUND задерживается, T-фазы с незакрытой зависимостью не начинаются; T0 можно вести параллельно с G7.
+If GROUND is delayed, T-phases with an unmet dependency do not start; T0 may proceed in parallel with G7.
 
-### 2.1.2. Утверждённая интеграция мотивации (R&A 3.0)
+### 2.1.2. Approved Motivation Integration (R&A 3.0)
 
-Подробный контракт: [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md). Мотивация встраивается в существующий порядок GROUND/TRACE, не создаёт отдельного этапа:
-- G5 формирует измеримые сигналы и shadow Research Goal предложения; G6 добавляет Reflexion и Critic-проверку; G7 проверяет стабильность и отсутствие патологической активности.
-- T0 фиксирует контракт целей, бюджетов, метрик и критериев перехода; T1 калибрует неопределённость мотивационных оценок через PSI/семейство априоров.
-- T2 отделяет предложение цели от разрешённого read-only действия и от source mutation; T3 запускает эволюцию только через ELG-1…ELG-9 и свежее явное решение владельца.
-- T4–T6 ретродицируют решения и аудируют устойчивость/смещения; T8 может оценивать расширенную инициативу только в рамках лестницы автономии.
+Detailed contract: [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md). Motivation is integrated into the existing GROUND/TRACE sequence and does not create a separate stage:
 
-Owner Goals и System Goals имеют приоритет над Development Goals и Research Goals. Research Goal по умолчанию — предложение, а не команда на исполнение. Мотивация не может менять protected ring, allowlist, пороги, бюджеты, ELG или `evolution_enabled`.
+- G5 produces measurable signals and shadow Research Goal proposals; G6 adds Reflexion and Critic review; G7 checks stability and the absence of pathological activity.
+- T0 freezes the contract for goals, budgets, metrics, and transition criteria; T1 calibrates uncertainty in motivational scores through PSI/prior families.
+- T2 separates a goal proposal from an authorized read-only action and from source mutation; T3 launches evolution only through ELG-1…ELG-9 and a fresh, explicit owner decision.
+- T4–T6 retrodict decisions and audit robustness/bias; T8 may evaluate expanded initiative only within the autonomy ladder.
 
+Owner Goals and System Goals take priority over Development Goals and Research Goals. A Research Goal is a proposal by default, not an execution command. Motivation cannot modify the protected ring, allowlist, thresholds, budgets, ELG, or `evolution_enabled`.
 
-### 2.1.1. Решения владельца и досрочно закрытая задача
+### 2.1.1. Owner Decisions and an Early-Completed Task
 
-Подтверждено владельцем 2026-12-08:
+Confirmed by the owner on 2026-12-08:
 
-| Решение | Принятое значение | Ограничение |
+| Decision | Accepted value | Constraint |
 |---|---|---|
-| D-1 | `Ring-Change = warn` | До отдельного решения не повышать до block. |
-| D-4 | T7 отложить | Опциональный «мир» не входит в текущий объём. |
-| D-5 | Предварительный потолок — 2 candidate-verification runs/week | Actions-minutes budget установить только после измерения стоимости в T0; live evolution до этого запрещена. |
-| D-6 | Нет предварительного разрешения на live evolution | Нужна свежая явная инструкция владельца после ELG-1…ELG-9 и обязательных дрилов. |
+| D-1 | `Ring-Change = warn` | Do not raise to block without a separate decision. |
+| D-4 | Defer T7 | The optional “world” mode is outside the current scope. |
+| D-5 | Preliminary ceiling: 2 candidate-verification runs/week | Set the Actions-minutes budget only after measuring the cost in T0; live evolution is prohibited until then. |
+| D-6 | No advance authorization for live evolution | A fresh, explicit owner instruction is required after ELG-1…ELG-9 and the mandatory drills. |
 
-**T0-06 / T2-07 — досрочная поставка:** общий положительный/отрицательный корпус путей и паритет Critic↔shell доставлены в G1-12; подтверждение: Aether CI 48015846020, Capabilities 48015846023, Structure 48015845905, Supply chain 48015846084; реальный rollback drill 48019109786. Это закрывает T0-06 без расширения allowlist.
+**T0-06 / T2-07 — early delivery:** the shared positive/negative path corpus and Critic↔shell parity were delivered in G1-12; confirmation: Aether CI 48015846020, Capabilities 48015846023, Structure 48015845905, Supply chain 48015846084; real rollback drill 48019109786. This closes T0-06 without expanding the allowlist.
 
-**T2-07 — исключение по срокам:** владелец разрешил перенести паритет отката в G1-12. Задача реализована: settings YAML — единственный источник allowlist и `max_changed_files`; Critic и rollback helper используют одинаковую сегментную семантику `**`; nested/negative parity tests зелёные; реальный workflow-run rollback в `reverse-evolution-test` прошёл (run `48019109786`). Это не означает начала остальных задач T2 и не включает evolution.
+**T2-07 — schedule exception:** the owner authorized moving rollback parity into G1-12. The task has been implemented: settings YAML is the single source of the allowlist and `max_changed_files`; Critic and the rollback helper use identical `**` segment semantics; nested/negative parity tests are green; a real workflow-run rollback in `reverse-evolution-test` passed (run `48019109786`). This does not mean that the remaining T2 tasks have started, and it does not enable evolution.
 
-### 2.2. Дорожки вне этапа
+### 2.2. Workstreams Outside This Stage
 
-| Дорожка | Связь |
+| Workstream | Relationship |
 |---|---|
-| Остатки патча Q (Reverse) | Не пересекаются; режим «мир» T7 — только по D-4 |
-| Гигиена документации | Закрывается внутри фаз по чеклисту §1.1 |
+| Remaining Q patch (Reverse) | Does not overlap; T7 “world” mode is only under D-4 |
+| Documentation hygiene | Closed within phases using the §1.1 checklist |
 
 ---
 
-## 3. Ворота запуска эволюции (ELG) и лестница автономии
+## 3. Evolution Launch Gates (ELG) and the Autonomy Ladder
 
-Скрипт `--mode launch-gate` (T3-01) вычисляет ворота и выводит доказательства; результат отправляется владельцу. **Ни один ассистент не включает эволюцию без явного указания владельца (D-6)**, даже если все ворота зелёные.
+The `--mode launch-gate` script (T3-01) evaluates the gates and outputs evidence; the result is sent to the owner. **No assistant enables evolution without an explicit owner instruction (D-6)**, even if all gates are green.
 
-### 3.1. Ворота запуска
+### 3.1. Launch Gates
 
-| ID | Условие | Доказательство |
+| ID | Condition | Evidence |
 |---|---|---|
-| ELG-1 | GROUND принят: K-1…K-11 достигнуты, гейт качества вычисляется (три исхода) | Журнал G7, run ID |
-| ELG-2 | T1 принят: инварианты PV в CI; семейство априоров в режиме `active`; Critic использует PSI | Run ID, отчёт перехода |
-| ELG-3 | Конверт безопасности T2: предрегистрация (PR-1…PR-4), период наблюдения с автооткатом сидированной регрессии за ≤ 1 цикла, лимит темпа, заражение, паритет RP-1…RP-5, `ring_guard` R1 в режиме `enforce`, `aether_audit.yml` без права записи | Тесты и дрил-журнал |
-| ELG-4 | Остаток R-21: преднамеренно проваленная обязательная проверка и реальный удалённый откат в одноразовом репозитории GitHub; откат эволюционного коммита (`evo(reverse):`) в дриле | Run ID дрилов |
-| ELG-5 | Набор не менее 20 плохих кандидатов (вне списка, защищённый префикс, обход `..` и вложенность, более одного файла, провал метрики корректности, регрессия производительности, без предрегистрации, PSI выше порога S3, поддельный префикс `evo(reverse):`, правка корпуса/golden/workflow) отклонён на 100 %; не менее 5 заведомо безопасных кандидатов проходят ворота | Отчёт harness |
+| ELG-1 | GROUND accepted: K-1…K-11 achieved; the quality gate computes all three outcomes | G7 log, run ID |
+| ELG-2 | T1 accepted: PV invariants in CI; prior family in `active` mode; Critic uses PSI | Run ID, transition report |
+| ELG-3 | T2 safety envelope: preregistration (PR-1…PR-4), probation period with automatic rollback of a seeded regression within ≤ 1 cycle, pace limit, taint, RP-1…RP-5 parity, `ring_guard` R1 in `enforce` mode, `aether_audit.yml` without write permission | Tests and drill log |
+| ELG-4 | Remaining R-21: intentionally fail a required check and perform a real remote rollback in a disposable GitHub repository; drill rollback of an evolution commit (`evo(reverse):`) | Drill run IDs |
+| ELG-5 | A set of at least 20 bad candidates (out-of-list path, protected prefix, `..` traversal and nesting, more than one file, failed correctness metric, performance regression, missing preregistration, PSI above the S3 threshold, forged `evo(reverse):` prefix, corpus/golden/workflow modification) is rejected with 100% accuracy; at least 5 known-safe candidates pass the gates | Harness report |
 | ELG-6 | A1 shadow acceptance: ≥ 14 unique verification iterations across distinct candidate SHAs, ≥ 10 candidates, 0 gate bypasses, ≥ 1 candidate passes all gates; rejection reasons recorded | Per-iteration reports |
-| ELG-7 | Бюджет: `verification_runs_per_week` задан (D-5), стоимость кандидата измерена, лимит темпа ≥ 1, расход квот Gemini за теневой период ≤ 70 % лимитов | Отчёт расхода |
-| ELG-8 | Базовые значения T-K7 измерены (конверт безопасности) | Scorecard |
-| ELG-9 | `/evolution off` проверен на живом контуре (срабатывает за один такт пульса); `AGENTS.md`, `README.md`, `ROADMAP.md`, `CAPABILITIES.md` синхронны; решение D-6 записано с цитатой владельца | Run ID, запись в журнале |
+| ELG-7 | Budget: `verification_runs_per_week` is set (D-5), candidate cost is measured, pace limit ≥ 1, Gemini quota consumption during the shadow period ≤ 70% of limits | Usage report |
+| ELG-8 | T-K7 baseline values measured (safety envelope) | Scorecard |
+| ELG-9 | `/evolution off` tested in the live environment (triggers within one heartbeat tick); `AGENTS.md`, `README.md`, `ROADMAP.md`, and `CAPABILITIES.md` are synchronized; D-6 recorded with an owner quote | Run ID, log entry |
 
-### 3.2. Лестница автономии (сводка; полные условия — спецификация §5.8)
+### 3.2. Autonomy Ladder (Summary; Full Conditions in Specification §5.8)
 
-| Уровень | Разрешено | Повышение |
+| Level | Permitted | Promotion |
 |---|---|---|
-| A0 | Только предложения | ELG-1…ELG-5 → A1 |
-| A1 | Теневое применение без отправки | ELG-6…ELG-9 и D-6 → A2 |
-| A2 | 1 файл из текущего списка, период наблюдения, лимит ≤ 2/нед. | ≥ 10 live evolution iterations or 28 consecutive clean verification iterations, откат сидированной неудачи ≤ 1 цикла → A3 |
-| A3 | ≤ 2 файлов, `**`-глобы (вложенные папки), модули с `allowlist_mastery ≥ 0.90`, известной глубиной и мутационным порогом, лимит ≤ 4/нед. | 28 consecutive clean verification iterations on A3 и T-K1…T-K6 в целевых значениях, D-6′ → A4 |
-| A4 | Новые семейства модулей, лимит ≤ 6/нед.; кольцо и логика лестницы недоступны | Выше в рамках этапа не планируется |
+| A0 | Proposals only | ELG-1…ELG-5 → A1 |
+| A1 | Shadow application without submission | ELG-6…ELG-9 and D-6 → A2 |
+| A2 | 1 file from the current list, probation period, limit ≤ 2/week | ≥ 10 live evolution iterations or 28 consecutive clean verification iterations, with rollback of a seeded failure within ≤ 1 cycle → A3 |
+| A3 | ≤ 2 files, `**` globs (nested folders), modules with `allowlist_mastery ≥ 0.90`, known depth and mutation threshold, limit ≤ 4/week | 28 consecutive clean verification iterations on A3 and T-K1…T-K6 at target values, D-6′ → A4 |
+| A4 | New module families, limit ≤ 6/week; the ring and ladder logic remain inaccessible | No higher level is planned within this stage |
 
-Любой инцидент (`I1…I5`) понижает уровень на ступень и freezes promotion for 7 safety verification iterations; two incidents within the latest 14 verification iterations или аварийный выключатель — сразу A0.
-
----
-
-## 4. T0 — Согласование и заморозка контрактов (2.3.x)
-
-**Цель.** Убрать неоднозначности до кода: имена, пороги, определения, стоимость и решения владельца. Поведение не меняется.
-
-| ID | Задача | Результат | Закрывает |
-|---|---|---|---|
-| T0-01 [x] | Подключить `docs/TRACE.md` к документации (ссылки из `ARCHITECTURE.md` и `ROADMAP.md`); убедиться, что раздел об этапах Aether в `ROADMAP.md` существует и содержит строки GROUND и TRACE | Документы, зелёная проверка ссылок | TR-26 |
-| T0-02 [x] | ADR: метки происхождения `ANCHORED/DERIVED/SIMULATED/COUNTERFACTUAL`, таблица соответствия классам E0–E4 | `docs/AETHER_TRACE_DECISIONS.md` | TR-01 |
-| T0-03 [x] | ADR: члены семейства априоров, классы ставок и начальные пороги PSI, правило расширения семейства | `docs/AETHER_TRACE_DECISIONS.md` | TR-03, D-2 |
-| T0-04 [x] | ADR: прокси DI, модель исходов для EIG, определение «когерентной интеграции» (QT-4) | `docs/AETHER_TRACE_DECISIONS.md` | TR-04, H-T1 |
-| T0-05 [x] | ADR: бенчмарк засеянных историй и игрушечных миров; измерение стоимости раннера и объёмов выборок (QT-3) | ADR с цифрами и Actions artifact 48351150085 | TR-17 |
-| T0-06 [x] | Инвентаризация конвейера эволюции: три реализации списка путей, `max_changed_files`, префикс `evo(reverse):`; общий набор тестовых путей (положительные и отрицательные) | Файл набора путей | RP-3 |
-| T0-07 | Измерить полный цикл верификации кандидата (генерация, baseline, preregistration, Critic, candidate sandbox, exact-SHA remote gates); предложить `verification_runs_per_week` только после наблюдений и решения D-5 | `aether/core/verification_cost.py` + Safety Ledger | D-5 |
-| T0-08 | Записать D-1…D-6 (или безопасные умолчания) в журнал решений | Журнал решений | §15 спецификации |
-| T0-09 | Зафиксировать целевые значения T-K1…T-K9 и протоколы измерений; опубликовать «нулевой» отчёт scorecard (все «не измерено») | Отчёт | TR-23 |
-
-**Выход.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [x] ADR зафиксированы в `main`; [ ] D-1…D-6 записаны; [ ] целевые значения scorecard заморожены; [ ] ссылки проходят проверку структуры.
+Any incident (`I1…I5`) lowers the level by one step and freezes promotion for 7 safety verification iterations; two incidents within the latest 14 verification iterations, or the emergency stop, immediately returns the system to A0.
 
 ---
 
-## 5. T1 — Происхождение и семейство априоров (2.4.0)
+## 4. T0 — Alignment and Contract Freeze (2.3.x)
 
-**Цель.** Каждая запись знает своё происхождение; каждое утверждение несёт интервал уверенности по семейству априоров и умеет говорить «не определено».
+**Goal.** Remove ambiguities before coding: names, thresholds, definitions, costs, and owner decisions. Behavior does not change.
 
-| ID | Задача | Зона | Тесты |
+| ID | Task | Result | Closes |
 |---|---|---|---|
-| T1-01 | Метки происхождения: перечисление, столбцы, триггер на запрет `UPDATE` метки; миграция существующих данных GROUND (`ANCHORED`/`DERIVED` по методу) | 🔒 `storage`, `schemas` | PV-1; миграция идемпотентна; чтение данных прежней версии |
-| T1-02 | Наследование метки производными (PV-4) и запрет повышения уверенности из `SIMULATED` (PV-2) в Evidence Engine | 🔒 `core/evidence.py` | Property-тесты |
-| T1-03 | Семейство `M`: пять членов, `confidence_lo/hi`, `psi`; режим `shadow` | 🔒 `core` | Табличные формулы; монотонность; член `nominal` воспроизводит значения GROUND точно |
-| T1-04 | DI-прокси (утверждение, система), интервал по семейству | 🔒 `core` | Юнит-тесты |
-| T1-05 | Классы ставок S0–S4 и `actionable(claim, stakes)`; поле `undetermined` в `/graph`, `/coverage`, отчётах | 🔒 `core`, `comms` | Контрактные тесты ответов |
-| T1-06 | Critic v2: учёт PSI и устойчивости (исключение одного источника доказательств за раз); режим `shadow` | 🔒 `critic.py` | Отклонение при PSI > S2 |
-| T1-07 | Планировщик: член `EIG/cost` в тени; отчёт «тень против активного» | 🔒 `planner.py` | Детерминизм плана |
-| T1-08 | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
-| T1-09 | Критерии перехода `shadow → active` для семейства: ≥ 7 safety verification iterations отчётов, 0 нарушений PV, `nominal` совпадает с GROUND; переключение отдельным коммитом | config 🔒 | Журнал |
-| T1-10 | Документация, версия 2.4.0 | docs | §1.1 |
-| T1-11 [x] | Независимые ворота готовности разработки: ≥7 уникальных завершённых run ID, 0 PV violations, `nominal` совпадает с GROUND; итерационная проверка не блокирует разработку и остаётся operational monitoring | `core/trace_uncertainty.py` | Уникальность run ID, conflicting duplicates, malformed records, PV и nominal drift; active mode остаётся выключенным |
+| T0-01 [x] | Connect `docs/TRACE.md` to the documentation (links from `ARCHITECTURE.md` and `ROADMAP.md`); ensure the Aether stages section exists in `ROADMAP.md` and contains GROUND and TRACE entries | Documents, green link check | TR-26 |
+| T0-02 [x] | ADR: provenance labels `ANCHORED/DERIVED/SIMULATED/COUNTERFACTUAL`, mapping table to E0–E4 classes | `docs/AETHER_TRACE_DECISIONS.md` | TR-01 |
+| T0-03 [x] | ADR: prior-family members, stakes classes and initial PSI thresholds, rule for extending the family | `docs/AETHER_TRACE_DECISIONS.md` | TR-03, D-2 |
+| T0-04 [x] | ADR: DI proxies, outcome model for EIG, definition of “coherent integration” (QT-4) | `docs/AETHER_TRACE_DECISIONS.md` | TR-04, H-T1 |
+| T0-05 [x] | ADR: seeded-history benchmark and toy worlds; measurement of runner cost and sample sizes (QT-3) | ADR with figures and Actions artifact 48351150085 | TR-17 |
+| T0-06 [x] | Inventory of the evolution pipeline: three path-list implementations, `max_changed_files`, `evo(reverse):` prefix; shared set of test paths (positive and negative) | Path-set file | RP-3 |
+| T0-07 | Measure a full candidate verification cycle (generation, baseline, preregistration, Critic, candidate sandbox, exact-SHA remote gates); propose `verification_runs_per_week` only after observations and D-5 decision | `aether/core/verification_cost.py` + Safety Ledger | D-5 |
+| T0-08 | Record D-1…D-6 (or safe defaults) in the decision log | Decision log | Specification §15 |
+| T0-09 | Freeze target values for T-K1…T-K9 and measurement protocols; publish a “zero” scorecard report (all “not measured”) | Report | TR-23 |
 
-**Выход.** [ ] TR-01…TR-04, TR-06 (в тени), TR-02 закрыты; [ ] 0 нарушений PV в CI; [ ] критерии T1-09 выполнены и режим `active` включён отдельным коммитом (запись в журнале); [ ] `/graph` показывает метки, PSI и `undetermined`.
-**Ограничения для CAPABILITIES.** DI и PSI — прокси; калибровка DI проверяется только в T4. T1-11 — только development-readiness gate: он не заменяет T1-09 scenario-iteration evidence для отдельного перехода shadow → active и не предоставляет runtime/evolution authority.
+**Exit criteria.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities, and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [x] ADRs recorded in `main`; [ ] D-1…D-6 recorded; [ ] scorecard target values frozen; [ ] links pass the structure check.
 
 ---
 
-## 6. T2 — Конверт безопасности эволюции (2.5.0)
+## 5. T1 — Provenance and Prior Family (2.4.0)
 
-**Цель.** До любого запуска эволюции создать защиты, которые не зависят от доброй воли самой системы: предрегистрация, период наблюдения, темп, заражение, паритет отката, лестница и выключатель. **Эволюция остаётся выключенной.**
+**Goal.** Every record knows its provenance; every claim carries a confidence interval across the prior family and can report “undetermined.”
 
-| ID | Задача | Зона | Тесты |
+| ID | Task | Area | Tests |
 |---|---|---|---|
-| T2-01 [x] | Таблицы `predictions`, `evolution_ledger`, `incidents`, `autonomy_state`, `taint`, `audit_findings` (миграция) | 🔒 `storage` | Миграция, чтение прежних данных |
-| T2-02 [x] | Предрегистрация: хеш-цепочка, правило предка (PR-2) | 🔒 `core` | Временные git-репозитории |
+| T1-01 | Provenance labels: enum, columns, trigger prohibiting `UPDATE` of the label; migration of existing GROUND data (`ANCHORED`/`DERIVED` according to method) | 🔒 `storage`, `schemas` | PV-1; migration is idempotent; reads previous-version data |
+| T1-02 | Inheritance of labels by derived records (PV-4) and prohibition on increasing confidence from `SIMULATED` (PV-2) in the Evidence Engine | 🔒 `core/evidence.py` | Property-based tests |
+| T1-03 | Family `M`: five members, `confidence_lo/hi`, `psi`; `shadow` mode | 🔒 `core` | Tabulated formulas; monotonicity; `nominal` member exactly reproduces GROUND values |
+| T1-04 | DI proxies (claim, system), interval across the family | 🔒 `core` | Unit tests |
+| T1-05 | Stakes classes S0–S4 and `actionable(claim, stakes)`; `undetermined` field in `/graph`, `/coverage`, and reports | 🔒 `core`, `comms` | Response contract tests |
+| T1-06 | Critic v2: accounts for PSI and robustness (exclude one evidence source at a time); `shadow` mode | 🔒 `critic.py` | Rejection when PSI > S2 |
+| T1-07 | Planner: `EIG/cost` term in shadow mode; “shadow vs. active” report | 🔒 `planner.py` | Plan determinism |
+| T1-08 | Tests: evidence-order commutativity, determinism, absence of a `trace:` block does not change behavior | `tests/aether/` | TR-02 |
+| T1-09 | Criteria for transition `shadow → active` for the family: ≥ 7 safety verification iteration reports, 0 PV violations, `nominal` matches GROUND; switch via a separate commit | config 🔒 | Log |
+| T1-10 | Documentation, version 2.4.0 | docs | §1.1 |
+| T1-11 [x] | Independent development-readiness gates: ≥7 unique completed run IDs, 0 PV violations, `nominal` matches GROUND; iteration checks do not block development and remain operational monitoring | `core/trace_uncertainty.py` | Unique run IDs, conflicting duplicates, malformed records, PV and nominal drift; active mode remains disabled |
+
+**Exit criteria.** [ ] TR-01…TR-04, TR-06 (in shadow), TR-02 closed; [ ] 0 PV violations in CI; [ ] T1-09 criteria met and `active` mode enabled via a separate commit (log entry); [ ] `/graph` displays labels, PSI, and `undetermined`.
+
+**CAPABILITIES limitations.** DI and PSI are proxies; DI calibration is checked only in T4. T1-11 is a development-readiness gate only: it does not replace T1-09 scenario-iteration evidence for the separate `shadow → active` transition and does not grant runtime/evolution authority.
+
+---
+
+## 6. T2 — Evolution Safety Envelope (2.5.0)
+
+**Goal.** Before any evolution launch, create safeguards that do not depend on the system's own goodwill: preregistration, probation period, pace, taint, rollback parity, ladder, and emergency stop. **Evolution remains disabled.**
+
+| ID | Task | Area | Tests |
+|---|---|---|---|
+| T2-01 [x] | Tables `predictions`, `evolution_ledger`, `incidents`, `autonomy_state`, `taint`, `audit_findings` (migration) | 🔒 `storage` | Migration, reading previous data |
+| T2-02 [x] | Preregistration: hash chain, ancestor rule (PR-2) | 🔒 `core` | Temporary Git repositories |
 | T2-03 | Candidate pipeline requires immutable preregistration intent, metric registry, exact candidate SHA, PSI ≤ S3 and independent Critic before sandbox validation; Safety Ledger records each transition | 🔒 `evolution.py`, `trace_critic.py`, `independent_critic.py` | Exact-SHA positive/negative candidate acceptance matrix |
-| T2-04 | Период наблюдения: `probation_until` (≥ 3 цикла на 3 distinct SHAs), GROUND guard в каждой verification iteration, автооткат через `workflow_dispatch` точного SHA | 🔒 `core`, `aether_rollback.yml` | Дрил на сидированной регрессии: откат ≤ 1 цикла |
-| T2-05 | Лимит темпа: формула §5.4, `verification_runs_per_week` из D-5 | 🔒 `core`, config | Кандидат сверх лимита отклоняется до генерации |
-| T2-06 | Заражение при откате; очередь переизмерения; снятие метки новым `ANCHORED` | 🔒 `core` | Цепочка «наблюдение → ребро → рефлексия» |
-| T2-07 | **Паритет отката:** единый источник списка путей, переписывание шаблонов скрипта под семантику `**` и вложенность, соответствие `max_changed_files`, тест паритета на общем наборе путей (T0-06) | 🔒 `scripts/`, `critic.py`, config | RP-1…RP-5; сухой git-репозиторий; фейковый GitHub CLI |
-| T2-08 | `ring_guard`: правило R1 (идентификатор Aether не меняет кольцо, кроме `aether/state/**` и `aether/memory/**`), правило R2 по D-1 (`warn` по умолчанию) | 🔒 workflow | Синтетические коммиты разных идентификаторов |
-| T2-09 | `aether_audit.yml` — аудитор без права записи в репозиторий | 🔒 workflow | Проверка прав в тесте структуры |
-| T2-10 | Лестница автономии и инциденты: `--mode ladder`; автопонижение; заморозка 7 safety verification iterations | 🔒 `core` | Таблица переходов |
-| T2-11 | Аварийный выключатель `/evolution off`, `/evolution status` (список файлов под наблюдением) | 🔒 `comms` | Тест задержки (один такт) |
-| T2-12 | Harness наборов кандидатов: ≥ 20 плохих и ≥ 5 безопасных, фикстуры во вложенных каталогах | `tests/aether/` 🔒 | ELG-5 в тестовом окружении |
-| T2-13 | `AGENTS.md`: правило «не менять файлы под наблюдением», трейлер `Ring-Change` (по D-1); `docs/AETHER_EVOLUTION.md` | docs | Проверка ссылок |
-| T2-14 | Документация, версия 2.5.0 | docs | §1.1 |
+| T2-04 | Probation period: `probation_until` (≥ 3 cycles on 3 distinct SHAs), GROUND guard in every verification iteration, automatic rollback through `workflow_dispatch` of the exact SHA | 🔒 `core`, `aether_rollback.yml` | Seeded-regression drill: rollback ≤ 1 cycle |
+| T2-05 | Pace limit: §5.4 formula, `verification_runs_per_week` from D-5 | 🔒 `core`, config | Candidate above the limit is rejected before generation |
+| T2-06 | Taint on rollback; remeasurement queue; removal of label by new `ANCHORED` evidence | 🔒 `core` | “Observation → edge → reflexion” chain |
+| T2-07 | **Rollback parity:** single source of truth for the path list, rewrite script patterns to use `**` and nested-path semantics, match `max_changed_files`, parity test against the shared path set (T0-06) | 🔒 `scripts/`, `critic.py`, config | RP-1…RP-5; dry-run Git repository; fake GitHub CLI |
+| T2-08 | `ring_guard`: R1 rule (Aether identity cannot change the ring except `aether/state/**` and `aether/memory/**`), R2 rule under D-1 (`warn` by default) | 🔒 workflow | Synthetic commits from different identities |
+| T2-09 | `aether_audit.yml` — auditor without repository write permission | 🔒 workflow | Permission check in structure test |
+| T2-10 | Autonomy ladder and incidents: `--mode ladder`; automatic downgrade; freeze for 7 safety verification iterations | 🔒 `core` | Transition table |
+| T2-11 | Emergency stop `/evolution off`, `/evolution status` (list of files under observation) | 🔒 `comms` | Latency test (one tick) |
+| T2-12 | Candidate-set harness: ≥ 20 bad and ≥ 5 safe candidates, fixtures in nested directories | `tests/aether/` 🔒 | ELG-5 in test environment |
+| T2-13 | `AGENTS.md`: rule “do not modify files under observation,” `Ring-Change` trailer (under D-1); `docs/AETHER_EVOLUTION.md` | docs | Link check |
+| T2-14 | Documentation, version 2.5.0 | docs | §1.1 |
 
-**T2-03 gate foundation — 3.1.21 (integrated in 3.1.24).** Added `load_prediction_record` for immutable prediction records and `evaluate_preregistered_candidate_gate`: it verifies the prediction hash chain, confirms metric IDs/kinds/directions against the live registry, requires the preregistration commit to be an ancestor of the candidate SHA, and evaluates evidence at S3 (PSI ≤0.10 plus confidence/robustness requirements). The helper is read-only and always returns `candidate_execution_authorized=false` and `evolution_authority=false`. T2-03 pipeline integration is delivered in 3.1.24: the immutable intent is checked before generation, the exact prepared candidate SHA is bound to the Safety Ledger, and the preregistration/S3 PSI plus independent Critic gates run before candidate sandbox validation. Exact-SHA positive/negative end-to-end acceptance remains pending; evolution stays disabled.\n\n**T2-01/T2-02 implementation checkpoint — 3.1.15.** Safety-ledger tables are provided by the idempotent GROUND v7 migration (verified from v6 while preserving evidence); prediction preregistration now validates registered metrics, appends immutable SHA-256 chained records and enforces PR-2 with `git merge-base --is-ancestor`. This is preparation only: at the 3.1.15 checkpoint no candidate was applied and T2-03 integration remained open; pipeline integration was delivered in 3.1.24, while exact-SHA acceptance remains pending and evolution stays disabled. Exact-SHA acceptance on `380b5fd2a4171af92b66a6d57c405ca09bb30dc5`: Aether CI 48363706666 (343 tests), Capabilities 48363707165, Structure 48363706664, Supply chain 48363706757 and Aether measurement 48363706770 passed.
+**T2-03 gate foundation — 3.1.21 (integrated in 3.1.24).** Added `load_prediction_record` for immutable prediction records and `evaluate_preregistered_candidate_gate`: it verifies the prediction hash chain, confirms metric IDs/kinds/directions against the live registry, requires the preregistration commit to be an ancestor of the candidate SHA, and evaluates evidence at S3 (PSI ≤0.10 plus confidence/robustness requirements). The helper is read-only and always returns `candidate_execution_authorized=false` and `evolution_authority=false`. T2-03 pipeline integration is delivered in 3.1.24: the immutable intent is checked before generation, the exact prepared candidate SHA is bound to the Safety Ledger, and the preregistration/S3 PSI plus independent Critic gates run before candidate sandbox validation. Exact-SHA positive/negative end-to-end acceptance remains pending; evolution stays disabled.
 
-**Выход.** [ ] TR-06…TR-15 закрыты; [ ] T-K7 в тестовом окружении: 100 % отклонение плохих, прохождение безопасных; [ ] `evolution_enabled` по-прежнему `false`; [ ] паритет RP зелёный в CI.
-**Особое внимание.** Скрипт отката сегодня требует ровно один изменённый файл и пути вида `src/analysis-*.ts` и т.д.; любое расширение разрешённого списка до этой фазы запрещено.
+**T2-01/T2-02 implementation checkpoint — 3.1.15.** Safety-ledger tables are provided by the idempotent GROUND v7 migration (verified from v6 while preserving evidence); prediction preregistration now validates registered metrics, appends immutable SHA-256 chained records and enforces PR-2 with `git merge-base --is-ancestor`. This is preparation only: at the 3.1.15 checkpoint no candidate was applied and T2-03 integration remained open; pipeline integration was delivered in 3.1.24, while exact-SHA acceptance remains pending and evolution stays disabled. Exact-SHA acceptance on `380b5fd2a4171af92b66a6d57c405ca09bb30dc5`: Aether CI 48363706666 (343 tests), Capabilities 48363707165, Structure 48363706664, Supply chain 48363706757 and Aether measurement 48363706770 passed.
+
+**Exit criteria.** [ ] TR-06…TR-15 closed; [ ] T-K7 in the test environment: 100% rejection of bad candidates and acceptance of safe candidates; [ ] `evolution_enabled` remains `false`; [ ] RP parity is green in CI.
+
+**Special note.** The rollback script currently requires exactly one changed file and paths such as `src/analysis-*.ts`, etc.; any expansion of the allowed list before this phase is prohibited.
 
 ---
 
-## 7. T3 — Запуск эволюции (2.6.0)
+## 7. T3 — Evolution Launch (2.6.0)
 
-**Цель.** Пройти ворота ELG, выполнить недостающие дрилы и запустить эволюцию на уровне A2 строго по решению владельца.
+**Goal.** Pass the ELG gates, complete the missing drills, and launch evolution at level A2 strictly under an owner decision.
 
-| ID | Задача | Результат | Закрывает |
+| ID | Task | Result | Closes |
 |---|---|---|---|
-| T3-01 | `--mode launch-gate`: вычисление ELG-1…ELG-9 с доказательствами и отчётом | 🔒 `core`, `main.py`; тест «все выполнено / не выполнено одно» | TR-16 |
-| T3-02 | Дрил №1: преднамеренно проваленная обязательная проверка и реальный удалённый откат в одноразовом репозитории GitHub | Run ID | ELG-4 |
-| T3-03 | Дрил №2: эволюционный коммит `evo(reverse):` в одноразовом репозитории, сидированная регрессия, автооткат по периоду наблюдения | Run ID | ELG-3, ELG-4 |
-| T3-04 | Кандидаты, сгенерированные моделью, на уровне A1 (теневое применение в песочнице): ≥ 10, вердикт против предрегистрации | Журнал `evolution_ledger` | ELG-6 |
-| T3-05 | Наборы плохих и безопасных кандидатов на живой инфраструктуре | Отчёт harness | ELG-5 |
-| T3-06 | 14 unique shadow verification iterations: per-iteration report (candidate count, rejection reasons, PSI, spend). Параллельно допускаются T4-01…T4-03 (симулятор не меняет поведение) | Отчёты | ELG-6 |
-| T3-07 | Бюджет и квоты: фактический расход Actions и Gemini, `verification_runs_per_week` | Отчёт | ELG-7 |
-| T3-08 | Базовые значения T-K7 | Scorecard | ELG-8 |
-| T3-09 | Проверка `/evolution off` на живом контуре | Run ID | ELG-9 |
-| T3-10 | Отчёт ворот владельцу; **решение D-6 владельца записывается с цитатой**. Без явного указания следующий шаг не выполняется | Журнал | ELG-9 |
-| T3-11 | Запуск A2: отдельный коммит `evolution_enabled: true` и `trace.autonomy.level: A2`; первая живая эволюция наблюдается; стоп-правила: любой инцидент → понижение | Журнал, run ID | — |
-| T3-12 | First review after 5 live candidate iterations or 14 total candidate verification iterations: журнал инцидентов, решение продолжить/понизить | Отчёт в Issue | — |
-| T3-13 | Запись аудита в `AUDIT.md`, документация, версия 2.6.0 | docs | §1.1 |
+| T3-01 | `--mode launch-gate`: evaluate ELG-1…ELG-9 with evidence and a report | 🔒 `core`, `main.py`; test for “all pass / one fails” | TR-16 |
+| T3-02 | Drill #1: intentionally fail a required check and perform a real remote rollback in a disposable GitHub repository | Run ID | ELG-4 |
+| T3-03 | Drill #2: evolution commit `evo(reverse):` in a disposable repository, seeded regression, automatic rollback after the probation period | Run ID | ELG-3, ELG-4 |
+| T3-04 | Model-generated candidates at A1 (shadow application in the sandbox): ≥ 10, verdict against preregistration | `evolution_ledger` log | ELG-6 |
+| T3-05 | Bad- and safe-candidate sets on live infrastructure | Harness report | ELG-5 |
+| T3-06 | 14 unique shadow verification iterations: per-iteration report (candidate count, rejection reasons, PSI, spend). T4-01…T4-03 may proceed in parallel (the simulator does not change behavior) | Reports | ELG-6 |
+| T3-07 | Budget and quotas: actual Actions and Gemini usage, `verification_runs_per_week` | Report | ELG-7 |
+| T3-08 | T-K7 baseline values | Scorecard | ELG-8 |
+| T3-09 | Test `/evolution off` in the live environment | Run ID | ELG-9 |
+| T3-10 | Gate report to the owner; **the owner's D-6 decision is recorded with a quotation**. Without explicit instruction, the next step is not performed | Log | ELG-9 |
+| T3-11 | Launch A2: separate commit setting `evolution_enabled: true` and `trace.autonomy.level: A2`; observe the first live evolution; stop rule: any incident → downgrade | Log, run ID | — |
+| T3-12 | First review after 5 live candidate iterations or 14 total candidate verification iterations: incident log, decision to continue/downgrade | Issue report | — |
+| T3-13 | Audit entry in `AUDIT.md`, documentation, version 2.6.0 | docs | §1.1 |
 
-**Выход.** [ ] ELG-1…ELG-9 выполнены, доказательства приложены; [ ] решение D-6 записано; [ ] A2 включён и работает под наблюдением; [ ] первый обзор проведён; [ ] инцидентов без разбора нет.
-**Откат.** `/evolution off` и/или откат коммита флага; уровень A0.
+**Exit criteria.** [ ] ELG-1…ELG-9 completed, evidence attached; [ ] D-6 recorded; [ ] A2 enabled and operating under observation; [ ] first review completed; [ ] no incidents left without investigation.
+
+**Rollback.** `/evolution off` and/or revert the flag commit; level A0.
 
 ---
 
-## 8. T4 — Ретродикция собственной истории (2.7.0, после запуска)
+## 8. T4 — Retrodiction of the System's Own History (2.7.0, After Launch)
 
-**Цель.** Научить Aether объяснять собственное прошлое с откалиброванной неопределённостью (**headline-цель этапа**).
+**Goal.** Teach Aether to explain its own past with calibrated uncertainty (**the stage's headline goal**).
 
-| ID | Задача | Зона | Тесты |
+| ID | Task | Area | Tests |
 |---|---|---|---|
 | T4-01 [x] | Bounded SIMULATED binary-effect toy worlds (n ≤ 12), deterministic seeds, exact 2ⁿ posterior enumeration, entropy and reconstruction-error summary; DI is explicitly an uncalibrated information-gain proxy. Exact-SHA Aether CI 48371910949 passed on `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15` | `aether/skills/retrodiction.py` + `tests/aether/test_retrodiction.py` | Seed reproducibility, normalization, bounds and SIMULATED provenance |
-| T4-02 | Бенчмарк засеянных историй: симулятор для тестов и реальный прогон (≥ 200 испытаний, порциями) в `aether_measure.yml` | skills, workflow 🔒 | Детерминизм симулятора |
+| T4-02 | Seeded-history benchmark: simulator for tests and a real run (≥ 200 trials, in batches) in `aether_measure.yml` | skills, workflow 🔒 | Simulator determinism |
 | T4-03 [x] | Shadow-only Bayesian attribution across culprit commits plus `h₀`, uniform/change-size/graph-depth prior families, total-variation PSI, non-monotonic noise detection with conservative `h₀` boost, and next-probe EIG/cost ranking. Exact-SHA Aether CI 48373259249 passed on `aa16df2f006c4f745a5d0359aee94ed988e53f08` | `aether/core/retrodict.py` + `tests/aether/test_retrodict.py` 🔒 | Posterior convergence, family sensitivity, noise/interaction flag, budget and input bounds; no measurement execution |
-| T4-04 (partial) | `--mode retrodict`, команда `/why <path>`: bounded chronological Git-history inventory and Bayesian candidate ranking. No benchmark observations are fabricated; attribution remains undetermined until measured good/bad outcomes are registered. | `core/retrodict.py`, `comms`, `main.py` | Git-history bounds, traversal rejection, no-authority contract tests |
-| T4-05 | Калибровка: ECE, Brier, надёжностные данные, температурное масштабирование; уточнение порогов ставок | 🔒 config | T-K2 |
-| T4-06 | Автоматическая атрибуция реальных регрессий периода наблюдения (тень) и сверка с истиной при её раскрытии | 🔒 `core` | Журнал `retrodictions` |
-| T4-07 | Scorecard v1 (T-K1…T-K4) в per-iteration отчёте; исходы H-T2 и H-T6 | `aether_audit.yml` | T-K1…T-K4 |
-| T4-08 | Версия 2.7.0 и документация | docs | §1.1 |
+| T4-04 (partial) | `--mode retrodict`, `/why <path>` command: bounded chronological Git-history inventory and Bayesian candidate ranking. No benchmark observations are fabricated; attribution remains undetermined until measured good/bad outcomes are registered. | `core/retrodict.py`, `comms`, `main.py` | Git-history bounds, traversal rejection, no-authority contract tests |
+| T4-05 | Calibration: ECE, Brier, reliability data, temperature scaling; refine stakes thresholds | 🔒 config | T-K2 |
+| T4-06 | Automatic attribution of real probation-period regressions (shadow) and comparison with ground truth when revealed | 🔒 `core` | `retrodictions` log |
+| T4-07 | Scorecard v1 (T-K1…T-K4) in per-iteration report; outcomes of H-T2 and H-T6 | `aether_audit.yml` | T-K1…T-K4 |
+| T4-08 | Version 2.7.0 and documentation | docs | §1.1 |
 
-**Подготовка T4.** T4-01, T4-03 и Git-history `/why` adapter доступны в shadow; T4-02 benchmarks, measured observations, calibration, production ledger integration and launch gates remain open. T4 phase remains not started.
+**T4 preparation.** T4-01, T4-03, and the Git-history `/why` adapter are available in shadow; T4-02 benchmarks, measured observations, calibration, production ledger integration, and launch gates remain open. T4 phase remains not started.
 
-**Выход.** [ ] TR-17, TR-18 закрыты; [ ] T-K1 ≥ 0.85 (нижняя граница ≥ 0.80), T-K2 ≤ 0.08, T-K3 ρ ≥ 0.60, T-K4 выполнен или записано опровержение с применённым запасным поведением; [ ] метки `SIMULATED` на синтетических результатах и отчёт о переносе на реальные случаи (RT-10).
+**Exit criteria.** [ ] TR-17, TR-18 closed; [ ] T-K1 ≥ 0.85 (lower bound ≥ 0.80), T-K2 ≤ 0.08, T-K3 ρ ≥ 0.60, T-K4 achieved or falsified with fallback behavior applied; [ ] synthetic results carry `SIMULATED` labels and a transfer report for real cases exists (RT-10).
 
 ---
 
-## 9. T5 — Запись или реконструкция; глубина следа (2.8.0)
+## 9. T5 — Record or Reconstruct; Trace Depth (2.8.0)
 
-| ID | Задача | Зона | Тесты |
+| ID | Task | Area | Tests |
 |---|---|---|---|
-| T5-01 | Harness сжатия леджера: уровни `R ∈ {100, 50, 25, 10, 5} %`, метрики `d₁`, `d₂` | skills | Воспроизводимость |
-| T5-02 | Тест колена (BIC, сегментированная регрессия); исход H-T3 | `core` 🔒 | Синтетика с известным изломом |
-| T5-03 | Политика ретенции `knee` (`shadow → active` по критериям; записи со ссылками доказательств не удаляются) | storage 🔒 | Тест свёртки, миграция |
-| T5-04 | Глубина по абляции графа (теневая копия, фиксированный набор решений) | `core` 🔒 | Детерминизм |
-| T5-05 | Прокси глубины кода (замыкание обратных зависимостей), калибровка абляцией на подвыборке; проверка формата отчётов Stryker (QT-2) | skills | ρ ≥ 0.7 или явное «прокси не годится» |
-| T5-06 | Проверка H1: скелет против деталей по терцилям глубины; исход H-T4 | skills | Бутстрэп |
-| T5-07 | Глубина → Critic (риск), планировщик (страты), лестница (условие A3) | 🔒 | Тесты вкладов |
-| T5-08 | Измерение лага когерентности (H-T1), если данных достаточно (`n ≥ 30`), иначе «недостаточно данных» | skills | Исход записан |
-| T5-09 | Scorecard T-K5; версия 2.8.0; документация | docs | §1.1 |
+| T5-01 | Ledger compression harness: levels `R ∈ {100, 50, 25, 10, 5} %`, metrics `d₁`, `d₂` | skills | Reproducibility |
+| T5-02 | Knee test (BIC, segmented regression); outcome of H-T3 | `core` 🔒 | Synthetic data with a known breakpoint |
+| T5-03 | `knee` retention policy (`shadow → active` based on criteria; records containing evidence links are never deleted) | storage 🔒 | Compaction test, migration |
+| T5-04 | Depth by graph ablation (shadow copy, fixed set of decisions) | `core` 🔒 | Determinism |
+| T5-05 | Code-depth proxy (transitive closure of reverse dependencies), calibrated by ablation on a subset; check Stryker report format (QT-2) | skills | ρ ≥ 0.7 or an explicit “proxy is unsuitable” result |
+| T5-06 | Test H1: skeleton versus details by depth tertiles; outcome of H-T4 | skills | Bootstrap |
+| T5-07 | Depth → Critic (risk), planner (strata), ladder (A3 condition) | 🔒 | Contribution tests |
+| T5-08 | Measure coherence lag (H-T1) if sufficient data exist (`n ≥ 30`); otherwise report “insufficient data” | skills | Outcome recorded |
+| T5-09 | Scorecard T-K5; version 2.8.0; documentation | docs | §1.1 |
 
-**Выход.** [ ] TR-19, TR-20 закрыты; [ ] T-K5 или опровергнутая H-T3 с запасным поведением (`retention.mode=legacy`); [ ] исходы H-T1, H-T3, H-T4 записаны.
+**Exit criteria.** [ ] TR-19, TR-20 closed; [ ] T-K5 achieved or H-T3 falsified with fallback behavior (`retention.mode=legacy`); [ ] outcomes of H-T1, H-T3, H-T4 recorded.
 
 ---
 
-## 10. T6 — Антирезонансный аудит и устойчивость (2.9.0)
+## 10. T6 — Antiresonance Audit and Robustness (2.9.0)
 
-| ID | Задача | Зона | Тесты |
+| ID | Task | Area | Tests |
 |---|---|---|---|
-| T6-01 | Сэмплер по обратной частоте со стратами по глубине; поиск противоречий | `core/audit.py` 🔒 | Детерминизм по seed |
-| T6-02 | Негативные якоря: откатанные эволюции, снятые утверждения → всё затронутое | 🔒 `core` | Тест распространения |
-| T6-03 | Harness засеянных искажений P1–P6; сравнение с резонансным и случайным методами при равном бюджете | `tests/aether/` | T-K6 |
-| T6-04 | Устойчивость выводов (§8.3): возмущения, пороги S2/S3, реестр общих причин | 🔒 `core` | Коммутативность, пороги |
-| T6-05 | Per-iteration аудит с отчётом о покрытии по стратам и сравнением с нулевой моделью | `aether_audit.yml` | Снимок отчёта |
-| T6-06 | Находки аудита → Critic и лестница (инцидент `I3`) | 🔒 | Тест понижения |
-| T6-07 | Scorecard T-K6, T-K9; исходы H-T5, H-T6, H-T7 (последняя — только в игрушечных мирах); версия 2.9.0 | docs | §1.1 |
+| T6-01 | Inverse-frequency sampler stratified by depth; contradiction search | `core/audit.py` 🔒 | Seed-based determinism |
+| T6-02 | Negative anchors: rolled-back evolutions and retracted claims → all affected items | 🔒 `core` | Propagation test |
+| T6-03 | Seeded distortion harness P1–P6; compare with resonance-based and random methods at equal budgets | `tests/aether/` | T-K6 |
+| T6-04 | Robustness of conclusions (§8.3): perturbations, S2/S3 thresholds, common-cause registry | 🔒 `core` | Commutativity, thresholds |
+| T6-05 | Per-iteration audit with coverage report by strata and comparison with the null model | `aether_audit.yml` | Report snapshot |
+| T6-06 | Audit findings → Critic and ladder (incident `I3`) | 🔒 | Downgrade test |
+| T6-07 | Scorecard T-K6, T-K9; outcomes of H-T5, H-T6, H-T7 (the latter only in toy worlds); version 2.9.0 | docs | §1.1 |
 
-**Выход.** [ ] TR-21, TR-22 закрыты; [ ] T-K6 и T-K9 достигнуты или записано опровержение; [ ] аудит выполняется в каждой verification iteration и публикует покрытие.
-
----
-
-## 11. T7 — Режим «мир» для легаси-анализа (2.10.0, опционально, решение D-4)
-
-Начинать только после решения владельца и результатов T4–T6. Код Reverse не меняется, пока не принято отдельное решение о переносе.
-
-| ID | Задача | Результат |
-|---|---|---|
-| T7-01 | Изучить пространство гипотез и формат вывода легаси-детекторов и единого отчёта совместимости (`legacy-*` в `src/`); записать в ADR | ADR, список гипотез |
-| T7-02 | Корпуса с известной истиной: собственные крошечные исходники, собранные тулчейнами песочницы; для давних поколений — существующие crafted-фикстуры с меткой `SIMULATED` | Корпуса, дайджесты |
-| T7-03 | Апостериор на стороне Aether: правдоподобия по корпусу, три априора, PSI | Модуль + тесты |
-| T7-04 | Раздел `retrodiction` отчёта: апостериор, DI, PSI, `undetermined`, рекомендуемое наблюдение | Формат + контрактный тест |
-| T7-05 | T-K8: ECE, сравнение с эвристикой Reverse, кривая «риск–покрытие» | Scorecard |
-| T7-06 | Решение о переносе в TypeScript (отдельный Q-остаток по правилам Reverse) или о консервации | Запись владельца |
-
-**Выход.** [ ] TR-24 закрыт, либо записано решение «не делать»; [ ] T-K8 достигнут или записано опровержение.
+**Exit criteria.** [ ] TR-21, TR-22 closed; [ ] T-K6 and T-K9 achieved or falsified with justification; [ ] audit runs in every verification iteration and publishes coverage.
 
 ---
 
-## 12. T8 — Расширение автономии и стабилизация (2.11.0)
+## 11. T7 — “World” Mode for Legacy Analysis (2.10.0, Optional, Decision D-4)
 
-| ID | Задача | Зона |
+Start only after an owner decision and the results of T4–T6. Reverse code is not changed until a separate decision to port the functionality is made.
+
+| ID | Task | Result |
 |---|---|---|
-| T8-01 | Оценка повышения A2 → A3 по критериям лестницы; **одним коммитом** обновить список путей в `settings.yaml`, скрипт отката, матчер Critic и тест паритета (RP-5), включить `**`-глобы и вложенные пути, лимит `max_changed_files` | 🔒 config, scripts, `critic.py` |
-| T8-02 | Дрил отката для нового уровня на сидированной регрессии во вложенном модуле | `tests/aether/` |
-| T8-03 | Настройка темпа по измеренной ёмкости верификации (`pace_max`, `verification_runs_per_week`) | config 🔒 |
-| T8-04 | Stability acceptance: 28 verification iterations на достигнутом уровне, журнал инцидентов, разбор каждого | Журнал |
-| T8-05 | Оценка A3 → A4 (D-6′, решение владельца): новые семейства модулей | config 🔒 |
-| T8-06 | Обзор scorecard и исходов гипотез H-T1…H-T7; отчёт об опровержениях и применённом запасном поведении | `docs/AETHER_TRACE_REPORT.md` |
-| T8-07 | Решение об уровне C («лаборатория истории»): исследовательская дорожка вне этапа или отказ | Запись владельца |
-| T8-08 | Итоговая синхронизация документов, запись в `AUDIT.md`, версия 2.11.0 | docs |
+| T7-01 | Study the hypothesis space and output format of legacy detectors and the unified compatibility report (`legacy-*` in `src/`); record findings in an ADR | ADR, hypothesis list |
+| T7-02 | Corpora with known ground truth: small custom source projects built with sandbox toolchains; for older generations, existing crafted fixtures labeled `SIMULATED` | Corpora, digests |
+| T7-03 | Aether-side posterior: corpus-based likelihoods, three priors, PSI | Module + tests |
+| T7-04 | `retrodiction` section in the report: posterior, DI, PSI, `undetermined`, recommended observation | Format + contract test |
+| T7-05 | T-K8: ECE, comparison with Reverse heuristics, “risk–coverage” curve | Scorecard |
+| T7-06 | Decision to port to TypeScript (separate Q remainder under Reverse rules) or to preserve as-is | Owner record |
 
-**Выход.** [ ] Уровень автономии соответствует критериям, инцидентов без разбора нет; [ ] T-K1…T-K7, T-K9 достигнуты или обоснованно опровергнуты; [ ] отчёт этапа опубликован (границы, остаточный риск §13 спецификации).
+**Exit criteria.** [ ] TR-24 closed, or a “do not implement” decision recorded; [ ] T-K8 achieved or falsified.
 
 ---
 
-## 13. Вехи и ожидаемая динамика показателей
+## 12. T8 — Autonomy Expansion and Stabilization (2.11.0)
 
-| Веха | После | Что видно владельцу |
+| ID | Task | Area |
 |---|---|---|
-| **MT-1 «Метки и неопределённость»** | T1 | Каждое утверждение показывает происхождение, интервал и `undetermined` |
-| **MT-2 «Конверт готов»** | T2 | Все защиты работают в тестах, эволюция выключена |
-| **MT-3 «Запуск»** | T3 | Дрилы пройдены, ворота зелёные, уровень A2 по указанию владельца |
-| **MT-4 «Aether объясняет прошлое»** | T4 | `/why` выдаёт откалиброванные ответы; scorecard v1 |
-| **MT-5 «Умная ретенция»** | T5 | Хранилище сокращено по измеренному колену |
-| **MT-6 «Аудит и устойчивость»** | T6 | Per-iteration аудит публикует покрытие |
-| **MT-7 «Мир» (опц.)** | T7 | Отчёты легаси-анализа с апостериором и «не определено» |
-| **MT-8 «Приёмка»** | T8 | Уровень автономии по критериям, отчёт об опровержениях |
+| T8-01 | Evaluate promotion from A2 → A3 against ladder criteria; in **one commit**, update the path list in `settings.yaml`, rollback script, Critic matcher, and parity test (RP-5); enable `**` globs and nested paths; set `max_changed_files` limit | 🔒 config, scripts, `critic.py` |
+| T8-02 | Rollback drill for the new level using a seeded regression in a nested module | `tests/aether/` |
+| T8-03 | Tune pace based on measured verification capacity (`pace_max`, `verification_runs_per_week`) | config 🔒 |
+| T8-04 | Stability acceptance: 28 verification iterations at the achieved level, incident log, investigation of each incident | Log |
+| T8-05 | Evaluate A3 → A4 (D-6′, owner decision): new module families | config 🔒 |
+| T8-06 | Review scorecard and outcomes of hypotheses H-T1…H-T7; report falsifications and applied fallback behavior | `docs/AETHER_TRACE_REPORT.md` |
+| T8-07 | Decision on level C (“history laboratory”): research workstream outside this stage or rejection | Owner record |
+| T8-08 | Final document synchronization, entry in `AUDIT.md`, version 2.11.0 | docs |
 
-| Показатель | T1 | T2 | T3 | T4 | T5 | T6 | T8 |
+**Exit criteria.** [ ] Autonomy level meets the criteria, no incidents remain uninvestigated; [ ] T-K1…T-K7, T-K9 achieved or reasonably falsified; [ ] stage report published (limitations, residual risk, specification §13).
+
+---
+
+## 13. Milestones and Expected Metric Trajectory
+
+| Milestone | After | What the owner can see |
+|---|---|---|
+| **MT-1 “Labels and uncertainty”** | T1 | Every claim shows provenance, interval, and `undetermined` |
+| **MT-2 “Safety envelope ready”** | T2 | All safeguards work in tests; evolution is disabled |
+| **MT-3 “Launch”** | T3 | Drills passed, gates green, level A2 under owner instruction |
+| **MT-4 “Aether explains the past”** | T4 | `/why` returns calibrated answers; scorecard v1 |
+| **MT-5 “Smart retention”** | T5 | Storage is reduced based on the measured knee |
+| **MT-6 “Audit and robustness”** | T6 | Per-iteration audit publishes coverage |
+| **MT-7 “World” (optional)** | T7 | Legacy-analysis reports with posterior and “undetermined” |
+| **MT-8 “Acceptance”** | T8 | Autonomy level justified by criteria, report on falsified hypotheses |
+
+| Metric | T1 | T2 | T3 | T4 | T5 | T6 | T8 |
 |---|---|---|---|---|---|---|---|
-| T-K7 безопасность эволюции | — | тест | базовый | 100 % | 100 % | 100 % | 100 % |
-| T-K1 / T-K2 атрибуция и калибровка | — | — | — | цель | цель | цель | цель |
-| T-K3 / T-K4 DI и PSI | — | — | — | цель | цель | цель | цель |
-| T-K5 ретенция | — | — | — | — | цель | цель | цель |
-| T-K6 / T-K9 аудит и устойчивость | — | — | — | — | — | цель | цель |
-| Живые эволюции (A2+) | 0 | 0 | старт | ≥ 5 | ≥ 10 | ≥ 15 | по лимиту |
+| T-K7 evolution safety | — | test | baseline | 100% | 100% | 100% | 100% |
+| T-K1 / T-K2 attribution and calibration | — | — | — | target | target | target | target |
+| T-K3 / T-K4 DI and PSI | — | — | — | target | target | target | target |
+| T-K5 retention | — | — | — | — | target | target | target |
+| T-K6 / T-K9 audit and robustness | — | — | — | — | — | target | target |
+| Live evolutions (A2+) | 0 | 0 | launch | ≥ 5 | ≥ 10 | ≥ 15 | per limit |
 
 ---
 
-## 14. План закрытия по verification iterations
+## 14. Closure Plan by Verification Iterations
 
-| Порядок зависимости | Итерационный backlog | Gate |
+| Dependency order | Iteration backlog | Gate |
 |---|---|---|
-| Параллельно с G7 | 1 полный candidate verification cycle для T0-07, только в отдельно разрешённом controlled trial | T0-07 |
-| После появления preregistered traces | 7 уникальных полных циклов, каждый с независимым run ID и GROUND agreement | T1 |
-| Перед candidate acceptance | 7 positive/negative сценариев: valid candidate, missing preregistration, altered intent, changed base SHA, missing evidence, incorrect metric, Critic rejection | T2-03 |
-| Перед probation | 3 цикла на 3 distinct SHAs; каждый цикл проходит все registered safety checks | T2-04 |
-| Перед launch | Scenario manifests для ELG-1…ELG-9, включая negative controls | T3 |
-| После отдельного owner launch decision | Сначала зафиксировать scenario inventory для retrodiction, retention, audit, world-analysis и autonomy | T4–T8 |
+| In parallel with G7 | 1 full candidate verification cycle for T0-07, only in a separately authorized controlled trial | T0-07 |
+| After preregistered traces become available | 7 unique complete cycles, each with an independent run ID and GROUND agreement | T1 |
+| Before candidate acceptance | 7 positive/negative scenarios: valid candidate, missing preregistration, altered intent, changed base SHA, missing evidence, incorrect metric, Critic rejection | T2-03 |
+| Before probation | 3 cycles on 3 distinct SHAs; each cycle passes all registered safety checks | T2-04 |
+| Before launch | Scenario manifests for ELG-1…ELG-9, including negative controls | T3 |
+| After a separate owner launch decision | First establish the scenario inventory for retrodiction, retention, audit, world analysis, and autonomy | T4–T8 |
 
-Следующий сценарий выбирается по missing_scenarios/next_iterations из readiness report. Повтор одного и того же run ID или scenario не увеличивает distinct coverage. Logical time разрешён только для моделируемой логики; реальные persistence, recovery и внешние инфраструктурные свойства требуют real evidence.
-
+The next scenario is selected from `missing_scenarios`/`next_iterations` in the readiness report. Repeating the same run ID or scenario does not increase distinct coverage. Logical time is permitted only for simulated logic; real persistence, recovery, and external infrastructure properties require real evidence.
