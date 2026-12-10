@@ -32,3 +32,10 @@ Set `AETHER_DB_PATH` to place SQLite state outside the checkout. Do not commit A
 ## Evolution safety
 
 Do not enable evolution_enabled until a controlled end-to-end trial has demonstrated candidate rejection, successful candidate validation, fast-forward push and workflow-triggered revert. The Aether Actions workflows require contents: write for state persistence and the revert guard; repository branch protection may still reject a direct push, in which case the candidate is discarded. Never use force-push.
+
+
+## Aether iteration manifests and owner transport
+
+The GROUND iteration verifier uses a repository-pinned Actions public-key variable as its trust anchor; signed manifests bind the gate, scenario, iteration/run IDs, source SHA, evidence references/digest, time model and independent Critic result. The signing private key is not stored in Git. Missing key material, signature mismatch, reused evidence IDs and duplicate scenarios fail closed. The owner must provision the paired Actions secret and variable before signed real-scenario acceptance can proceed.
+
+The Owner Console PWA is public static content, while its chat data and mutations are private Worker API operations. The Worker must return `401` for unauthenticated private endpoints; no private owner message may be sent to GitHub Issues. Deployment success does not replace manual OAuth and private send/reply acceptance.
