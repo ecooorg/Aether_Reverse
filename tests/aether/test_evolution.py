@@ -840,22 +840,27 @@ def test_candidate_patch_application_is_atomic_and_scoped(tmp_path):
     target.write_text("export const value = 1;\n", encoding="utf-8")
     _git(["add", "src/analysis-demo.ts"], cwd=repo)
     _git(["commit", "-qm", "baseline"], cwd=repo)
+
+    candidate = tmp_path / "candidate"
+    _git(["worktree", "add", "--detach", str(candidate), "HEAD"], cwd=repo)
+    candidate_target = candidate / "src" / "analysis-demo.ts"
     good = "--- a/src/analysis-demo.ts\n+++ b/src/analysis-demo.ts\n@@ -1 +1 @@\n-export const value = 1;\n+export const value = 2;\n"
-    _apply_candidate_patch(repo, good, "src/analysis-demo.ts")
-    assert target.read_text(encoding="utf-8") == "export const value = 2;\n"
-    assert _git(["diff", "--name-only"], cwd=repo) == "src/analysis-demo.ts"
-    assert not (repo / ".aether-candidate.patch").exists()
+    _apply_candidate_patch(candidate, good, "src/analysis-demo.ts")
+    assert candidate_target.read_text(encoding="utf-8") == "export const value = 2;\n"
+    assert target.read_text(encoding="utf-8") == "export const value = 1;\n"
+    assert _git(["diff", "--name-only"], cwd=candidate) == "src/analysis-demo.ts"
+    assert not (candidate / ".aether-candidate.patch").exists()
 
-    _git(["restore", "--worktree", "--", "src/analysis-demo.ts"], cwd=repo)
+    _git(["restore", "--worktree", "--", "src/analysis-demo.ts"], cwd=candidate)
     drifted = good.replace("value = 1", "value = 9")
-    before = target.read_text(encoding="utf-8")
+    before = candidate_target.read_text(encoding="utf-8")
     with pytest.raises(RuntimeError, match="does not apply cleanly"):
-        _apply_candidate_patch(repo, drifted, "src/analysis-demo.ts")
-    assert target.read_text(encoding="utf-8") == before
-    assert _git(["diff", "--name-only"], cwd=repo) == ""
-    assert not (repo / ".aether-candidate.patch").exists()
-
-
+        _apply_candidate_patch(candidate, drifted, "src/analysis-demo.ts")
+    assert candidate_target.read_text(encoding="utf-8") == before
+    assert target.read_text(encoding="utf-8") == "export const value = 1;\n"
+    assert _git(["diff", "--name-only"], cwd=candidate) == ""
+    assert not (candidate / ".aether-candidate.patch").exists()
+    _git(["worktree", "remove", "--force", str(candidate)], cwd=repo)
 
 def test_disposable_ref_cleanup_failure_is_not_reported_as_verified(monkeypatch, tmp_path):
     from types import SimpleNamespace
