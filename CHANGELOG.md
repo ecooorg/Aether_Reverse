@@ -1,6 +1,6 @@
 ## 3.1.25 — Evidence-based iteration readiness
 
-- Replace G3/G5/G7 calendar acceptance criteria with unique scenario-iteration manifests.
+- Replace G3/G5/G7 time-based acceptance criteria with unique scenario-iteration manifests.
 - Add fail-closed verification iteration validation for exact source SHA, evidence digest, independent Critic and signed integrity proof.
 - Require logical-time simulation for retention expiry logic and real infrastructure evidence for storage/restart/crash/backup scenarios.
 - Remove baseline freshness windows and planner repeat-count date windows; use source/runner scope and bounded evidence records.
