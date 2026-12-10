@@ -147,3 +147,10 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 - Attempt 15 workflow `48588322126`, base SHA `d9f28fc7a36d5700522faf81203dd8fbb1e2e97a`: seven M-03 baseline observations passed. The credential-free sandbox then reported 207/208 Node tests and Python tests PASS; the candidate generation step was not reached. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. Retained artifact `16425876400`; workflow state was persisted in state-only commit `bfbc2b6f83f3925409c60d0e26c396a118c843b2`.
 - The existing bounded diagnostic discarded the failing TAP test name. 3.1.49 adds up to five concise failure lines to each failed sandbox command result and regression coverage. No tests or safety gates are weakened. Six attempts remain in the renewed 15–21 tranche.
 - Exact-SHA Aether CI `48588322141`, Capabilities `48588321975`, Structure `48588322224`, Supply chain `48588322000` passed on SHA `d9f28fc7`. The 3.1.47 accelerated G3/G4 run `48587634354` passed. Full Capabilities matrix and owner-dispatched Sleep acceptance remain separate gates.
+
+
+## Runtime credential wiring — 2026-12-10 (3.1.50)
+
+- Seven-key Gemini credential mapping now covers all four credential-consuming workflows: owner pulse, sleep, live smoke and controlled test evolution. The Aether CI sandbox probe checks all seven variable names are absent from the isolated container environment.
+- Workflow contract tests cover the four mappings and secret isolation. Exact-SHA verification is pending.
+- Push run `48589779828` for controlled evolution was cancelled before job start due shared Aether concurrency; no attempt was consumed. Current trial state remains attempt 15/21, rolled back before candidate generation, with no candidate SHA or branch.

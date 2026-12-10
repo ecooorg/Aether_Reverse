@@ -70,6 +70,9 @@ def test_preflight_is_the_aether_ci_python_and_repository_gate():
 
 def test_candidate_sandbox_excludes_private_state_and_host_dependencies():
     runner = (ROOT / "aether/core/evolution.py").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/aether_ci.yml").read_text(encoding="utf-8")
+    assert "all(name not in os.environ" in workflow
+    assert "GEMINI_API_KEY_9" in workflow
     assert "node_modules" in runner
     assert "name.startswith('.env')" in runner
     assert "Path(src).as_posix() == '/input/aether'" in runner
@@ -242,6 +245,8 @@ def test_evolution_sandbox_runs_build_and_test_suites_in_one_container():
 def test_gemini_workflows_inject_primary_and_all_six_fallback_secrets():
     evolution = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
     smoke = (ROOT / ".github/workflows/aether_gemini_smoke.yml").read_text(encoding="utf-8")
+    pulse = (ROOT / ".github/workflows/aether_pulse.yml").read_text(encoding="utf-8")
+    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
     for name in (
         "GEMINI_API_KEY", "GEMINI_API_KEY_4", "GEMINI_API_KEY_5",
         "GEMINI_API_KEY_6", "GEMINI_API_KEY_7", "GEMINI_API_KEY_8", "GEMINI_API_KEY_9",
@@ -249,3 +254,5 @@ def test_gemini_workflows_inject_primary_and_all_six_fallback_secrets():
         mapping = f"{name}: ${{{{ secrets.{name} }}}}"
         assert mapping in evolution
         assert mapping in smoke
+        assert mapping in pulse
+        assert mapping in sleep

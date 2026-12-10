@@ -204,3 +204,10 @@ New tasks discovered during execution are appended below with a stable ID, packa
 - Workflow `48588322126`, base SHA `d9f28fc7a36d5700522faf81203dd8fbb1e2e97a`: seven independent M-03 observations PASS; candidate sandbox baseline validation rejected the checkout because `npm test` reported 207 passed / 1 failed out of 208 Node tests. Python tests passed. The failing Node test name was not retained by the existing bounded output summary; candidate generation was not reached.
 - No candidate SHA, disposable branch or remote checks were produced; `mainline_modified_by_candidate=false`. Attempt count is now 15/21; six authorized attempts remain. Artifact `16425876400` is retained.
 - 3.1.49 adds a bounded `failure_summary` field extracting up to five TAP `not ok`/assertion/error lines from failed sandbox commands. It does not weaken or skip tests. Use the next scheduled/authorized attempt to identify the failing baseline test before proceeding to Gemini generation.
+
+
+### Runtime workflow credential wiring — 2026-12-10 (3.1.50)
+
+- Extended the seven-key carousel environment mapping to `.github/workflows/aether_pulse.yml` and `.github/workflows/aether_sleep.yml`; smoke and controlled test-evolution mappings remain in place.
+- Strengthened `.github/workflows/aether_ci.yml` sandbox acceptance to assert that none of `GEMINI_API_KEY` or `GEMINI_API_KEY_4`…`GEMINI_API_KEY_9` is visible inside the credential-free Docker container. Workflow-contract tests assert all seven mappings across all four workflows.
+- The controlled evolution push run `48589779828` was cancelled before job start by shared workflow concurrency; attempt 16 was not consumed. Attempt 15 remains the only used slot in the renewed tranche.

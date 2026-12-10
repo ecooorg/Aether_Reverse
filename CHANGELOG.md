@@ -1,3 +1,9 @@
+## 3.1.50 — Wire Gemini failover through runtime workflows
+
+- Inject the primary Gemini credential and all six ordered fallbacks into owner pulse and sleep workflows, in addition to smoke and isolated test evolution.
+- Strengthen the credential-free sandbox probe to assert that none of the seven Gemini secrets is present inside the container.
+- Extend workflow-contract tests to cover all four credential-consuming workflows and sandbox secret isolation.
+
 ## 3.1.49 — Improve sandbox baseline failure diagnostics
 
 - Preserve concise Node test failure names and a bounded stderr/stdout excerpt in isolated sandbox validation results, without relaxing any acceptance gate.
