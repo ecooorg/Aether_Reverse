@@ -331,11 +331,11 @@ This policy does not grant permissions or authorize actions outside the owner's 
 
 ## Iteration-based development and assistant reporting
 
-- The project uses Evidence-Based Verification Iterations, not calendar countdowns, as its development-readiness model.
+- The project uses Evidence-Based Verification Iterations, not time countdowns, as its development-readiness model.
 - Never report an elapsed-time countdown for development, gate closure, soak completion or readiness. Report the exact remaining tasks and verification iterations instead.
 - Every status update and owner-facing readiness report must state: remaining tasks, remaining verification iterations, completed/required iterations for each active gate, missing scenario IDs, and any owner decision still required.
 - A Verification Iteration is a uniquely identified, reproducible scenario run bound to a source SHA and evidence digest, reviewed by an independent Critic and integrity-verified. Re-running the same scenario does not increase distinct scenario coverage unless the gate explicitly requires independent repetitions.
-- Use logical time for accelerated simulation of timers, expiry and schedules. Mark the time model in evidence. Do not use logical-time simulation to claim real persistence, backup, crash recovery or external-infrastructure durability; those scenarios require real infrastructure evidence, but readiness is still counted by completed scenarios rather than elapsed calendar days.
+- Use logical time for accelerated simulation of timers, expiry and schedules. Mark the time model in evidence. Do not use logical-time simulation to claim real persistence, backup, crash recovery or external-infrastructure durability; those scenarios require real infrastructure evidence, but readiness is still counted by completed scenarios rather than elapsed time.
 - Gates close on required scenario coverage, quality thresholds, negative tests, independent review and evidence integrity. A workflow's cron schedule is an execution trigger, never a readiness unit.
 - When exact iteration counts are not yet defined for an open workstream, create the scenario/task breakdown before reporting a numeric estimate. Do not invent an iteration count or convert elapsed time into an iteration.
 - Preserve `evolution_enabled=false` until every launch gate passes and the owner separately authorizes activation.
