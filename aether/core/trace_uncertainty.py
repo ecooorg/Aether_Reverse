@@ -207,12 +207,22 @@ def evaluate_trace_cycle_gate(cycle_reports, owner_authorized=False):
         status = "ready_for_owner_commit"
     else:
         status = "ready_for_owner_review"
+    missing_cycles = max(0, 7 - count)
+    corrective_iteration = bool(malformed or (cycles and (pv_violations or not nominal_matches)))
+    iterations_remaining = missing_cycles + int(corrective_iteration)
+    next_iterations = [
+        {"scenario_id": f"trace_cycle_{index}", "time_model": "real"}
+        for index in range(count + 1, 8)
+    ]
+    if corrective_iteration:
+        next_iterations.append({"scenario_id": "trace_cycle_remediation", "time_model": "real"})
     return {
         "status": status,
         "cycle_count": count,
         "iterations_required": 7,
         "iterations_completed": min(count, 7),
-        "iterations_remaining": max(0, 7 - count) + int(bool(malformed or (cycles and (pv_violations or not nominal_matches)))),
+        "iterations_remaining": iterations_remaining,
+        "next_iterations": next_iterations,
         "readiness_model": "evidence_based_iterations",
         "distinct_run_ids": count,
         "distinct_repo_shas": len({item["repo_sha"] for item in cycles}),
