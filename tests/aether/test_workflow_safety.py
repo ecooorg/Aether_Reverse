@@ -48,6 +48,7 @@ def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback
 def test_exact_sha_sleep_acceptance_dispatch_remains_available():
     ci = (ROOT / ".github/workflows/aether_ci.yml").read_text(encoding="utf-8")
     assert "sleep acceptance dispatch" in ci
+    assert "full matrix acceptance" in ci
     assert "aether_sleep.yml/dispatches" in ci
     assert "Nightly sleep completed successfully for the exact dispatch SHA." in ci
     planner = (ROOT / "aether/core/planner.py").read_text(encoding="utf-8")
