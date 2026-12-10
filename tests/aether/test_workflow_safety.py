@@ -100,9 +100,9 @@ def test_package_queue_is_authoritative_and_append_only():
         line for line in queue.splitlines()
         if line.startswith("## Package ") and " — " in line
     ]
-    assert len(headings) == 4
+    assert len(headings) == 5
     assert [line.split(" — ", 1)[0] for line in headings] == [
-        "## Package 1", "## Package 2", "## Package 3", "## Package 4",
+        "## Package 1", "## Package 2", "## Package 3", "## Package 4", "## Package 5",
     ]
     assert "maximum feasible number of independent verification iterations" in agents
     assert "Do not declare a package complete" in agents
