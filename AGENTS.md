@@ -6,7 +6,7 @@ This repository holds three things, and these rules apply to every assistant tha
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded, currently disabled, autonomous evolution pipeline.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
 
-Last reviewed against product version **3.1.26**. The current dependency-aware delivery plan is `docs/PRODUCT_AND_ITERATION_PLAN.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **3.1.27**. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ## 1. Orientation: read before you change anything
 
@@ -23,37 +23,38 @@ Last reviewed against product version **3.1.26**. The current dependency-aware d
 
 Status vocabulary, used everywhere: **done**, **in progress**, **not started**, **open**, **partial**, **pending verification**. Never invent another label.
 
-## 2. Development and delivery model (standing rules)
+## 2. Development and delivery model — package execution is mandatory
 
-The repository owner does not copy, upload or apply files. Assistants deliver directly. The governing rule is **continuous parallel development; tests determine integration readiness, not whether development may continue**.
+Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) is the authoritative queue and defines exactly four ordered packages. The assistant must read it before starting work and take the next incomplete package; it must not invent a different sequence or skip open tasks.
 
-### 2.1 Start-of-session plan (mandatory for every AI assistant)
+### 2.1 Package protocol
 
-Before editing:
-1. Read `docs/ROADMAP.md`, the relevant stage specifications/roadmaps, `AGENTS.md`, and the current code/tests.
-2. Build or refresh a dependency-aware plan spanning all currently approved and actionable work, not just the next item in a serial checklist. Include later-stage components that can be safely developed now, shared foundations, test/fixture work, observability, documentation and integration adapters.
-3. Identify independent workstreams and start more than one in the same session whenever repository state and tool limits permit. Prioritize by parallelizability, dependency value, risk reduction and expected unblock value—not simply roadmap numbering.
-4. For every item record: target module/artifact, dependencies, implementation status, relevant tests, runtime activation gate, and next concrete action. Keep the plan in a durable roadmap/stage work-plan document or update the existing phase journal.
-5. Re-read the plan after each meaningful increment and immediately select the next unblocked task. Never finish a task and then wait for its tests if other independent work is available.
+1. Read `NEXT.md`, `docs/ROADMAP.md`, the relevant GROUND/TRACE specifications and roadmaps, this file, and the current code/tests.
+2. A package is a complete set of product-code changes, regression tests, verification iterations, documentation, version metadata and CI evidence. Package tasks are not separate assistant sessions or isolated serial tickets.
+3. Within the active package, execute **all planned product-code changes in parallel where dependencies permit**, and run the maximum feasible number of independent verification iterations in parallel. Add tests and fixtures alongside each implementation.
+4. Continue selecting the next unblocked task from the same package while checks run. A pending or failing check does not justify stopping unrelated safe work in that package.
+5. Do not declare a package complete, hand off, or end the work while any executable task, feasible verification iteration, required documentation update or exact-SHA CI check in that package remains incomplete.
+6. A package closes only when every task is either completed with evidence or explicitly blocked by an external owner decision/manual action, all feasible verification iterations have been run, and the required CI is green on the exact final `main` SHA. External blockers must be named with the exact missing action/evidence; never fabricate or infer owner acceptance.
+7. After package closure, update its status and evidence in `NEXT.md`, then take the next package. The assistant does not wait for a new prompt between packages while work remains authorized and executable.
+8. New work discovered during execution is appended to the end of `NEXT.md` with a stable ID, package assignment, dependency, test/evidence contract and safety gate. Do not silently delete or reorder existing tasks.
 
-### 2.2 Build broadly; integrate selectively
+### 2.2 Mainline and branches
 
-- Implement modules, tools, schemas, interfaces, adapters, migration paths, test fixtures, observability and later-stage foundations as early and as completely as their contracts permit.
-- Do not serialize implementation behind CI. Unit/integration tests and GitHub Actions run continuously in the background. A pending or failing test does not stop work on independent modules, documentation, fixtures, diagnostics or other isolated workstreams.
-- Tests are readiness signals. They determine whether a component can be connected to a higher-level runtime, whether its contract needs repair, and what evidence is missing. They are not a project-wide permission gate for writing unrelated code.
-- Keep incomplete or not-yet-validated components isolated, feature-flagged, disabled, proposal-only or in shadow mode. Connect each component to the live execution path only after its own contract tests and all directly affected integration/safety checks pass.
-- A red check blocks activation and changes to the failing surface; it does not block unrelated implementation. Diagnose and fix the failure in its own workstream while continuing safe parallel work. Do not conceal a red check or claim an unverified component is ready.
-- Keep `main` buildable by construction. Use small atomic commits for documentation, isolated components and safe scaffolding. If an implementation cannot safely land on `main` before its contract is validated, keep it in a clearly named isolated work branch and integrate it when its relevant checks pass; do not let a long-lived integration branch become the only place where development happens.
-- Prefer backward-compatible schemas and idempotent migrations. Add tests alongside each module, not as a final testing phase.
-- Never weaken, skip or delete checks to make a component appear ready. A test failure is actionable evidence, not a reason to stop the entire project.
+- Product work is committed directly to `main` in small, atomic, forward-only commits. Do not create feature branches or pull requests.
+- Branches are permitted **only** for isolated tests, experiments, disposable fixtures or reproductions that must not affect product delivery. Such branches are not the delivery source of truth and are not merged as a substitute for direct `main` work.
+- Never force-push, rewrite history, or overwrite a concurrent commit. Before each write, verify the current `main` SHA and use a compare-and-swap/expected-SHA update where available.
+- Keep `main` buildable. Incomplete or unverified behavior remains disabled, isolated, proposal-only or in shadow mode. A red check blocks activation and changes to its failing surface, not unrelated work in the active package.
+- Never weaken, skip or delete checks to make a run pass. Fix product defects or correct demonstrably stale tests without weakening their safety contract.
 
-### 2.3 Delivery and reporting
+### 2.3 Package delivery and reporting
 
-- Commit changes through the connected GitHub integration using the expected current SHA. Never force-push, rewrite history or overwrite a concurrent commit. If the expected SHA changed, fetch the new head and retry with a fresh SHA.
-- If you have no write access, say so plainly. Do not fall back to ZIP archives or manual copy instructions.
-- Every code, data and documentation change is recorded in `CHANGELOG.md`. State commits written by Aether workflows (memory, graph, state files) are not product changes and need no changelog entry or version bump.
-- Report exact commit SHAs, Actions run IDs, check conclusions, which components remain isolated, and what evidence is required for activation. Never claim a green result you did not see.
-- Commit messages are English, imperative, and mention the version when it was bumped. **The subject prefix `evo(reverse):` is reserved** for commits made by Aether's autonomous evolution; the rollback workflow and script recognize evolution commits by it. Never use it yourself.
+- Every code, test, data and documentation change is recorded in `CHANGELOG.md`; delivered increments update every version carrier required by section 4 in the same package increment.
+- Maintain `NEXT.md` as the live execution ledger: package status, completed task IDs, remaining tasks, verification iterations, CI run IDs and exact accepted SHA.
+- Record the result of each independent iteration, including scenario ID, run ID, exact source SHA, evidence IDs/digest, Critic and integrity result where applicable. Duplicate workflow runs do not count as distinct scenarios.
+- Report exact commit SHAs, Actions run IDs and conclusions, remaining tasks/iterations, external blockers, isolated components and evidence required for activation. Never claim a green result that was not observed.
+- State commits written by Aether workflows (memory, graph and state files) are not product changes and need no changelog entry or version bump.
+- Commit messages are English, imperative, and mention the version when it is bumped. **The subject prefix `evo(reverse):` is reserved** for commits made by Aether's autonomous evolution; never use it yourself.
+
 
 ## 3. Owner environment
 
@@ -96,7 +97,7 @@ docs/           Documentation
 
 ## 6. Definition of done
 
-A change is finished only when everything that applies holds and you have actually seen it pass.
+A package is finished only when every task and feasible verification iteration in its `NEXT.md` section is complete, the package documentation and changelog are synchronized, and all required CI is green on the exact final `main` SHA. An externally blocked manual/owner action must be explicitly recorded and prevents the package from being marked complete. A change is finished only when everything that applies holds and you have actually seen it pass.
 
 **Reverse (TypeScript) changes**
 
