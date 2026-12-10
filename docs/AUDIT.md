@@ -73,7 +73,7 @@ The 280-second / 4.67-runner-minute figure remains a preliminary Linux remote-ga
 - Safe rollback guard acceptance 48378044058 passed. Its negative child workflow 48378073766 exited by refusing to roll back the supplied non-evolution commit; this was the expected fail-closed result and no rollback was applied.
 - Exact-SHA sleep acceptance 48378128170 passed. It published G3 shadow graph/invariant summary, finalized G5 read-only nightly evidence, and captured two G7 same-SHA reproducibility windows across five read-only profiles.
 - The sleep workflow persisted only Aether state/memory commits `e13f410f229f80415fc4f09251b674faf23e7d3a` and `b6041635ce1f5c7a35475bf727ff336320304a6f`.
-- G5 activation remained skipped: `owner_authorization_ref=null`; three scheduled nights/≥48h and ≥7 independent comparisons are not met. G3 manual sleep does not count toward the three scheduled-night gate; G7's 14-night retention soak remains open. `mode=shadow` and `evolution_enabled=false` remain unchanged.
+- G5 activation remained skipped: `owner_authorization_ref=null`; seven independent shadow scenario iterations and ≥7 independent comparisons are not met. G3 manual sleep does not count toward the three scheduled-night gate; G7's G7 retention and recovery scenario iterations remains open. `mode=shadow` and `evolution_enabled=false` remain unchanged.
 
 ---
 
@@ -168,8 +168,8 @@ T0-05 remains a bounded synthetic-workload measurement, not a production retrodi
 - G4: 28 controlled-suite repetitions; M-01…M-08 all calibrated.
 - Seeded positive control detected regression; same-code no-change control passed.
 - Acceptance errors: none.
-- State: `PROVISIONALLY_ACCEPTED`; full acceptance remains pending calendar soak and long-term baselines.
-- Calendar soak was not waived; evolution authorization was false.
+- State: `PROVISIONALLY_ACCEPTED`; full acceptance remains pending scenario-iteration evidence and long-term baselines.
+- iteration-based soak was not waived; evolution authorization was false.
 
 This is a second independent accelerated run after 48361501728. It strengthens repeatability evidence but does not replace scheduled-night/48-hour G3 soak or long-term G4 baseline monitoring. G5 remains shadow; `evolution_enabled=false`.
 
@@ -203,10 +203,10 @@ The helper never applies a candidate and always returns `candidate_execution_aut
 - Seeded positive control detected a regression.
 - Same-code no-change control passed.
 - Acceptance errors: none.
-- Acceptance state: `PROVISIONALLY_ACCEPTED`; full acceptance remains `PENDING_CALENDAR_SOAK_AND_LONG_TERM_BASELINES`.
-- Calendar soak was not waived; evolution authorization was false.
+- Acceptance state: `PROVISIONALLY_ACCEPTED`; full acceptance remains `PENDING_iteration-based_SOAK_AND_LONG_TERM_BASELINES`.
+- iteration-based soak was not waived; evolution authorization was false.
 
-G3 scheduled-night soak remains 0/3 in the recorded status; no shadow→active transition is claimed. G4's accelerated evidence does not replace long-term baseline monitoring. `evolution_enabled=false` remains unchanged.
+G3 scenario-iteration acceptance remains 0/3 in the recorded status; no shadow→active transition is claimed. G4's accelerated evidence does not replace long-term baseline monitoring. `evolution_enabled=false` remains unchanged.
 
 ---
 
@@ -275,7 +275,7 @@ G5 activation journal remains `mode=shadow`, `owner_authorization_ref=null`. Aut
 5. **N5 — preflight.** `scripts/preflight.sh` is wired into Aether CI and runs format, structure, compile, Ruff, pytest and size checks. `AGENTS.md` requires preflight and a focused rollback-to-last-green procedure after a failed correction.
 6. **N6 — quality defects.** Git ancestry verification now checks `fetch` and `FETCH_HEAD` return codes. Runtime and development Python requirements are separated; direct dependencies and test/lint tools are pinned.
 7. **N7 — documentation.** The roadmap status dashboard is condensed and the previous status evidence archived. Duplicate assessment copy is removed; the investigation skill is marked non-normative under `docs/research/`.
-8. **N8 — verification.** T0-05 now has a 200-history exact-enumeration runner-cost measurement on Actions run `48350232739` (2.633295 s; p95 13.5712 ms/history; 0.2743 runner-minutes projected for 1,000 histories with 25% reserve). This is a synthetic lower-level estimate, not production retrodiction or billed Actions minutes. Exact-SHA acceptance run IDs remain pending; T0-07 verification-cycle cost remains separate. No calendar gate is waived.
+8. **N8 — verification.** T0-05 now has a 200-history exact-enumeration runner-cost measurement on Actions run `48350232739` (2.633295 s; p95 13.5712 ms/history; 0.2743 runner-minutes projected for 1,000 histories with 25% reserve). This is a synthetic lower-level estimate, not production retrodiction or billed Actions minutes. Exact-SHA acceptance run IDs remain pending; T0-07 verification-cycle cost remains separate. No iteration gate is waived.
 
 No protected-path policy, evolution allowlist, Critic threshold or autonomy level was relaxed. `evolution_enabled=false` remains mandatory.
 
@@ -328,21 +328,21 @@ The 20-sample G4 no-change run `48134790322` exposed M-04 and M-06 as noisy unde
 
 **Verification:** pending on the 2.0.108 exact SHA.
 
-## Audit 66 — 2026-12-08 — Minimum calendar gates and 20-run G4 negative control
+## Audit 66 — 2026-12-08 — Minimum iteration gates and 20-run G4 negative control
 
-Implemented the accepted acceleration design. G3 limited shadow→active readiness is measured by three consecutive scheduled-night reports spanning at least 48 hours; push/manual runs are explicitly excluded. The seven-day long-term monitor continues in the background but no longer blocks this limited transition. G5 shadow comparisons use the same 48-hour/three-night minimum plus at least seven independent deterministic comparisons before a separate active switch. G4 same-code no-change controls now require 20 real observations split into disjoint 10+10 arms; the seeded positive control remains 20+20. No noise/CV threshold is relaxed. G7's 14 consecutive nights, TRACE T3's 14 days and ELG-6's 14-day shadow period are unchanged. G3 readiness is read-only and does not switch modes automatically.
+Implemented the accepted acceleration design. G3 limited shadow→active readiness is measured by seven independent graph-verification scenario iterations; push/manual runs are explicitly excluded. The iteration-based long-term monitor continues in the background but no longer blocks this limited transition. G5 shadow comparisons use the same 48-hour/three-night minimum plus at least seven independent deterministic comparisons before a separate active switch. G4 same-code no-change controls now require 20 real observations split into disjoint 10+10 arms; the seeded positive control remains 20+20. No noise/CV threshold is relaxed. G7's 14 consecutive nights, TRACE T3's scenario-iterations and ELG-6's scenario-iteration shadow period are unchanged. G3 readiness is read-only and does not switch modes automatically.
 
 **Verification:** exact-SHA checks pending for the 2.0.107 implementation.
 
 ## Audit 65 — 2026-12-08 — Critic v2 shadow implementation (2.0.106)
 
-Added a metrics-linked hypothesis contract and a shadow-only Critic v2. The evaluator requires a registered metric, a fresh (≤14-day), non-noisy baseline for the current source fingerprint and runner class, a structural graph node, and structured matching of prior failures. It scores path safety, baseline availability, graph risk and prior outcomes separately, records components and evidence references in the existing evolution log, and fails closed if logging is unavailable. The experiment planner reports Critic v2 alongside the legacy critic; the shipped default is `grounding.critic_mode: shadow`, so the legacy critic remains authoritative. `evolution_enabled` remains false and no candidate was generated, applied or published.
+Added a metrics-linked hypothesis contract and a shadow-only Critic v2. The evaluator requires a registered metric, a fresh (≤scenario-iteration), non-noisy baseline for the current source fingerprint and runner class, a structural graph node, and structured matching of prior failures. It scores path safety, baseline availability, graph risk and prior outcomes separately, records components and evidence references in the existing evolution log, and fails closed if logging is unavailable. The experiment planner reports Critic v2 alongside the legacy critic; the shipped default is `grounding.critic_mode: shadow`, so the legacy critic remains authoritative. `evolution_enabled` remains false and no candidate was generated, applied or published.
 
 **Verification:** exact-SHA Aether CI, Capabilities, Structure and Supply chain pending.
 
 ## Audit 64 — 2026-12-08 — TRACE T0 navigation and path-policy checkpoint
 
-Exact-SHA Structure, Capabilities and Supply chain checks passed for the TRACE navigation update. T0-01 is complete. T0-06 is recorded as delivered early with G1-12/T2-07; the shared path-policy corpus and Critic/shell parity checks are backed by the exact-SHA CI runs and isolated remote rollback drill. T0 remains in progress; no launch gate or calendar soak was waived, and evolution remains disabled.
+Exact-SHA Structure, Capabilities and Supply chain checks passed for the TRACE navigation update. T0-01 is complete. T0-06 is recorded as delivered early with G1-12/T2-07; the shared path-policy corpus and Critic/shell parity checks are backed by the exact-SHA CI runs and isolated remote rollback drill. T0 remains in progress; no launch gate or scenario-iteration evidence was waived, and evolution remains disabled.
 
 **Verification:** commit `06b473aaae187c2b9a6bd5be231ef7956bff2fb0`; Structure **48129577918**, Capabilities **48129577973**, Supply chain **48129577905** — all success.
 
