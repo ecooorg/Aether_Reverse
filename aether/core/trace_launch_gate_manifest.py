@@ -1,6 +1,8 @@
 """Offline ELG-1…ELG-9 manifest validation; this grants no launch authority."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from datetime import datetime, timezone
 
@@ -26,7 +28,21 @@ ELG_MANIFEST_SCHEMA = {
         "candidate_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
         "authorization": {"type": "object", "required": ["owner_authorized"]},
         "producer_identity": {"type": "string", "minLength": 1},
-        "evidence": {"type": "array", "minItems": 1},
+        "evidence": {
+            "type": "array", "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": ["run_id", "digest", "payload", "timestamp", "base_sha", "candidate_sha"],
+                "properties": {
+                    "run_id": {"type": "string", "minLength": 1},
+                    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+                    "payload": {"type": "object"},
+                    "timestamp": {"type": "string", "format": "date-time"},
+                    "base_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+                    "candidate_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+                },
+            },
+        },
         "critic": {"type": "object", "required": ["approved", "identity"]},
         "rollback": {"type": "object", "required": ["verified", "baseline_sha"]},
         "changed_paths": {"type": "array"},
@@ -70,8 +86,22 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
             errors.append("duplicate_run_id")
         else:
             seen_run_ids.add(run_id)
-        if not isinstance(item.get("digest"), str) or not _DIGEST.fullmatch(item["digest"]):
+        digest = item.get("digest")
+        payload = item.get("payload")
+        if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
             errors.append("evidence_digest_invalid")
+        if not isinstance(payload, dict):
+            errors.append("evidence_payload_invalid")
+        else:
+            try:
+                canonical_payload = json.dumps(
+                    payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+                ).encode("utf-8")
+                expected_digest = "sha256:" + hashlib.sha256(canonical_payload).hexdigest()
+                if digest != expected_digest:
+                    errors.append("evidence_digest_mismatch")
+            except (TypeError, ValueError):
+                errors.append("evidence_payload_invalid")
         if item.get("base_sha") != manifest.get("base_sha"):
             errors.append("evidence_base_sha_mismatch")
         if item.get("candidate_sha") != manifest.get("candidate_sha"):
