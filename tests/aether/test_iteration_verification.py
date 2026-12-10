@@ -38,7 +38,7 @@ def _record(scenario, index, gate):
         "backup_restore",
     }
     digest = "b" * 64
-    run_id = f"run-{index}"
+    run_id = str(10000 + index)
     record = {
         "iteration_id": f"iteration-{index}",
         "scenario_id": scenario,
@@ -51,8 +51,8 @@ def _record(scenario, index, gate):
         "critic": {
             "status": "passed",
             "independent": True,
-            "critic_id": "critic-v1",
-            "run_id": run_id,
+            "critic_id": f"critic-v1-{index}",
+            "run_id": str(20000 + index),
             "base_sha": "a" * 40,
             "evidence_sha256": digest,
         },
