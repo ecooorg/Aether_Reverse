@@ -106,3 +106,8 @@ def test_worker_deployment_smoke_checks_public_assets_and_protected_api():
 
 def test_private_chat_workflow_uses_the_deployed_worker_when_no_url_variable_is_set():
     assert "vars.AETHER_API_URL || vars.AETHER_CHAT_URL || 'https://aether-chat-api.ecooorg.workers.dev'" in PULSE
+
+
+def test_deploy_worker_url_parser_uses_a_single_regex_escape():
+    assert "workers\\\\.dev" not in DEPLOY
+    assert "workers\\.dev" in DEPLOY

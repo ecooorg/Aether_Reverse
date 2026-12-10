@@ -94,7 +94,7 @@ jobs:
           printf '%s' "$GITHUB_APP_CLIENT_SECRET" | wrangler secret put GITHUB_APP_CLIENT_SECRET --config wrangler.toml
           printf '%s' "$SESSION_ENCRYPTION_KEY" | wrangler secret put SESSION_ENCRYPTION_KEY --config wrangler.toml
           printf '%s' "$AETHER_API_WEBHOOK_SECRET" | wrangler secret put AETHER_WORKFLOW_SECRET --config wrangler.toml
-          url=$(grep -Eo 'https://[^[:space:]]+workers\\.dev' /tmp/wrangler-deploy.log | tail -1)
+          url=$(grep -Eo 'https://[^[:space:]]+workers\.dev' /tmp/wrangler-deploy.log | tail -1)
           test -n "$url"
           echo "::notice::Worker deployed at $url"
           echo "::notice::Ensure repository Variables AETHER_API_URL and AETHER_CHAT_URL point to this Worker origin."
