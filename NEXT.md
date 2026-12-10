@@ -211,3 +211,10 @@ New tasks discovered during execution are appended below with a stable ID, packa
 - Extended the seven-key carousel environment mapping to `.github/workflows/aether_pulse.yml` and `.github/workflows/aether_sleep.yml`; smoke and controlled test-evolution mappings remain in place.
 - Strengthened `.github/workflows/aether_ci.yml` sandbox acceptance to assert that none of `GEMINI_API_KEY` or `GEMINI_API_KEY_4`…`GEMINI_API_KEY_9` is visible inside the credential-free Docker container. Workflow-contract tests assert all seven mappings across all four workflows.
 - The controlled evolution push run `48589779828` was cancelled before job start by shared workflow concurrency; attempt 16 was not consumed. Attempt 15 remains the only used slot in the renewed tranche.
+
+
+### Attempt 16/21 PID-namespace baseline correction — 2026-12-10 (3.1.51)
+
+- Workflow `48590362638`, base SHA `eeddba1243110a765613b893e6c5b63655ac7a73`: seven M-03 baselines PASS; Node test `verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one` failed because sandbox PID 1 is owned by the same unprivileged UID as the test process. Candidate generation was not reached; no candidate/branch; mainline unchanged by candidate. Attempt 16/21 consumed; five remain.
+- 3.1.51 updates the test to exercise the real foreign-process branch only when a different UID is visible in the PID namespace and adds deterministic unit tests for same UID, foreign UID and unknown UID. The production verified-ownership behavior remains fail-closed and unchanged.
+- Workflow state persisted in state-only commit `4946b9ec698e726f2bc06d9580547078b07e169b`; evidence artifact `16427250260`.

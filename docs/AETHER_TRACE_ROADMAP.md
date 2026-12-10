@@ -388,3 +388,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **T0-07 attempt 15/21 — 2026-12-10.** Seven independent M-03 baselines passed. Candidate sandbox baseline validation rejected the source checkout after 207/208 Node tests passed; Python tests passed. Candidate generation was not reached, no candidate or disposable branch was created, and mainline was not modified by a candidate. 3.1.49 adds bounded TAP failure-name diagnostics before the next attempt; six attempts remain in the owner-authorized tranche.
+
+
+**T0-07 attempt 16/21 — 2026-12-10.** Seven M-03 baselines passed. The sandbox's PID namespace runs PID 1 as the same unprivileged UID as the test process, exposing an invalid assumption in the live foreign-process test. Candidate generation was not reached and no candidate/branch was created. 3.1.51 makes that integration assertion namespace-aware and adds deterministic UID comparison coverage without weakening verified-ownership enforcement.

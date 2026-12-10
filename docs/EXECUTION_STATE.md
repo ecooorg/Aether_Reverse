@@ -154,3 +154,10 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 - Seven-key Gemini credential mapping now covers all four credential-consuming workflows: owner pulse, sleep, live smoke and controlled test evolution. The Aether CI sandbox probe checks all seven variable names are absent from the isolated container environment.
 - Workflow contract tests cover the four mappings and secret isolation. Exact-SHA verification is pending.
 - Push run `48589779828` for controlled evolution was cancelled before job start due shared Aether concurrency; no attempt was consumed. Current trial state remains attempt 15/21, rolled back before candidate generation, with no candidate SHA or branch.
+
+
+## Attempt 16/21 PID-namespace test correction — 2026-12-10 (3.1.51)
+
+- Attempt 16 workflow `48590362638`, base SHA `eeddba1243110a765613b893e6c5b63655ac7a73`: seven M-03 baselines passed; sandbox Node test 195 failed because PID 1 in the isolated namespace has the same UID as the unprivileged test process. Candidate generation was not reached. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. Artifact `16427250260`; state-only commit `4946b9ec698e726f2bc06d9580547078b07e169b`.
+- 3.1.51 makes the live foreign-PID assertion conditional on a distinct UID being visible and adds direct unit coverage for owned, foreign and unknown UID comparisons. Production ownership verification remains fail-closed.
+- Five attempts remain in the owner-authorized tranche 15–21. Do not consume another attempt until exact-SHA tests pass.

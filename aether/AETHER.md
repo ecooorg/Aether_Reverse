@@ -221,7 +221,7 @@ Runs during the nightly cycle (`aether_sleep.yml`) or on the owner's `/experimen
    * Job condition (`if`):
      `github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event.sender.login == github.repository_owner && github.actor != 'github-actions[bot]')`
    * Permissions: `permissions: { contents: write, issues: write }`.
-   * Environment variables: `GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}`, `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}`.
+   * Environment variables: the primary `GEMINI_API_KEY` and ordered project fallbacks `GEMINI_API_KEY_4`…`GEMINI_API_KEY_9` are injected into pulse/sleep model steps, together with `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}`. Secret values are never written to logs or the sandbox.
 2. **`aether_sleep.yml`:**
    * Trigger: `schedule` (`cron: '0 3 * * *'`), `workflow_dispatch`.
    * Concurrency: `group: aether-cognitive-lock`, `cancel-in-progress: false`.

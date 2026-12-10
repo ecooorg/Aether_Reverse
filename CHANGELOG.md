@@ -1,3 +1,9 @@
+## 3.1.51 — Make process-ownership acceptance namespace-aware
+
+- Preserve the verified-ownership gate while making its live foreign-process integration assertion conditional on a genuinely different UID being visible in the current PID namespace.
+- Add a pure UID comparison contract test for owned, foreign and unknown ownership states; this preserves deterministic coverage when an isolated sandbox runs PID 1 as the same unprivileged UID.
+- Record attempt 16/21 rollback: seven M-03 baselines passed; sandbox test 195 exposed the PID-namespace assumption; Gemini generation was not reached and no candidate was created.
+
 ## 3.1.50 — Wire Gemini failover through runtime workflows
 
 - Inject the primary Gemini credential and all six ordered fallbacks into owner pulse and sleep workflows, in addition to smoke and isolated test evolution.
