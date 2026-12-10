@@ -16,13 +16,14 @@ _PROTECTED_PREFIXES = (
 ELG_MANIFEST_SCHEMA = {
     "type": "object",
     "required": [
-        "schema_version", "base_sha", "authorization", "producer_identity",
+        "schema_version", "base_sha", "candidate_sha", "authorization", "producer_identity",
         "evidence", "critic", "rollback", "changed_paths", "rate_limit",
         "incident", "emergency_off", "gates",
     ],
     "properties": {
         "schema_version": {"const": 1},
         "base_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "candidate_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
         "authorization": {"type": "object", "required": ["owner_authorized"]},
         "producer_identity": {"type": "string", "minLength": 1},
         "evidence": {"type": "array", "minItems": 1},
@@ -45,6 +46,8 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
         errors.append("schema_version_invalid")
     if not isinstance(manifest.get("base_sha"), str) or not _SHA.fullmatch(manifest["base_sha"]):
         errors.append("base_sha_invalid")
+    if not isinstance(manifest.get("candidate_sha"), str) or not _SHA.fullmatch(manifest["candidate_sha"]):
+        errors.append("candidate_sha_invalid")
     authorization = manifest.get("authorization")
     if not isinstance(authorization, dict) or authorization.get("owner_authorized") is not True:
         errors.append("authorization_missing")
@@ -71,6 +74,8 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
             errors.append("evidence_digest_invalid")
         if item.get("base_sha") != manifest.get("base_sha"):
             errors.append("evidence_base_sha_mismatch")
+        if item.get("candidate_sha") != manifest.get("candidate_sha"):
+            errors.append("evidence_candidate_sha_mismatch")
         try:
             timestamp = item.get("timestamp")
             observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
@@ -93,7 +98,8 @@ def validate_elg_manifest(manifest, now=None, max_evidence_age_seconds=86400):
     if (not isinstance(rollback, dict) or rollback.get("verified") is not True
             or not isinstance(rollback.get("baseline_sha"), str)
             or not _SHA.fullmatch(rollback["baseline_sha"])
-            or rollback["baseline_sha"] != manifest.get("base_sha")):
+            or rollback["baseline_sha"] != manifest.get("base_sha")
+            or rollback.get("candidate_sha") != manifest.get("candidate_sha")):
         errors.append("rollback_proof_invalid")
     changed_paths = manifest.get("changed_paths")
     if (not isinstance(changed_paths, list)
