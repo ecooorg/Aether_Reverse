@@ -104,3 +104,21 @@ def test_package_queue_is_authoritative_and_append_only():
     assert "Branches are permitted **only** for isolated tests" in agents
     assert "Append-only discoveries and verification iterations" in queue
     assert "evolution_enabled=false" in queue
+
+
+
+def test_package_documents_share_the_authoritative_next_queue():
+    for relative in (
+        "README.md",
+        "docs/ROADMAP.md",
+        "docs/PRODUCT_AND_ITERATION_PLAN.md",
+        "docs/ITERATION_READINESS.md",
+        "docs/AETHER_GROUNDING_ROADMAP.md",
+        "docs/AETHER_TRACE_ROADMAP.md",
+        "docs/CAPABILITIES.md",
+    ):
+        document = (ROOT / relative).read_text(encoding="utf-8")
+        assert "NEXT.md" in document, relative
+    plan = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    for task_id in ("P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "T0-07", "T2-03", "Q-1", "R-20"):
+        assert task_id in plan
