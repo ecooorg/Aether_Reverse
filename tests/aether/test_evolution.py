@@ -1,7 +1,7 @@
 import pytest
 import subprocess
 from aether.config_loader import load_settings
-from aether.core.evolution import _patch_paths,_run,run_evolution
+from aether.core.evolution import _patch_paths,_run,_verify_preregistration_base,run_evolution
 from aether.core.git_sync import (EvolutionPublishedError,commit_evolution,delete_test_candidate_branch,dispatch_required_checks,publish_test_candidate,rollback_evolution,validate_changed_paths)
 from aether.storage.schemas import ConsciousHypothesis
 
@@ -680,3 +680,18 @@ def test_test_evolution_mode_is_available_without_enabling_global_evolution(monk
     }})
     result = evolution.run_evolution(hypothesis, {"approved": True, "approval_score": 0.69}, test_mode=True)
     assert result["status"] == "rejected_critic_score"
+
+
+def test_preregistration_at_current_head_is_valid_base(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "test"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=repo, check=True)
+    (repo / "seed.txt").write_text("seed", encoding="utf-8")
+    subprocess.run(["git", "add", "seed.txt"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "seed"], cwd=repo, check=True)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
+    result = _verify_preregistration_base(head, head, repo_root=repo)
+    assert result["is_ancestor"] is True
+    assert result["reason"] == "prediction_is_current_base"
