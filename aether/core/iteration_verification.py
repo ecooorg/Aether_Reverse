@@ -191,6 +191,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
     valid_by_scenario = {}
     seen_iteration_ids = set()
     seen_run_ids = set()
+    seen_critic_run_ids = set()
     seen_scenarios = set()
     seen_evidence_ids = set()
     invalid_records = 0
@@ -230,7 +231,11 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             and critic.get("independent") is True
             and isinstance(critic.get("critic_id"), str)
             and bool(critic["critic_id"])
-            and critic.get("run_id") == run_id
+            and isinstance(critic.get("run_id"), str)
+            and critic["run_id"].isdigit()
+            and critic.get("run_id") != run_id
+            and critic.get("run_id") not in seen_run_ids
+            and critic.get("run_id") not in seen_critic_run_ids
             and critic.get("base_sha") == record.get("base_sha")
             and critic.get("evidence_sha256") == record.get("evidence_sha256")
             and isinstance(integrity, dict)
@@ -258,6 +263,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             continue
         seen_iteration_ids.add(iteration_id)
         seen_run_ids.add(run_id)
+        seen_critic_run_ids.add(critic["run_id"])
         seen_scenarios.add(scenario)
         seen_evidence_ids.update(evidence_ids)
         valid_by_scenario[scenario] = record
