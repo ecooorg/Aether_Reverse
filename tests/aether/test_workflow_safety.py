@@ -216,7 +216,7 @@ def test_evolution_sandbox_installs_the_python_test_dependencies_it_executes():
 def test_evolution_trial_builds_cli_and_seeds_seven_real_baseline_observations():
     workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
     assert "npm run build" in workflow
-    assert "python tests/aether/corpus/build_corpus.py" in workflow
+    assert "python -B tests/aether/corpus/build_corpus.py" in workflow
     assert "for index in range(7)" in workflow
     assert "run_controlled_suite()" in workflow
     assert "aether/memory/memory.db" in workflow

@@ -1,3 +1,8 @@
+## 3.1.42 — Correct controlled-evolution workflow contract
+
+- Align the baseline-corpus workflow safety assertion with the explicit `python -B` invocation; bytecode suppression remains enabled and workflow behavior is unchanged.
+- Record stale assertion found by Aether CI run 48569278991 (423 passed, 1 failed); exact-SHA reruns remain required.
+
 ## 3.1.41 — Preserve build outputs across sandbox validation stages
 
 - Run baseline and candidate build, Node tests and Python tests sequentially inside one disposable sandbox container, so build artifacts remain available to the following test commands.
