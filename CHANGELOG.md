@@ -1,3 +1,7 @@
+## 3.1.61 — Keep MCP discovery instructions within source-line limits
+
+- Shorten the modern MCP discovery instructions to satisfy the recursive 140-character line gate without changing the advertised safety behavior.
+
 ## 3.1.60 — Tighten MCP discovery description line budget
 
 - Keep the MCP 2026-07-28 discovery instructions concise so the recursive 140-character source-line gate remains satisfied; no behavior or safety boundary changes.
