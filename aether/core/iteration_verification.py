@@ -30,6 +30,11 @@ G5_SCENARIOS = (
     "pipeline_failure_refusal",
     "shadow_runtime_safety",
 )
+T2_03_SCENARIOS = (
+    "valid_candidate", "missing_preregistration", "altered_intent",
+    "changed_base_sha", "missing_evidence", "incorrect_metric", "critic_rejection",
+)
+T2_04_SCENARIOS = ("probation_cycle_1", "probation_cycle_2", "probation_cycle_3")
 G7_SCENARIOS = (
     "logical_time_retention_expiry",
     "real_storage_reopen",
