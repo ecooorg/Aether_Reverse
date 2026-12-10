@@ -8,14 +8,14 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 
 ## Package 1 — Mainline reliability, GROUND closure and owner readiness
 **Status:** in progress  
-**Entry:** mainline repair is landed; Aether CI, Capabilities, Structure and Supply chain passed on `9184199c76d51d52607bf0edbf375653b4cc5647`; accelerated G3/G4 acceptance failed on that SHA and requires diagnosis.
+**Entry:** mainline repair is landed. On baseline SHA `9184199c76d51d52607bf0edbf375653b4cc5647`, Aether CI, Capabilities, Structure and Supply chain passed; accelerated G3/G4 acceptance run `48483579856` passed G3 7/7 but failed G4. G4 evidence: M-04 CV 0.1678 (21 samples), M-06 CV 0.1377 (21 samples), both above max_cv 0.10; same-code control therefore not passed. Seeded M-03 positive control correctly detected a regression. Do not relax noise thresholds; investigate sample distribution/runner stability and rerun.
 
 ### Product and delivery tasks
-- [ ] P1.1 — Launch-readiness contract: validate typed/stable gate records, malformed/empty/partial inventories, exact task/iteration counts, unestimated work, and deterministic next-iteration output. Keep diagnostic-only authority fields hard false.
-- [ ] P1.2 — G5 evidence pipeline: one report per non-push run, exact run/SHA binding, missing/duplicate report negative cases, upstream-failure refusal, and exact-SHA dispatch acceptance.
-- [ ] P1.3 — G7 storage/recovery: verify aggregate-only telemetry, compaction/checkpoint/snapshot/persist ordering, real reopen, process restart, crash/WAL recovery, backup restore, corruption/tamper detection, storage-growth bound and same-SHA replay.
-- [ ] P1.4 — G6 owner experience: readiness dashboard privacy/accessibility/browser acceptance harness, correct manual-acceptance disclosure and owner-recorded PWA acceptance.
-- [ ] P1.5 — Documentation parity: reconcile ROADMAP, PRODUCT_AND_ITERATION_PLAN, GROUND/TRACE roadmaps, ARCHITECTURE, CAPABILITIES, README, CHANGELOG and operational docs against code and exact run evidence.
+- [ ] P1.1 — Launch-readiness contract: validate typed/stable gate records, malformed/empty/partial inventories, exact task/iteration counts, unestimated work, and deterministic next-iteration output. Regression assertions for counts, IDs, next iterations and false authority fields are now added; await exact-SHA Aether CI.
+- [ ] P1.2 — G5 evidence pipeline: one report per non-push run, exact run/SHA binding, missing/duplicate report negative cases, upstream-failure refusal, and exact-SHA dispatch acceptance. Added a regression for run ID, head SHA, missing-report refusal and push exclusion; full exact-SHA dispatch evidence remains.
+- [ ] P1.3 — G7 storage/recovery: verify aggregate-only telemetry, compaction/checkpoint/snapshot/persist ordering, real reopen, process restart, crash/WAL recovery, backup restore, corruption/tamper detection, storage-growth bound and same-SHA replay. Added a database/graph byte-integrity regression proving snapshot collection does not mutate either input; real recovery scenarios remain.
+- [ ] P1.4 — G6 owner experience: readiness dashboard privacy/accessibility/browser acceptance harness, correct manual-acceptance disclosure and owner-recorded PWA acceptance. Added structural checks for status semantics, refresh affordance, safe text rendering and no private-state fetch; browser and owner acceptance remain.
+- [ ] P1.5 — Documentation parity: reconcile ROADMAP, PRODUCT_AND_ITERATION_PLAN, GROUND/TRACE roadmaps, ARCHITECTURE, CAPABILITIES, README, CHANGELOG and operational docs against code and exact run evidence. AGENTS, NEXT, PRODUCT_AND_ITERATION_PLAN, ITERATION_READINESS, ROADMAP, CAPABILITIES, README and CHANGELOG now describe the package protocol; remaining stage/architecture/operations reconciliation and CI validation remain.
 - [ ] P0.6 — Final mainline acceptance: Aether CI, Aether Sleep/dispatch acceptance, Structure, Capabilities, Supply chain and applicable G3/G4 measurement gates green on one exact final SHA. Investigate accelerated G3/G4 run 48483579856; do not count failed or skipped checks.
 
 ### GROUND verification iterations
