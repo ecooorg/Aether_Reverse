@@ -1,28 +1,28 @@
-> **Ненормативный исследовательский материал.** Этот файл сохранён для исторического контекста. Он не является спецификацией, требованием, решением владельца или источником статуса. Нормативные контракты находятся в `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_SPEC.md` и `docs/ROADMAP.md`.
+> **Non-normative research material.** This file is retained for historical context. It is not a specification, requirement, owner decision or source of status. Normative contracts are in `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_SPEC.md` and `docs/ROADMAP.md`.
 
-# Архив первоначального мнения: идеи по мотивации Aether
+# Archive of the initial opinion: ideas for Aether motivation
 
-**Статус:** исторический исследовательский вариант. Этот файл не является инструкцией, спецификацией или источником текущего статуса. Владелец утвердил обновлённую архитектуру в цикле **R&A 3.0**; актуальное решение — [AETHER_MOTIVATION.md](../AETHER_MOTIVATION.md).
+**Status:** historical research draft. This file is not an instruction, specification or source of current status. The owner approved the updated architecture in the **R&A 3.0** cycle; the current decision is [AETHER_MOTIVATION.md](../AETHER_MOTIVATION.md).
 
-Первоначальный текст был полезен как гипотеза, но содержал устаревшие предположения (в частности, что граф пуст и драйвы полностью фиксированы). Состояние реализации следует брать из `docs/ROADMAP.md`, GROUND и TRACE.
+The initial text was useful as a hypothesis, but contained outdated assumptions (in particular, that the graph was empty and drives were completely fixed). Implementation status must be taken from `docs/ROADMAP.md`, GROUND and TRACE.
 
-## Сохранённая исходная гипотеза
+## Preserved initial hypothesis
 
-Предлагалось применить четыре идеи:
-1. Active Inference из pymdp — связывать любопытство с пробелами знаний и неопределённостью графа.
-2. Prediction Error из ICM — сравнивать прогноз с реальным измерением и направлять внимание на существенные расхождения.
-3. Reflexion — записывать структурированные уроки после ошибок и использовать их при последующих решениях.
-4. ProactiveAgent / agent-autonomy-kit — формировать исследовательскую повестку на основании новых наблюдений, а не только внешних запросов.
+Four ideas were proposed:
+1. Active Inference from pymdp — connect curiosity to knowledge gaps and graph uncertainty.
+2. Prediction Error from ICM — compare predictions with actual measurements and direct attention to material discrepancies.
+3. Reflexion — record structured lessons after errors and use them in subsequent decisions.
+4. ProactiveAgent / agent-autonomy-kit — form a research agenda from new observations, not only external requests.
 
-Эти идеи сохранены, но теперь уточнены:
-- Surprise не является наградой за шум и не считается доказательством.
-- Reflexion создаёт проверяемые уроки/гипотезы, а не автоматически истинные факты.
-- Проактивность ограничена иерархией целей, actionability, бюджетами и безопасными разрешениями.
-- Active Inference используется как источник принципов, без обязательной зависимости от pymdp/JAX.
-- Самомотивация отделена от права на самомодификацию.
+These ideas have been retained but refined:
+- Surprise is not a reward for noise and is not evidence.
+- Reflexion creates verifiable lessons/hypotheses, not automatically true facts.
+- Proactivity is bounded by the goal hierarchy, actionability, budgets and safe permissions.
+- Active Inference is used as a source of principles, without a mandatory dependency on pymdp/JAX.
+- Self-motivation is separated from the right to self-modify.
 
-## Решение
+## Decision
 
-Развивать функциональную самомотивацию и собственные Research Goals внутри существующих GROUND/TRACE. Не создавать отдельный параллельный этап, не заменять текущую когнитивную архитектуру и не включать эволюцию этим решением.
+Develop functional self-motivation and Aether's own Research Goals within the existing GROUND/TRACE tracks. Do not create a separate parallel phase, replace the current cognitive architecture or enable evolution through this decision.
 
-См. [утверждённую спецификацию](../AETHER_MOTIVATION.md), [каталог девяти проектов](consciousness.md) и [краткое резюме](consciousness_short.md).
+See the [approved specification](../AETHER_MOTIVATION.md), [catalog of nine projects](consciousness.md) and [brief summary](consciousness_short.md).
