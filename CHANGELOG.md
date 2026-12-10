@@ -6,6 +6,7 @@
 - Add repository-structure regression checks for the package queue and mandatory assistant protocol.
 - Reconcile mainline CI evidence: Aether CI, Capabilities, Structure and Supply chain passed on the recorded SHA; accelerated G3/G4 acceptance failure remains an open Package 1 task.
 - Add launch-readiness count/authority regression assertions, exact-run G5 finalizer assertions, G7 read-only snapshot non-mutation test and G6 public-dashboard privacy/accessibility checks.
+- Exact-SHA acceptance on `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`: Aether CI (373 tests), full platform matrix, Structure, Supply chain, Aether measurement, accelerated G3/G4 and Aether Sleep dispatch all passed. G4 is provisionally accepted pending long-term baselines and scenario evidence.
 - Preserve `evolution_enabled=false`, G5 shadow mode and all existing owner authorization and protected-path safeguards.
 - Record accelerated G4 failure evidence: M-04 CV 0.167779 and M-06 CV 0.137678 exceed the unchanged 0.10 limit; G3 passed 7/7 and seeded M-03 correctly detected regression.
 
