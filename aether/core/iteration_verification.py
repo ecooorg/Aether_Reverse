@@ -160,7 +160,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
         and manifest.get("schema") == SCHEMA
         and manifest.get("gate") == gate
     )
-    remaining = len(missing) + (max(1, invalid_records) if invalid_records else 0)
+    remaining = len(missing)
     tasks_remaining = int(not owner_ok) + int(not schema_ok) + int(invalid_records > 0)
     passed = schema_ok and owner_ok and not missing and invalid_records == 0
     return {
