@@ -1,3 +1,10 @@
+## Package execution protocol — 3.1.27
+
+- The authoritative four-package queue is root `NEXT.md`; package execution and exact-SHA closure rules are in `AGENTS.md`.
+- Current SHA `9184199c76d51d52607bf0edbf375653b4cc5647`: Aether CI 48483579827, Capabilities 48483579763, Structure 48483579793 and Supply chain 48483579877 passed; accelerated G3/G4 acceptance 48483579856 failed in G4 controls and remains open.
+- No green check from a different SHA closes the active package; Aether Sleep push run 48483579831 was cancelled and is not evidence.
+- G5 remains shadow and `evolution_enabled=false`.
+
 ## Aether safety and readiness increment — 3.1.24
 
 - T2-03 is integrated into the isolated candidate pipeline: canonical preregistered intent, exact prepared candidate SHA, immutable prediction-chain/metric checks, S3 PSI and independent Critic run before candidate sandbox validation. Safety Ledger transitions bind the patch digest and candidate SHA. Exact-SHA positive/negative acceptance is pending.
