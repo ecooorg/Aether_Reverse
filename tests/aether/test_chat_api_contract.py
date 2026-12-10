@@ -4,6 +4,7 @@ ROOT=Path(__file__).resolve().parents[2]
 WORKER=(ROOT/"aether-api/worker.js").read_text(encoding="utf-8")
 PULSE=(ROOT/".github/workflows/aether_pulse.yml").read_text(encoding="utf-8")
 DEPLOY=(ROOT/".github/workflows/aether_api_deploy.yml").read_text(encoding="utf-8")
+PAGES=(ROOT/".github/workflows/aether_pages.yml").read_text(encoding="utf-8")
 APP=(ROOT/"aether-ui/app.js").read_text(encoding="utf-8")
 
 
@@ -90,3 +91,8 @@ def test_cookie_mutations_require_an_explicit_same_origin_header():
 def test_runtime_config_is_valid_javascript_and_worker_webhook_requires_configured_secret():
     assert r'window.AETHER_API_URL = location.origin;\n' in WORKER
     assert '!env.AETHER_WORKFLOW_SECRET||!constantTimeEqual' in WORKER
+
+
+def test_pages_console_redirects_to_the_private_worker_by_default():
+    assert 'process.env.AETHER_CHAT_URL || "https://aether-chat-api.ecooorg.workers.dev"' in PAGES
+    assert 'location.replace(CHAT_URL)' in APP
