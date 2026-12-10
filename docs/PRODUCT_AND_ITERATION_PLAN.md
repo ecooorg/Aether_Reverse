@@ -23,7 +23,7 @@ Latest mainline delivery checkpoint (SHA `42ffbdbf7ba4bf399060b7907dc48a78306638
 
 A green workflow on a different SHA does not close a current exact-SHA gate. Do not relax thresholds or infer owner approval.
 
-## Five Priority 1 execution streams
+## Seven Priority 1 execution streams
 
 | ID | Deliverable | Required verification | Safety boundary |
 |---|---|---|---|
@@ -32,8 +32,10 @@ A green workflow on a different SHA does not close a current exact-SHA gate. Do 
 | P1.3 | G7 retention and real recovery evidence | Reopen, restart, WAL/crash, backup restore, corruption/tamper, growth and replay fixtures; subprocess WAL-recovery, SQLite backup/restore and telemetry persistence regressions are now added | Read-only |
 | P1.4 | Privacy-safe accessible G6 dashboard and browser acceptance | Deterministic browser-contract harness is added to preflight/Aether CI; owner-recorded installed-PWA acceptance remains required | No inferred owner approval |
 | P1.5 | Documentation parity across roadmap, capability, architecture, stage and operational docs | Structure/link/capability checks and exact run references | No authority change |
+| P1.6 | Ed25519 iteration manifest signing and pinned trust-anchor verification | Positive/negative signature tests; owner-provisioned Actions secret/variable; exact-SHA signed scenario run | No embedded trust anchors; no private key in Git |
+| P1.7 | Private Worker chat transport and stable PWA chat experience | Worker/Pages deploy smoke; exact-SHA CI; owner OAuth and private send/reply acceptance | No public Issues fallback; private messages remain private |
 
-These five streams and P0.6 exact-SHA stabilization are Package 1 work in `NEXT.md`.
+These seven streams and P0.6 exact-SHA stabilization are Package 1 work in `NEXT.md`.
 
 ## Remaining task inventory
 
