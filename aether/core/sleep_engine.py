@@ -169,6 +169,7 @@ def _g5_codelet_iteration_status(repo_root=None):
         "iterations_remaining": remaining,
         "missing_scenarios": missing,
         "comparison_count": len(shadow),
+        "comparison_span_hours": None,
         "independent_run_count": len(shadow),
         "runtime_run_count": len(records),
         "determinism_failures": determinism_failures,
