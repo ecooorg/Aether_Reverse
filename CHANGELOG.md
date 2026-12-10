@@ -1,3 +1,8 @@
+## 3.1.35 — Repair Sleep workflow YAML block scalar
+
+- Correct the Sleep step's YAML block scalar: the previous edit emitted literal backslash-n characters, which caused Knip's workflow parser to reject the file before Aether CI and Capabilities tests could run.
+- Keep `pipefail` enabled so the Python Sleep failure cannot be masked by `tee`.
+
 ## 3.1.34 — Acceptance failure accounting and regression fixture correction
 
 - Apply exact-SHA `workflow_dispatch` filtering to both nightly G5 failure-accounting passes, excluding cancelled push/schedule runs without suppressing failed dispatches.
