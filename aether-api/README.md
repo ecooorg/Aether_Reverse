@@ -20,11 +20,11 @@ The repository connection cannot create Cloudflare resources, GitHub Apps or rep
 
 ### GitHub repository Variables
 
-- `AETHER_API_URL` — deployed Worker origin, e.g. `https://aether-chat-api.ecooorg.workers.dev`.
-- `AETHER_CHAT_URL` — same Worker origin; the Pages frontend redirects to this origin.
+- `AETHER_API_URL` — optional override for the Worker callback origin. Defaults to `https://aether-chat-api.ecooorg.workers.dev`.
+- `AETHER_CHAT_URL` — optional override for the Pages redirect origin. Defaults to `https://aether-chat-api.ecooorg.workers.dev`.
 - Existing Aether variables: `AETHER_GEMINI_DIRECT_MODE=true`, `ENABLE_WEB_SEARCH=true`, `JINA_READER_BASE_URL=https://r.jina.ai`, `MODEL_CASCADE_LIGHT=gemini-3.5-flash-lite,gemini-3.1-flash-lite`, `MODEL_CASCADE_STRONG=gemini-3.5-flash-lite,gemini-3.1-flash-lite`.
 
-The deploy workflow discovers or creates the KV namespace and deploys the Worker. It does not write repository Variables; set `AETHER_API_URL` and `AETHER_CHAT_URL` manually to the deployed Worker origin.
+The deploy workflow discovers or creates the KV namespace and deploys the Worker on relevant pushes to `main` (manual `workflow_dispatch` remains available). The Pages workflow redirects to the default Worker origin automatically. Repository Variables are needed only when overriding that origin.
 
 ### GitHub repository Secrets
 
@@ -45,9 +45,9 @@ Configure the GitHub App with repository permission **Actions: Read and write**,
 
 ## Deploy
 
-Run **Actions → Deploy Aether authenticated chat API → Run workflow**. The workflow creates/reuses the KV namespace, deploys the Worker and assets, and sets its server-side secrets. It prints the Worker URL; set repository Variables `AETHER_API_URL` and `AETHER_CHAT_URL` manually to that origin, then run the Pages workflow.
+Push a change to `aether-api/` or `aether-ui/` on `main`; the Worker deployment and Pages publication run automatically. The deployment creates/reuses the KV namespace, deploys the Worker/assets, configures server-side secrets and smoke-tests public PWA/config delivery plus unauthenticated API denial. Manual `workflow_dispatch` is also available.
 
-If the first deployment ran before the GitHub App was configured, add the GitHub App Client ID/Secret and rerun the deployment workflow. Open the GitHub Pages URL; it redirects to the same-origin Worker-hosted chat.
+If the first deployment ran before the GitHub App was configured, add the GitHub App Client ID/Secret and rerun the deployment workflow. Open the GitHub Pages URL; it redirects to the same-origin Worker-hosted private chat.
 
 ## Operational security
 
