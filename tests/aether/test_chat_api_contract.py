@@ -102,3 +102,7 @@ def test_worker_deployment_smoke_checks_public_assets_and_protected_api():
     assert 'html=$(curl --fail --silent --show-error "$url/")' in DEPLOY
     assert 'config=$(curl --fail --silent --show-error "$url/config.js")' in DEPLOY
     assert 'test "$api_status" = "401"' in DEPLOY
+
+
+def test_private_chat_workflow_uses_the_deployed_worker_when_no_url_variable_is_set():
+    assert "vars.AETHER_API_URL || vars.AETHER_CHAT_URL || 'https://aether-chat-api.ecooorg.workers.dev'" in PULSE
