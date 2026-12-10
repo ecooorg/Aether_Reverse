@@ -84,3 +84,14 @@ def test_elg_manifest_schema_declares_all_required_static_fields():
         "incident", "emergency_off", "gates",
     }
     assert len(ELG_MANIFEST_SCHEMA["properties"]["gates"]["const"]) == 9
+
+
+def test_elg_manifest_rejects_missing_producer_identity_and_boolean_schema_version():
+    value = _manifest()
+    value["producer_identity"] = ""
+    report = validate_elg_manifest(value, now=NOW)
+    assert "producer_identity_invalid" in report["errors"]
+    value = _manifest()
+    value["schema_version"] = True
+    report = validate_elg_manifest(value, now=NOW)
+    assert "schema_version_invalid" in report["errors"]
