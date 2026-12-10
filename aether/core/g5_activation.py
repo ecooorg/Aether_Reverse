@@ -89,7 +89,7 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
     authorization_ref = state["owner_authorization_ref"]
     reference_valid = isinstance(authorization_ref, str) and _OWNER_REF_RE.fullmatch(authorization_ref) is not None
     authorized = reference_valid and (state["authorized"] or owner_authorization_verified is True)
-    eligible = isinstance(soak_status, dict) and soak_status.get("eligible") is True
+    eligible = isinstance(soak_status, dict) and soak_status.get("status") == "passed"
 
     if current_mode == "active":
         action, target_mode = ("keep_active", "active") if authorized and eligible else ("rollback", "legacy")
@@ -118,13 +118,11 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
             "owner_authorization_ref": authorization_ref,
             "owner_authorization_verified": authorized,
             "soak": {
-                "comparison_count": soak_status.get("comparison_count", 0),
-                "comparison_span_hours": soak_status.get("comparison_span_hours", 0),
-                "selected_nights": soak_status.get("selected_nights", []),
-                "selected_night_run_ids": soak_status.get("selected_night_run_ids", []),
-                "max_shadow_overhead_ms": soak_status.get("max_shadow_overhead_ms"),
-                "owner_priority_violations": soak_status.get("owner_priority_violations", 0),
-                "seven_day_monitor": soak_status.get("seven_day_monitor", {}),
+                "iterations_required": soak_status.get("iterations_required", 0),
+                "iterations_completed": soak_status.get("iterations_completed", 0),
+                "iterations_remaining": soak_status.get("iterations_remaining", 0),
+                "missing_scenarios": soak_status.get("missing_scenarios", []),
+                "run_ref": soak_status.get("run_ref"),
             },
             "rollback_mode": "legacy",
             "runtime_owner_priority_guard": True,
