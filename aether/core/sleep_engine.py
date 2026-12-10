@@ -531,6 +531,7 @@ def sleep_cycle(dry_run=False, experiment=False):
             "owner_priority_violations": g5_iteration_status.get("owner_priority_violations", 0),
             "pipeline_success": False,
             "run_id": os.getenv("GITHUB_RUN_ID", ""),
+            "repo_sha": os.getenv("GITHUB_SHA", "").strip().lower(),
             "codelet_mode": codelet_mode,
             "max_shadow_overhead_ms": g5_iteration_status.get("max_shadow_overhead_ms"),
             "selection_authority": (
