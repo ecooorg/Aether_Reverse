@@ -79,7 +79,7 @@ def verify_owner_authorization_ref(reference, repository, owner_login, token=Non
     )
 
 
-def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=None,
+def apply_g5_activation(settings_path, journal_path, iteration_status, run_id, now=None,
                         owner_authorization_verified=False):
     """Update only the state journal after a passed iteration manifest and referenced owner approval."""
     settings_path = Path(settings_path)
@@ -89,7 +89,7 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
     authorization_ref = state["owner_authorization_ref"]
     reference_valid = isinstance(authorization_ref, str) and _OWNER_REF_RE.fullmatch(authorization_ref) is not None
     authorized = reference_valid and (state["authorized"] or owner_authorization_verified is True)
-    eligible = isinstance(soak_status, dict) and soak_status.get("status") == "passed"
+    eligible = isinstance(iteration_status, dict) and iteration_status.get("status") == "passed"
 
     if current_mode == "active":
         action, target_mode = ("keep_active", "active") if authorized and eligible else ("rollback", "legacy")
@@ -118,15 +118,15 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
             "owner_authorization_ref": authorization_ref,
             "owner_authorization_verified": authorized,
             "iteration_evidence": {
-                "iterations_required": soak_status.get("iterations_required", 0),
-                "iterations_completed": soak_status.get("iterations_completed", 0),
-                "iterations_remaining": soak_status.get("iterations_remaining", 0),
-                "missing_scenarios": soak_status.get("missing_scenarios", []),
-                "run_ref": soak_status.get("run_ref"),
-                "runtime_comparison_count": soak_status.get("comparison_count", 0),
-                "max_shadow_overhead_ms": soak_status.get("max_shadow_overhead_ms"),
-                "owner_priority_violations": soak_status.get("owner_priority_violations", 0),
-                "determinism_failures": soak_status.get("determinism_failures", 0),
+                "iterations_required": iteration_status.get("iterations_required", 0),
+                "iterations_completed": iteration_status.get("iterations_completed", 0),
+                "iterations_remaining": iteration_status.get("iterations_remaining", 0),
+                "missing_scenarios": iteration_status.get("missing_scenarios", []),
+                "run_ref": iteration_status.get("run_ref"),
+                "runtime_comparison_count": iteration_status.get("comparison_count", 0),
+                "max_shadow_overhead_ms": iteration_status.get("max_shadow_overhead_ms"),
+                "owner_priority_violations": iteration_status.get("owner_priority_violations", 0),
+                "determinism_failures": iteration_status.get("determinism_failures", 0),
             },
             "rollback_mode": "legacy",
             "runtime_owner_priority_guard": True,
