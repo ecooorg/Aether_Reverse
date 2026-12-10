@@ -392,3 +392,39 @@ def test_schema_v11_adds_hash_guard_to_existing_v10_database(tmp_path, monkeypat
                 "INSERT INTO reflections(content,outcome) VALUES(?,?)",
                 ("missing hash", "consolidated"),
             )
+
+
+def test_compaction_preserves_measurement_runs_referenced_by_prediction_records(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    monkeypatch.setattr(storage_db, "DB_PATH", tmp_path / "prediction-retention.db")
+    old_time = "2026-01-10T12:00:00+00:00"
+    with storage_db.connect() as connection:
+        connection.execute(
+            "INSERT INTO measurement_runs(run_id,status,started_at) VALUES(?,?,?)",
+            ("prediction-plan", "completed", old_time),
+        )
+        connection.execute(
+            """INSERT INTO prediction_records(
+                   id,plan_id,node_id,target,metric_id,predicted_value,predicted_sigma,
+                   noise_floor,noise_source,source_fingerprint,registered_at
+               ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            ("prediction-retained", "prediction-plan", "node-1", "src/analysis-demo.ts",
+             "M-01", 1.0, 0.1, 0.01, "calibrated", "a" * 64, old_time),
+        )
+    result = storage_db.compact_measurement_ledger(
+        retention_days=90, max_db_bytes=8 * 1024 * 1024,
+        now=datetime(2026, 12, 8, tzinfo=timezone.utc),
+    )
+    assert result["status"] == "current"
+    with storage_db.connect() as connection:
+        run = connection.execute(
+            "SELECT run_id FROM measurement_runs WHERE run_id='prediction-plan'"
+        ).fetchone()
+        prediction = connection.execute(
+            "SELECT plan_id FROM prediction_records WHERE id='prediction-retained'"
+        ).fetchone()
+        violations = connection.execute("PRAGMA foreign_key_check").fetchall()
+    assert run["run_id"] == "prediction-plan"
+    assert prediction["plan_id"] == "prediction-plan"
+    assert violations == []

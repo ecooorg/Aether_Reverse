@@ -905,7 +905,8 @@ def compact_measurement_ledger(retention_days=90, max_db_bytes=8 * 1024 * 1024, 
         db.execute(
             """DELETE FROM measurement_runs
                WHERE started_at < ?
-                 AND NOT EXISTS (SELECT 1 FROM observations o WHERE o.run_id=measurement_runs.run_id)""",
+                 AND NOT EXISTS (SELECT 1 FROM observations o WHERE o.run_id=measurement_runs.run_id)
+                 AND NOT EXISTS (SELECT 1 FROM prediction_records p WHERE p.plan_id=measurement_runs.run_id)""",
             (cutoff,),
         )
 

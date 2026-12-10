@@ -73,7 +73,7 @@ jobs:
           JINA_READER_BASE_URL: ${{ vars.JINA_READER_BASE_URL || 'https://r.jina.ai' }}
           MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
           MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
-        run: python -m aether.main --mode sleep | tee /tmp/aether-sleep-report.json
+        run: |\n          set -o pipefail\n          python -m aether.main --mode sleep | tee /tmp/aether-sleep-report.json
       - name: Publish G3 shadow graph and invariant summary
         id: g3-shadow
         if: always() && github.event_name != 'push' && steps.sleep.outcome == 'success'
@@ -327,7 +327,7 @@ jobs:
           for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
               query = subprocess.run(
                   ["gh", "api", "--paginate", "--jq",
-                   '.workflow_runs[] | select(.head_sha == "' + os.environ["GITHUB_SHA"] + '" and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")) | .id',
+                   '.workflow_runs[] | select(.head_sha == "' + os.environ["GITHUB_SHA"] + '" and .event == "workflow_dispatch" and (.conclusion == "failure" or .conclusion == "timed_out")) | .id',
                    f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100"],
                   capture_output=True, text=True, timeout=30, check=False,
               )

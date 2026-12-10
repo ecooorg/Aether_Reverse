@@ -104,7 +104,9 @@ def _patch_paths(patch):
         if line.startswith("+++ b/"):
             path=line[6:]
             if path not in new_paths: new_paths.append(path)
-    if old_paths and old_paths!=new_paths:
+    if len(old_paths) != 1 or len(new_paths) != 1:
+        raise ValueError("Candidate must contain exactly one complete unified-diff file header")
+    if old_paths != new_paths:
         raise ValueError("Renames and cross-file diffs are rejected")
     if any(line.startswith(("old mode ","new mode ")) for line in patch.splitlines()):
         raise ValueError("File-mode changes are rejected")

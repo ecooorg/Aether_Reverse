@@ -39,7 +39,7 @@ jobs:
           except (OSError, ValueError):
               state = {}
           attempts = int(state.get("attempt_count", 0))
-          complete = state.get("complete") is True or attempts >= 7
+          complete = state.get("complete") is True or attempts >= 14
           run_trial = not complete
           print(f"Prior attempts: {attempts}; complete: {complete}; run: {run_trial}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

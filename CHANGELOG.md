@@ -1,3 +1,11 @@
+## 3.1.33 — Sleep persistence repair and controlled TRACE trial continuation
+
+- Fix measurement-ledger compaction so historical measurement runs referenced by TRACE prediction records are retained, preserving foreign-key integrity.
+- Make the Sleep command propagate Python failures through its output-capture pipeline instead of allowing `tee` to mask them.
+- Restrict cross-run nightly failure accounting to failed/timed-out `workflow_dispatch` runs on the exact SHA; cancelled push/schedule runs are not dispatch acceptance failures.
+- Require exactly one complete unified-diff file header before an isolated evolution candidate can proceed; reject empty/headerless model patches with an explicit reason.
+- Extend the existing bounded controlled test-evolution history from 7 to 14 total attempts without resetting or deleting prior attempts; global evolution remains disabled and candidate publication remains isolated.
+
 ## 3.1.32 — Documentation acceptance parity and CI contract repair
 
 - Align README, Architecture, Security, Capabilities, Audit, Roadmap and operations documentation with owner-confirmed installed-PWA PASS and owner-reported Ed25519 key configuration.

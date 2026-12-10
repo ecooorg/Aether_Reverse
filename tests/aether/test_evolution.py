@@ -695,3 +695,15 @@ def test_preregistration_at_current_head_is_valid_base(tmp_path):
     result = _verify_preregistration_base(head, head, repo_root=repo)
     assert result["is_ancestor"] is True
     assert result["reason"] == "prediction_is_current_base"
+
+
+def test_patch_parser_requires_one_complete_unified_diff_file_header():
+    with pytest.raises(ValueError, match="exactly one complete unified-diff"):
+        _patch_paths("@@ -1 +1 @@\\n+replacement\\n")
+    with pytest.raises(ValueError, match="exactly one complete unified-diff"):
+        _patch_paths("--- a/src/analysis-a.ts\\n")
+    assert _patch_paths(
+        "diff --git a/src/analysis-a.ts b/src/analysis-a.ts\\n"
+        "--- a/src/analysis-a.ts\\n+++ b/src/analysis-a.ts\\n"
+        "@@ -1 +1 @@\\n-old\\n+new\\n"
+    ) == ["src/analysis-a.ts"]

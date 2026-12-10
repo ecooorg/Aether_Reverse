@@ -181,3 +181,12 @@ def test_package_one_documentation_matches_owner_acceptance_and_signing_state():
     assert "dedicated workflow that signs real scenario artifacts is not yet wired" not in operations
     assert "G6-05 PWA manual review remains open" not in grounding
     assert "source workflows do not yet emit the required `iteration-evidence.json` batches" in operations
+
+
+def test_controlled_test_evolution_keeps_history_and_uses_extended_bounded_cap():
+    runner = (ROOT / "aether/scripts/run_test_evolution.py").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
+    assert "MAX_ATTEMPTS = 14" in runner
+    assert "attempts >= 14" in workflow
+    assert '"attempt_history": history[-MAX_ATTEMPTS:]' in runner
+    assert '"global_evolution_enabled": False' in runner
