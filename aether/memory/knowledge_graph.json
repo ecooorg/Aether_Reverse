@@ -8,7 +8,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_d477b97439082aaf1a3b3e15"
@@ -25,7 +25,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_23dd500792b8f2ff263b2680"
@@ -42,7 +42,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_65efac7c3d1c325e3e666de3"
@@ -59,7 +59,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2eec938d22e0f6ada32b02af"
@@ -76,7 +76,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_8ab82f244570b78df854034c"
@@ -93,7 +93,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_010cf3306902413687814d94"
@@ -110,7 +110,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_698b6ca683d640c131ebdac3"
@@ -127,7 +127,7 @@
       "path": "src/cli-setup.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_07ecfd63d4caa89781b5b28f"
@@ -144,7 +144,7 @@
       "path": "src/cli-setup.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_4f59c83d6b72c02e23d916c1"
@@ -161,7 +161,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_918172127d73c0149aa7c944"
@@ -172,13 +172,30 @@
       "content_hash": null
     },
     {
+      "id": "cli_command:compatibility-knowledge",
+      "type": "cli_command",
+      "name": "compatibility-knowledge",
+      "path": "src/cli-main.ts",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.077778,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_629a307d3b44063b794661c3"
+      ],
+      "first_seen": "2026-12-10T06:36:27.999404Z",
+      "last_verified": "2026-12-10T06:36:27.999404Z",
+      "updated_at": "2026-12-10T06:36:27.999404Z",
+      "content_hash": null
+    },
+    {
       "id": "cli_command:cursor",
       "type": "cli_command",
       "name": "cursor",
       "path": "src/cli-setup.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_70cea430c2ce0dbbfa351867"
@@ -195,7 +212,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_7496edbda5c5a2f9dafc5351"
@@ -212,7 +229,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_c821c28cd9ff709e5e9dd839"
@@ -229,7 +246,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_1d3ee91d624243540a397086"
@@ -246,7 +263,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_970538b84d560d136e92f6e1"
@@ -257,13 +274,30 @@
       "content_hash": null
     },
     {
+      "id": "cli_command:environment-registry",
+      "type": "cli_command",
+      "name": "environment-registry",
+      "path": "src/cli-main.ts",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.077778,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_b72c8860e16d143ee1c1513d"
+      ],
+      "first_seen": "2026-12-10T06:36:28.018406Z",
+      "last_verified": "2026-12-10T06:36:28.018406Z",
+      "updated_at": "2026-12-10T06:36:28.018406Z",
+      "content_hash": null
+    },
+    {
       "id": "cli_command:fixtures",
       "type": "cli_command",
       "name": "fixtures",
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_8ab0484b008c871da0b22338"
@@ -280,7 +314,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_aedf5519e68191f570e5a8dd"
@@ -297,7 +331,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_ee95ec4c95405c0e12006be8"
@@ -314,7 +348,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_84c0ad6219193f354bf27157"
@@ -331,7 +365,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_680055c93bce52fa6ae6e7a0"
@@ -348,7 +382,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_102e429c8daef9474445ad7d"
@@ -365,7 +399,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f872ba396b77ca5b93cc7e6f"
@@ -382,7 +416,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_74c4bc4296ae7dee24acb08f"
@@ -399,7 +433,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_318b6d38193fe406b92d0d8c"
@@ -416,7 +450,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_1ea87ab515ef340314097868"
@@ -433,7 +467,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_819c79a58f577c846f6f81b8"
@@ -450,7 +484,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_27558fd8d6ecc0900e0b9b2e"
@@ -461,13 +495,30 @@
       "content_hash": null
     },
     {
+      "id": "cli_command:unified-preservation",
+      "type": "cli_command",
+      "name": "unified-preservation",
+      "path": "src/cli-main.ts",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.077778,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_d6a9682469b5f3aa73f9fdac"
+      ],
+      "first_seen": "2026-12-10T06:36:28.061807Z",
+      "last_verified": "2026-12-10T06:36:28.061807Z",
+      "updated_at": "2026-12-10T06:36:28.061807Z",
+      "content_hash": null
+    },
+    {
       "id": "cli_command:validate",
       "type": "cli_command",
       "name": "validate",
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_fdd2e7ca8a1c3bd11205f920"
@@ -484,7 +535,7 @@
       "path": "src/cli-setup.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_88b436c891e33809feb22c23"
@@ -501,7 +552,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_48014fd23b468c146a2a909b"
@@ -518,7 +569,7 @@
       "path": "src/cli-main.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_478029c187f007eab2d65bd7"
@@ -535,7 +586,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_131fccfb1061e73320c384b0"
@@ -552,7 +603,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_91aaadadc85c9bed103e3908"
@@ -569,7 +620,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_330e8d87971dafefc07df3fa"
@@ -586,7 +637,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_aaa22b43c50384336ad24fcb"
@@ -603,7 +654,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_d7070427ea901ca73105d5b2"
@@ -620,7 +671,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_7fcf583686fcbd8e9277a806"
@@ -637,7 +688,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_4e512bffde56f03cbaeb800b"
@@ -654,7 +705,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_7c167ea37bfcaaace2237c27"
@@ -671,7 +722,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_17bf1e79c1fd5df1f61ccc4f"
@@ -688,7 +739,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_efdcdb43041c733a8e383c25"
@@ -705,7 +756,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_6b46230a13c62295aed39a4b"
@@ -722,7 +773,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_3def2a46b2b14f808b381f99"
@@ -739,7 +790,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_654c9c31bf4ae115a5bb955e"
@@ -756,7 +807,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_3961709e62a2f42ce5eadab5"
@@ -773,7 +824,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_49557277fd7acc18eb5a11ee"
@@ -790,7 +841,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_599ec4b76f588d0c3dd2e88f"
@@ -807,7 +858,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_a26709a526f468519f188162"
@@ -824,7 +875,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_4839d62579f7df50eddb32c0"
@@ -841,7 +892,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_d63ed728055c749191b8b7a4"
@@ -858,7 +909,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_81f9ad1f2c97e04a688bc36e"
@@ -875,7 +926,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_ded4eff1f9dab2a43a250e42"
@@ -892,7 +943,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_8f165436579cb11650a7ca90"
@@ -909,7 +960,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_e396cb6d7e8247c1c59d5e91"
@@ -926,7 +977,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_475977e55d9ef4fa5df26065"
@@ -943,7 +994,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_998b78b9855f625eeaa94711"
@@ -960,7 +1011,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2f835a8d65411855755ed7db"
@@ -977,7 +1028,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_6af25aa7960b0bd72db131d1"
@@ -994,7 +1045,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_cc5c68b8a379344a0a288681"
@@ -1011,7 +1062,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_ec437923239f93dc6b508b8b"
@@ -1028,7 +1079,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_8ce8e0573a70e91d6c540267"
@@ -1045,7 +1096,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_6ee7b429620f6043bd2dd993"
@@ -1062,7 +1113,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_6e170fda845ac270ab558800"
@@ -1079,7 +1130,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_0860ba8bda54d8b450e92abe"
@@ -1096,7 +1147,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_c55111aebe79908b7319bb28"
@@ -1113,7 +1164,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f882b6ccae69a5f3f64a3bfb"
@@ -1130,7 +1181,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2a63bb4053ea4829c8fbf325"
@@ -1147,7 +1198,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2100f9e066ec3a82c98d15ef"
@@ -1164,7 +1215,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2f388984e1b76cc032504448"
@@ -1181,7 +1232,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f6508c6bc25c5ac69deb834e"
@@ -1198,7 +1249,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_c2bb6034d2f7f2be9640c4ea"
@@ -1215,7 +1266,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_652ba3bb79852f0ac3c9fbd4"
@@ -1232,7 +1283,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_253de36ae0ff32e7381e5c2e"
@@ -1249,7 +1300,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_0cd6f5ea04bcb8e0f0d53792"
@@ -1266,7 +1317,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_840792ecc2cbdbf594ddbac2"
@@ -1283,7 +1334,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_a040cf7bcd8ed7b65c6a5e55"
@@ -1300,7 +1351,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_a2a4d2b7a6f68c26cd85aadd"
@@ -1317,7 +1368,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_beababb85223be603d94df2d"
@@ -1334,7 +1385,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_e8b6ac117722cc0b7b8cfc75"
@@ -1351,7 +1402,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_08a6044aa4178f3d9a4b3e78"
@@ -1368,7 +1419,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_e18a7da486f9f50dfb40c77d"
@@ -1385,7 +1436,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_032a58a1d2b8f978d24a4066"
@@ -1402,7 +1453,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_969ef064515d242b8250074a"
@@ -1419,7 +1470,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f6ecadac34a03619b27becdc"
@@ -1436,7 +1487,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_735774cfc9e60b60a4bc01cf"
@@ -1453,7 +1504,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_e066a93e0ee8f98babf32505"
@@ -1470,7 +1521,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_1370d53ea2266bf225eca1d4"
@@ -1487,7 +1538,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2e9ea4ff2f4bdf0d50429462"
@@ -1504,7 +1555,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f35687c11ff548a201e59a75"
@@ -1521,7 +1572,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f1386b0ba9bd66d24895e509"
@@ -1538,7 +1589,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_0ff7f5b24f068433990f2a04"
@@ -1555,7 +1606,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_c8e20de4efc3b8f1c409f2b8"
@@ -1572,7 +1623,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_3ab76287ca0e527c1d859ec3"
@@ -1589,7 +1640,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_524448696d12dd79416808b4"
@@ -1606,7 +1657,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_3a1f0bae3f1ba25b101ae7f1"
@@ -1623,7 +1674,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2003e3c5d7133d9c5f472dca"
@@ -1640,7 +1691,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f915403cdcd7beeee36b7f6f"
@@ -1657,7 +1708,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_6aaf0c2dac79470aa08a98b5"
@@ -1674,7 +1725,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_80d329cc9f4d9da70b6beaf2"
@@ -1691,7 +1742,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_d264ec448eaef20cc13e4114"
@@ -1708,7 +1759,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_3d4511df1a44f1f69274fefc"
@@ -1725,7 +1776,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_a932185c2cbae30395c5752f"
@@ -1742,7 +1793,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_39dad708edf6c406614e5ff4"
@@ -1759,7 +1810,7 @@
       "path": "src/mcp-tools-optimization.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_ac52afc81b5df7332f42d79f"
@@ -1776,7 +1827,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_de493e5900d512577b839c10"
@@ -1793,7 +1844,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_995e4bdd914630152479b49b"
@@ -1810,7 +1861,7 @@
       "path": "src/mcp-tools-process.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_e78c31b65dc9171a9e7bca20"
@@ -1827,7 +1878,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_1c55603f6a30abfc87fcef8f"
@@ -1844,7 +1895,7 @@
       "path": "src/mcp-tools-research.ts",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_58b38eb321e24e8a5dfbe408"
@@ -1862,7 +1913,7 @@
       "content_hash": "sha256:1e03d4761b2bf48d9a809cf9f7ed0119e96320ef5c6e6ee379df77d79a8bf574",
       "origin": "structural",
       "status": "active",
-      "sti": 0.101449,
+      "sti": 0.1,
       "indexer": "indexer@3",
       "exports": [
         "EvalCase",
@@ -1883,7 +1934,7 @@
       "content_hash": "sha256:d5a43c512c29f3a9b5eaad0909a0c191dbe148c1aac36e2636313ec128721247",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.144444,
       "indexer": "indexer@3",
       "exports": [
         "AndroidFinding",
@@ -1904,7 +1955,7 @@
       "content_hash": "sha256:88aef561d378489dbc8f4cacff54a3d9df96d0e15488f64136bd72343bc7768a",
       "origin": "structural",
       "status": "active",
-      "sti": 0.171014,
+      "sti": 0.166667,
       "indexer": "indexer@3",
       "exports": [
         "parseElf",
@@ -1927,7 +1978,7 @@
       "content_hash": "sha256:1e7c76c60919ea4c040821835c8807bacfb0888b8cb5f841f9b6ee5be4245f41",
       "origin": "structural",
       "status": "active",
-      "sti": 0.205797,
+      "sti": 0.2,
       "indexer": "indexer@3",
       "exports": [
         "BinaryFinding",
@@ -1950,7 +2001,7 @@
       "content_hash": "sha256:f64e45e3881209e152bebddfa86392f5f4898a9abcba77fc9b4bbcb5048f2d7c",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "DepFinding",
@@ -1971,7 +2022,7 @@
       "content_hash": "sha256:db8f5b702b5dc1b9d8ea38373888d3be3fde95a886370ad912161b0852deb495",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "analyzeDotnet"
@@ -1991,7 +2042,7 @@
       "content_hash": "sha256:3a1d7b49bb4ef21fc8b2beb450d2d3a9fe769c2321c2dec8740fda9c939677a9",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "analyzeJavascript"
@@ -2011,7 +2062,7 @@
       "content_hash": "sha256:6e5faffe9dc2f7fd6086d97c893f77e3140564fc764313d1fc18f2cfe069fad4",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "analyzeSource"
@@ -2031,7 +2082,7 @@
       "content_hash": "sha256:c26b745723d3d3c273febcc418f30de382db5ceb00ff7abbbd9f2a0c3e2ca286",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "analyzeWasm"
@@ -2051,7 +2102,7 @@
       "content_hash": "sha256:3cca30f882a8edc7043d76ee132376d1d7b8fcd7cb52212ae0d45a378e654a18",
       "origin": "structural",
       "status": "active",
-      "sti": 0.252174,
+      "sti": 0.3,
       "indexer": "indexer@3",
       "exports": [
         "BehaviorScenario",
@@ -2080,7 +2131,7 @@
       "content_hash": "sha256:43d88e84cb94453aa5b104d179703b13fdbcf63f25065f39707efb4b2ca6f492",
       "origin": "structural",
       "status": "active",
-      "sti": 0.263768,
+      "sti": 0.255556,
       "indexer": "indexer@3",
       "exports": [
         "RunSpec",
@@ -2103,7 +2154,7 @@
       "content_hash": "sha256:0000a455561b00f6f1b5e87e1bce8aa15b04156f41025dd94c279619d60beeec",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "exports": [
         "Fingerprint",
@@ -2127,7 +2178,7 @@
       "content_hash": "sha256:2b7587aeec0b29efb30848f56f0dbaad70a753cd91f2c2d34caec025fa96f3b6",
       "origin": "structural",
       "status": "active",
-      "sti": 0.368116,
+      "sti": 0.4,
       "indexer": "indexer@3",
       "exports": [
         "GateEnv",
@@ -2151,7 +2202,7 @@
       "content_hash": "sha256:8313b449d2f7c7aa0b5af4e237dfa54f127b70165f3cfa91ee669408be545e58",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.144444,
       "indexer": "indexer@3",
       "exports": [
         "ResourceSampler",
@@ -2177,7 +2228,7 @@
       "content_hash": "sha256:e6292689bc38ccb2db4e49b9e7875058e65e12ee9d817e1b3e6bb3903b11d51b",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "MIN_RUNS",
@@ -2205,7 +2256,7 @@
       "content_hash": "sha256:6d65fdda180b5269c7458f3b7532fa01112200bdf982156cba76efb60860397b",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "BenchmarkCase",
@@ -2233,7 +2284,7 @@
       "content_hash": "sha256:0dad9500651c19757afa405576d73ac082a2f7920301e69e463ff092f2a83094",
       "origin": "structural",
       "status": "active",
-      "sti": 0.182609,
+      "sti": 0.177778,
       "indexer": "indexer@3",
       "exports": [
         "NormalizeOptions",
@@ -2253,18 +2304,18 @@
       "type": "module",
       "name": "cli-main.ts",
       "path": "src/cli-main.ts",
-      "content_hash": "sha256:6a6389ea7e797450c8b6fb3a6a06ae97dec71a7845cf1aeeff06d1d19e2242e7",
+      "content_hash": "sha256:79f5d5fe3ce21039c37ee84264b12ade998c0eacd535932d37d89789198f89fe",
       "origin": "structural",
       "status": "active",
-      "sti": 0.681159,
+      "sti": 0.711111,
       "indexer": "indexer@3",
       "exports": [],
       "evidence_ids": [
-        "ev_52d942e27a042ab65e525eec"
+        "ev_14ee48ccc6b17d8c0f67173b"
       ],
-      "first_seen": "2026-12-09T08:03:18.836024Z",
-      "last_verified": "2026-12-09T08:03:18.836024Z",
-      "updated_at": "2026-12-09T08:03:18.836024Z"
+      "first_seen": "2026-12-10T06:36:26.612785Z",
+      "last_verified": "2026-12-10T06:36:26.612785Z",
+      "updated_at": "2026-12-10T06:36:26.612785Z"
     },
     {
       "id": "module:src/cli-setup.ts",
@@ -2274,7 +2325,7 @@
       "content_hash": "sha256:b227bb55637f58a994259e07df1b07faf5ef1042f2f3726526021f2c2492b10e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.144444,
       "indexer": "indexer@3",
       "exports": [
         "setupAgent"
@@ -2285,6 +2336,30 @@
       "first_seen": "2026-12-09T08:03:18.876851Z",
       "last_verified": "2026-12-09T08:03:18.876851Z",
       "updated_at": "2026-12-09T08:03:18.876851Z"
+    },
+    {
+      "id": "module:src/compatibility-knowledge-base.ts",
+      "type": "module",
+      "name": "compatibility-knowledge-base.ts",
+      "path": "src/compatibility-knowledge-base.ts",
+      "content_hash": "sha256:676736dbfb8a23b21a4b6148505d3bfd0cabe4640ae0312f63da69d9fd77ffc1",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.177778,
+      "indexer": "indexer@3",
+      "exports": [
+        "CompatibilityFamily",
+        "CompatibilityKnowledgeBaseReport",
+        "CompatibilityKnowledgeRecord",
+        "allSourcedCompatibilityTables",
+        "buildCompatibilityKnowledgeBase"
+      ],
+      "evidence_ids": [
+        "ev_adaa719669118806a48905f2"
+      ],
+      "first_seen": "2026-12-10T06:36:26.704342Z",
+      "last_verified": "2026-12-10T06:36:26.704342Z",
+      "updated_at": "2026-12-10T06:36:26.704342Z"
     },
     {
       "id": "module:src/core-types.ts",
@@ -2319,7 +2394,7 @@
       "content_hash": "sha256:dda569034d15d5426163272a64b474c1456d479747d147e9d0e4bdf69fca910c",
       "origin": "structural",
       "status": "active",
-      "sti": 0.217391,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "exports": [
         "MAX_RESULT_BYTES",
@@ -2344,7 +2419,7 @@
       "content_hash": "sha256:f20d12c669e3c88d423b439db845e87d2b9e386ca20b4456fee3202133b24762",
       "origin": "structural",
       "status": "active",
-      "sti": 0.576812,
+      "sti": 0.588889,
       "indexer": "indexer@3",
       "exports": [
         "atomicWriteJson",
@@ -2368,20 +2443,20 @@
       "type": "module",
       "name": "core-version.ts",
       "path": "src/core-version.ts",
-      "content_hash": "sha256:702bfaac1d882f157d7a90bff93f899cd4860f7695d1a024ed3f506211ad4b7f",
+      "content_hash": "sha256:f4f4ef9a0069bc183e3803f01b3e6187bfe78d8e175eb8f8a6d41a876d69388d",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "VERSION"
       ],
       "evidence_ids": [
-        "ev_1ebc45dfa9d4a7203e838faa"
+        "ev_7594a750e0d94bd68bb13caa"
       ],
-      "first_seen": "2026-12-09T18:48:08.061715Z",
-      "last_verified": "2026-12-09T18:48:08.061715Z",
-      "updated_at": "2026-12-09T18:48:08.061715Z"
+      "first_seen": "2026-12-10T06:36:26.728558Z",
+      "last_verified": "2026-12-10T06:36:26.728558Z",
+      "updated_at": "2026-12-10T06:36:26.728558Z"
     },
     {
       "id": "module:src/evidence-collect.ts",
@@ -2391,7 +2466,7 @@
       "content_hash": "sha256:3f1e60e3b0c8d0c08b3ad95b7bc6e0ab3f761156c1747b0b186c7ee0333cd120",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "CollectedEvidence",
@@ -2411,10 +2486,10 @@
       "type": "module",
       "name": "evidence-engine.ts",
       "path": "src/evidence-engine.ts",
-      "content_hash": "sha256:4d20a3084c8c9f5a45acffa34ccad276a3dc2a1d42d222aede9bbc814ff89f43",
+      "content_hash": "sha256:976cabaafaedc5e3da40a6d011a964ee661967d520632cea600e5171c478bdec",
       "origin": "structural",
       "status": "active",
-      "sti": 0.391304,
+      "sti": 0.411111,
       "indexer": "indexer@3",
       "exports": [
         "AuthorizationRecord",
@@ -2430,33 +2505,36 @@
         "promotionBlocker"
       ],
       "evidence_ids": [
-        "ev_c35a6fab11356249ef6c8229"
+        "ev_3aa640877c0579cf4bba6e59"
       ],
-      "first_seen": "2026-12-09T18:48:08.582337Z",
-      "last_verified": "2026-12-09T18:48:08.582337Z",
-      "updated_at": "2026-12-09T18:48:08.582337Z"
+      "first_seen": "2026-12-10T06:36:26.734816Z",
+      "last_verified": "2026-12-10T06:36:26.734816Z",
+      "updated_at": "2026-12-10T06:36:26.734816Z"
     },
     {
       "id": "module:src/evidence-integrity.ts",
       "type": "module",
       "name": "evidence-integrity.ts",
       "path": "src/evidence-integrity.ts",
-      "content_hash": "sha256:bd1faf3c45eecc9c1dee779c90f3aa4bfab5967f996032ee6b3e00651086e23f",
+      "content_hash": "sha256:6acdb93b7d24eecaf78af5bb11d939b1cae9f536db7faf167aeed562a0d9ef0c",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
+        "merkleRootFromHashes",
         "signSession",
+        "signSessionEd25519",
         "verifyHashChain",
+        "verifySessionEd25519",
         "verifySessionSignature"
       ],
       "evidence_ids": [
-        "ev_8229c10fe5a7b9299af5c334"
+        "ev_9553bfdef774f35fbcd2fb31"
       ],
-      "first_seen": "2026-12-09T18:48:08.688788Z",
-      "last_verified": "2026-12-09T18:48:08.688788Z",
-      "updated_at": "2026-12-09T18:48:08.688788Z"
+      "first_seen": "2026-12-10T06:36:26.742612Z",
+      "last_verified": "2026-12-10T06:36:26.742612Z",
+      "updated_at": "2026-12-10T06:36:26.742612Z"
     },
     {
       "id": "module:src/execution-environment.ts",
@@ -2466,7 +2544,7 @@
       "content_hash": "sha256:eb28ad6f05e2073e46569faca3ce3fff801cb22199e71876c950767d37142e39",
       "origin": "structural",
       "status": "active",
-      "sti": 0.205797,
+      "sti": 0.222222,
       "indexer": "indexer@3",
       "exports": [
         "EngineKind",
@@ -2506,7 +2584,7 @@
       "content_hash": "sha256:d55d56233406db460cad9774b6807355b2e6b4ccac04083b4927024819c81098",
       "origin": "structural",
       "status": "active",
-      "sti": 0.217391,
+      "sti": 0.255556,
       "indexer": "indexer@3",
       "exports": [
         "SandboxLimits",
@@ -2530,10 +2608,10 @@
       "type": "module",
       "name": "index.ts",
       "path": "src/index.ts",
-      "content_hash": "sha256:c6eb6b976280f9507690f75e506554f3c1e5239886e4cb6a8d5e7558c240e3da",
+      "content_hash": "sha256:7488cf1d4d877b2b0995cb90909f4c0e390c4d9e7f6984ea15ba8a53e37baa82",
       "origin": "structural",
       "status": "active",
-      "sti": 0.866667,
+      "sti": 0.855556,
       "indexer": "indexer@3",
       "exports": [
         "LegacyAuthorizationError",
@@ -2543,6 +2621,7 @@
         "adbInstall",
         "adbPmClear",
         "allBuiltinCompatTables",
+        "allSourcedCompatibilityTables",
         "analyzeDotnet",
         "analyzeJavascript",
         "analyzeLegacyAndroid",
@@ -2556,6 +2635,8 @@
         "assertAuthorizationPresent",
         "assertBuiltinTablesValid",
         "bootstrapExternalProviders",
+        "buildCompatibilityKnowledgeBase",
+        "buildUnifiedPreservationReport",
         "buildUnifiedReport",
         "classifyGeneration",
         "collectAndroidDeviceObservations",
@@ -2600,6 +2681,7 @@
         "listResources",
         "loadCalibrationManifest",
         "loadWorkspace",
+        "merkleRootFromHashes",
         "parseArscSummary",
         "parseAxmlManifest",
         "parseAxmlSdkHints",
@@ -2629,20 +2711,22 @@
         "runValidationFixtures",
         "setupAgent",
         "signSession",
+        "signSessionEd25519",
         "startHttpMcp",
         "traceWithFrida",
         "validateSourcedDataTable",
         "verifyHashChain",
+        "verifySessionEd25519",
         "verifySessionSignature",
         "wrapAndroidDeviceText",
         "writeCraftedCalibrationFixtures"
       ],
       "evidence_ids": [
-        "ev_d3fa3a9c53dcdfd581f4b528"
+        "ev_530af623834f1bc03407ff14"
       ],
-      "first_seen": "2026-12-09T08:03:18.912961Z",
-      "last_verified": "2026-12-09T08:03:18.912961Z",
-      "updated_at": "2026-12-09T08:03:18.912961Z"
+      "first_seen": "2026-12-10T06:36:26.760217Z",
+      "last_verified": "2026-12-10T06:36:26.760217Z",
+      "updated_at": "2026-12-10T06:36:26.760217Z"
     },
     {
       "id": "module:src/legacy-android-behavior.ts",
@@ -2652,7 +2736,7 @@
       "content_hash": "sha256:43d12d3ffccbdc225f00f8ec6dfcee7dae41731fabe4fb7b23eef9ab020cda68",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.188889,
       "indexer": "indexer@3",
       "exports": [
         "AndroidBehaviorTrialResult",
@@ -2679,7 +2763,7 @@
       "content_hash": "sha256:32dff96ab2e3f94410876fd5616453ab49d168af58aa3b23e2f6495ac7f9e8fa",
       "origin": "structural",
       "status": "active",
-      "sti": 0.113043,
+      "sti": 0.111111,
       "indexer": "indexer@3",
       "exports": [
         "AndroidCalibrationReport",
@@ -2700,7 +2784,7 @@
       "content_hash": "sha256:c8eb86f2d55f038fd509950995d663ad1a3f0c999f8f723ae82ed4a6d002f072",
       "origin": "structural",
       "status": "active",
-      "sti": 0.171014,
+      "sti": 0.166667,
       "indexer": "indexer@3",
       "exports": [
         "AdbRunner",
@@ -2731,7 +2815,7 @@
       "content_hash": "sha256:5bcd66e2dde1578ba6a6ce269bfac58f84f7ecd6bdb25ff9111270ac68c1b991",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "APK_SIG_BLOCK_MAGIC",
@@ -2771,7 +2855,7 @@
       "content_hash": "sha256:84e3a09aefd1b359b0f542132ab372615a2811abde4d9cdba74e4726b8a76387",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "exports": [
         "AndroidReferenceTrialResult",
@@ -2793,7 +2877,7 @@
       "content_hash": "sha256:c3251cb5dbd4b03f6c426497dda72514cb8cda153250e1ea2e3d904e415e04b1",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "exports": [
         "ANDROID_API_BEHAVIOR_TABLE",
@@ -2818,7 +2902,7 @@
       "content_hash": "sha256:280990c34722a6cd82798d72018f8b023b5e289af8601aa98fdac132098cc7e8",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.188889,
       "indexer": "indexer@3",
       "exports": [
         "LegacyAndroidFinding",
@@ -2845,7 +2929,7 @@
       "content_hash": "sha256:03fb9cea426f0d60cbd43e6ab3e8d0b3262e3eef8e226cd72ca5987779a07c17",
       "origin": "structural",
       "status": "active",
-      "sti": 0.171014,
+      "sti": 0.166667,
       "indexer": "indexer@3",
       "exports": [
         "CalibrationExpectation",
@@ -2871,7 +2955,7 @@
       "content_hash": "sha256:d99c5dc972e79043e3eb0acc0477710c8f689922e01d88b7f0d4d6f584243e69",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "exports": [
         "CompatDiagnosis",
@@ -2895,7 +2979,7 @@
       "content_hash": "sha256:107312dd2075c170151708d76be7350ac30eb4fa8ebb674de6e3df4b10706716",
       "origin": "structural",
       "status": "active",
-      "sti": 0.46087,
+      "sti": 0.477778,
       "indexer": "indexer@3",
       "exports": [
         "LegacyAuthorizationError",
@@ -2917,7 +3001,7 @@
       "content_hash": "sha256:31c89c1de2b4136bb76da2ad9c30b938ea7b80299754a19c93bef96801be5a2d",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "LinuxBehaviorTrialResult",
@@ -2938,7 +3022,7 @@
       "content_hash": "sha256:9c62949f7744350d7da75a448ff12e566c4dee8e64403c06aa5e207a322b4b30",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "for",
@@ -2960,7 +3044,7 @@
       "content_hash": "sha256:7b6109f6bf53fb857d97f220ce11835c7351ce4ab668d308c7322e08dfec7388",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "exports": [
         "PackageMetadata",
@@ -2982,7 +3066,7 @@
       "content_hash": "sha256:067c338c7ead460326917b19d6da1890f411ae81f129a9b6bc2c6e93d150f7ca",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.144444,
       "indexer": "indexer@3",
       "exports": [
         "runLegacyLinuxReferenceTrials"
@@ -3002,7 +3086,7 @@
       "content_hash": "sha256:55d7422396307dc0c74ad4abd957ce8acd9ed0e89a78b2a745dbb215d5c8ae78",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "exports": [
         "SymbolVersionHint",
@@ -3025,7 +3109,7 @@
       "content_hash": "sha256:62ce94135facdb57a1d880da48bc42976a242bc274d9ecb09bc2a7ec1c8ad820",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "exports": [
         "LINUX_DESKTOP_AUDIO_TABLE",
@@ -3051,7 +3135,7 @@
       "content_hash": "sha256:6a6a1af610c65299f2496024f6ca064129ea32ec5b0d2039a9082fb7e85db3e0",
       "origin": "structural",
       "status": "active",
-      "sti": 0.275362,
+      "sti": 0.266667,
       "indexer": "indexer@3",
       "exports": [
         "LegacyLinuxFinding",
@@ -3072,7 +3156,7 @@
       "content_hash": "sha256:24f75c8bba8e4a0bf09c5d7295223a88167c37bfea3a4fb87949b65ef527fd0c",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "MacBehaviorTrialResult",
@@ -3098,7 +3182,7 @@
       "content_hash": "sha256:aa57865d0975f3285b46f3bc0a7e7ec1dee8441ea8827dfc5f49cca50811be96",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "runMacCalibration",
@@ -3119,7 +3203,7 @@
       "content_hash": "sha256:62f073b7ad3cd242d71ec5f0540a0d707457d7e049ab1d2aa37a6a5e6ae1d476",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "APPLEDOUBLE_MAGIC",
@@ -3167,7 +3251,7 @@
       "content_hash": "sha256:e789aaf6f3bb12cd241d5e21907e293441a9329afeb4b03ef3e06cc38c250269",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "runLegacyMacReferenceTrials"
@@ -3187,7 +3271,7 @@
       "content_hash": "sha256:130f13e054528aff292db89ad93b158278e04c55916c651e284607403fb00569",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.166667,
       "indexer": "indexer@3",
       "exports": [
         "MAC_CODE_MODEL_TABLE",
@@ -3213,7 +3297,7 @@
       "content_hash": "sha256:b5efccfdcd27b19c6d393101477d049336257ebd962a9a40d1dd9150e503e02f",
       "origin": "structural",
       "status": "active",
-      "sti": 0.228986,
+      "sti": 0.222222,
       "indexer": "indexer@3",
       "exports": [
         "LegacyMacFinding",
@@ -3235,7 +3319,7 @@
       "content_hash": "sha256:b61f2af14e5599c0d9c83929554f41dd3ed52a67dc08d5b0e933cf33df5d3746",
       "origin": "structural",
       "status": "active",
-      "sti": 0.182609,
+      "sti": 0.177778,
       "indexer": "indexer@3",
       "exports": [
         "ReferenceTrialReport",
@@ -3257,7 +3341,7 @@
       "content_hash": "sha256:ed40578458496d60ad6911f9d2addf36d6b0d246f81274acbc664248de8bab97",
       "origin": "structural",
       "status": "active",
-      "sti": 0.286957,
+      "sti": 0.3,
       "indexer": "indexer@3",
       "exports": [
         "exampleSourcedTable",
@@ -3279,7 +3363,7 @@
       "content_hash": "sha256:6d4b1e388652111eb5823681b8f25608f8b5868c335e11fe90feb5411f89d59e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.588406,
+      "sti": 0.611111,
       "indexer": "indexer@3",
       "exports": [
         "LegacyAuthorization",
@@ -3306,7 +3390,7 @@
       "content_hash": "sha256:55efa926f2d3f1925161d5813f37f899c37c5035f7c8a41b073c58841bdec30e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.252174,
+      "sti": 0.244444,
       "indexer": "indexer@3",
       "exports": [
         "LegacyWindowsFinding",
@@ -3329,7 +3413,7 @@
       "content_hash": "sha256:6442ea538d3c9aca5dfb49adf69bcbff37d52abccefc9625daa264d18597ec8e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.101449,
+      "sti": 0.1,
       "indexer": "indexer@3",
       "exports": [
         "startHttpMcp"
@@ -3349,7 +3433,7 @@
       "content_hash": "sha256:019652de8a81d5e16f96d5b1c7beaa67fcf2d31823c8699537d7d1d1b7173587",
       "origin": "structural",
       "status": "active",
-      "sti": 0.101449,
+      "sti": 0.1,
       "indexer": "indexer@3",
       "exports": [
         "McpPrompt",
@@ -3372,7 +3456,7 @@
       "content_hash": "sha256:5ebf1d45b296a5c1257acdc6140f4f43b8ccd82d92fd8cc9183aa63f1b82d692",
       "origin": "structural",
       "status": "active",
-      "sti": 0.101449,
+      "sti": 0.1,
       "indexer": "indexer@3",
       "exports": [
         "McpResource",
@@ -3394,7 +3478,7 @@
       "content_hash": "sha256:5f6fb1e22b2552983c7434314734427ec3d5def98e8a6d1a2116544bc4e9dfd7",
       "origin": "structural",
       "status": "active",
-      "sti": 0.576812,
+      "sti": 0.555556,
       "indexer": "indexer@3",
       "exports": [],
       "evidence_ids": [
@@ -3412,7 +3496,7 @@
       "content_hash": "sha256:e1940219e50feddbd85134c58f7886b17170b76957fc9997b2e4bcd3a104ab88",
       "origin": "structural",
       "status": "active",
-      "sti": 0.263768,
+      "sti": 0.255556,
       "indexer": "indexer@3",
       "exports": [
         "optimizationTools"
@@ -3432,7 +3516,7 @@
       "content_hash": "sha256:2c058969fa0c357f878241a14d7c254a55e605252fab3cee420dbdf58489a7ce",
       "origin": "structural",
       "status": "active",
-      "sti": 0.310145,
+      "sti": 0.3,
       "indexer": "indexer@3",
       "exports": [
         "processTools"
@@ -3452,7 +3536,7 @@
       "content_hash": "sha256:762941cb1163768e7230a9bbad0d4f667a9b9aaa68e49245b48dff2865f1127b",
       "origin": "structural",
       "status": "active",
-      "sti": 0.565217,
+      "sti": 0.544444,
       "indexer": "indexer@3",
       "exports": [
         "researchTools"
@@ -3472,7 +3556,7 @@
       "content_hash": "sha256:b53d8a258b3dfbb3e3c4df554c87d93b16a4e4cfdcdb1cba7fc6d767256fd9e2",
       "origin": "structural",
       "status": "active",
-      "sti": 0.113043,
+      "sti": 0.111111,
       "indexer": "indexer@3",
       "exports": [
         "EVIDENCE_TOOLS",
@@ -3495,7 +3579,7 @@
       "content_hash": "sha256:c5ba20d3055519ae27350a2ca1f9e72e47693706b19f743d8526ed3f4c16acfc",
       "origin": "structural",
       "status": "active",
-      "sti": 0.089855,
+      "sti": 0.088889,
       "indexer": "indexer@3",
       "exports": [
         "NewerGenerationInventory",
@@ -3516,7 +3600,7 @@
       "content_hash": "sha256:9fd2d6f71bce355680b6b0d429fd436b6d2b6f4440229f20efe456ec4fa2293f",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "adbEmuSnapshotLoad",
@@ -3538,7 +3622,7 @@
       "content_hash": "sha256:456e3980d62b53397660ad6ab028419ad79c2441d151aa623cd5f6ace45fc16a",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "ApkPipelineSpec",
@@ -3559,7 +3643,7 @@
       "content_hash": "sha256:97ec25bbadd380a9f7bfbf71975349597c4b6dce7d24eb4f3efae8c62bb759f4",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "ApplyChangeSpec",
@@ -3581,7 +3665,7 @@
       "content_hash": "sha256:25adbb2da7db8001edcc7bebf1a9f6f8773fdbb06a04882513347d132c4170c8",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "Decision",
@@ -3603,7 +3687,7 @@
       "content_hash": "sha256:69795812ad2dedf4be57cf02e195230b152f2fb70fb8349cc2c5876226151014",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "createGitWorktreeWorkspace",
@@ -3624,7 +3708,7 @@
       "content_hash": "sha256:2bcf311844d44203dec6827539e74c4032472484540540b35d2262ca2389ac0d",
       "origin": "structural",
       "status": "active",
-      "sti": 0.182609,
+      "sti": 0.177778,
       "indexer": "indexer@3",
       "exports": [
         "ReferenceShape",
@@ -3646,7 +3730,7 @@
       "content_hash": "sha256:ad28753c42b4fe4f8407439e8fe22209d056a3d5f06865d8531f5caf9bac0ed3",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.188889,
       "indexer": "indexer@3",
       "exports": [
         "ChangePermission",
@@ -3672,7 +3756,7 @@
       "content_hash": "sha256:cc30d45b118845b223245cc62ca80a002977973159710713300b535cf187cf19",
       "origin": "structural",
       "status": "active",
-      "sti": 0.228986,
+      "sti": 0.277778,
       "indexer": "indexer@3",
       "exports": [
         "GeneratedCodeProvenance",
@@ -3700,7 +3784,7 @@
       "content_hash": "sha256:bc240327ce8b9233d1dc172b9f9b3dbfd4f5644f0f26407953749a86d4d85afb",
       "origin": "structural",
       "status": "active",
-      "sti": 0.275362,
+      "sti": 0.266667,
       "indexer": "indexer@3",
       "exports": [
         "ProcessInfo",
@@ -3730,7 +3814,7 @@
       "content_hash": "sha256:d6dc6a9193e09664e9fdc48555d1bd7216b28c42c4551d78b0876d6b6dd191f1",
       "origin": "structural",
       "status": "active",
-      "sti": 0.182609,
+      "sti": 0.177778,
       "indexer": "indexer@3",
       "exports": [
         "MAC_PS_ARGS_FIELDS",
@@ -3758,7 +3842,7 @@
       "content_hash": "sha256:457debbfd9af7d48d5c4d075e5dda5ed47718a554865f8f53b3f15f7eb3e5df3",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "CgroupDeps",
@@ -3783,7 +3867,7 @@
       "content_hash": "sha256:484f6b57ac862cbbd649cd384315dbaf84d6fc31af5d0858e249fb179dca7206",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.144444,
       "indexer": "indexer@3",
       "exports": [
         "killProcessTree",
@@ -3804,7 +3888,7 @@
       "content_hash": "sha256:8a198d11b0e9e7f84d526d12ba611ebf1859cc78babd0d6221e91fe782a14be7",
       "origin": "structural",
       "status": "active",
-      "sti": 0.217391,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "exports": [
         "closeWindowsHelper",
@@ -3827,7 +3911,7 @@
       "content_hash": "sha256:5a43e4f6b8812d1a8993abe6cfcee7540710d509746439a5d380731982b409f7",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.144444,
       "indexer": "indexer@3",
       "exports": [
         "Hotspot",
@@ -3849,7 +3933,7 @@
       "content_hash": "sha256:e4345aeea19d253b25d5529c6afea0d8743f9c6b84864a3250d550330d88c2e6",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "exports": [
         "ANOMALY_THRESHOLDS",
@@ -3876,7 +3960,7 @@
       "content_hash": "sha256:127b7404ae9c0d7922ae52ba5d8babc2000183e0e358dea221a6ecaf2c16915f",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "createApktoolProvider",
@@ -3897,7 +3981,7 @@
       "content_hash": "sha256:cc61bb8952b8283416b26707a4a2b59929f6dda3cb19d7cf0bdf04aea4800587",
       "origin": "structural",
       "status": "active",
-      "sti": 0.217391,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "exports": [
         "bootstrapExternalProviders"
@@ -3917,7 +4001,7 @@
       "content_hash": "sha256:37003e825e4193e1d482ac8e44ee02a74560428b0f882928ab782130680ec959",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "createCapaProvider",
@@ -3943,7 +4027,7 @@
       "content_hash": "sha256:9581f2e03ea0f1c0a801090017593239fe2158613905034ff8c1c1edaaeb8eb3",
       "origin": "structural",
       "status": "active",
-      "sti": 0.182609,
+      "sti": 0.177778,
       "indexer": "indexer@3",
       "exports": [
         "COMMON_BIN_DIRS",
@@ -3965,7 +4049,7 @@
       "content_hash": "sha256:a91a96b3b0727e1f1faea94a250ecee2a1130e6b5176d5d5dcc9475cb5896a9d",
       "origin": "structural",
       "status": "active",
-      "sti": 0.147826,
+      "sti": 0.144444,
       "indexer": "indexer@3",
       "exports": [
         "createFridaProvider",
@@ -3986,7 +4070,7 @@
       "content_hash": "sha256:9c8add57ac8893933b4ab5cbd06a0a33061beeb1aabd527b1a57e79863978090",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "exports": [
         "createGdbProvider",
@@ -4007,7 +4091,7 @@
       "content_hash": "sha256:dc02dd42e11d8d4a58a1925124a31da9e8d7288361b13036979eff8f8bd5d50a",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "createGhidraProvider",
@@ -4028,7 +4112,7 @@
       "content_hash": "sha256:b55b3f242fa1fae6353db52e22cc7c695aa28b472c3ade78000a7cc093c6b43c",
       "origin": "structural",
       "status": "active",
-      "sti": 0.113043,
+      "sti": 0.111111,
       "indexer": "indexer@3",
       "exports": [
         "createEbpfProvider",
@@ -4053,7 +4137,7 @@
       "content_hash": "sha256:0a17957bd997d0c9192d0f64359d34b4f9be5d192639b47a76427d54fe2b5589",
       "origin": "structural",
       "status": "active",
-      "sti": 0.24058,
+      "sti": 0.233333,
       "indexer": "indexer@3",
       "exports": [
         "AnalyzerProvider",
@@ -4085,7 +4169,7 @@
       "content_hash": "sha256:fd0dd3fe1314668791dc5b810d947b03299cce9aad30803e6e9eed2d3d1d41e5",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "createRizinProvider"
@@ -4105,7 +4189,7 @@
       "content_hash": "sha256:bb2c9e784972cd164f23a7d3a8d495675fbdf3145b5ad7d43c1761488aff714e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "exports": [
         "createDotnetProvider",
@@ -4127,7 +4211,7 @@
       "content_hash": "sha256:3b2f62b8a0e70925cbc9c3341407dac8199a233ae6dfd3e72cc73e77ad7c8238",
       "origin": "structural",
       "status": "active",
-      "sti": 0.113043,
+      "sti": 0.111111,
       "indexer": "indexer@3",
       "exports": [
         "ChangeReportInput",
@@ -4145,10 +4229,10 @@
       "type": "module",
       "name": "unified-compatibility.ts",
       "path": "src/unified-compatibility.ts",
-      "content_hash": "sha256:6462af9d09cb4f6c2b57fc057c143b0329d268a672416479458a14f518df2845",
+      "content_hash": "sha256:f3db943b0af5c8171ab88ab93354121f430881ee1ea4211a21b373d6e254a00a",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "exports": [
         "KnowledgeContradiction",
@@ -4157,20 +4241,49 @@
         "KnowledgeFact",
         "UnifiedCompatibilityReport",
         "UnifiedFamily",
+        "UnifiedPreservationFamily",
+        "UnifiedPreservationFamilyInput",
+        "UnifiedPreservationFamilyResult",
+        "UnifiedPreservationReport",
         "UnifiedProfileField",
         "analyzeKnowledgeContradictions",
+        "buildUnifiedPreservationReport",
         "buildUnifiedReport",
         "classifyGeneration",
         "detectFamilyFromProfile",
+        "listKnowledgeFacts",
         "listKnowledgeFamilies",
         "queryKnowledgeBase"
       ],
       "evidence_ids": [
-        "ev_2e51dc451178dd89e3b1d37b"
+        "ev_fc850cb6b76c4bfd7b27e65d"
       ],
-      "first_seen": "2026-12-09T18:48:09.222287Z",
-      "last_verified": "2026-12-09T18:48:09.222287Z",
-      "updated_at": "2026-12-09T18:48:09.222287Z"
+      "first_seen": "2026-12-10T06:36:27.284754Z",
+      "last_verified": "2026-12-10T06:36:27.284754Z",
+      "updated_at": "2026-12-10T06:36:27.284754Z"
+    },
+    {
+      "id": "module:src/unified-environment-registry.ts",
+      "type": "module",
+      "name": "unified-environment-registry.ts",
+      "path": "src/unified-environment-registry.ts",
+      "content_hash": "sha256:894377d2e8cf91ceb1278cb90ac6b50265a6c6da5dff2d2ac70a8829daa51bea",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.122222,
+      "indexer": "indexer@3",
+      "exports": [
+        "EnvironmentAvailability",
+        "EnvironmentRegistryEntry",
+        "EnvironmentRegistryReport",
+        "collectEnvironmentRegistry"
+      ],
+      "evidence_ids": [
+        "ev_6f92285bac174132220ecaca"
+      ],
+      "first_seen": "2026-12-10T06:36:27.298464Z",
+      "last_verified": "2026-12-10T06:36:27.298464Z",
+      "updated_at": "2026-12-10T06:36:27.298464Z"
     },
     {
       "id": "test:tests/aether/corpus/mini-project/tests/index.test.ts",
@@ -4197,7 +4310,7 @@
       "content_hash": "sha256:de017d2bdfba7b2e4a897e93513e35b01a1b05ca869a88862797d4137c52b96d",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_abae74afaab8dc73eb64c302"
@@ -4214,7 +4327,7 @@
       "content_hash": "sha256:b714e1dd55968541cd9be716433444776f6876874000216e17c5a9caae710c7d",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_d08f0a898ca43bcea53382c4"
@@ -4231,7 +4344,7 @@
       "content_hash": "sha256:7bb54fb1e39aff64cf27d804c42f9712fce499d9fdbccef280d2a54a1406f901",
       "origin": "structural",
       "status": "active",
-      "sti": 0.089855,
+      "sti": 0.088889,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_43efb9e143b5ead99e1b8a22"
@@ -4248,7 +4361,7 @@
       "content_hash": "sha256:7e8019abc21d4306a6266f7c8bfe88a003054d72962a1080bb926516fc9c2b78",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_0667c6ec8c2962194c531168"
@@ -4265,7 +4378,7 @@
       "content_hash": "sha256:dc4a25c53b0757b81a99d80a97feb8ad585cc20f2c354de344ca1063983ddb7f",
       "origin": "structural",
       "status": "active",
-      "sti": 0.205797,
+      "sti": 0.2,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_584406de9a83dfa0e15ac220"
@@ -4275,6 +4388,23 @@
       "updated_at": "2026-12-09T08:03:19.487305Z"
     },
     {
+      "id": "test:tests/compatibility-knowledge-base.test.ts",
+      "type": "test",
+      "name": "compatibility-knowledge-base.test.ts",
+      "path": "tests/compatibility-knowledge-base.test.ts",
+      "content_hash": "sha256:89d8d8115bc22b4443664391a25bbef6c0ea8d44e22b1d49b8d5bd5320882ee7",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.244444,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_c2f4082023cdd143d5311558"
+      ],
+      "first_seen": "2026-12-10T06:36:27.319053Z",
+      "last_verified": "2026-12-10T06:36:27.319053Z",
+      "updated_at": "2026-12-10T06:36:27.319053Z"
+    },
+    {
       "id": "test:tests/core.test.ts",
       "type": "test",
       "name": "core.test.ts",
@@ -4282,7 +4412,7 @@
       "content_hash": "sha256:55e109bfcf0b4a7cc1ca2e11c4adb92aba9397d851e188723c61a65f8d852b6c",
       "origin": "structural",
       "status": "active",
-      "sti": 0.252174,
+      "sti": 0.244444,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_b578709aad0c4b56a8cd0a56"
@@ -4292,6 +4422,23 @@
       "updated_at": "2026-12-09T08:03:19.490031Z"
     },
     {
+      "id": "test:tests/environment-registry.test.ts",
+      "type": "test",
+      "name": "environment-registry.test.ts",
+      "path": "tests/environment-registry.test.ts",
+      "content_hash": "sha256:0b5b24168c66feafcec10e21503d66224405f25a457d00c0d951821fbf52be8f",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.2,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_dc3796e45cf4990763c23c78"
+      ],
+      "first_seen": "2026-12-10T06:36:27.330212Z",
+      "last_verified": "2026-12-10T06:36:27.330212Z",
+      "updated_at": "2026-12-10T06:36:27.330212Z"
+    },
+    {
       "id": "test:tests/evidence-collect.test.ts",
       "type": "test",
       "name": "evidence-collect.test.ts",
@@ -4299,7 +4446,7 @@
       "content_hash": "sha256:d98e1d17b95615a28738b270827d52641529c38405d640480625eda7dcc0455b",
       "origin": "structural",
       "status": "active",
-      "sti": 0.113043,
+      "sti": 0.111111,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_04d4a070a1d1c8454347903c"
@@ -4313,17 +4460,17 @@
       "type": "test",
       "name": "evidence.test.ts",
       "path": "tests/evidence.test.ts",
-      "content_hash": "sha256:106657fddbaf86feb7f5972cbc837498937dd8b2ad2b4c7a54b1244b62ba4646",
+      "content_hash": "sha256:51f6241d40ebba5f3ffae8812d671e89f75cbbf881a0cb94c4f2471a8221492e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.113043,
+      "sti": 0.111111,
       "indexer": "indexer@3",
       "evidence_ids": [
-        "ev_681990fc34df364a0bf896fd"
+        "ev_6de80ae881c46c73bace5c4d"
       ],
-      "first_seen": "2026-12-09T18:48:09.448048Z",
-      "last_verified": "2026-12-09T18:48:09.448048Z",
-      "updated_at": "2026-12-09T18:48:09.448048Z"
+      "first_seen": "2026-12-10T06:36:27.344109Z",
+      "last_verified": "2026-12-10T06:36:27.344109Z",
+      "updated_at": "2026-12-10T06:36:27.344109Z"
     },
     {
       "id": "test:tests/execution-sandbox.test.ts",
@@ -4333,7 +4480,7 @@
       "content_hash": "sha256:29f8515f8b5716600ba36a6880dc89b41ff9ffee1d13ae916ffa7348ac9ce74a",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_75fcd109267a509ade78cd07"
@@ -4350,7 +4497,7 @@
       "content_hash": "sha256:2bcfca495b274e2dc6f9a9b4be3a518fd0178926101c47e7f057e95d8b2ee713",
       "origin": "structural",
       "status": "active",
-      "sti": 0.15942,
+      "sti": 0.155556,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_62d3f4a58d08aeb6f5ee0746"
@@ -4367,7 +4514,7 @@
       "content_hash": "sha256:6c70a89a003f671ab52aed6bebc9e2a1b52fe498629520ee8285afd12e131212",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_b5ec4a03640d84a6f2714d7e"
@@ -4384,7 +4531,7 @@
       "content_hash": "sha256:b48f80692125a1523281737a7b36dcebb37e0f57d344222673fafecec399d9fa",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_9846173b12244c202c89ed04"
@@ -4401,7 +4548,7 @@
       "content_hash": "sha256:66c741333ed760de662580b234c263f2409d058c2f0565ebeb3d112c6382e9f6",
       "origin": "structural",
       "status": "active",
-      "sti": 0.298551,
+      "sti": 0.288889,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_d3b8a7d3ca109b80cb5dc0bc"
@@ -4418,7 +4565,7 @@
       "content_hash": "sha256:a394606a5eb38207b5001b36e7de9a971e37c635c1fb7739ec111c650cd51df4",
       "origin": "structural",
       "status": "active",
-      "sti": 0.321739,
+      "sti": 0.311111,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_fc5ebd0fe935be11fcaff585"
@@ -4435,7 +4582,7 @@
       "content_hash": "sha256:c7430ddf546e1f77602def1f30b6cdfbb79b416a3a786192ceb8f7e909432df4",
       "origin": "structural",
       "status": "active",
-      "sti": 0.24058,
+      "sti": 0.233333,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_3805dbb953d8a5a3b5e9e385"
@@ -4452,7 +4599,7 @@
       "content_hash": "sha256:d1afbf115499e4bb827dabed5318f3b77829ddd77adbeba1c208f5b13d85129a",
       "origin": "structural",
       "status": "active",
-      "sti": 0.217391,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_87c2b66cfeda4f9ea7e6e4fa"
@@ -4469,7 +4616,7 @@
       "content_hash": "sha256:15562df2bc399a5c2d31550bce7def5d858c83af09137e6c5b37cfae2d7cf631",
       "origin": "structural",
       "status": "active",
-      "sti": 0.182609,
+      "sti": 0.177778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2c83d09ab997076e7a2c90df"
@@ -4486,7 +4633,7 @@
       "content_hash": "sha256:3f1ec11c3706b0e43fe61de40ea6305c52bf1311926b76985f4ee4c831e2d5a6",
       "origin": "structural",
       "status": "active",
-      "sti": 0.298551,
+      "sti": 0.288889,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_4f3633811767e4966c948cb8"
@@ -4503,7 +4650,7 @@
       "content_hash": "sha256:dd1698a85fc3856182a7153dfd63601ec5ab568385f09a2f708e08b1f88ce421",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.188889,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_496a7203fa61d2cc087d2dbd"
@@ -4520,7 +4667,7 @@
       "content_hash": "sha256:a82eb171c8a6bce2dbc975a9eb3116a73ffbd3f73241ace3134ebaf37b4d17b8",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.188889,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f4e60a269ec5e51daf557a3a"
@@ -4537,7 +4684,7 @@
       "content_hash": "sha256:951223c6a0998cc47c6d6294865b70bad6db055a83e5a23275da8e1073f2b7f7",
       "origin": "structural",
       "status": "active",
-      "sti": 0.24058,
+      "sti": 0.233333,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_44edb05d6733d205a09f18df"
@@ -4554,7 +4701,7 @@
       "content_hash": "sha256:68962a28fe4f39866d90508b79b3c38a2086821540ed1938fc7a611290bc20a3",
       "origin": "structural",
       "status": "active",
-      "sti": 0.194203,
+      "sti": 0.188889,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_005b1027cd2bc8f05bfe520b"
@@ -4571,7 +4718,7 @@
       "content_hash": "sha256:300d8b5e7cac7d7d367d58638da00bbf5013b64cccbbd4b614dfa550dc2d2dd7",
       "origin": "structural",
       "status": "active",
-      "sti": 0.310145,
+      "sti": 0.3,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_245c3799046efe2a4a4f83f6"
@@ -4588,7 +4735,7 @@
       "content_hash": "sha256:749eb5a749da31ccf4339414f5492fd0915f5b9b55b3019770f38135c01a1cdb",
       "origin": "structural",
       "status": "active",
-      "sti": 0.217391,
+      "sti": 0.211111,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_2959bac6323c47c43f6d52ef"
@@ -4605,7 +4752,7 @@
       "content_hash": "sha256:4e9ad391aa70ebd932bfd4091ada2f890159edb416a1b1142854025caa34881e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.171014,
+      "sti": 0.166667,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_36e068298dddc2a7b044b8ee"
@@ -4656,7 +4803,7 @@
       "content_hash": "sha256:32b79fc4e685edb95fd9184ff6d62ae4160405683fe23ee0e7bddde14b0b6c25",
       "origin": "structural",
       "status": "active",
-      "sti": 0.171014,
+      "sti": 0.166667,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_6327ec5e206c46fc55693a1b"
@@ -4673,7 +4820,7 @@
       "content_hash": "sha256:13a3b3e8593d2b8e366b595bf64e2839ef953b43bf02a7fb3b7a95b2e0bd53fd",
       "origin": "structural",
       "status": "active",
-      "sti": 0.124638,
+      "sti": 0.122222,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_1870f214c35e15a561d62be4"
@@ -4690,7 +4837,7 @@
       "content_hash": "sha256:bda2510bf4ae9789f69f20b4feec0d9e569ce1066632350551d00908f39c011b",
       "origin": "structural",
       "status": "active",
-      "sti": 0.113043,
+      "sti": 0.111111,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_b99506cc8afadf2749f55d9f"
@@ -4707,7 +4854,7 @@
       "content_hash": "sha256:d131a74c31c0715d8a26448d8bc0ff2d78d6ab05360661d3955ca56023dced2e",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_5929a5995ccc7265e8ba7866"
@@ -4724,7 +4871,7 @@
       "content_hash": "sha256:08747c131bfe3399472c2a447f33d910ea1717c83d25d6ec973fb9360feb655d",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_243e4215a88e094de8e9810a"
@@ -4741,7 +4888,7 @@
       "content_hash": "sha256:3de98ce512d551074327b34f40596665a9a1f5910bc9b4feb99b25f27ee46bc9",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_8da8b98c8d6fa972f2ef75b8"
@@ -4758,7 +4905,7 @@
       "content_hash": "sha256:ef3041a2c74584928bd41bf559540f8ab294267016464c1dca060e8d2f8853f2",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.133333,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_f256560bb5e677ecad6438f7"
@@ -4775,7 +4922,7 @@
       "content_hash": "sha256:eb81464095de1c1fdb48ca27b6c76d8bc7d3862a9f8c132ec7a58482980d1dc0",
       "origin": "structural",
       "status": "active",
-      "sti": 0.298551,
+      "sti": 0.288889,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_334139149ee1b45cb9eb91c5"
@@ -4792,7 +4939,7 @@
       "content_hash": "sha256:3d57adc0cae133e85d061b398d08f2cdfd21a0391a924245e93348825c714f28",
       "origin": "structural",
       "status": "active",
-      "sti": 0.136232,
+      "sti": 0.177778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_3cddaf811a457fa4a61d7858"
@@ -4802,6 +4949,23 @@
       "updated_at": "2026-12-09T18:48:09.561052Z"
     },
     {
+      "id": "test:tests/unified-preservation.test.ts",
+      "type": "test",
+      "name": "unified-preservation.test.ts",
+      "path": "tests/unified-preservation.test.ts",
+      "content_hash": "sha256:bcb25f131e54ec728f6783742e7239be85e243fdded982f47a4109f27b1c01f0",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.177778,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_4ca919be4e89d775bb0592e2"
+      ],
+      "first_seen": "2026-12-10T06:36:27.492320Z",
+      "last_verified": "2026-12-10T06:36:27.492320Z",
+      "updated_at": "2026-12-10T06:36:27.492320Z"
+    },
+    {
       "id": "test:tests/untrusted.test.ts",
       "type": "test",
       "name": "untrusted.test.ts",
@@ -4809,7 +4973,7 @@
       "content_hash": "sha256:006f66f8dcae5184ceffc297338ebc3c28a6a07fe7cba6d06bc094d0e25b098a",
       "origin": "structural",
       "status": "active",
-      "sti": 0.078261,
+      "sti": 0.077778,
       "indexer": "indexer@3",
       "evidence_ids": [
         "ev_56fadff5223d591b0e2601fe"
@@ -5446,6 +5610,46 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_7278afa33fc666a9dd86557e",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_0053b2ab2bb8785f1a09c590"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.537892Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/behavior-capture.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_1036405752a9b07df2997165",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_958bfda9d880689ff94efe55"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.569345Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/behavior-capture.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/legacy-android.test.ts"
       ],
       "id": "edge_26bb11775de9171528ea97d9",
@@ -5538,6 +5742,26 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T15:50:58.219074Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/behavior-capture.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-compatibility.test.ts"
+      ],
+      "id": "edge_9dd00068cf15fb1c056a3ed7",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_2168cba95d8e9fd9c738051a"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.796843Z",
       "stale_since": null
     },
     {
@@ -5658,6 +5882,26 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T08:03:19.615547Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/behavior-capture.ts"
+      ],
+      "relation": "tested_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_b14a842b674e2d98d2d1925c",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_135d03fa82f3efc25eddc115"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.494994Z",
       "stale_since": null
     },
     {
@@ -6006,6 +6250,26 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_cf2e7f91c23019a7b233ff3b",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_f9084d625323febd2e7de033"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.550640Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/benchmark-gate.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/core.test.ts"
       ],
       "id": "edge_e690dc6c840b7269825da1f4",
@@ -6018,6 +6282,26 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T15:50:57.892386Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/benchmark-gate.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_fcbfbf048e98aa388c60b6a3",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_8fbdf3b35c3197c212998968"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.585123Z",
       "stale_since": null
     },
     {
@@ -6218,6 +6502,46 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T15:50:58.309858Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/benchmark-gate.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-compatibility.test.ts"
+      ],
+      "id": "edge_0c090fb295d65d99143b0bfa",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_15ff8e1a29e80ac25f1e7c34"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.807471Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/benchmark-gate.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_d2ff8f75332b9d5c45efc9ad",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_4c7e58750d5c6b09d94e0103"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.824525Z",
       "stale_since": null
     },
     {
@@ -6653,11 +6977,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f0dcb2efde5d8016b902b3f5"
+        "ev_a729b59dbed6d9178369ca7d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.861214Z",
+      "updated_at": "2026-12-10T06:36:27.974561Z",
       "stale_since": null
     },
     {
@@ -6673,11 +6997,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_7421eb1bd5bad5f2e0fce836"
+        "ev_ca69881afc4de6228fefe467"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.863836Z",
+      "updated_at": "2026-12-10T06:36:27.977905Z",
       "stale_since": null
     },
     {
@@ -6693,11 +7017,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_7d768fbbbf078be649770937"
+        "ev_7b50a9d9182415b7f6fccdce"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.866364Z",
+      "updated_at": "2026-12-10T06:36:27.981234Z",
       "stale_since": null
     },
     {
@@ -6713,11 +7037,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_c8d2649809b3ed06fe08e1fe"
+        "ev_ac7596919384f65425be8b9e"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.869105Z",
+      "updated_at": "2026-12-10T06:36:27.984304Z",
       "stale_since": null
     },
     {
@@ -6733,11 +7057,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_61dace2ae1e2568455d75aeb"
+        "ev_6c7f08804da8dcf1bad65612"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.871653Z",
+      "updated_at": "2026-12-10T06:36:27.987370Z",
       "stale_since": null
     },
     {
@@ -6753,11 +7077,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_106ad29b10b3d88536271a5c"
+        "ev_f562d704b213e1766ad783e8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.874260Z",
+      "updated_at": "2026-12-10T06:36:27.990760Z",
       "stale_since": null
     },
     {
@@ -6773,11 +7097,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f92a38a50a8e0a46edfcdb1f"
+        "ev_1a395c8f342619f7b8073bdd"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.876790Z",
+      "updated_at": "2026-12-10T06:36:27.993981Z",
       "stale_since": null
     },
     {
@@ -6793,11 +7117,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_8ed56f6bd9d61aec377321be"
+        "ev_d49ea024549fbc238b552cdd"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.879214Z",
+      "updated_at": "2026-12-10T06:36:27.997228Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/cli-main.ts"
+      ],
+      "relation": "exposes",
+      "targets": [
+        "cli_command:compatibility-knowledge"
+      ],
+      "id": "edge_72f2074a64fbae726c99b384",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_2be29d3b8c423271c85d0a02"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:28.001813Z",
       "stale_since": null
     },
     {
@@ -6813,11 +7157,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_faca37f8c9b1ca7f8de08a2c"
+        "ev_a1a2d72e87daec7e36134c3c"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.881571Z",
+      "updated_at": "2026-12-10T06:36:28.006386Z",
       "stale_since": null
     },
     {
@@ -6833,11 +7177,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_92fe05ca0391f93d30bf9cea"
+        "ev_dc47835da6e9e325bc128d68"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.883961Z",
+      "updated_at": "2026-12-10T06:36:28.009718Z",
       "stale_since": null
     },
     {
@@ -6853,11 +7197,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_bfb27173aac4033e39dbc465"
+        "ev_6a54be227ba9ed8d7858cf0f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.886341Z",
+      "updated_at": "2026-12-10T06:36:28.012840Z",
       "stale_since": null
     },
     {
@@ -6873,11 +7217,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_d1727ea4fe5f0a37a3b03afe"
+        "ev_c5f7084f303aae485f57a4cb"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.888718Z",
+      "updated_at": "2026-12-10T06:36:28.016248Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/cli-main.ts"
+      ],
+      "relation": "exposes",
+      "targets": [
+        "cli_command:environment-registry"
+      ],
+      "id": "edge_7f1054f6f258cc6b230fc86a",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_98589c01e565ca28a506d181"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:28.020641Z",
       "stale_since": null
     },
     {
@@ -6893,11 +7257,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_9d28281b56881c534dd9454c"
+        "ev_b80a081cc3d2a5f2fae669fd"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.891114Z",
+      "updated_at": "2026-12-10T06:36:28.023746Z",
       "stale_since": null
     },
     {
@@ -6913,11 +7277,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_6b582cc003cdd58959bbcfd6"
+        "ev_4af9a0f2b25cc4167a0098ba"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.893475Z",
+      "updated_at": "2026-12-10T06:36:28.026906Z",
       "stale_since": null
     },
     {
@@ -6933,11 +7297,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_8ffce706dabf89051475ee76"
+        "ev_414edc7b8a61fdb9e9a4f011"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.895862Z",
+      "updated_at": "2026-12-10T06:36:28.030000Z",
       "stale_since": null
     },
     {
@@ -6953,11 +7317,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_883869ae74d108e41c29ad18"
+        "ev_fcddbda29a53f1c58303ba30"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.898430Z",
+      "updated_at": "2026-12-10T06:36:28.033236Z",
       "stale_since": null
     },
     {
@@ -6973,11 +7337,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5cfc47ea00e29212258e5a0d"
+        "ev_25a99579e046dd4b02e5e59e"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.900780Z",
+      "updated_at": "2026-12-10T06:36:28.036498Z",
       "stale_since": null
     },
     {
@@ -6993,11 +7357,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_d34542bb5d06583af1388bc2"
+        "ev_4ef7f00ae6b22c579087fba4"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.903130Z",
+      "updated_at": "2026-12-10T06:36:28.040018Z",
       "stale_since": null
     },
     {
@@ -7013,11 +7377,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5a9e4eb8fe3b5ae833a37157"
+        "ev_6ebc4a2b98ee80389e985dd2"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.905485Z",
+      "updated_at": "2026-12-10T06:36:28.043136Z",
       "stale_since": null
     },
     {
@@ -7033,11 +7397,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_1de9796d3de4dd3b8b964635"
+        "ev_6105d62ecc738565fe275d09"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.907849Z",
+      "updated_at": "2026-12-10T06:36:28.046390Z",
       "stale_since": null
     },
     {
@@ -7053,11 +7417,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5ae3bca7e56dba7a772abe44"
+        "ev_01478b57e58b1661f20ecf59"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.910229Z",
+      "updated_at": "2026-12-10T06:36:28.049463Z",
       "stale_since": null
     },
     {
@@ -7073,11 +7437,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f6d38c815b3abf2f31e12560"
+        "ev_1f97fb3074a81adb72e1bb0f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.912586Z",
+      "updated_at": "2026-12-10T06:36:28.053278Z",
       "stale_since": null
     },
     {
@@ -7093,11 +7457,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_3d9e737706c9df48da256df0"
+        "ev_9c6a13669da0ec724ce48133"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.915141Z",
+      "updated_at": "2026-12-10T06:36:28.056439Z",
       "stale_since": null
     },
     {
@@ -7113,11 +7477,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_957557d364ec034e6e51648f"
+        "ev_6b403ac4f5670ce60e501303"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.917611Z",
+      "updated_at": "2026-12-10T06:36:28.059641Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/cli-main.ts"
+      ],
+      "relation": "exposes",
+      "targets": [
+        "cli_command:unified-preservation"
+      ],
+      "id": "edge_10503cea76a842b97647ca44",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_7d0563191ef091e25d9888a5"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:28.064018Z",
       "stale_since": null
     },
     {
@@ -7133,11 +7517,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_d3ae934b4be0e98db6701bca"
+        "ev_ec399347b790685f28949f97"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.920192Z",
+      "updated_at": "2026-12-10T06:36:28.066971Z",
       "stale_since": null
     },
     {
@@ -7153,11 +7537,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_4610d739b87b29dea74a152f"
+        "ev_e242d21e04b67c7bf2068461"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.922737Z",
+      "updated_at": "2026-12-10T06:36:28.071264Z",
       "stale_since": null
     },
     {
@@ -7173,11 +7557,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_fbe4e1412b701e0aef365245"
+        "ev_62905415afbe75eeace2221d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.925394Z",
+      "updated_at": "2026-12-10T06:36:28.075134Z",
       "stale_since": null
     },
     {
@@ -7193,11 +7577,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5070b86d9090b0e3d0146723"
+        "ev_49ce317bb9b3b6b410eeb80d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.837792Z",
+      "updated_at": "2026-12-10T06:36:26.619028Z",
       "stale_since": null
     },
     {
@@ -7213,11 +7597,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_6ae75e005954a947dbc48f83"
+        "ev_0533990583ef34f48142c13e"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.839495Z",
+      "updated_at": "2026-12-10T06:36:26.622613Z",
       "stale_since": null
     },
     {
@@ -7233,11 +7617,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_420714116c238bf182e06315"
+        "ev_a3cb8b29dfa409b02979eeb7"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.840896Z",
+      "updated_at": "2026-12-10T06:36:26.626096Z",
       "stale_since": null
     },
     {
@@ -7253,11 +7637,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_360d0d26f8499947982cd43a"
+        "ev_1849a7bdd9d2666c88db0af3"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.842333Z",
+      "updated_at": "2026-12-10T06:36:26.629350Z",
       "stale_since": null
     },
     {
@@ -7273,11 +7657,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_445c5465de62343a203e5761"
+        "ev_3bfafc3c896f020a9272d963"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.843733Z",
+      "updated_at": "2026-12-10T06:36:26.632621Z",
       "stale_since": null
     },
     {
@@ -7293,11 +7677,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_6cd5de3de464c4353d676544"
+        "ev_1c4e6389e440cff0ccddae97"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.845543Z",
+      "updated_at": "2026-12-10T06:36:26.636254Z",
       "stale_since": null
     },
     {
@@ -7313,11 +7697,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_262402e78b14ed912623718c"
+        "ev_0efb0065553da26dc12fab70"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.847144Z",
+      "updated_at": "2026-12-10T06:36:26.639633Z",
       "stale_since": null
     },
     {
@@ -7333,11 +7717,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_a118ccd1ee98f5c183e89613"
+        "ev_700f438ba5d571bf4df50011"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.848538Z",
+      "updated_at": "2026-12-10T06:36:26.643028Z",
       "stale_since": null
     },
     {
@@ -7353,11 +7737,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_52dc629ab0c016d2c94ae2b8"
+        "ev_bd9abdc6867082592de237fc"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.850008Z",
+      "updated_at": "2026-12-10T06:36:26.646428Z",
       "stale_since": null
     },
     {
@@ -7373,11 +7757,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_035539bb74b8bc83264e9628"
+        "ev_ca7c5958e9444644848acd4f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.851450Z",
+      "updated_at": "2026-12-10T06:36:26.649936Z",
       "stale_since": null
     },
     {
@@ -7393,11 +7777,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_1bd504a2ec06cdf74615d054"
+        "ev_3a7fa38b7a7011cbeef683c3"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.853044Z",
+      "updated_at": "2026-12-10T06:36:26.653141Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/cli-main.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "id": "edge_d50e3ee0e683bd983ecd257b",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_425917d19b3637b92db29a9c"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.656421Z",
       "stale_since": null
     },
     {
@@ -7413,11 +7817,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_fcad855a04ae9702e0a68d3a"
+        "ev_d3df8448d379cead088795a4"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.854448Z",
+      "updated_at": "2026-12-10T06:36:26.659445Z",
       "stale_since": null
     },
     {
@@ -7433,11 +7837,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_86aeb2ad1f5b12c2a90835f2"
+        "ev_2ecd1b19c84c715cced1ce6b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.855805Z",
+      "updated_at": "2026-12-10T06:36:26.661842Z",
       "stale_since": null
     },
     {
@@ -7453,11 +7857,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_193db1790cdfa8112c2a6099"
+        "ev_c8b0df7af42f153b87cfbd76"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.857193Z",
+      "updated_at": "2026-12-10T06:36:26.664333Z",
       "stale_since": null
     },
     {
@@ -7473,11 +7877,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_65208fc4010f558d0c201073"
+        "ev_1657cedbc31f4eb3f19607ab"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.858595Z",
+      "updated_at": "2026-12-10T06:36:26.666777Z",
       "stale_since": null
     },
     {
@@ -7493,11 +7897,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_4c905ba768161ccab0466752"
+        "ev_13859cf95bb33e43613e0490"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.860108Z",
+      "updated_at": "2026-12-10T06:36:26.669131Z",
       "stale_since": null
     },
     {
@@ -7513,11 +7917,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f93f407626cb15c45c9e439e"
+        "ev_53c8526605e273f8cbd6d86d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.862117Z",
+      "updated_at": "2026-12-10T06:36:26.671477Z",
       "stale_since": null
     },
     {
@@ -7533,11 +7937,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_d09d8b44e9afabdcf42028d0"
+        "ev_55963947878ac7d147d299e6"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.863585Z",
+      "updated_at": "2026-12-10T06:36:26.676017Z",
       "stale_since": null
     },
     {
@@ -7553,11 +7957,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_bac8ed7dbfa762fa7497efed"
+        "ev_9355e09fd0e9f86af1bdbdee"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.865046Z",
+      "updated_at": "2026-12-10T06:36:26.678580Z",
       "stale_since": null
     },
     {
@@ -7573,11 +7977,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_cd0f2ce611e8238a0bf77307"
+        "ev_6f178b629bef97ea73e89db4"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.866515Z",
+      "updated_at": "2026-12-10T06:36:26.681155Z",
       "stale_since": null
     },
     {
@@ -7593,11 +7997,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_0fd5eb490b7ab32ae135dd7b"
+        "ev_8478acbbc5f577aa38a8399f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.868082Z",
+      "updated_at": "2026-12-10T06:36:26.683574Z",
       "stale_since": null
     },
     {
@@ -7613,11 +8017,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_152082211ad4e1319fac16bb"
+        "ev_958242251cfb968763fa2a14"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.869483Z",
+      "updated_at": "2026-12-10T06:36:26.686603Z",
       "stale_since": null
     },
     {
@@ -7633,11 +8037,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_be2cc9924ca617102e5f1977"
+        "ev_ee601b86fbcc3b7b75a3d2e0"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.870919Z",
+      "updated_at": "2026-12-10T06:36:26.689081Z",
       "stale_since": null
     },
     {
@@ -7653,11 +8057,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f4a71132777cbbf239ca7c95"
+        "ev_95a7fc93066202bd578c8cb0"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.872450Z",
+      "updated_at": "2026-12-10T06:36:26.692128Z",
       "stale_since": null
     },
     {
@@ -7673,11 +8077,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_505a3a92b841f9ce0097c9e8"
+        "ev_cdeeb04666bf12611ab8056a"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.873814Z",
+      "updated_at": "2026-12-10T06:36:26.694676Z",
       "stale_since": null
     },
     {
@@ -7693,11 +8097,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_701cd27da8703e54f3431c43"
+        "ev_e497f9342eb0eb0dbf432426"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.875298Z",
+      "updated_at": "2026-12-10T06:36:26.697125Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/cli-main.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/unified-environment-registry.ts"
+      ],
+      "id": "edge_4564151e5ac65f33bfd6522c",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_dbd8c3f28cd28134136c0aeb"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.699463Z",
       "stale_since": null
     },
     {
@@ -7802,6 +8226,166 @@
     },
     {
       "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/legacy-android-tables.ts"
+      ],
+      "id": "edge_696fef026c0f91c1936d716b",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_315b4711adf4e9b93078d7cd"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.707455Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/legacy-compat-tables.ts"
+      ],
+      "id": "edge_d763c0e939761b96616907c9",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_44fbb81573b0a7c110a98f4a"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.709903Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/legacy-linux-tables.ts"
+      ],
+      "id": "edge_264d07e39da2f0dfaf84696f",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_b220657a57842d910ac48659"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.712342Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/legacy-mac-tables.ts"
+      ],
+      "id": "edge_dddddc4f0a3429ead399378c",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_4ea59ea598ced781695d35bc"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.715120Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/legacy-tables.ts"
+      ],
+      "id": "edge_938718588a18209229c4f472",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_da7c986c8ca7004eca102c3d"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.717581Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/legacy-types.ts"
+      ],
+      "id": "edge_08a68deb7db8d2ebb23b16fa",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_a374b323e58861ce7bf34698"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.719966Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/unified-compatibility.ts"
+      ],
+      "id": "edge_7f1cb067ef47eac4e4f45d99",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_34b07142d127e82d001d8592"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.722714Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "relation": "tested_by",
+      "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_0a7996886576ad1a1a49f72c",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_96351d2a8dfed5c0bcec7d1b"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.321762Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
         "module:src/core-types.ts"
       ],
       "relation": "exercised_by",
@@ -7846,6 +8430,26 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_e358cfe764975e83c511160e",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_fdbc2e6e91e388c382c10178"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.546481Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/core-types.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/core.test.ts"
       ],
       "id": "edge_d33c17dc7647a1c2aaca029e",
@@ -7866,6 +8470,26 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_fc27f06e5542f70b0575f713",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_f7a562bbc458073addb7ec49"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.580645Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/core-types.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/evidence.test.ts"
       ],
       "id": "edge_caab4e66dc9235793e346521",
@@ -7873,11 +8497,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_c22fe3f6cb8cfa7c7b69226a"
+        "ev_68b848bb608cded7f81957dc"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.597445Z",
+      "updated_at": "2026-12-10T06:36:27.590765Z",
       "stale_since": null
     },
     {
@@ -8324,6 +8948,26 @@
       "sources": [
         "module:src/core-types.ts"
       ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_53da19f6a5c3ed7b9b7d1539",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_675a417c86090c38fc5b1f9a"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.820139Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/core-types.ts"
+      ],
       "relation": "tested_by",
       "targets": [
         "test:tests/evidence-collect.test.ts"
@@ -8566,6 +9210,26 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_f78eebd88933ca722011263d",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_57cc11168afdca4dbf2d659b"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.548555Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/core-util.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/core.test.ts"
       ],
       "id": "edge_c8fd873af73b4a6eab748e0e",
@@ -8578,6 +9242,26 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T15:50:57.896200Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/core-util.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_84f7886ec8628f1c3f358cfa",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_887e4e4b532935b2a4782e1a"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.582884Z",
       "stale_since": null
     },
     {
@@ -8613,11 +9297,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_920ed0c8942b7644c48e027e"
+        "ev_5c9f2f1a3dcd569688c451d8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.614376Z",
+      "updated_at": "2026-12-10T06:36:27.593137Z",
       "stale_since": null
     },
     {
@@ -9062,6 +9746,26 @@
     },
     {
       "sources": [
+        "module:src/core-util.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_98155e5f32fab9d51fca28e5",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_dc12db37159f8acac55ecb93"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.822450Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
         "module:src/core-version.ts"
       ],
       "relation": "exercised_by",
@@ -9073,11 +9777,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_24ca5befc5179dd41817f6c6"
+        "ev_e0c9192c4c9b686675da80e3"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.583352Z",
+      "updated_at": "2026-12-10T06:36:27.520473Z",
       "stale_since": null
     },
     {
@@ -9093,11 +9797,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_3e0d5cece9af448572329094"
+        "ev_7bcc981370100a02d847ef88"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.593953Z",
+      "updated_at": "2026-12-10T06:36:27.563978Z",
       "stale_since": null
     },
     {
@@ -9113,11 +9817,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_dd0671b8ddd75ca8b36050d1"
+        "ev_25d24ef57d1ca0948019c39c"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.780041Z",
+      "updated_at": "2026-12-10T06:36:27.793593Z",
       "stale_since": null
     },
     {
@@ -9213,11 +9917,51 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_4ef40c346fafe9ff2ff010dc"
+        "ev_5c9c219149ff95ea9b2a2fa3"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.570495Z",
+      "updated_at": "2026-12-10T06:36:27.506345Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/evidence-engine.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_08962dd071935cc8bd7596ca",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_9411fef849948a265f40ea04"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.544054Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/evidence-engine.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_d645d041397ee35bfeb6801a",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_8203c18069841394fc35aded"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.578393Z",
       "stale_since": null
     },
     {
@@ -9233,11 +9977,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_a9584222fa204fb563cb6d64"
+        "ev_d98f50a0d7e365ee5df09e12"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.618557Z",
+      "updated_at": "2026-12-10T06:36:27.598066Z",
       "stale_since": null
     },
     {
@@ -9253,11 +9997,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_6eee309646e583fa86e54a6c"
+        "ev_49db65e930db92b7691c2795"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.622106Z",
+      "updated_at": "2026-12-10T06:36:27.602247Z",
       "stale_since": null
     },
     {
@@ -9273,11 +10017,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_c3e7c556a31bb942ace4748e"
+        "ev_8de5a321cab15593cefcdd90"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.627936Z",
+      "updated_at": "2026-12-10T06:36:27.609117Z",
       "stale_since": null
     },
     {
@@ -9293,11 +10037,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_3a1d6d5aaee04dcf07ba1b39"
+        "ev_36a3a98dab01e310db9e4122"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.644579Z",
+      "updated_at": "2026-12-10T06:36:27.629518Z",
       "stale_since": null
     },
     {
@@ -9313,11 +10057,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_85a839edbb68706867201995"
+        "ev_9a62acd007d4535c5c9e9204"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.656248Z",
+      "updated_at": "2026-12-10T06:36:27.643736Z",
       "stale_since": null
     },
     {
@@ -9333,11 +10077,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_fb93957d9000c390b0ad8616"
+        "ev_5f3eb15e43552c577b768720"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.666382Z",
+      "updated_at": "2026-12-10T06:36:27.656128Z",
       "stale_since": null
     },
     {
@@ -9353,11 +10097,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_90553566f2cce26a0a02c238"
+        "ev_85e69cf3c25afa5a17f298b8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.674501Z",
+      "updated_at": "2026-12-10T06:36:27.663771Z",
       "stale_since": null
     },
     {
@@ -9373,11 +10117,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_02f02c68e69bfdf6ffa69ba2"
+        "ev_6dce6a2282ae992c22128343"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.682379Z",
+      "updated_at": "2026-12-10T06:36:27.673265Z",
       "stale_since": null
     },
     {
@@ -9393,11 +10137,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_e9ea08cfbac46fa1dda3edc5"
+        "ev_b7e39563ea0501f0c8314d48"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.696321Z",
+      "updated_at": "2026-12-10T06:36:27.691564Z",
       "stale_since": null
     },
     {
@@ -9413,11 +10157,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_bcff127c839c697152be7479"
+        "ev_4d0f66fa8738af5538469d0a"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.703695Z",
+      "updated_at": "2026-12-10T06:36:27.701396Z",
       "stale_since": null
     },
     {
@@ -9433,11 +10177,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_ffb3a6f804b54c41972803ed"
+        "ev_9e004d3479f8579351194fab"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.714401Z",
+      "updated_at": "2026-12-10T06:36:27.713894Z",
       "stale_since": null
     },
     {
@@ -9453,11 +10197,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_2f8342650d0bac4b7f7dcc21"
+        "ev_5ffe3ab4654b1108bc776ab4"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.722365Z",
+      "updated_at": "2026-12-10T06:36:27.723606Z",
       "stale_since": null
     },
     {
@@ -9473,11 +10217,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_4b2e7ef5c510faa4db34f67f"
+        "ev_452db48a8ac3b5403eeb78ca"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.728956Z",
+      "updated_at": "2026-12-10T06:36:27.731603Z",
       "stale_since": null
     },
     {
@@ -9493,11 +10237,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b5ab732c5149ee6551871c27"
+        "ev_aa6c64ed2c4b927d7df6da73"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.742496Z",
+      "updated_at": "2026-12-10T06:36:27.747601Z",
       "stale_since": null
     },
     {
@@ -9513,11 +10257,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_2d136f3b866aea4aeae9a483"
+        "ev_650b9966766c12883394916f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.752689Z",
+      "updated_at": "2026-12-10T06:36:27.760490Z",
       "stale_since": null
     },
     {
@@ -9533,11 +10277,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_94dd03a36a7a29c44aaa6c1f"
+        "ev_6fc040d2f5070e0f1e98ddee"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.787410Z",
+      "updated_at": "2026-12-10T06:36:27.803460Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/evidence-engine.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_a7f7d9e92b278a9cf3242f12",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_3b97303f7e46209f974a50c5"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.818078Z",
       "stale_since": null
     },
     {
@@ -9553,11 +10317,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_52711068b650009615354af5"
+        "ev_0b210cf32d4bd36e47f25080"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:08.591208Z",
+      "updated_at": "2026-12-10T06:36:26.737583Z",
       "stale_since": null
     },
     {
@@ -9573,11 +10337,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_47be4f66d1d4ac8393adcbbe"
+        "ev_2c972aa498112c4fd85e17e7"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:08.686322Z",
+      "updated_at": "2026-12-10T06:36:26.739938Z",
       "stale_since": null
     },
     {
@@ -9593,11 +10357,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_e1e125d76f5f7d74993597d6"
+        "ev_27fd5966ab1edf5814ca652f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.349548Z",
+      "updated_at": "2026-12-10T06:36:27.341717Z",
       "stale_since": null
     },
     {
@@ -9613,11 +10377,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_0b9c53ac794647ff298b5cbf"
+        "ev_bad751b241837ad25b880477"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.450774Z",
+      "updated_at": "2026-12-10T06:36:27.346949Z",
       "stale_since": null
     },
     {
@@ -9633,11 +10397,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_62e73436810a74d1c0ee7fe9"
+        "ev_4c83bed550cee2bea01cfc46"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.521382Z",
+      "updated_at": "2026-12-10T06:36:27.436109Z",
       "stale_since": null
     },
     {
@@ -9653,11 +10417,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_aea739ba8975828c10187b6d"
+        "ev_d00e645f34b8df2d74984bf4"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.554608Z",
+      "updated_at": "2026-12-10T06:36:27.482911Z",
       "stale_since": null
     },
     {
@@ -9673,11 +10437,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5b3d6c79ed8e037e6ee8777b"
+        "ev_4d877f4792b1e1a3563b042b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:08.691055Z",
+      "updated_at": "2026-12-10T06:36:26.745452Z",
       "stale_since": null
     },
     {
@@ -9693,11 +10457,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_1032a41ca80a76be688b4757"
+        "ev_292522045be74c421244a316"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:08.694031Z",
+      "updated_at": "2026-12-10T06:36:26.748043Z",
       "stale_since": null
     },
     {
@@ -9713,11 +10477,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_8f463f219d9aa495194560c0"
+        "ev_6d0a96029fbde5486a5bc964"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.452932Z",
+      "updated_at": "2026-12-10T06:36:27.349752Z",
       "stale_since": null
     },
     {
@@ -9826,6 +10590,26 @@
       ],
       "relation": "tested_by",
       "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_8441321661a31daca19caeac",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_67685f5b47713cc96ed48b48"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.332923Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/execution-environment.ts"
+      ],
+      "relation": "tested_by",
+      "targets": [
         "test:tests/execution-sandbox.test.ts"
       ],
       "id": "edge_406258a83d008edbe290951f",
@@ -9898,6 +10682,46 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T15:50:57.857020Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/execution-sandbox.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_30f608fa9e368f311357a2e9",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_fc1a499bb343163654debb5a"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.552712Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/execution-sandbox.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_f95fb9e1303e5a3fb7e91b3f",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_6259d38ee8aa282030cc6d0b"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.587446Z",
       "stale_since": null
     },
     {
@@ -10044,6 +10868,46 @@
       "sources": [
         "module:src/execution-sandbox.ts"
       ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-compatibility.test.ts"
+      ],
+      "id": "edge_4aaaea7afcfb155abd78c2f2",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_ea6fe5c195247d547a153348"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.809620Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/execution-sandbox.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_e0944cb6a8e66c2d2f57df3f",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_197589284670647b6cea0ac9"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.826648Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/execution-sandbox.ts"
+      ],
       "relation": "imports",
       "targets": [
         "module:src/benchmark-gate.ts"
@@ -10093,11 +10957,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_3c68521587ff2432492dac73"
+        "ev_fa25cb9dbabfdf047d2cb357"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.914603Z",
+      "updated_at": "2026-12-10T06:36:26.762850Z",
       "stale_since": null
     },
     {
@@ -10113,11 +10977,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_fd87ac7eba9b2d53bc0ea179"
+        "ev_4818be96595a3cd3e44258c8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.916104Z",
+      "updated_at": "2026-12-10T06:36:26.765247Z",
       "stale_since": null
     },
     {
@@ -10133,11 +10997,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_c77dd6b0d93cf2365f1fca33"
+        "ev_73fd55fd89702a5503fc00ab"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.917561Z",
+      "updated_at": "2026-12-10T06:36:26.767534Z",
       "stale_since": null
     },
     {
@@ -10153,11 +11017,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_c8e2bde1212076e3ec7fc0e0"
+        "ev_8dc33e396e4628eb6a37e139"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.919034Z",
+      "updated_at": "2026-12-10T06:36:26.770140Z",
       "stale_since": null
     },
     {
@@ -10173,11 +11037,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f2c73e6285d159ed83150669"
+        "ev_845838e5ded54e85641b167b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.920982Z",
+      "updated_at": "2026-12-10T06:36:26.772531Z",
       "stale_since": null
     },
     {
@@ -10193,11 +11057,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_9fdab49a3031c367be5bd57b"
+        "ev_fca5f30eec792ff19bfb87a8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.922488Z",
+      "updated_at": "2026-12-10T06:36:26.775107Z",
       "stale_since": null
     },
     {
@@ -10213,11 +11077,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_2739e310afd0e828be1a1f4a"
+        "ev_225db329a7e1bef836493136"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.923968Z",
+      "updated_at": "2026-12-10T06:36:26.777659Z",
       "stale_since": null
     },
     {
@@ -10233,11 +11097,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_4aa9299bfbdd744209786b34"
+        "ev_85330dd4616c72469b15661c"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.925417Z",
+      "updated_at": "2026-12-10T06:36:26.780087Z",
       "stale_since": null
     },
     {
@@ -10253,11 +11117,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_ae8ea9d141e82b632ffea47f"
+        "ev_cf1b8f2abacd3009c1049d50"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.926976Z",
+      "updated_at": "2026-12-10T06:36:26.782559Z",
       "stale_since": null
     },
     {
@@ -10273,11 +11137,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_a53e48527a08319cdbbd6687"
+        "ev_b6a9a96e86dba635a3ab5f5b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.928638Z",
+      "updated_at": "2026-12-10T06:36:26.785142Z",
       "stale_since": null
     },
     {
@@ -10293,11 +11157,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_803505c6e5bfa3640de2551c"
+        "ev_b7bfe7fd1e60d61c3fe7645f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.930061Z",
+      "updated_at": "2026-12-10T06:36:26.789108Z",
       "stale_since": null
     },
     {
@@ -10313,11 +11177,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_60acc6cb7fdded25eaddf9a9"
+        "ev_96fe1d3f0412a7ef442d5d5b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.931560Z",
+      "updated_at": "2026-12-10T06:36:26.792409Z",
       "stale_since": null
     },
     {
@@ -10333,11 +11197,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_9014634cf17111aad3b10247"
+        "ev_6f134934b08aedd0c1815917"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.933049Z",
+      "updated_at": "2026-12-10T06:36:26.795625Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/index.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/compatibility-knowledge-base.ts"
+      ],
+      "id": "edge_4efffb3a21f11d7789a7bf8c",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_576783498bbfab626f7a0772"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.798903Z",
       "stale_since": null
     },
     {
@@ -10353,11 +11237,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b57a1a891fc936d648b60d44"
+        "ev_bab040f6acad086b69536931"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.934544Z",
+      "updated_at": "2026-12-10T06:36:26.801920Z",
       "stale_since": null
     },
     {
@@ -10373,11 +11257,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_0f6d4f1926b37fc56758bdee"
+        "ev_215fc9a81e6b3a51df72fd64"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:08.717363Z",
+      "updated_at": "2026-12-10T06:36:26.804332Z",
       "stale_since": null
     },
     {
@@ -10393,11 +11277,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f87201314b9267034610bc0c"
+        "ev_233dfa232f4306742969e81f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:08.815214Z",
+      "updated_at": "2026-12-10T06:36:26.806704Z",
       "stale_since": null
     },
     {
@@ -10413,11 +11297,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_0fee6197f34e615d85931b5c"
+        "ev_add3de5e34159314eb33cf57"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.939025Z",
+      "updated_at": "2026-12-10T06:36:26.808971Z",
       "stale_since": null
     },
     {
@@ -10433,11 +11317,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f5bb166d1f9144dab722f007"
+        "ev_7ba7b5000ba8c67e94e3d779"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.940491Z",
+      "updated_at": "2026-12-10T06:36:26.811248Z",
       "stale_since": null
     },
     {
@@ -10453,11 +11337,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_3f3a0d8c79e9cb123ecec990"
+        "ev_26c3170cfcbf2e3c7a04cace"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.941951Z",
+      "updated_at": "2026-12-10T06:36:26.813690Z",
       "stale_since": null
     },
     {
@@ -10473,11 +11357,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b9359db55abc5160fc9d5714"
+        "ev_39a83ef683e070ec5eeb7dee"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.943400Z",
+      "updated_at": "2026-12-10T06:36:26.816146Z",
       "stale_since": null
     },
     {
@@ -10493,11 +11377,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_ad7b463fb6750670b9205b9e"
+        "ev_cce6e2d0f648e6d695e3b262"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.944968Z",
+      "updated_at": "2026-12-10T06:36:26.818787Z",
       "stale_since": null
     },
     {
@@ -10513,11 +11397,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_a8e6eb1cd98b52c4ea577f0b"
+        "ev_14772eb4626384cdf0eb13b8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.946457Z",
+      "updated_at": "2026-12-10T06:36:26.821400Z",
       "stale_since": null
     },
     {
@@ -10533,11 +11417,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f1cd033ef49056d6b6642546"
+        "ev_4ecf6b2fa2de4221a0727bc2"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.947898Z",
+      "updated_at": "2026-12-10T06:36:26.823654Z",
       "stale_since": null
     },
     {
@@ -10553,11 +11437,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_910ab01b7579a8574e316474"
+        "ev_9b034cd6c51759cc5737cc60"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.949357Z",
+      "updated_at": "2026-12-10T06:36:26.825979Z",
       "stale_since": null
     },
     {
@@ -10573,11 +11457,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_9c3b536bf3009d18bc9f5a04"
+        "ev_aa1c27c28a5c366ac0a22527"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.950809Z",
+      "updated_at": "2026-12-10T06:36:26.828347Z",
       "stale_since": null
     },
     {
@@ -10593,11 +11477,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b34d53df5f09ec72343dc599"
+        "ev_a4b8b9e18599f606c62e36f1"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.952315Z",
+      "updated_at": "2026-12-10T06:36:26.830600Z",
       "stale_since": null
     },
     {
@@ -10613,11 +11497,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_04adbd83e3bd2fdc4a359111"
+        "ev_6257214606c3f4c8a06376af"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.953755Z",
+      "updated_at": "2026-12-10T06:36:26.832967Z",
       "stale_since": null
     },
     {
@@ -10633,11 +11517,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_75e6ab8ffc14d165036797f0"
+        "ev_30329dc813c63c1ca09efc2b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.955291Z",
+      "updated_at": "2026-12-10T06:36:26.835210Z",
       "stale_since": null
     },
     {
@@ -10653,11 +11537,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_58264c817bde15365c1dd0fd"
+        "ev_3aa148240d1a13836e9a78cc"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.956761Z",
+      "updated_at": "2026-12-10T06:36:26.837453Z",
       "stale_since": null
     },
     {
@@ -10673,11 +11557,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_1c4f4dd9927dd47d1d7a1efe"
+        "ev_f2b5241b3b4a875c1bb17b18"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.958268Z",
+      "updated_at": "2026-12-10T06:36:26.839737Z",
       "stale_since": null
     },
     {
@@ -10693,11 +11577,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_05a14fca09e0056c8c859153"
+        "ev_609324066b042c991476a344"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.959712Z",
+      "updated_at": "2026-12-10T06:36:26.842117Z",
       "stale_since": null
     },
     {
@@ -10713,11 +11597,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_6b284e8466943316140f7f47"
+        "ev_347cd215bc1ab7de62052b32"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.961204Z",
+      "updated_at": "2026-12-10T06:36:26.844460Z",
       "stale_since": null
     },
     {
@@ -10733,11 +11617,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_3725fa1f1aaa02c5af444237"
+        "ev_6c80c2f393886b2da0b771b5"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.962661Z",
+      "updated_at": "2026-12-10T06:36:26.846944Z",
       "stale_since": null
     },
     {
@@ -10753,11 +11637,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_7bdb415c063782362416ff62"
+        "ev_405194f50b4d24a3f8d33075"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.964386Z",
+      "updated_at": "2026-12-10T06:36:26.849394Z",
       "stale_since": null
     },
     {
@@ -10773,11 +11657,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5a741ebdfff1303534b5d485"
+        "ev_cb881528e99c760df526fdf1"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.965848Z",
+      "updated_at": "2026-12-10T06:36:26.851875Z",
       "stale_since": null
     },
     {
@@ -10793,11 +11677,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_edc534f29dac6a7dae281e21"
+        "ev_8a53b39ba3b1ee04c7162ca2"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.967695Z",
+      "updated_at": "2026-12-10T06:36:26.854362Z",
       "stale_since": null
     },
     {
@@ -10813,11 +11697,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b9f6a7710d34c7014a449ba8"
+        "ev_6b7c9c4025bebdb2332e389a"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.969611Z",
+      "updated_at": "2026-12-10T06:36:26.857092Z",
       "stale_since": null
     },
     {
@@ -10833,11 +11717,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_18e976b69afe97cb366e2c11"
+        "ev_27e6d8b13cb174e66a35e8c6"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.971580Z",
+      "updated_at": "2026-12-10T06:36:26.859474Z",
       "stale_since": null
     },
     {
@@ -10853,11 +11737,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f1b4c057fa975fed17fc6016"
+        "ev_4843d125aef941a4e50e9ed8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.973462Z",
+      "updated_at": "2026-12-10T06:36:26.861688Z",
       "stale_since": null
     },
     {
@@ -10873,11 +11757,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_715733b9d1a10c8804425af6"
+        "ev_0393ac673be0a07a25e06dfc"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.975328Z",
+      "updated_at": "2026-12-10T06:36:26.864037Z",
       "stale_since": null
     },
     {
@@ -10893,11 +11777,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_da7ffefe5870feb5ae380896"
+        "ev_7772c05bd7a352437136a94b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.977140Z",
+      "updated_at": "2026-12-10T06:36:26.866454Z",
       "stale_since": null
     },
     {
@@ -10913,11 +11797,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_c6a360abdbd118f61a145e43"
+        "ev_70e498bcc7d4f81c2af499cb"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.979107Z",
+      "updated_at": "2026-12-10T06:36:26.868730Z",
       "stale_since": null
     },
     {
@@ -10933,11 +11817,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_afbc9615cff8c7b9689d68fe"
+        "ev_c1f6a0943f894788e48e43b5"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.980838Z",
+      "updated_at": "2026-12-10T06:36:26.871013Z",
       "stale_since": null
     },
     {
@@ -10953,11 +11837,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_a01006881347992b6e7da254"
+        "ev_6c2aa5c5413f29f4ac66754a"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.982698Z",
+      "updated_at": "2026-12-10T06:36:26.873432Z",
       "stale_since": null
     },
     {
@@ -10973,11 +11857,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_40e465f494dd1bc2bf3da292"
+        "ev_df706a06108ff1066e108432"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.984628Z",
+      "updated_at": "2026-12-10T06:36:26.875807Z",
       "stale_since": null
     },
     {
@@ -10993,11 +11877,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_009b1d9e2527772991ecd2a2"
+        "ev_4bbfd59265b052c1c2763709"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.986605Z",
+      "updated_at": "2026-12-10T06:36:26.878502Z",
       "stale_since": null
     },
     {
@@ -11013,11 +11897,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_6b431d4068a12ae94269f6e0"
+        "ev_11b33a26d4d690d256df6945"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.988427Z",
+      "updated_at": "2026-12-10T06:36:26.880969Z",
       "stale_since": null
     },
     {
@@ -11033,11 +11917,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b26269cb3c630769e604b2a3"
+        "ev_a053b47a14fd007e5ff68d88"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.990027Z",
+      "updated_at": "2026-12-10T06:36:26.883374Z",
       "stale_since": null
     },
     {
@@ -11053,11 +11937,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_0afc2791bc82f0a2c15b6f7d"
+        "ev_b799b85e0586ef0848dcedd8"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.991552Z",
+      "updated_at": "2026-12-10T06:36:26.885860Z",
       "stale_since": null
     },
     {
@@ -11073,11 +11957,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b844f9efa5fa8982de183300"
+        "ev_08e202e6b60ae85955c496c4"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.993043Z",
+      "updated_at": "2026-12-10T06:36:26.888516Z",
       "stale_since": null
     },
     {
@@ -11093,11 +11977,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_c3bc677e695f3d5dd24f3fdc"
+        "ev_a3c06d912367cabe67869adb"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.994522Z",
+      "updated_at": "2026-12-10T06:36:26.890851Z",
       "stale_since": null
     },
     {
@@ -11113,11 +11997,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_4ae84ba7f87cbdab5b981c47"
+        "ev_df39d3c0d50c327bda33f361"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.995953Z",
+      "updated_at": "2026-12-10T06:36:26.893185Z",
       "stale_since": null
     },
     {
@@ -11133,11 +12017,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f98440f9e335b9de5adeab0f"
+        "ev_f5f2e92a826913147e274801"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.997444Z",
+      "updated_at": "2026-12-10T06:36:26.895447Z",
       "stale_since": null
     },
     {
@@ -11153,11 +12037,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_afd948e2209d9734e94a4d7d"
+        "ev_84ffc87944ca3f61def9ea9a"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:18.998974Z",
+      "updated_at": "2026-12-10T06:36:26.899873Z",
       "stale_since": null
     },
     {
@@ -11173,11 +12057,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_cece54c4dfd9588cdfbe23d5"
+        "ev_2f6b41f5a5b479239f452996"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.000509Z",
+      "updated_at": "2026-12-10T06:36:26.902216Z",
       "stale_since": null
     },
     {
@@ -11193,11 +12077,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_e2d85db844a2f52f1fb42d0f"
+        "ev_d0285daf75b3d67f74dde374"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.001972Z",
+      "updated_at": "2026-12-10T06:36:26.904555Z",
       "stale_since": null
     },
     {
@@ -11213,11 +12097,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_1f0095d84b54a6fdff811cec"
+        "ev_58cf15e3d74630d9052e691a"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.003555Z",
+      "updated_at": "2026-12-10T06:36:26.907002Z",
       "stale_since": null
     },
     {
@@ -11233,11 +12117,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_dbf59e56a6cf20ff421c980b"
+        "ev_532a3ba15ca4fc73530ab204"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.005354Z",
+      "updated_at": "2026-12-10T06:36:26.909611Z",
       "stale_since": null
     },
     {
@@ -11253,11 +12137,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_d90bd8a9e811d1a7bd15a024"
+        "ev_849b9d96a3d09e5e649946c5"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.006822Z",
+      "updated_at": "2026-12-10T06:36:26.911888Z",
       "stale_since": null
     },
     {
@@ -11273,11 +12157,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_84b4b8ecdc0cc2884f4992bd"
+        "ev_fe73483adda542a1259a07e4"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.008295Z",
+      "updated_at": "2026-12-10T06:36:26.914270Z",
       "stale_since": null
     },
     {
@@ -11293,11 +12177,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f0271ed6eac0a32872531def"
+        "ev_4117d869c054e54ea54c1e98"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.009736Z",
+      "updated_at": "2026-12-10T06:36:26.916562Z",
       "stale_since": null
     },
     {
@@ -11313,11 +12197,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_66e244b222e47d21a68c407b"
+        "ev_9be01cc568a91a526aa64baf"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.011244Z",
+      "updated_at": "2026-12-10T06:36:26.918844Z",
       "stale_since": null
     },
     {
@@ -11333,11 +12217,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5c9205bb915b0f60f7aeee9f"
+        "ev_1175da57f3c2035517f9ba31"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.012917Z",
+      "updated_at": "2026-12-10T06:36:26.921323Z",
       "stale_since": null
     },
     {
@@ -11353,11 +12237,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b43b2484af914cde31cfa164"
+        "ev_40af8df0a1ae15766c8bb02c"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.014401Z",
+      "updated_at": "2026-12-10T06:36:26.923662Z",
       "stale_since": null
     },
     {
@@ -11373,11 +12257,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_03665e38449359bdce9b0165"
+        "ev_7b3716f60ad949549efffc30"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.015770Z",
+      "updated_at": "2026-12-10T06:36:26.925982Z",
       "stale_since": null
     },
     {
@@ -11393,11 +12277,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_1e4460be3cc9a9a4e8494f22"
+        "ev_2dde79a0fb87827f518f22b0"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.017192Z",
+      "updated_at": "2026-12-10T06:36:26.928315Z",
       "stale_since": null
     },
     {
@@ -11413,11 +12297,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_d1d053c5c1809426ca747c83"
+        "ev_d4698e2a2b3827d331ac1d60"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.018645Z",
+      "updated_at": "2026-12-10T06:36:26.931393Z",
       "stale_since": null
     },
     {
@@ -11433,11 +12317,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_9d24339bb8350f49b819c80a"
+        "ev_7ea7f9b09a071aedf5b0dccf"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.020156Z",
+      "updated_at": "2026-12-10T06:36:26.933910Z",
       "stale_since": null
     },
     {
@@ -11453,11 +12337,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_d69ea67087b8615325f89470"
+        "ev_1d3bb844d9d03f15b1c39f3f"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T08:03:19.021602Z",
+      "updated_at": "2026-12-10T06:36:26.936242Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/index.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/unified-environment-registry.ts"
+      ],
+      "id": "edge_5809c7d99e29822237234a72",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_c372252bdb6fcbba550cea29"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:26.938820Z",
       "stale_since": null
     },
     {
@@ -12004,6 +12908,26 @@
       "sources": [
         "module:src/legacy-android-tables.ts"
       ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_af78d6b7a3b200b19a147e63",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_b781c7444fdd1fef3f07ef20"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.522741Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-android-tables.ts"
+      ],
       "relation": "imports",
       "targets": [
         "module:src/legacy-tables.ts"
@@ -12326,6 +13250,26 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_1c10f2e9aa555f1ff197e58b",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_ab706c9fc7c5ea5b478c78ed"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.524883Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-compat-tables.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/legacy-linux-n-closeup.test.ts"
       ],
       "id": "edge_2d128a968eee4b8ec6151d93",
@@ -12518,6 +13462,46 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T15:50:57.858992Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-gate.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_b78eae8355c499de941a7824",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_7d255bbc63696937ac7076e8"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.539919Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-gate.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_b145dd80d98aa0b306530d36",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_dc75b908ba2bcb90b8a8f59b"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.571742Z",
       "stale_since": null
     },
     {
@@ -12784,6 +13768,26 @@
       "sources": [
         "module:src/legacy-gate.ts"
       ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_c90b8d7cfc79067b06713f30",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_364c35457a362b1bc9477362"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.811631Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-gate.ts"
+      ],
       "relation": "imports",
       "targets": [
         "module:src/evidence-engine.ts"
@@ -12793,11 +13797,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_05c42f60be514240f6621041"
+        "ev_ed73aa95478a2997ea02ca8d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:08.966949Z",
+      "updated_at": "2026-12-10T06:36:26.997218Z",
       "stale_since": null
     },
     {
@@ -13438,6 +14442,26 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T08:03:19.568594Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-linux-tables.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_d3bbe3a457c11b3e67847a79",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_219a2602859d0c1766e3e76f"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.526941Z",
       "stale_since": null
     },
     {
@@ -14246,6 +15270,26 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_859c7ef7aaab171104b442cc",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_c4d052fa41ad4a4d02009a72"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.529068Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-mac-tables.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/legacy-mac-calibration.test.ts"
       ],
       "id": "edge_d2237dfd939b1bf273c42607",
@@ -14666,6 +15710,26 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_bcd892ffd813ef29c8b1b285",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_3357e304c309ba6b5ccca257"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.531395Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-tables.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/legacy-android.test.ts"
       ],
       "id": "edge_6c1f0278cec85329bb006b08",
@@ -14966,6 +16030,46 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_8aefd34bb253e349a3b9df29",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_25a6b1d6085b92aff80257f8"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.533670Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-types.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_33ba3d236f5864584fbb79fb",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_8f1b66ef88cc70b96b01d2fa"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.573870Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-types.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/execution-sandbox.test.ts"
       ],
       "id": "edge_f9ad0b7ff01cb0a019df8c00",
@@ -15138,6 +16242,26 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T18:48:09.785615Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/legacy-types.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_598c755efa287982d093c3cc",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_1ea1805f5292abdd62e3689f"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.813738Z",
       "stale_since": null
     },
     {
@@ -15833,11 +16957,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f80a3aa536a90287a7c28fe7"
+        "ev_1e349f629b745119201de4dd"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.079054Z",
+      "updated_at": "2026-12-10T06:36:27.107477Z",
       "stale_since": null
     },
     {
@@ -15873,11 +16997,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_13fe46bf73d41b879bcca795"
+        "ev_d689d5678615bb1b5729e2d1"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.082262Z",
+      "updated_at": "2026-12-10T06:36:27.111178Z",
       "stale_since": null
     },
     {
@@ -15893,11 +17017,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_180fb87ee2ff32c418d90cdb"
+        "ev_759f2164e31ac97944925395"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.084505Z",
+      "updated_at": "2026-12-10T06:36:27.113616Z",
       "stale_since": null
     },
     {
@@ -18546,6 +19670,46 @@
       ],
       "relation": "exercised_by",
       "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_56d04c4df1157e8d61a9c4b8",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_4a4f1bb3a847466d89ecb659"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.542013Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/preservation-migration.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_1b0347053f5d792a0702dbed",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_5c0b84272ec1c3b09038821e"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.576155Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/preservation-migration.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
         "test:tests/legacy-android.test.ts"
       ],
       "id": "edge_6f6a3a522c99de07db5b4869",
@@ -18638,6 +19802,46 @@
       "origin": "structural",
       "status": "active",
       "updated_at": "2026-12-09T15:50:58.217116Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/preservation-migration.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-compatibility.test.ts"
+      ],
+      "id": "edge_95510bd2275fffd95785c16b",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_528336d987a1e05a7d2b8943"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.801279Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/preservation-migration.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_422ffd07658fea3a19fd392f",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_7c17a40541b5b60cbd8d20dc"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.816000Z",
       "stale_since": null
     },
     {
@@ -20524,6 +21728,66 @@
       "sources": [
         "module:src/unified-compatibility.ts"
       ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/compatibility-knowledge-base.test.ts"
+      ],
+      "id": "edge_01262caf8367aa5fc57df837",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_b16149c9c30e636b670cc5bc"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.535713Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-compatibility.ts"
+      ],
+      "relation": "exercised_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_48bbc69a0003f4b41c5e6ccc",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_92f869feb39b6a41a40cbb16"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.567207Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-compatibility.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/behavior-capture.ts"
+      ],
+      "id": "edge_0f86ed2106d3bcf5b31d9cf7",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_5f0ddc37bd1c8c1bbd41d004"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.288396Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-compatibility.ts"
+      ],
       "relation": "imports",
       "targets": [
         "module:src/legacy-gate.ts"
@@ -20533,11 +21797,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_5e20594bc32fd7af2ccea0f2"
+        "ev_4ec3346be18c965b3dfaa38d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.246032Z",
+      "updated_at": "2026-12-10T06:36:27.290928Z",
       "stale_since": null
     },
     {
@@ -20553,11 +21817,31 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_2716af6c989ab165d4b15b3c"
+        "ev_0b2bf6d9c0b8f5df2756c7af"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.289451Z",
+      "updated_at": "2026-12-10T06:36:27.293301Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-compatibility.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/preservation-migration.ts"
+      ],
+      "id": "edge_76577b49d1ff7a029922ebd1",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_9e747eb154685c04d736c905"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.295985Z",
       "stale_since": null
     },
     {
@@ -20573,11 +21857,91 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_254d2318d11084e06d0af44b"
+        "ev_cf3928cf0c7ba2572530e4b2"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-09T18:48:09.563461Z",
+      "updated_at": "2026-12-10T06:36:27.489900Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-compatibility.ts"
+      ],
+      "relation": "tested_by",
+      "targets": [
+        "test:tests/unified-preservation.test.ts"
+      ],
+      "id": "edge_811e83cde05f2f901247bbdf",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_2ba64c22d70e35ae6751e36a"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.497584Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-environment-registry.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/execution-environment.ts"
+      ],
+      "id": "edge_5845efac30c9a6c6dd54a3b0",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_936d7419dcf64f6498d1a8c6"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.301099Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-environment-registry.ts"
+      ],
+      "relation": "imports",
+      "targets": [
+        "module:src/unified-compatibility.ts"
+      ],
+      "id": "edge_9107dadb75cea1836f412e28",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_24b87067c58ee9f40c83b525"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.303529Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/unified-environment-registry.ts"
+      ],
+      "relation": "tested_by",
+      "targets": [
+        "test:tests/environment-registry.test.ts"
+      ],
+      "id": "edge_eec8c0d0a5f78bc5d536d813",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_8c6ffc46f81f9d215494174a"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-10T06:36:27.335558Z",
       "stale_since": null
     }
   ]
