@@ -39,7 +39,7 @@ jobs:
           except (OSError, ValueError):
               state = {}
           attempts = int(state.get("attempt_count", 0))
-          complete = state.get("complete") is True or attempts >= 3
+          complete = state.get("complete") is True or attempts >= 5
           run_trial = not complete
           print(f"Prior attempts: {attempts}; complete: {complete}; run: {run_trial}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
@@ -86,7 +86,7 @@ jobs:
           AETHER_GEMINI_DIRECT_MODE: ${{ vars.AETHER_GEMINI_DIRECT_MODE || 'true' }}
           ENABLE_WEB_SEARCH: ${{ vars.ENABLE_WEB_SEARCH || 'true' }}
           JINA_READER_BASE_URL: ${{ vars.JINA_READER_BASE_URL || 'https://r.jina.ai' }}
-          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.8-flash,gemini-4-argon' }}
           MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
         run: python -B -m aether.scripts.run_test_evolution
 
