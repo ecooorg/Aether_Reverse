@@ -532,26 +532,32 @@ jobs:
                   "SELECT id,content FROM telemetry_reports WHERE outcome=? ORDER BY id DESC LIMIT 30",
                   ("g5_codelet_shadow_iteration_report",),
               ).fetchall()
+              matching_reports = []
               for row in rows:
                   try:
                       payload = json.loads(row["content"] or "{}")
                   except (TypeError, ValueError):
                       continue
                   if payload.get("run_id") == run_id:
-                      payload["pipeline_success"] = pipeline_success
-                      payload["pipeline_failure_runs"] = failures
-                      payload["pipeline_failure_runs_same_sha"] = failures
-                      payload["pipeline_outcomes"] = {
-                          key: os.environ.get(key, "missing") for key in required
-                      }
-                      payload["acceptance_metrics_ok"] = metrics_ok
-                      db.execute(
-                          "UPDATE telemetry_reports SET content=? WHERE id=?",
-                          (json.dumps(payload, sort_keys=True), row["id"]),
-                      )
-                      break
-              else:
-                  raise RuntimeError("g5_iteration_report_for_run_missing")
+                      matching_reports.append((row, payload))
+              if len(matching_reports) != 1:
+                  raise RuntimeError(
+                      "g5_iteration_report_for_run_count:" + str(len(matching_reports))
+                  )
+              row, payload = matching_reports[0]
+              if payload.get("repo_sha") != os.environ["GITHUB_SHA"]:
+                  raise RuntimeError("g5_iteration_report_sha_mismatch")
+              payload["pipeline_success"] = pipeline_success
+              payload["pipeline_failure_runs"] = failures
+              payload["pipeline_failure_runs_same_sha"] = failures
+              payload["pipeline_outcomes"] = {
+                  key: os.environ.get(key, "missing") for key in required
+              }
+              payload["acceptance_metrics_ok"] = metrics_ok
+              db.execute(
+                  "UPDATE telemetry_reports SET content=? WHERE id=?",
+                  (json.dumps(payload, sort_keys=True), row["id"]),
+              )
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"pipeline_success={str(pipeline_success).lower()}\n")
