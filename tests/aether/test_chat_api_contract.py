@@ -103,8 +103,8 @@ def test_pages_console_redirects_to_the_private_worker_by_default():
 def test_worker_deployment_smoke_checks_public_assets_and_protected_api():
     assert 'html=$(curl --fail --silent --show-error "$url/")' in DEPLOY
     assert 'config=$(curl --fail --silent --show-error "$url/config.js")' in DEPLOY
-    assert '401|403)' in DEPLOY
-    assert 'origin_forbidden' in DEPLOY
+    assert 'test "$api_status" = "401"' in DEPLOY
+    assert "grep -F 'authentication_required'" in DEPLOY
 
 
 def test_private_chat_workflow_uses_the_deployed_worker_when_no_url_variable_is_set():
