@@ -172,7 +172,7 @@ Owner Goals и System Goals имеют приоритет над Development Goa
 | T1-08 | Тесты: коммутативность порядка доказательств, детерминизм, отсутствие блока `trace:` не меняет поведение | `tests/aether/` | TR-02 |
 | T1-09 | Критерии перехода `shadow → active` для семейства: ≥ 7 суток отчётов, 0 нарушений PV, `nominal` совпадает с GROUND; переключение отдельным коммитом | config 🔒 | Журнал |
 | T1-10 | Документация, версия 2.4.0 | docs | §1.1 |
-| T1-11 [x] | Независимые ворота готовности разработки: ≥7 уникальных завершённых run ID, 0 PV violations, `nominal` совпадает с GROUND; календарный soak не блокирует разработку и остаётся operational monitoring | `core/trace_uncertainty.py` | Уникальность run ID, conflicting duplicates, malformed records, PV и nominal drift; active mode остаётся выключенным |
+| T1-11 [x] | Независимые ворота готовности разработки: ≥7 уникальных завершённых run ID, 0 PV violations, `nominal` совпадает с GROUND; итерационная проверка не блокирует разработку и остаётся operational monitoring | `core/trace_uncertainty.py` | Уникальность run ID, conflicting duplicates, malformed records, PV и nominal drift; active mode остаётся выключенным |
 
 **Выход.** [ ] TR-01…TR-04, TR-06 (в тени), TR-02 закрыты; [ ] 0 нарушений PV в CI; [ ] критерии T1-09 выполнены и режим `active` включён отдельным коммитом (запись в журнале); [ ] `/graph` показывает метки, PSI и `undetermined`.
 **Ограничения для CAPABILITIES.** DI и PSI — прокси; калибровка DI проверяется только в T4. T1-11 — только development-readiness gate: он не заменяет T1-09 scenario-iteration evidence для отдельного перехода shadow → active и не предоставляет runtime/evolution authority.
