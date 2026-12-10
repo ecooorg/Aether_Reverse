@@ -122,7 +122,7 @@ def test_package_documents_share_the_authoritative_next_queue():
         document = (ROOT / relative).read_text(encoding="utf-8")
         assert "NEXT.md" in document, relative
     plan = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    for task_id in ("P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "T0-07", "T2-03", "Q-1", "R-20"):
+    for task_id in ("P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "T0-07", "T2-03", "Q-1", "R-02", "R-04", "R-20", "F-63", "F-64", "F-83", "F-86", "F-88", "G-01…G-10", "H-03/H-04/H-06/H-08"):
         assert task_id in plan
 
 
