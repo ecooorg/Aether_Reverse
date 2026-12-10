@@ -105,3 +105,29 @@ def test_storage_growth_fails_closed_on_missing_or_malformed_snapshots():
         "graph": {"status": "available", "bytes": 50},
     }] * 2
     assert summarize_storage_growth(malformed)["sample_count"] == 0
+
+
+
+def test_storage_snapshot_does_not_modify_database_or_graph(tmp_path, monkeypatch):
+    import hashlib
+
+    db_path = tmp_path / "memory.db"
+    graph_path = tmp_path / "knowledge_graph.json"
+    monkeypatch.setattr(db_module, "DB_PATH", db_path)
+    with db_module.connect() as db:
+        db.execute(
+            "INSERT INTO episodes(content, source) VALUES(?, ?)",
+            ("private fixture", "g7-read-only-test"),
+        )
+    graph_path.write_text(
+        json.dumps({"nodes": [{"id": "n1"}], "hyperedges": []}),
+        encoding="utf-8",
+    )
+    before_db = hashlib.sha256(db_path.read_bytes()).hexdigest()
+    before_graph = hashlib.sha256(graph_path.read_bytes()).hexdigest()
+
+    snapshot = collect_storage_snapshot(db_path, graph_path, repo_sha="b" * 40)
+
+    assert snapshot["mode"] == "read_only"
+    assert hashlib.sha256(db_path.read_bytes()).hexdigest() == before_db
+    assert hashlib.sha256(graph_path.read_bytes()).hexdigest() == before_graph
