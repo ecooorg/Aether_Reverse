@@ -57,7 +57,11 @@ def main() -> int:
         previous = {}
     attempts = int(previous.get("attempt_count", 0)) + 1
     history = list(previous.get("attempt_history", []))
-    if previous.get("attempt_count"):
+    if previous.get("attempt_count") and not any(
+        item.get("attempt_count") == previous.get("attempt_count")
+        and item.get("workflow_run_id") == previous.get("workflow_run_id")
+        for item in history if isinstance(item, dict)
+    ):
         history.append({
             "attempt_count": previous.get("attempt_count"),
             "status": previous.get("status"),
