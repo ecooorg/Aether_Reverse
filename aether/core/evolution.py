@@ -15,6 +15,7 @@ from aether.core.critic import path_decision
 from aether.core.git_sync import (EvolutionPublishedError,commit_evolution,delete_test_candidate_branch,dispatch_required_checks,publish_test_candidate,rollback_evolution,validate_changed_paths)
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate
+from aether.core.patch_ingestion import extract_candidate_patch
 from aether.storage.db import connect,reflect
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -131,6 +132,41 @@ def _patch_paths(patch, expected_target=None):
         raise ValueError("Unsafe patch path")
     return new_paths
 
+
+def _apply_candidate_patch(worktree, patch, target):
+    """Apply a validated single-file patch from inside the disposable worktree."""
+    root = Path(worktree).resolve()
+    if not root.is_dir():
+        raise ValueError("Candidate worktree does not exist")
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=all"],
+        cwd=root, capture_output=True, text=True, timeout=15, check=True,
+    ).stdout
+    if dirty.strip():
+        raise RuntimeError("Candidate worktree must be clean before patch application")
+    if _patch_paths(patch, target) != [target]:
+        raise ValueError("Candidate patch does not match the single prevalidated target")
+    patch_file = root / ".aether-candidate.patch"
+    try:
+        patch_file.write_text(patch, encoding="utf-8")
+        check = subprocess.run(["git", "apply", "--check", patch_file.name],
+            cwd=root, capture_output=True, text=True, timeout=30, check=False)
+        if check.returncode != 0:
+            raise RuntimeError("Patch does not apply cleanly: " + check.stderr[-1000:])
+        applied = subprocess.run(["git", "apply", patch_file.name],
+            cwd=root, capture_output=True, text=True, timeout=30, check=False)
+        if applied.returncode != 0:
+            raise RuntimeError("Patch application failed: " + applied.stderr[-1000:])
+        changed = subprocess.run(["git", "diff", "--name-only"], cwd=root,
+            capture_output=True, text=True, timeout=15, check=True).stdout.splitlines()
+        if changed != [target]:
+            raise RuntimeError("Candidate changed unexpected paths: " + str(changed))
+    except Exception:
+        subprocess.run(["git", "restore", "--worktree", "--source=HEAD", "--", target],
+            cwd=root, capture_output=True, text=True, timeout=15, check=False)
+        raise
+    finally:
+        patch_file.unlink(missing_ok=True)
 
 def _log(target,hypothesis,status,details):
     with connect() as db:
@@ -381,9 +417,9 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
     phase_timings={}
     try:
         phase_started=time.monotonic()
-        response=json.loads(generate(prompt,deep=True,response_schema=schema))
+        response=generate(prompt,deep=True,response_schema=schema)
         phase_timings["candidate_generation_seconds"]=round(time.monotonic()-phase_started,3)
-        patch=str(response.get("patch",""))
+        patch=extract_candidate_patch(response, target)
         paths=_patch_paths(patch, target)
         decision=validate_changed_paths(paths,settings)
         if not decision["approved"] or paths!=[target]:
@@ -412,19 +448,13 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
             )
 
         worktree=temp_root/"candidate"
-        patch_file=temp_root/"candidate.patch"
-        patch_file.write_text(patch,encoding="utf-8")
         add=subprocess.run(["git","worktree","add","--detach",str(worktree),head],cwd=ROOT,
                            capture_output=True,text=True,timeout=60,check=False)
         if add.returncode!=0: raise RuntimeError("Cannot create isolated worktree: "+add.stderr[-1000:])
         worktree_added=True
-        check=_run(["git","apply","--check",str(patch_file)],worktree)
-        if not check["ok"]: raise RuntimeError("Patch does not apply cleanly: "+check["stderr"])
-        apply=_run(["git","apply",str(patch_file)],worktree)
-        if not apply["ok"]: raise RuntimeError("Patch application failed: "+apply["stderr"])
+        _apply_candidate_patch(worktree, patch, target)
         changed=subprocess.run(["git","diff","--name-only"],cwd=worktree,capture_output=True,text=True,check=True).stdout.splitlines()
         if changed!=[target]: raise RuntimeError("Candidate changed unexpected paths: "+str(changed))
-
         phase_started=time.monotonic()
         stage=subprocess.run(["git","add","--",*changed],cwd=worktree,capture_output=True,text=True,timeout=30,check=False)
         if stage.returncode!=0: raise RuntimeError("Cannot stage isolated candidate for exact-SHA review: "+stage.stderr[-1000:])
