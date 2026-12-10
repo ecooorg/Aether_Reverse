@@ -1,3 +1,9 @@
+## 3.1.38 — Complete the isolated evolution sandbox test environment
+
+- Install `aether/requirements-dev.txt` in the credential-free Docker sandbox and include it in the Docker build context, so baseline validation can actually run `pytest`.
+- Add a workflow-safety regression test binding the Dockerfile, dev lock and build context.
+- The eighth controlled attempt failed during baseline validation because the sandbox image omitted pytest; no candidate was generated. The next attempt remains within the existing cumulative 14-attempt limit.
+
 ## 3.1.37 — TRACE T0 decisions, scorecard baseline and launch-gate manifests
 
 - Record D-1…D-6 safe defaults without inventing an owner decision; D-5 remains pending until a measured full T0-07 cycle and explicit owner budget decision.

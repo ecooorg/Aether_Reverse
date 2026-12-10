@@ -70,7 +70,7 @@ jobs:
       - name: Build the credential-free evolution sandbox
         if: steps.guard.outputs.run_trial == 'true'
         run: |
-          tar -cf - package.json package-lock.json aether/requirements.lock .github/docker/aether-evolution-sandbox.Dockerfile | docker build --pull --tag aether-evolution-sandbox:node22-python312 --file .github/docker/aether-evolution-sandbox.Dockerfile -
+          tar -cf - package.json package-lock.json aether/requirements.lock aether/requirements-dev.txt .github/docker/aether-evolution-sandbox.Dockerfile | docker build --pull --tag aether-evolution-sandbox:node22-python312 --file .github/docker/aether-evolution-sandbox.Dockerfile -
 
       - name: Run one bounded test-evolution attempt
         if: steps.guard.outputs.run_trial == 'true'

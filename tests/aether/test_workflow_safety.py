@@ -203,3 +203,11 @@ def test_controlled_trial_guard_allows_only_remaining_cumulative_attempts():
     workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
     assert "run_trial = attempts < 14" in workflow
     assert "complete = state.get(\"complete\") is True" not in workflow
+
+
+def test_evolution_sandbox_installs_the_python_test_dependencies_it_executes():
+    dockerfile = (ROOT / ".github/docker/aether-evolution-sandbox.Dockerfile").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
+    assert "aether/requirements-dev.txt" in workflow
+    assert "COPY aether/requirements.lock aether/requirements-dev.txt /tmp/" in dockerfile
+    assert "pip install --no-cache-dir -r /tmp/requirements-dev.txt" in dockerfile

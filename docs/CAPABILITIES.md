@@ -1,4 +1,4 @@
-## Package execution protocol — 3.1.37
+## Package execution protocol — 3.1.38
 
 - The authoritative four-package queue is root `NEXT.md`; package execution and exact-SHA closure rules are in `AGENTS.md`.
 - Accepted code SHA `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`: Aether CI 48489069242, Capabilities 48489069177, full platform matrix 48489263340, Structure 48489069220, Supply chain 48489069144, Aether measurement 48489069305, accelerated G3/G4 48489069225 and exact Aether Sleep dispatch 48489687358 all passed. G4 remains provisionally accepted pending long-term baselines and registered iteration evidence.
