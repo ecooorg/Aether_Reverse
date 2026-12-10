@@ -185,7 +185,7 @@ def evaluate_launch_gates(repo_root=None):
         cost_report,
     )
     gates["TRACE-T0-08"] = _item("not_started", "full verification-cost budget decision remains open",
-        {"tasks_remaining": 1, "iterations_remaining": 0})
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
     gates["TRACE-T0-09"] = _item("not_started", "verification-run policy and owner budget decision remain open",
         {"tasks_remaining": 1, "iterations_remaining": 0})
     gates["TRACE-T2-04"] = _item(
@@ -198,12 +198,13 @@ def evaluate_launch_gates(repo_root=None):
     )
     gates["TRACE-T2-04+"] = _item("not_started", "remaining T2 safety-envelope tasks are not accepted",
         {"tasks_remaining": 1, "iterations_remaining": 0})
-    gates["TRACE-T3"] = _item("not_started", "Evolution Launch Gates phase acceptance is not complete")
+    gates["TRACE-T3"] = _item("not_started", "Evolution Launch Gates phase acceptance is not complete", {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
     gates["TRACE-T4"] = _item(
-        "not_started", "T4-01/T4-03 are preparatory components only; retrodiction benchmarks and full /why acceptance remain open"
+        "not_started", "T4-01/T4-03 are preparatory components only; retrodiction benchmarks and full /why acceptance remain open",
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False},
     )
     for phase in ("TRACE-T5", "TRACE-T6", "TRACE-T7", "TRACE-T8"):
-        gates[phase] = _item("not_started", "phase-specific acceptance harness and scenario iterations are not yet registered")
+        gates[phase] = _item("not_started", "phase-specific acceptance harness and scenario iterations are not yet registered", {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
 
     evolution_enabled = settings.get("security", {}).get("evolution_enabled") is True
     passed = [key for key, value in gates.items() if value["status"] == "passed"]

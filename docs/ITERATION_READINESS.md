@@ -49,7 +49,7 @@ The G7 real-infrastructure scenarios require time_model=real. Logical-time expir
 - Gate integration: aether/core/launch_gates.py.
 - CLI report: aether --mode launch-gates.
 - State manifests: aether/state/g3_iteration_acceptance.json, g5_iteration_acceptance.json, and g7_iteration_acceptance.json.
-- Report fields: pending_tasks, pending_gates, remaining_iterations, tasks_remaining, iterations_required, iterations_completed, iterations_remaining, missing_scenarios, and next_iterations.
+- Report fields: pending_tasks, pending_gates, remaining_iterations, iterations_not_yet_estimated, iteration_inventory_complete, tasks_remaining, iterations_required, iterations_completed, iterations_remaining, missing_scenarios, and next_iterations. `remaining_iterations` is the exact sum of registered missing scenarios; un-decomposed work is listed in `iterations_not_yet_estimated` and must never be shown as zero iterations. The assistant reports both values and the tasks needed to define the missing scenario inventory.
 
 For gates whose scenario inventory is not yet defined, first create the task/scenario breakdown. Do not invent a numeric iteration estimate. Until that breakdown exists, the report counts the open task separately and leaves its iteration estimate unassigned.
 
