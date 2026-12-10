@@ -496,4 +496,4 @@ AETHER development readiness is measured by Verification Iterations, not elapsed
 6. Adaptive planning: the manifest evaluator returns missing_scenarios, next_iterations and iterations_remaining; the readiness report aggregates remaining tasks and iterations.
 7. Owner-controlled launch: readiness reporting is diagnostic only. evolution_enabled=false remains mandatory until all launch gates pass and the owner separately authorizes activation.
 
-The initial scenario catalogs require G3 = 7, G5 = 7 and G7 = 9 unique scenario iterations. These are minimum coverage sets, not a claim that any scenario has already passed. G7 additionally requires owner verification. Every failed, malformed, duplicated, unsigned or non-independent record fails closed.
+The initial scenario catalogs require G3 = 7, G5 = 8 and G7 = 9 unique scenario iterations. These are minimum coverage sets, not a claim that any scenario has already passed. G7 additionally requires owner verification. Every failed, malformed, duplicated, unsigned or non-independent record fails closed.
