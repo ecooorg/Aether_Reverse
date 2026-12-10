@@ -135,3 +135,9 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'schedulePoll(10000)' in APP
     assert 'new-messages' in (ROOT/'aether-ui/index.html').read_text(encoding='utf-8')
     assert 'aether-chat-v15' in (ROOT/'aether-ui/sw.js').read_text(encoding='utf-8')
+    assert 'const host=$("messages"),wasAtBottom=nearBottom(host),oldTop=host.scrollTop;' in APP
+    assert 'if(previous===signature)continue;' in APP
+    assert 'else if(!wasAtBottom&&changed){if(added)showNewMessages(newMessageCount+added);host.scrollTop=oldTop}' in APP
+    assert 'if(polling||!authenticated||document.hidden)return;' in APP
+    assert 'schedulePoll(document.hidden?15000:10000);' in APP
+    assert 'document.addEventListener("visibilitychange"' in APP
