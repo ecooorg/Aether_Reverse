@@ -21,7 +21,7 @@ Patch Q remains partial: persistent environment lifecycle, image-content provena
 - Change-size weights and probe costs are explicitly labelled proxies. With zero registered good/bad benchmark observations, the report remains `undetermined`; no attribution, benchmark execution, worktree mutation or evolution authority is claimed.
 - Added temporary-repository tests for chronology, path traversal, limits and owner-command routing.
 
-**Exact-SHA verification:** PR head `5a595371526c57e2f486a0ee9abaf86d01088059` passed Aether CI `48390944500`, Capabilities Linux/Node 22 `48390945241`, Structure `48390944528` and Supply chain `48390944526`. The capability matrix was skipped on the PR event (manual full matrix remains separate). The squash-merge commit `fe53cd062808d4fc32257cea2463f07f8c48dbf7` has the identical Git tree. On the merge SHA, Structure `48391353555` and Aether sleep `48391353437` succeeded; push-triggered scheduled-only G3/G5/G7 acceptance steps were skipped and do not count as soak evidence. `evolution_enabled=false` remains unchanged.
+**Exact-SHA verification:** PR head `5a595371526c57e2f486a0ee9abaf86d01088059` passed Aether CI `48390944500`, Capabilities Linux/Node 22 `48390945241`, Structure `48390944528` and Supply chain `48390944526`. The capability matrix was skipped on the PR event (manual full matrix remains separate). The squash-merge commit `fe53cd062808d4fc32257cea2463f07f8c48dbf7` has the identical Git tree. On the merge SHA, Structure `48391353555` and Aether sleep `48391353437` succeeded; push-triggered scheduled-only G3/G5/G7 acceptance steps were skipped and do not count as scenario-iteration evidence. `evolution_enabled=false` remains unchanged.
 
 ---
 
@@ -71,7 +71,7 @@ The 280-second / 4.67-runner-minute figure remains a preliminary Linux remote-ga
 - Aether CI 48375770642, Capabilities 48375770422, Structure 48375770487 and Supply chain 48375770559 passed.
 - Exact-SHA remote dispatch acceptance 48376122475 passed; the full Linux/Windows/macOS Node 22/24 matrix 48376603230 passed.
 - Safe rollback guard acceptance 48378044058 passed. Its negative child workflow 48378073766 exited by refusing to roll back the supplied non-evolution commit; this was the expected fail-closed result and no rollback was applied.
-- Exact-SHA sleep acceptance 48378128170 passed. It published G3 shadow graph/invariant summary, finalized G5 read-only nightly evidence, and captured two G7 same-SHA reproducibility windows across five read-only profiles.
+- Exact-SHA sleep acceptance 48378128170 passed. It published G3 shadow graph/invariant summary, finalized G5 read-only per-iteration evidence, and captured two G7 same-SHA reproducibility windows across five read-only profiles.
 - The sleep workflow persisted only Aether state/memory commits `e13f410f229f80415fc4f09251b674faf23e7d3a` and `b6041635ce1f5c7a35475bf727ff336320304a6f`.
 - G5 activation remained skipped: `owner_authorization_ref=null`; eight G5 scenario iterations including runtime-safety evidence are not met. G3 manual sleep telemetry does not substitute for the seven registered graph-verification scenarios; G7's G7 retention and recovery scenario iterations remain open. `mode=shadow` and `evolution_enabled=false` remain unchanged.
 
@@ -122,7 +122,7 @@ This is a lower-bound Linux remote-gate baseline, not billed Actions minutes and
 
 The helper does not read/write production evidence, memory, SQLite or repository state. T4-02 seeded Git-history benchmarks, T4-03 Bayesian bisect, `/why`, calibration and all launch gates remain open. `evolution_enabled=false`.
 
-**Exact-SHA verification:** SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`; Aether CI 48371910949, Capabilities 48371911163, Structure 48371911051 and Supply chain 48371910987 all passed. The Aether workflow-dispatch probe 48372303434 also passed. The push-triggered Aether sleep workflow succeeded with scheduled-only consolidation/measurement steps skipped; it does not count as a soak night. `evolution_enabled=false`.
+**Exact-SHA verification:** SHA `2e8a576e593ebb83ae3935eaf9c7b52e0965ac15`; Aether CI 48371910949, Capabilities 48371911163, Structure 48371911051 and Supply chain 48371910987 all passed. The Aether workflow-dispatch probe 48372303434 also passed. The push-triggered Aether sleep workflow succeeded with scheduled-only consolidation/measurement steps skipped; it does not count as a accepted scenario iteration. `evolution_enabled=false`.
 
 ---
 
