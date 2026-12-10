@@ -1,5 +1,5 @@
 {
-  "attempt_count": 4,
+  "attempt_count": 5,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -28,28 +28,39 @@
       "candidate_sha": null,
       "status": "unavailable",
       "workflow_run_id": "48532670868"
+    },
+    {
+      "attempt_count": 4,
+      "base_sha": "be2ace464410d13b4b8d55b1cadaecc136ab94f1",
+      "candidate_sha": null,
+      "status": "unavailable",
+      "workflow_run_id": "48533244707"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10",
-  "base_sha": "be2ace464410d13b4b8d55b1cadaecc136ab94f1",
+  "base_sha": "be8a4a81e667a27b580fbe82517d76717ba69fca",
   "branch_cleanup": null,
   "candidate_sha": null,
-  "complete": false,
+  "complete": true,
   "global_evolution_enabled": false,
   "mainline_modified_by_candidate": false,
   "max_attempts": 5,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T11:14:45.821730+00:00",
+  "recorded_at": "2026-12-10T11:16:33.517284+00:00",
   "remote_checks": null,
   "result": {
-    "note": "No source file was changed.",
-    "reason": "Gemini request failed after 2 key(s) and 2 model(s); sanitized attempts: gemini-3.5-flash-lite:503, gemini-3.1-flash-lite:503, gemini-3.5-flash-lite:503, gemini-3.1-flash-lite:503. Check key validity, API enablement, model access and quota.",
-    "status": "unavailable"
+    "ancestry": {
+      "is_ancestor": false,
+      "reason": "candidate_must_follow_preregistration",
+      "status": "rejected"
+    },
+    "reason": "preregistration_not_current_head_ancestor",
+    "status": "rejected_t2_03"
   },
   "schema": "aether-test-evolution-trial@1",
-  "status": "unavailable",
+  "status": "rejected_t2_03",
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48533244707"
+  "workflow_run_id": "48533598162"
 }
