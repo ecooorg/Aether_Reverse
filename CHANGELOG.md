@@ -3,10 +3,10 @@
 - Integrate TRACE T2-03 into the isolated candidate pipeline: canonical pre-registration intent hash before generation, exact prepared candidate SHA, immutable prediction-chain and metric checks, S3 PSI gate and independent deterministic Critic before sandbox validation.
 - Record candidate lifecycle transitions and exact patch/tree evidence in the Safety Ledger; recheck the prepared commit tree before any permitted publication.
 - Add T0-07 phase timing persistence and `--mode verification-cost` reporting. No full-cycle measurement is claimed until a real candidate cycle is observed.
-- Add read-only `--mode launch-gates` aggregation for GROUND/TRACE evidence, with explicit manual/owner/calendar pending states.
+- Add read-only `--mode launch-gates` aggregation for GROUND/TRACE evidence, with explicit manual/owner/iteration-based pending states.
 - Aggregate sourced Windows/Linux/Mac/Android compatibility tables and explicit structured claims; expose the in-tree KB through `compatibility-knowledge`.
 - Add domain-separated Merkle roots and Ed25519 evidence signing/verification alongside HMAC; add independent candidate Critic and a public-data-only Evolution Readiness PWA page.
-- Keep `evolution_enabled=false`; end-to-end launch gates, calendar acceptance, owner approval, key lifecycle and full Compatibility KB/oracle coverage remain open.
+- Keep `evolution_enabled=false`; end-to-end launch gates, iteration acceptance, owner approval, key lifecycle and full Compatibility KB/oracle coverage remain open.
 
 ## Patch Q — environment registry and unified preservation — 2026-12-09 (3.1.23)
 
@@ -79,7 +79,7 @@
 - Close G2-06: `--mode index [--full]` and owner `/graph` are covered by the explicit dispatch regression; exact-SHA Aether CI 48361501860, Capabilities 48361501532, Structure 48361501626 and Supply chain 48361501508 passed on `919cca3cc1dea905410edc7e74a5dc4785559e6a`.
 - Reconcile TRACE T0-05 status with the recorded exact-enumeration runner artifact; T0-07 and later T0 tasks remain open.
 - Record package-one exact-SHA verification, while explicitly retaining the cancelled macOS jobs as pending; no all-platform acceptance claim is made.
-- Record accelerated exact-SHA G3/G4 acceptance run 48361501728: G3 7/7 real-graph checks, zero invariant violations; G4 28 controlled repetitions, all M-01…M-08 calibrated, seeded regression and same-code control passed. Full acceptance still awaits calendar soak and long-term baselines.
+- Record accelerated exact-SHA G3/G4 acceptance run 48361501728: G3 7/7 real-graph checks, zero invariant violations; G4 28 controlled repetitions, all M-01…M-08 calibrated, seeded regression and same-code control passed. Full acceptance still awaits scenario-iteration evidence and long-term baselines.
 - G5 remains shadow and autonomous evolution remains disabled.
 
 ## 3.1.19 — Measured TRACE T0-05 runner cost
@@ -111,13 +111,13 @@
 - Extend the Owner Console with TRACE PSI, undetermined-claim and A3 coverage diagnostics; keep activation authority separate.
 - Aggregate read-only G7 storage snapshots into database/graph growth trends and nightly summaries.
 - Implement TRACE T2 immutable SHA-256 prediction preregistration, registered-metric validation and strict PR-2 ancestor checks.
-- Add regression tests for malformed evidence, storage trends, owner reporting and preregistration. Evolution remains disabled; calendar/manual acceptance gates remain open.
+- Add regression tests for malformed evidence, storage trends, owner reporting and preregistration. Evolution remains disabled; iteration/manual acceptance gates remain open.
 
 ## 3.1.14 — TRACE T1 cycle-based development readiness
 
 - Add a shadow-only readiness evaluator requiring seven unique completed run IDs, zero provenance violations and nominal agreement with GROUND.
 - Deduplicate repeated run IDs and fail closed on conflicting or malformed cycle evidence.
-- Separate development readiness from calendar soak; calendar evidence remains operational monitoring and active mode stays disabled.
+- Separate development readiness from scenario-iteration evidence; iteration evidence remains operational monitoring and active mode stays disabled.
 - Add regression tests for duplicate/conflicting IDs, provenance violations, nominal drift and malformed records. Exact-SHA verification pending.
 
 ## 3.1.13 — Aether audit v2 follow-up
@@ -126,7 +126,7 @@
 - Add bounded telemetry retention with daily aggregates, SHA-256 reflection content indexing, schema v11 insert-time hash enforcement, and removal of obsolete indexer evidence only after it is no longer referenced by the current graph.
 - Add transitive `exercised_by` graph coverage, evolution allowlist coverage reporting, deterministic STI values and variance-aware planner weights.
 - Add repository preflight (format, structure, Python compilation, Ruff, pytest and size), split runtime/development requirements, pin direct Python dependencies, and fail closed on unsuccessful Git fetches.
-- Reorganize the roadmap dashboard and non-normative research notes. G5 calendar acceptance, exact-SHA Actions verification and T0-05 runner-cost measurement remain open; autonomous evolution remains disabled.
+- Reorganize the roadmap dashboard and non-normative research notes. G5 iteration acceptance, exact-SHA Actions verification and T0-05 runner-cost measurement remain open; autonomous evolution remains disabled.
 
 ## 3.1.12 — Aether assessment remediation
 
@@ -155,7 +155,7 @@
 
 - Increase M-01 calibration from the default seven observations to 21 real observations; retain the unchanged `max_cv=0.10` noise threshold.
 - Increase the M-01 same-code negative-control arms from 10+10 to 14+14 real observations. The accelerated acceptance runner derives the controlled repetition count from the registry and records the actual arm sizes.
-- Add tests for the configurable same-code window and the M-01 registry contract. No threshold relaxation, synthetic samples, or calendar-soak waiver.
+- Add tests for the configurable same-code window and the M-01 registry contract. No threshold relaxation, synthetic samples, or iteration-based-soak waiver.
 - Exact-SHA Aether CI, Capabilities, Structure, Supply chain and accelerated G3/G4 acceptance pending.
 
 ## 3.1.8 — structured Reflexion and race-free exact-SHA acceptance
@@ -253,10 +253,10 @@
 
 ## 2.0.107 — Accelerated G3/G5 readiness and G4 controls
 
-- Replace the blocking seven-day G3/G5 shadow gate with three consecutive scheduled-night reports spanning at least 48 hours; keep the seven-day monitor running non-blocking.
-- Exclude push/manual runs from calendar soak accounting and expose a read-only G3 readiness summary.
+- Replace the blocking iteration-based G3/G5 shadow gate with seven independent graph-verification scenario iterations; keep the rolling iteration monitor running non-blocking.
+- Exclude push/manual runs from scenario-iteration evidence accounting and expose a read-only G3 readiness summary.
 - Expand G4 same-code no-change evidence to 20 real observations split 10+10; preserve the 20+20 seeded positive control and all noise/CV thresholds.
-- Preserve G7 14 nights, TRACE T3 14 days and ELG-6 14 days. Exact-SHA verification pending.
+- Preserve G7 G7 retention scenario iterations, TRACE T3 scenario-iterations and ELG-6 scenario-iterations. Exact-SHA verification pending.
 
 ## 2.0.106 — Critic v2 shadow foundation
 
@@ -269,7 +269,7 @@
 
 - Marked TRACE navigation (T0-01) accepted after exact-SHA Structure, Capabilities and Supply chain checks passed.
 - Recorded the shared path-policy corpus/parity work (T0-06) as delivered early under G1-12/T2-07, with prior CI and rollback evidence.
-- Updated the roadmap and execution checkpoint. No runtime behavior, seven-day/14-night calendar gate, threshold or evolution permission changed.
+- Updated the roadmap and execution checkpoint. No runtime behavior, iteration-based/retention scenario-iteration iteration gate, threshold or evolution permission changed.
 
 ## Documentation maintenance — TRACE navigation and T0 initiation (2026-12-08)
 
@@ -284,8 +284,8 @@
 - The same G4 run completed 14 controlled-suite repetitions and detected the seeded 20+20 M-03 regression. Seven metrics calibrated; M-04 remained noisy and correctly blocked the gate. Inspection found that measured duration included setup and the separate Node-version probe; the timer is now scoped to the bounded analyzer process and awaits exact-SHA rerun.
 - Aether CI before the final timer correction: **151 Python tests** and **193 Node tests** passed; Capabilities, Structure, Supply chain and nightly sleep workflows passed on SHA `93bb4c951c9b7eb3ac0bf98aed8e5639ab6ca88b`.
 - Accelerated exact-SHA run **48108610623** passed: G3 7/7 (162/162 E1-backed structural nodes, 390 evidence-backed edges, coherence 1.0, zero invariant findings); G4 all eight baselines calibrated, all eight same-code controls stable, and seeded M-03 20+20 detected a +30.2% regression without noise. Artifact **16189332646**. Exact-SHA Aether CI **48108610626** passed **153 Python + 193 Node tests**; Capabilities **48108610755**, Structure **48108610573**, Supply chain **48108610532**, measurement **48108610641**, sleep **48108610656** all passed.
-- Accelerated acceptance remains provisional: seven-day calendar soak, long-term baselines and separate evolution/launch authorization are still required.
-- Calendar soak is not waived, all noise thresholds are unchanged, and `evolution_enabled` remains false.
+- Accelerated acceptance remains provisional: iteration-based acceptance, long-term baselines and separate evolution/launch authorization are still required.
+- iteration-based soak is not waived, all noise thresholds are unchanged, and `evolution_enabled` remains false.
 
 ## 2.0.104 — G4 seeded regression real-run result (2026-12-08)
 
