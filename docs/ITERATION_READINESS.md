@@ -59,4 +59,4 @@ Use formulations such as:
 - "G7: выполнено 3 из 9 итераций; осталось 6."
 - "Следующая итерация: backup_restore с реальным восстановлением из резервной копии."
 
-Never give a time-based development countdown; state the remaining tasks and verification iterations. When a real infrastructure test has a time-dependent behavior, describe the scenario to execute and its evidence requirements, not a calendar countdown.
+Never give a time-based development countdown; state the remaining tasks and verification iterations. When a real infrastructure test has a time-dependent behavior, describe the scenario to execute and its evidence requirements, not a elapsed-time countdown.
