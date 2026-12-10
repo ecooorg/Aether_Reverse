@@ -11,6 +11,8 @@ def test_launch_gate_report_is_diagnostic_and_never_grants_authority():
     assert report["pending_gates"]
     assert report["readiness_model"] == "evidence_based_iterations"
     assert report["remaining_iterations"] > 0
+    assert report["pending_tasks"] >= report["pending_gates"]
+    assert isinstance(report["next_iterations"], list)
     assert "TRACE-T1-calendar" not in report["gates"]
     assert report["gates"]["GROUND-G6-PWA"]["manual_acceptance_required"] is True
     assert report["gates"]["TRACE-T2-03"]["status"] == "pending"
