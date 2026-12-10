@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from aether.bridge.accelerated_acceptance import _same_code_analysis, _same_code_arms
 from aether.core.metrics import analyze_metric, load_metric_registry
 
@@ -40,3 +42,11 @@ def test_g4_same_code_control_refuses_noisy_m04_and_m06_without_threshold_relaxa
         report = _same_code_analysis(metric, noisy_arm, quiet_arm)
         assert report["status"] == "noisy"
         assert report["noisy"] is True
+
+
+def test_g4_acceptance_uses_a_pinned_runner_image_without_relaxing_thresholds():
+    root = Path(__file__).resolve().parents[2]
+    workflow = (root / ".github/workflows/aether_accelerated_acceptance.yml").read_text(encoding="utf-8")
+    assert "runs-on: ubuntu-24.04" in workflow
+    registry = load_metric_registry()
+    assert all(registry[key]["max_cv"] == 0.10 for key in ("M-04", "M-05", "M-06"))
