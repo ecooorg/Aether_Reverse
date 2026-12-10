@@ -15,7 +15,7 @@ def _manifest():
         "authorization": {"owner_authorized": True},
         "producer_identity": "runner-A",
         "evidence": [{
-            "run_id": "run-1", "digest": "sha256:" + "b" * 64,
+            "run_id": "run-1", "digest": "sha256:" + "b" * 64, "base_sha": "a" * 40,
             "timestamp": "2026-12-09T23:00:00Z",
         }],
         "critic": {"approved": True, "identity": "critic-B"},
@@ -40,6 +40,7 @@ def test_elg_manifest_validates_all_nine_static_contracts_without_authority():
 @pytest.mark.parametrize(("mutate", "expected"), [
     (lambda value: value.pop("authorization"), "authorization_missing"),
     (lambda value: value.update(base_sha="bad"), "base_sha_invalid"),
+    (lambda value: value["evidence"][0].update(base_sha="d" * 40), "evidence_base_sha_mismatch"),
     (lambda value: value["evidence"][0].update(timestamp="2020-01-01T00:00:00Z"), "evidence_stale"),
     (lambda value: value["evidence"].append(deepcopy(value["evidence"][0])), "duplicate_run_id"),
     (lambda value: value.update(rollback={"verified": False, "baseline_sha": "c" * 40}), "rollback_proof_invalid"),
