@@ -1,7 +1,7 @@
 ## Package execution protocol — 3.1.27
 
 - The authoritative four-package queue is root `NEXT.md`; package execution and exact-SHA closure rules are in `AGENTS.md`.
-- Current SHA `9184199c76d51d52607bf0edbf375653b4cc5647`: Aether CI 48483579827, Capabilities 48483579763, Structure 48483579793 and Supply chain 48483579877 passed; accelerated G3/G4 acceptance 48483579856 failed in G4 controls and remains open.
+- Accepted code SHA `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`: Aether CI 48489069242, Capabilities 48489069177, full platform matrix 48489263340, Structure 48489069220, Supply chain 48489069144, Aether measurement 48489069305, accelerated G3/G4 48489069225 and exact Aether Sleep dispatch 48489687358 all passed. G4 remains provisionally accepted pending long-term baselines and registered iteration evidence.
 - No green check from a different SHA closes the active package; Aether Sleep push run 48483579831 was cancelled and is not evidence.
 - G5 remains shadow and `evolution_enabled=false`.
 
