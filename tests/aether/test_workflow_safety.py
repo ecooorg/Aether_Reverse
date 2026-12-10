@@ -104,6 +104,7 @@ def test_package_queue_is_authoritative_and_append_only():
     assert "maximum feasible number of independent verification iterations" in agents
     assert "Do not declare a package complete" in agents
     assert "the ordered package sequence is defined by `NEXT.md`" in agents
+    assert "keeps the package status `blocked external`, never `done`" in agents
     assert "do not pull future-package tasks forward" in queue
     assert "committed directly to `main`" in agents
     assert "Branches are permitted **only** for isolated tests" in agents
@@ -120,6 +121,7 @@ def test_package_documents_share_the_authoritative_next_queue():
         "docs/ITERATION_READINESS.md",
         "docs/AETHER_GROUNDING_ROADMAP.md",
         "docs/AETHER_TRACE_ROADMAP.md",
+        "docs/ARCHITECTURE.md",
         "docs/CAPABILITIES.md",
     ):
         document = (ROOT / relative).read_text(encoding="utf-8")
