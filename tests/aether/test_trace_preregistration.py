@@ -150,3 +150,32 @@ def test_candidate_intent_hash_is_canonical_and_binds_all_hypothesis_fields():
     assert candidate_intent_hash(first) == candidate_intent_hash(reordered)
     changed = {**first, "expected_effect": "lower memory"}
     assert candidate_intent_hash(first) != candidate_intent_hash(changed)
+
+
+
+def test_prediction_chain_rejects_tampered_candidate_digest(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    commit_sha = _repository(repo)
+    monkeypatch.setattr(db_module, "DB_PATH", tmp_path / "tampered.db")
+    _register(repo, commit_sha)
+    with db_module.connect() as connection:
+        row = dict(connection.execute("SELECT * FROM predictions").fetchone())
+    row["candidate_hash"] = "sha256:" + "f" * 64
+
+    class TamperedConnection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def execute(self, *_args):
+            return self
+
+        def fetchall(self):
+            return [row]
+
+    monkeypatch.setattr(prereg, "connect", lambda: TamperedConnection())
+    report = prereg.verify_prediction_chain()
+    assert report["verified"] is False
+    assert report["reason"] == "prediction_hash_chain_mismatch"
