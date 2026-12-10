@@ -102,27 +102,41 @@ jobs:
           records = manifest.get("iterations")
           if not isinstance(records, list) or not records:
               sys.exit("scenario_records_missing")
-          run_ids = [item.get("run_id") for item in records if isinstance(item, dict)]
-          if len(run_ids) != len(records) or any(not isinstance(value, str) or not value.isdigit() for value in run_ids):
-              sys.exit("scenario_run_ids_invalid")
-          if len(set(run_ids)) != len(run_ids):
+          scenario_run_ids = [item.get("run_id") for item in records if isinstance(item, dict)]
+          critic_run_ids = [
+              (item.get("critic") or {}).get("run_id")
+              for item in records if isinstance(item, dict)
+          ]
+          all_ids = scenario_run_ids + critic_run_ids
+          if (
+              len(scenario_run_ids) != len(records)
+              or len(critic_run_ids) != len(records)
+              or any(not isinstance(value, str) or not value.isdigit() for value in all_ids)
+          ):
+              sys.exit("scenario_or_critic_run_ids_invalid")
+          if len(set(scenario_run_ids)) != len(scenario_run_ids):
               sys.exit("scenario_runs_must_be_unique")
-          for run_id in run_ids:
-              response = subprocess.run(
-                  ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}"],
-                  check=True, capture_output=True, text=True, timeout=20,
-              )
-              run = json.loads(response.stdout)
-              valid = (
-                  run.get("status") == "completed"
-                  and run.get("conclusion") == "success"
-                  and run.get("head_branch") == "main"
-                  and run.get("head_sha") == os.environ["SOURCE_SHA"]
-                  and run.get("path") == expected_path
-              )
-              print(f"scenario run {run_id}: {'PASS' if valid else 'FAIL'}")
-              if not valid:
-                  sys.exit("scenario_run_not_eligible_for_signing")
+          if len(set(critic_run_ids)) != len(critic_run_ids):
+              sys.exit("critic_runs_must_be_unique")
+          if set(scenario_run_ids) & set(critic_run_ids) or str(os.environ["SOURCE_RUN_ID"]) in set(all_ids):
+              sys.exit("scenario_critic_and_batch_runs_must_be_independent")
+          for role, run_ids in (("scenario", scenario_run_ids), ("critic", critic_run_ids)):
+              for run_id in run_ids:
+                  response = subprocess.run(
+                      ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}"],
+                      check=True, capture_output=True, text=True, timeout=20,
+                  )
+                  run = json.loads(response.stdout)
+                  valid = (
+                      run.get("status") == "completed"
+                      and run.get("conclusion") == "success"
+                      and run.get("head_branch") == "main"
+                      and run.get("head_sha") == os.environ["SOURCE_SHA"]
+                      and run.get("path") == expected_path
+                  )
+                  print(f"{role} run {run_id}: {'PASS' if valid else 'FAIL'}")
+                  if not valid:
+                      sys.exit(role + "_run_not_eligible_for_signing")
           PY
       - name: Sign and locally verify evidence
         env:
