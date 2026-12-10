@@ -66,3 +66,8 @@ Iteration counts are only assigned to registered scenarios. G4, T0-08/09, T2-04+
 - P1.6 Ed25519 verifier/signer and positive/negative unit tests exist. Owner must provision the paired Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`; the exact-SHA workflow must then verify signatures and signed scenario records.
 - P1.7 private Worker and Pages deployments succeeded on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. The authenticated owner OAuth and private send/reply round-trip remain a manual acceptance task.
 - `evolution_enabled=false`; G5 remains shadow. No deployment, dashboard, or manifest verifier grants authority.
+
+
+## Pinned-runner G4 acceptance checkpoint — 2026-12-10
+
+On code SHA `6a0ba6bac0731b7eb499422dea9ffa7589bf6bff`, accelerated acceptance `48518198484` passed G3 7/7, calibrated all eight G4 metrics and passed the same-code no-change control. The G4 workflow now pins `ubuntu-24.04`; `max_cv=0.10` and all metric thresholds are unchanged. Aether CI `48518198504` passed 391 tests; Structure `48518198416`, Capabilities default job `48518198328` and Supply chain `48518198509` passed. Full `os: all` matrix and exact-SHA Aether Sleep dispatch remain for final acceptance.
