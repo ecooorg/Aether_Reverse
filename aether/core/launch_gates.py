@@ -41,7 +41,7 @@ def evaluate_launch_gates(repo_root=None):
         gates["GROUND-G3"] = _item(
             g3["status"], "independent graph-verification scenario coverage", g3,
         )
-        g5 = _g5_codelet_soak_status()
+        g5 = _g5_codelet_soak_status(root)
         gates["GROUND-G5"] = _item(
             g5["status"], "independent shadow-selection scenarios and runtime safety evidence", g5,
         )
