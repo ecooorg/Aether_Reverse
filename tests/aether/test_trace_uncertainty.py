@@ -169,10 +169,12 @@ def test_trace_cycle_gate_rejects_provenance_violations_and_nominal_drift():
     violation = [dict(item) for item in reports]
     violation[2]["pv_violations"] = 1
     assert evaluate_trace_cycle_gate(violation)["status"] == "pv_violation"
+    assert evaluate_trace_cycle_gate(violation)["iterations_remaining"] == 1
 
     drift = [dict(item) for item in reports]
     drift[4]["nominal_matches_ground"] = False
     assert evaluate_trace_cycle_gate(drift)["status"] == "nominal_mismatch"
+    assert evaluate_trace_cycle_gate(drift)["iterations_remaining"] == 1
 
 
 def test_trace_cycle_gate_fails_closed_on_malformed_or_incomplete_records():
