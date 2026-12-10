@@ -24,7 +24,7 @@ The owner-approved execution model is continuous parallel development. Roadmap o
 
 ## Readiness measurement model
 
-AETHER development progress is reported as remaining tasks and evidence-based verification iterations. Calendar time and scheduled workflow frequency are never readiness units. See [Iteration Readiness](ITERATION_READINESS.md).
+AETHER development progress is reported as remaining tasks and evidence-based verification iterations. Scheduled workflow frequency is an execution trigger, never a readiness unit. See [Iteration Readiness](ITERATION_READINESS.md).
 
 ## Status at a glance
 
