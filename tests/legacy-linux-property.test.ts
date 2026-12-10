@@ -141,7 +141,6 @@ test('property: maxGlibc is the highest GLIBC_ tag planted between binary noise'
         assert.equal(compare(versionOf(got), versionOf(expected)), 0);
     }), { seed: SEED, numRuns: 300 });
 });
-
 test('package metadata path reader examines only a bounded file prefix and never executes script text', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'linux-package-metadata-'));
     const file = join(dir, 'hostile-installer.run');

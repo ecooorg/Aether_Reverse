@@ -17,7 +17,11 @@ export interface CompatibilityKnowledgeRecord {
     retrievedAt: string;
     scope: string;
     confidence: number;
-    staleness: { status: 'current' | 'stale' | 'unknown'; ageDays: number | null; thresholdDays: number };
+    staleness: {
+        status: 'current' | 'stale' | 'unknown';
+        ageDays: number | null;
+        thresholdDays: number;
+    };
     contradictionRefs: string[];
     contentHash?: string;
     signature?: string;
@@ -57,15 +61,14 @@ export interface CompatibilityKnowledgeRecordValidation {
     errors: string[];
 }
 function ageInDays(retrievedAt: string, asOf: string): number | null {
-    if (!isValidIsoDate(retrievedAt) || !isValidIsoDate(asOf)) return null;
+    if (!isValidIsoDate(retrievedAt) || !isValidIsoDate(asOf))
+        return null;
     return Math.floor((Date.parse(`${asOf}T00:00:00.000Z`) - Date.parse(`${retrievedAt}T00:00:00.000Z`)) / 86400000);
 }
-export function validateCompatibilityKnowledgeRecord(
-    value: unknown,
-    asOf = new Date().toISOString().slice(0, 10),
-): CompatibilityKnowledgeRecordValidation {
+export function validateCompatibilityKnowledgeRecord(value: unknown, asOf = new Date().toISOString().slice(0, 10)): CompatibilityKnowledgeRecordValidation {
     const errors: string[] = [];
-    if (!isValidIsoDate(asOf)) return { ok: false, errors: ['asOf must be a real YYYY-MM-DD date'] };
+    if (!isValidIsoDate(asOf))
+        return { ok: false, errors: ['asOf must be a real YYYY-MM-DD date'] };
     if (!value || typeof value !== 'object' || Array.isArray(value))
         return { ok: false, errors: ['record must be an object'] };
     const record = value as Record<string, unknown>;
@@ -110,9 +113,12 @@ export function validateCompatibilityKnowledgeRecord(
  * Build a deterministic KB snapshot. Only explicitly structured claim keys are
  * compared for contradictions; prose is retained as source material, never parsed.
  */
-export function buildCompatibilityKnowledgeBase(options: { asOf?: string } = {}): CompatibilityKnowledgeBaseReport {
+export function buildCompatibilityKnowledgeBase(options: {
+    asOf?: string;
+} = {}): CompatibilityKnowledgeBaseReport {
     const asOf = options.asOf ?? new Date().toISOString().slice(0, 10);
-    if (!isValidIsoDate(asOf)) throw new TypeError('compatibility_knowledge_as_of_invalid');
+    if (!isValidIsoDate(asOf))
+        throw new TypeError('compatibility_knowledge_as_of_invalid');
     const sourced = allSourcedCompatibilityTables();
     const validationErrors: string[] = [];
     const ids = new Set<string>();
@@ -120,7 +126,11 @@ export function buildCompatibilityKnowledgeBase(options: { asOf?: string } = {})
         windows: 0, linux: 0, mac: 0, android: 0,
     };
     const structuredClaims = listKnowledgeFacts();
-    const staged: Array<{ family: CompatibilityFamily; table: SourcedDataTable; entry: SourcedDataTable['entries'][number] }> = [];
+    const staged: Array<{
+        family: CompatibilityFamily;
+        table: SourcedDataTable;
+        entry: SourcedDataTable['entries'][number];
+    }> = [];
     for (const { family, table } of sourced) {
         const validation = validateSourcedDataTable(table);
         if (!validation.ok)
@@ -151,7 +161,9 @@ export function buildCompatibilityKnowledgeBase(options: { asOf?: string } = {})
     for (const contradiction of contradictions.contradictions) {
         for (const id of contradiction.factIds) {
             const refs = refsById.get(id) ?? new Set<string>();
-            for (const other of contradiction.factIds) if (other !== id) refs.add(other);
+            for (const other of contradiction.factIds)
+                if (other !== id)
+                    refs.add(other);
             refsById.set(id, refs);
         }
     }

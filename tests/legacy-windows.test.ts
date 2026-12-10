@@ -349,7 +349,6 @@ test('builtin compatibility tables validate and diagnosis cites table ids', asyn
     assert.ok(findings.some(f => f.tableEntryIds.includes('vb6-runtime-msvbvm60')));
     assert.ok(findings.every(f => /\[table:/.test(f.evidence)));
 });
-
 test('sourced compatibility metadata rejects impossible dates and malformed scope/confidence links', () => {
     const table = exampleSourcedTable();
     const invalidDate = structuredClone(table);

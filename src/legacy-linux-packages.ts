@@ -20,7 +20,8 @@ export async function readLinuxPackageMetadata(filePath: string): Promise<Packag
     const abs = path.resolve(filePath);
     const st = await stat(abs);
     const n = Math.min(st.size, MAX_READ);
-    if (n === 0) return inspectPackageBuffer(Buffer.alloc(0), abs);
+    if (n === 0)
+        return inspectPackageBuffer(Buffer.alloc(0), abs);
     const handle = await open(abs, 'r');
     try {
         const b = Buffer.alloc(n);

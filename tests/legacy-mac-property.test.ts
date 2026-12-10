@@ -76,11 +76,11 @@ test('property: PEF magic is never classified as Mach-O', async () => {
         await rm(dir, { recursive: true, force: true });
     }
 });
-
 test('property: Info.plist summary parser remains total for bounded hostile text', () => {
     fc.assert(fc.property(fc.string({ maxLength: 8192 }), text => {
         const summary = parseInfoPlistSummary(text);
         assert.ok(summary === null || typeof summary === 'string');
-        if (summary !== null) assert.ok(summary.length <= 1100);
+        if (summary !== null)
+            assert.ok(summary.length <= 1100);
     }), { seed: SEED + 1, numRuns: 200 });
 });

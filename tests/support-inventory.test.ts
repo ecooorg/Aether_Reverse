@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSupportInventory } from '../dist/support-inventory.js';
-
 test('support inventory distinguishes built-ins, unavailable providers and unverified hosts', () => {
     const report = buildSupportInventory({
         platform: 'linux',

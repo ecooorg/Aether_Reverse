@@ -51,7 +51,6 @@ test('contradiction analysis rejects duplicate IDs and invalid confidence', () =
     assert.throws(() => analyzeKnowledgeContradictions([duplicate, duplicate]), /duplicate/);
     assert.throws(() => analyzeKnowledgeContradictions([{ ...duplicate, id: 'bad', confidence: 2 }]), /confidence/);
 });
-
 test('unified compatibility report fails closed without authorization or field provenance', () => {
     const authorization = {
         basis: 'open_source' as const,

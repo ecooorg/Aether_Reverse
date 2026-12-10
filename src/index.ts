@@ -98,6 +98,5 @@ export type { UnifiedPreservationFamilyResult } from './unified-compatibility.js
 export { buildCompatibilityKnowledgeBase, allSourcedCompatibilityTables } from './compatibility-knowledge-base.js';
 export { validateCompatibilityKnowledgeRecord, COMPATIBILITY_KNOWLEDGE_STALE_AFTER_DAYS } from './compatibility-knowledge-base.js';
 export type { CompatibilityKnowledgeRecord, CompatibilityKnowledgeBaseReport } from './compatibility-knowledge-base.js';
-
 export { buildSupportInventory, collectSupportInventory } from './support-inventory.js';
 export type { SupportInventory, SupportAvailability } from './support-inventory.js';

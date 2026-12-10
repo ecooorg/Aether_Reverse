@@ -17,7 +17,8 @@ export function capStrings(value: unknown, counter = { n: 0 }): {
 } {
     const walk = (v: unknown, depth: number): unknown => {
         if (typeof v === 'string') {
-            if (v.length <= MAX_STRING_LENGTH) return v;
+            if (v.length <= MAX_STRING_LENGTH)
+                return v;
             counter.n++;
             return v.slice(0, MAX_STRING_LENGTH) + `…[truncated ${v.length - MAX_STRING_LENGTH} chars]`;
         }
@@ -27,12 +28,16 @@ export function capStrings(value: unknown, counter = { n: 0 }): {
         }
         if (Array.isArray(v)) {
             const items = v.slice(0, MAX_OBJECT_KEYS).map(item => walk(item, depth + 1));
-            if (v.length > MAX_OBJECT_KEYS) counter.n++;
+            if (v.length > MAX_OBJECT_KEYS)
+                counter.n++;
             return items;
         }
         if (v && typeof v === 'object') {
             const entries = Object.entries(v as Record<string, unknown>);
-            const safeEntries: Array<[string, unknown]> = [];
+            const safeEntries: Array<[
+                string,
+                unknown
+            ]> = [];
             const usedKeys = new Set<string>();
             for (const [rawKey, item] of entries.slice(0, MAX_OBJECT_KEYS)) {
                 let key = rawKey;
@@ -42,14 +47,16 @@ export function capStrings(value: unknown, counter = { n: 0 }): {
                 }
                 const baseKey = key;
                 let suffix = 0;
-                while (usedKeys.has(key)) key = `${baseKey}#${++suffix}`;
+                while (usedKeys.has(key))
+                    key = `${baseKey}#${++suffix}`;
                 usedKeys.add(key);
                 safeEntries.push([key, walk(item, depth + 1)]);
             }
             if (entries.length > MAX_OBJECT_KEYS) {
                 counter.n++;
                 let key = '__untrustedTruncatedKeys';
-                while (usedKeys.has(key)) key += '#';
+                while (usedKeys.has(key))
+                    key += '#';
                 safeEntries.push([key, entries.length - MAX_OBJECT_KEYS]);
             }
             return Object.fromEntries(safeEntries);
@@ -107,7 +114,8 @@ export function wrapUntrusted(value: unknown): {
                 limitations: [`Response exceeded ${MAX_RESULT_BYTES} bytes and could not be safely paginated.`],
             };
     }
-    if (bounded === null || typeof bounded !== 'object') bounded = { value: bounded };
+    if (bounded === null || typeof bounded !== 'object')
+        bounded = { value: bounded };
     const marker: UntrustedContent = { notice: UNTRUSTED_NOTICE, maxStringLength: MAX_STRING_LENGTH, truncatedStrings: truncated };
     const budget = truncatedItems ? { responseBudget: { maxBytes: MAX_RESULT_BYTES, truncatedItems } } : {};
     if (Array.isArray(bounded))
@@ -115,5 +123,4 @@ export function wrapUntrusted(value: unknown): {
     const obj = { ...(bounded as Record<string, unknown>), untrustedContent: marker, ...budget };
     return { text: obj, structured: obj };
 }
-
 // Package 4: JSON envelopes keep target-derived values inert at prompt and resource boundaries.

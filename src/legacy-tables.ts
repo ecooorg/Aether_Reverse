@@ -5,7 +5,8 @@
 import type { SourcedDataTable, TableValidationResult } from './legacy-types.js';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export function isValidIsoDate(value: unknown): value is string {
-    if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
+    if (typeof value !== 'string' || !DATE_RE.test(value))
+        return false;
     const date = new Date(value + 'T00:00:00.000Z');
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -58,10 +59,8 @@ export function validateSourcedDataTable(table: unknown): TableValidationResult 
                 errors.push(`${prefix}.retrievedAt must be YYYY-MM-DD`);
             if (e.scope !== undefined && (typeof e.scope !== 'string' || !e.scope.trim() || e.scope.length > MAX_METADATA_TEXT))
                 errors.push(`${prefix}.scope must be a non-empty string when present`);
-            if (e.confidence !== undefined && (
-                typeof e.confidence !== 'number' || !Number.isFinite(e.confidence)
-                || e.confidence < 0 || e.confidence > 1
-            ))
+            if (e.confidence !== undefined && (typeof e.confidence !== 'number' || !Number.isFinite(e.confidence)
+                || e.confidence < 0 || e.confidence > 1))
                 errors.push(`${prefix}.confidence must be between 0 and 1 when present`);
             if (e.contradictionRefs !== undefined && (!Array.isArray(e.contradictionRefs)
                 || e.contradictionRefs.some(ref => typeof ref !== 'string' || !ID_RE.test(ref))

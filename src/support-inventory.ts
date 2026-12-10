@@ -4,12 +4,17 @@
  * promotes a detector hint into runtime compatibility or enforcement proof.
  */
 import { listProviders, listProvidersProbed, type ProviderListEntry } from './providers-registry.js';
-
 export type SupportAvailability = 'built_in' | 'available' | 'unavailable' | 'not_probed' | 'extension_point';
 export interface SupportInventory {
     schemaVersion: '1.0';
-    host: { platform: string; arch: string };
-    hostPlatforms: Array<{ platform: string; status: 'current_host' | 'not_verified' | 'unsupported' }>;
+    host: {
+        platform: string;
+        arch: string;
+    };
+    hostPlatforms: Array<{
+        platform: string;
+        status: 'current_host' | 'not_verified' | 'unsupported';
+    }>;
     targetFamilies: Array<{
         family: 'windows' | 'linux' | 'mac' | 'android';
         staticInventory: 'implemented';
@@ -111,10 +116,14 @@ const HARDENING_FLAGS: SupportInventory['hardeningFlags'] = [
     },
 ];
 function providerAvailability(state: ProviderListEntry['state']): SupportAvailability {
-    if (state === 'implemented') return 'built_in';
-    if (state === 'available') return 'available';
-    if (state === 'unavailable') return 'unavailable';
-    if (state === 'extension-point') return 'extension_point';
+    if (state === 'implemented')
+        return 'built_in';
+    if (state === 'available')
+        return 'available';
+    if (state === 'unavailable')
+        return 'unavailable';
+    if (state === 'extension-point')
+        return 'extension_point';
     return 'not_probed';
 }
 export function buildSupportInventory(input: {

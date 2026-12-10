@@ -66,10 +66,7 @@ test('capture then replay of a deterministic node script matches', async () => {
         const cmp = await replayScenario(scenario, loaded, { confirm: true, authorization: auth });
         assert.equal(cmp.equal, true, cmp.differences.join('; '));
         const tampered = { ...loaded, observation: { ...loaded.observation, stdout: 'tampered' } };
-        await assert.rejects(
-            () => replayScenario(scenario, tampered, { confirm: true, authorization: auth }),
-            /capture_record_digest_mismatch/
-        );
+        await assert.rejects(() => replayScenario(scenario, tampered, { confirm: true, authorization: auth }), /capture_record_digest_mismatch/);
         await assert.rejects(() => replayScenario({ ...scenario, command: 'different-command' }, loaded, {
             confirm: true, authorization: auth
         }), /scenario provenance mismatch/);
@@ -99,7 +96,6 @@ test.after(() => {
     else
         process.env.REVERSE_MODE = prevMode;
 });
-
 test('compareObservations rejects missing capture or replay authorization provenance', () => {
     const observation = {
         exitCode: 0, signal: null, stdout: '', stderr: '', outputFiles: {}, durationMs: 1, limitations: []

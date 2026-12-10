@@ -4,7 +4,6 @@ import fc from 'fast-check';
 import { inventoryNewerGeneration } from '../dist/newer-generation-inventory.js';
 import { validateSourcedDataTable } from '../dist/legacy-tables.js';
 import { validateCompatibilityKnowledgeRecord } from '../dist/compatibility-knowledge-base.js';
-
 const SEED = 0x0404c0de;
 const AUTH = {
     basis: 'open_source' as const,
@@ -13,7 +12,6 @@ const AUTH = {
     declaredAt: '2026-12-01T00:00:00.000Z',
 };
 const bytes = (max: number) => fc.uint8Array({ maxLength: max }).map(value => Buffer.from(value));
-
 test('Q newer-generation inventory requires authorization and binds the input digest', () => {
     assert.throws(() => inventoryNewerGeneration({ buffer: Buffer.alloc(64), entryNames: [] } as any), /authorization/i);
     const report = inventoryNewerGeneration({ buffer: Buffer.from('authorized fixture'), entryNames: [], authorization: AUTH });
@@ -31,23 +29,19 @@ test('Q inventory parser ignores malformed runtime types without throwing', () =
     assert.ok(report.familyHints.includes('windows-msix'));
 });
 test('Q inventory parser remains bounded and total for hostile headers and archive entry names', () => {
-    fc.assert(fc.property(
-        bytes(8192),
-        fc.array(fc.string({ maxLength: 256 }), { maxLength: 64 }),
-        (buffer, entryNames) => {
-            const report = inventoryNewerGeneration({ buffer, entryNames, authorization: AUTH });
-            assert.ok(Array.isArray(report.familyHints));
-            assert.ok(Array.isArray(report.evidence));
-            assert.ok(Array.isArray(report.limitations));
-            const knownHints = [
-                'windows-msix', 'android-aab', 'android-split', 'mac-codesign',
-                'windows-pe', 'linux-elf', 'mac-fat', 'mac-macho',
-            ];
-            assert.ok(report.familyHints.every(item => knownHints.includes(item)));
-            assert.ok([...report.windows.msixMarkers, ...report.android.aabMarkers, ...report.android.splitMarkers]
-                .every(item => item.length <= 120));
-        }
-    ), { seed: SEED, numRuns: 160 });
+    fc.assert(fc.property(bytes(8192), fc.array(fc.string({ maxLength: 256 }), { maxLength: 64 }), (buffer, entryNames) => {
+        const report = inventoryNewerGeneration({ buffer, entryNames, authorization: AUTH });
+        assert.ok(Array.isArray(report.familyHints));
+        assert.ok(Array.isArray(report.evidence));
+        assert.ok(Array.isArray(report.limitations));
+        const knownHints = [
+            'windows-msix', 'android-aab', 'android-split', 'mac-codesign',
+            'windows-pe', 'linux-elf', 'mac-fat', 'mac-macho',
+        ];
+        assert.ok(report.familyHints.every(item => knownHints.includes(item)));
+        assert.ok([...report.windows.msixMarkers, ...report.android.aabMarkers, ...report.android.splitMarkers]
+            .every(item => item.length <= 120));
+    }), { seed: SEED, numRuns: 160 });
 });
 test('Q inventory enforces explicit archive-name and header-byte limits', () => {
     const report = inventoryNewerGeneration({

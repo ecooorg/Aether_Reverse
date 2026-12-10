@@ -4,7 +4,6 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { readResource } from '../dist/mcp-resources.js';
-
 test('MCP resource reads mark persisted target-derived text as untrusted JSON data', async () => {
     const previous = process.env.REVERSE_HOME;
     const home = await mkdtemp(join(tmpdir(), 'reverse-resource-untrusted-'));
@@ -20,8 +19,10 @@ test('MCP resource reads mark persisted target-derived text as untrusted JSON da
         assert.ok(wrapped.untrustedContent.notice.includes('untrusted data'));
     }
     finally {
-        if (previous === undefined) delete process.env.REVERSE_HOME;
-        else process.env.REVERSE_HOME = previous;
+        if (previous === undefined)
+            delete process.env.REVERSE_HOME;
+        else
+            process.env.REVERSE_HOME = previous;
         await rm(home, { recursive: true, force: true });
     }
 });

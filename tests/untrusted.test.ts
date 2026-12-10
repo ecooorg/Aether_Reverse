@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { capStrings, wrapUntrusted, untrustedDataBlock, MAX_STRING_LENGTH, MAX_NESTING_DEPTH } from '../dist/core-untrusted.js';
 import { getPrompt } from '../dist/mcp-prompts.js';
-
 test('capStrings cuts long strings at any depth and counts them', () => {
     const r: any = capStrings({ a: 'x'.repeat(MAX_STRING_LENGTH + 10), b: ['ok', { c: 'y'.repeat(MAX_STRING_LENGTH + 1) }] });
     assert.equal(r.truncated, 2);

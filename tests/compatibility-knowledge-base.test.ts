@@ -24,7 +24,6 @@ test('compatibility contradictions are based on explicit structured claims', () 
     assert.ok(Array.isArray(report.contradictions.contradictions));
     assert.ok(report.limitations.some(item => item.includes('prose is never interpreted')));
 });
-
 test('compatibility knowledge staleness and contradiction references are deterministic for an explicit date', () => {
     const recent = buildCompatibilityKnowledgeBase({ asOf: '2026-12-10' });
     const future = buildCompatibilityKnowledgeBase({ asOf: '2028-12-10' });
@@ -34,7 +33,6 @@ test('compatibility knowledge staleness and contradiction references are determi
     assert.ok(future.records.every(item => item.staleness.status === 'stale'));
     assert.throws(() => buildCompatibilityKnowledgeBase({ asOf: '2026-99-99' }), /as_of_invalid/);
 });
-
 test('compatibility record validator requires source, license, valid dates, scope and bounded confidence', () => {
     const valid = {
         id: 'record-1', family: 'linux', table: 'linux-table',
