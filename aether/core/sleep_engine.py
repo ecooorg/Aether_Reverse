@@ -65,14 +65,14 @@ def _g3_shadow_report():
 
 
 
-def _g3_soak_status():
+def _g3_iteration_status():
     """Evaluate G3 from signed, independently reviewed scenario iterations."""
     from aether.core.iteration_verification import G3_SCENARIOS, load_iteration_manifest
 
     return load_iteration_manifest(Path(__file__).resolve().parents[2], "g3", G3_SCENARIOS)
 
 
-def _g5_codelet_soak_status(repo_root=None):
+def _g5_codelet_iteration_status(repo_root=None):
     """Combine live runtime safety telemetry with signed scenario-iteration acceptance."""
     from aether.core.iteration_verification import G5_SCENARIOS, load_iteration_manifest
 
@@ -513,7 +513,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         )
         # Persist shadow diagnostics before the canonical consolidation record so
         # existing consumers still observe "consolidated" as the latest outcome.
-        g5_soak_status = _g5_codelet_soak_status()
+        g5_iteration_status = _g5_codelet_iteration_status()
         g6_report = _g6_grounding_report()
         trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
         nightly_payload = {
@@ -534,7 +534,7 @@ def sleep_cycle(dry_run=False, experiment=False):
             "codelet_mode": codelet_mode,
             "max_shadow_overhead_ms": g5_soak_status.get("max_shadow_overhead_ms"),
             "selection_authority": (
-                "shadow" if codelet_mode == "active" and activation_state["authorized"] and g5_soak_status.get("eligible") is True
+                "shadow" if codelet_mode == "active" and activation_state["authorized"] and g5_iteration_status.get("status") == "passed"
                 else "legacy"
             ),
         }
@@ -576,8 +576,8 @@ def sleep_cycle(dry_run=False, experiment=False):
         checkpoint()
     else:
         ledger_compaction = {"status": "skipped", "reason": "dry_run"}
-    soak_status = _g3_soak_status()
-    g5_soak_status = _g5_codelet_soak_status()
+    g3_iteration_status = _g3_iteration_status()
+    g5_soak_status = _g5_codelet_iteration_status()
     g6_report = _g6_grounding_report()
     if g7_storage_snapshot is None:
         g7_storage_snapshot = collect_storage_snapshot()
@@ -593,8 +593,8 @@ def sleep_cycle(dry_run=False, experiment=False):
     g7_storage_growth = summarize_storage_growth(storage_history)
     return {
         "status": "dry_run" if dry_run else "completed",
-        "g3_soak": soak_status,
-        "g5_codelet_soak": g5_soak_status,
+        "g3_iterations": g3_iteration_status,
+        "g5_iterations": g5_iteration_status,
         "codelet_mode": codelet_mode,
         "codelet_selection_authority": (
             "shadow" if codelet_mode == "active" and g5_soak_status.get("eligible") is True
