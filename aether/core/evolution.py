@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from aether.core.critic import path_decision
-from aether.core.git_sync import EvolutionPublishedError,commit_evolution,dispatch_required_checks,rollback_evolution,validate_changed_paths
+from aether.core.git_sync import (EvolutionPublishedError,commit_evolution,delete_test_candidate_branch,dispatch_required_checks,publish_test_candidate,rollback_evolution,validate_changed_paths)
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate
 from aether.storage.db import connect,reflect
@@ -159,10 +159,13 @@ def _only_mutable_state_is_dirty():
     return dirty
 
 
-def run_evolution(hypothesis,critic_result):
+def run_evolution(hypothesis,critic_result,test_mode=False):
     settings=load_settings()
     security=settings["security"]
-    if not security.get("evolution_enabled",False):
+    if test_mode:
+        if security.get("evolution_enabled") is True or security.get("test_evolution_enabled") is not True:
+            return {"status":"test_evolution_disabled","note":"The isolated test lane must be explicitly enabled while global evolution remains disabled."}
+    elif not security.get("evolution_enabled",False):
         return {"status":"disabled_by_default","note":"No source files changed; evolution_enabled is false."}
     if critic_result.get("approved") is not True:
         return {"status":"rejected_by_critic","critic":critic_result}
@@ -262,6 +265,8 @@ def run_evolution(hypothesis,critic_result):
     ledger_id=None
     preview_tree_sha=""
     preview_commit_sha=""
+    test_branch=None
+    test_publication=None
     cycle_started=time.monotonic()
     phase_timings={}
     try:
@@ -367,21 +372,27 @@ def run_evolution(hypothesis,critic_result):
         candidate_seconds=candidate_build["seconds"]+candidate_tests["seconds"]+candidate_py["seconds"]
         if candidate_seconds>max(30.0,baseline_seconds*2.0):
             raise RuntimeError("Candidate validation runtime regressed by more than 2x")
-        try:
-            commit_sha=commit_evolution(
-                worktree,changed,commit_message,head,settings,
-                expected_tree_sha=preview_tree_sha,prepared_commit_sha=preview_commit_sha,
-            )
-        except EvolutionPublishedError as exc:
-            published_commit=exc.commit_sha
-            raise
+        if test_mode:
+            test_branch="aether-test-evolution/"+uuid.uuid4().hex
+            test_publication=publish_test_candidate(worktree,preview_commit_sha,head,test_branch)
+            commit_sha=preview_commit_sha
+        else:
+            try:
+                commit_sha=commit_evolution(
+                    worktree,changed,commit_message,head,settings,
+                    expected_tree_sha=preview_tree_sha,prepared_commit_sha=preview_commit_sha,
+                )
+            except EvolutionPublishedError as exc:
+                published_commit=exc.commit_sha
+                raise
         published_commit=commit_sha
         _update_safety_ledger(
-            ledger_id,"applied",{"candidate_sha":commit_sha,"t2_03":"passed",
-                                 "independent_critic":"passed"},pushed_sha=commit_sha,
+            ledger_id,"test_candidate_published" if test_mode else "applied",
+            {"candidate_sha":commit_sha,"t2_03":"passed","independent_critic":"passed",
+             "test_branch":test_branch},pushed_sha=commit_sha,
         )
         remote_started=time.monotonic()
-        remote_checks=dispatch_required_checks(commit_sha,settings)
+        remote_checks=dispatch_required_checks(commit_sha,settings,ref=test_branch or "main")
         phase_timings["remote_required_checks_seconds"]=round(time.monotonic()-remote_started,3)
         phase_timings["full_verification_cycle_seconds"]=round(time.monotonic()-cycle_started,3)
         phase_timings["full_verification_cycle_wall_minutes"]=round(phase_timings["full_verification_cycle_seconds"]/60,4)
@@ -389,7 +400,23 @@ def run_evolution(hypothesis,critic_result):
                  "candidate_seconds":candidate_seconds,"gates":"T2-03 + independent Critic + sandbox baseline/candidate build/npm/pytest",
                  "safety_ledger_id":ledger_id,"t2_03_gate":t2_gate,
                  "independent_critic":independent_gate,"verification_cycle":phase_timings,
-                 "remote_checks":remote_checks}
+                 "remote_checks":remote_checks,"test_evolution":test_mode,
+                 "test_branch":test_branch,"test_publication":test_publication}
+        if test_mode:
+            cleanup=delete_test_candidate_branch(worktree,test_branch)
+            details["test_branch_cleanup"]=cleanup
+            if remote_checks.get("ok") is True and cleanup.get("verified") is True:
+                _update_safety_ledger(ledger_id,"test_validated",details,pushed_sha=commit_sha,close=True)
+                _log(target,hypothesis.model_dump(),"test_validated",details)
+                return {"status":"test_validated","commit":commit_sha,"details":details}
+            rollback=remote_checks.get("rollback",{})
+            if cleanup.get("verified") is True and (rollback.get("verified") is True or remote_checks.get("ok") is False):
+                _update_safety_ledger(ledger_id,"test_rolled_back",details,pushed_sha=commit_sha,close=True)
+                _log(target,hypothesis.model_dump(),"test_rolled_back",details)
+                return {"status":"test_rolled_back","commit":commit_sha,"details":details}
+            _update_safety_ledger(ledger_id,"test_candidate_unverified",details,pushed_sha=commit_sha,close=True)
+            _log(target,hypothesis.model_dump(),"test_candidate_unverified",details)
+            return {"status":"test_candidate_unverified","commit":commit_sha,"details":details}
         if remote_checks.get("ok") is True:
             _update_safety_ledger(ledger_id,"applied",details,pushed_sha=commit_sha,close=True)
             _log(target,hypothesis.model_dump(),"applied_verified",details)
@@ -407,6 +434,23 @@ def run_evolution(hypothesis,critic_result):
                 "applied_unverified")
         return {"status":"applied_unverified","commit":commit_sha,"details":details}
     except Exception as exc:
+        if published_commit and test_mode:
+            if remote_checks is None:
+                try:
+                    remote_checks=dispatch_required_checks(published_commit,settings,ref=test_branch or "main")
+                except Exception as remote_exc:
+                    remote_checks={"ok":False,"reason":"Test-lane remote checks raised: "+str(remote_exc)[:1000]}
+            cleanup=delete_test_candidate_branch(worktree,test_branch) if worktree is not None and test_branch else {"verified":True,"reason":"candidate_ref_not_created"}
+            details={"reason":str(exc)[:1500],"commit":published_commit,"remote_checks":remote_checks,
+                     "test_branch":test_branch,"test_branch_cleanup":cleanup,
+                     "publication_state":"isolated test ref only; main was not modified"}
+            if cleanup.get("verified") is True:
+                _update_safety_ledger(ledger_id,"test_rolled_back",details,pushed_sha=published_commit,close=True)
+                _log(target,hypothesis.model_dump(),"test_rolled_back",details)
+                return {"status":"test_rolled_back","commit":published_commit,"details":details}
+            _update_safety_ledger(ledger_id,"test_candidate_unverified",details,pushed_sha=published_commit,close=True)
+            _log(target,hypothesis.model_dump(),"test_candidate_unverified",details)
+            return {"status":"test_candidate_unverified","commit":published_commit,"details":details}
         if published_commit:
             if remote_checks is None:
                 try:
@@ -448,6 +492,8 @@ def run_evolution(hypothesis,critic_result):
             pass
         return {"status":"rolled_back","details":details}
     finally:
+        if test_mode and test_branch and worktree is not None:
+            delete_test_candidate_branch(worktree,test_branch)
         if worktree_added and worktree is not None:
             if head: rollback_evolution(worktree,head)
             subprocess.run(["git","worktree","remove","--force",str(worktree)],cwd=ROOT,
