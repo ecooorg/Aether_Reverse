@@ -109,6 +109,7 @@ def test_package_queue_is_authoritative_and_append_only():
     assert "the ordered package sequence is defined by `NEXT.md`" in agents
     assert "keeps the package status `blocked external`, never `done`" in agents
     assert "do not pull future-package tasks forward" in queue
+    assert "48518198484" in queue
     assert "committed directly to `main`" in agents
     assert "Branches are permitted **only** for isolated tests" in agents
     assert "Append-only discoveries and verification iterations" in queue
