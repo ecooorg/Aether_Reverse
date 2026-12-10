@@ -125,3 +125,13 @@ def test_private_chat_package_queue_entry_uses_real_markdown_newlines():
     queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
     assert r"\n\n### GROUND verification iterations" not in queue
     assert "P1.7 — Private Aether chat transport" in queue
+
+
+def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_every_poll():
+    assert "host.replaceChildren()" not in APP
+    assert "messageSignatures" in APP
+    assert "syncMessages(data.messages||[],options)" in APP
+    assert 'setInterval(' not in APP
+    assert 'schedulePoll(10000)' in APP
+    assert 'new-messages' in (ROOT/'aether-ui/index.html').read_text(encoding='utf-8')
+    assert 'aether-chat-v15' in (ROOT/'aether-ui/sw.js').read_text(encoding='utf-8')
