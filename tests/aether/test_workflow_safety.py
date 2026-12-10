@@ -84,3 +84,23 @@ def test_g5_finalizer_binds_one_report_to_the_exact_workflow_run_and_sha():
     assert 'payload["pipeline_failure_runs_same_sha"] = failures' in sleep
     assert 'raise RuntimeError("g5_iteration_report_for_run_missing")' in sleep
     assert "if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'" in sleep
+
+
+
+def test_package_queue_is_authoritative_and_append_only():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    headings = [
+        line for line in queue.splitlines()
+        if line.startswith("## Package ") and " — " in line
+    ]
+    assert len(headings) == 4
+    assert [line.split(" — ", 1)[0] for line in headings] == [
+        "## Package 1", "## Package 2", "## Package 3", "## Package 4",
+    ]
+    assert "maximum feasible number of independent verification iterations" in agents
+    assert "Do not declare a package complete" in agents
+    assert "committed directly to `main`" in agents
+    assert "Branches are permitted **only** for isolated tests" in agents
+    assert "Append-only discoveries and verification iterations" in queue
+    assert "evolution_enabled=false" in queue
