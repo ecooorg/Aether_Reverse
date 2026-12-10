@@ -81,7 +81,7 @@ def verify_owner_authorization_ref(reference, repository, owner_login, token=Non
 
 def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=None,
                         owner_authorization_verified=False):
-    """Update only the state journal after the measured soak and referenced owner approval."""
+    """Update only the state journal after a passed iteration manifest and referenced owner approval."""
     settings_path = Path(settings_path)
     journal_path = Path(journal_path)
     state = load_g5_activation_state(settings_path, journal_path)
@@ -117,7 +117,7 @@ def apply_g5_activation(settings_path, journal_path, soak_status, run_id, now=No
             "created_at": timestamp.astimezone(timezone.utc).isoformat(),
             "owner_authorization_ref": authorization_ref,
             "owner_authorization_verified": authorized,
-            "soak": {
+            "iteration_evidence": {
                 "iterations_required": soak_status.get("iterations_required", 0),
                 "iterations_completed": soak_status.get("iterations_completed", 0),
                 "iterations_remaining": soak_status.get("iterations_remaining", 0),
