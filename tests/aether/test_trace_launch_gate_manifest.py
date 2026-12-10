@@ -11,9 +11,9 @@ NOW = datetime(2026, 12, 10, tzinfo=timezone.utc)
 
 
 def _manifest():
-    payload = {"run_id": "run-1", "result": "PASS"}
+    payload = {"run_id": "run-1", "base_sha": "a" * 40, "candidate_sha": "b" * 40, "result": "PASS"}
     digest = "sha256:" + hashlib.sha256(
-        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
     ).hexdigest()
     return {
         "schema_version": 1,
