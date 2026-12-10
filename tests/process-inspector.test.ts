@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { listProcesses, inspectProcess, compareProcessOwnership } from '../dist/process-inspector.js';
+import {
+    listProcesses,
+    inspectProcess,
+    compareProcessOwnership,
+} from '../dist/process-inspector.js';
 test('process inventory pagination returns stable offsets and a continuation marker', async () => {
     const first: any = await listProcesses(1, 0);
     assert.equal(first.pagination.offset, 0);
@@ -31,8 +35,24 @@ test('inspectProcess finds the current process on this host', async () => {
 });
 
 test('process ownership comparison fails closed for foreign and unknown UIDs', () => {
-    assert.deepEqual(compareProcessOwnership(1000, 1000), { owned: true, known: true, ownerUid: 1000 });
-    assert.deepEqual(compareProcessOwnership(1000, 0), { owned: false, known: true, ownerUid: 0 });
-    assert.deepEqual(compareProcessOwnership(undefined, 1000), { owned: false, known: false, ownerUid: 1000 });
-    assert.deepEqual(compareProcessOwnership(1000, undefined), { owned: false, known: false, ownerUid: undefined });
+    assert.deepEqual(compareProcessOwnership(1000, 1000), {
+        owned: true,
+        known: true,
+        ownerUid: 1000,
+    });
+    assert.deepEqual(compareProcessOwnership(1000, 0), {
+        owned: false,
+        known: true,
+        ownerUid: 0,
+    });
+    assert.deepEqual(compareProcessOwnership(undefined, 1000), {
+        owned: false,
+        known: false,
+        ownerUid: 1000,
+    });
+    assert.deepEqual(compareProcessOwnership(1000, undefined), {
+        owned: false,
+        known: false,
+        ownerUid: undefined,
+    });
 });

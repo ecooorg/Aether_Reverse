@@ -1,3 +1,9 @@
+## 3.1.52 — Format ownership tests and record Gemini generation reachability
+
+- Format the new process-ownership comparison test to satisfy the recursive TypeScript format gate.
+- Record attempt 17/21: sandbox validation passed and Gemini generation returned a patch, but the patch did not apply cleanly; no candidate or branch was created.
+- Preserve the fail-closed ownership comparison and the bounded seven-key credential carousel.
+
 ## 3.1.51 — Make process-ownership acceptance namespace-aware
 
 - Preserve the verified-ownership gate while making its live foreign-process integration assertion conditional on a genuinely different UID being visible in the current PID namespace.

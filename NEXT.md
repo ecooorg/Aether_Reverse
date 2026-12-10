@@ -218,3 +218,9 @@ New tasks discovered during execution are appended below with a stable ID, packa
 - Workflow `48590362638`, base SHA `eeddba1243110a765613b893e6c5b63655ac7a73`: seven M-03 baselines PASS; Node test `verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one` failed because sandbox PID 1 is owned by the same unprivileged UID as the test process. Candidate generation was not reached; no candidate/branch; mainline unchanged by candidate. Attempt 16/21 consumed; five remain.
 - 3.1.51 updates the test to exercise the real foreign-process branch only when a different UID is visible in the PID namespace and adds deterministic unit tests for same UID, foreign UID and unknown UID. The production verified-ownership behavior remains fail-closed and unchanged.
 - Workflow state persisted in state-only commit `4946b9ec698e726f2bc06d9580547078b07e169b`; evidence artifact `16427250260`.
+
+
+### Attempt 17/21 Gemini generation reachability — 2026-12-10 (3.1.52)
+
+- Workflow `48591328392`, base SHA `e8b4de4f7aaf2284864c8f4c6eb5bd15638494dd`: seven M-03 baselines and isolated sandbox validation passed. Gemini generation returned a patch, but patch application rejected it as not cleanly applicable. The trial rolled back without candidate SHA/branch or remote checks; `mainline_modified_by_candidate=false`. Attempt 17/21 consumed; four remain. This proves the configured Gemini request path returned content but does not reveal which credential index succeeded.
+- Exact-SHA Aether CI `48591328346` and Capabilities `48591328303` failed only the recursive formatting gate for `tests/process-inspector.test.ts`; all 209 Node tests passed. Structure `48591328339` and Supply chain `48591328409` passed. 3.1.52 formats the UID comparison test; exact-SHA reruns are required.

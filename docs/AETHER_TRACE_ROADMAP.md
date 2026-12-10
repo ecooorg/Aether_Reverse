@@ -391,3 +391,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **T0-07 attempt 16/21 — 2026-12-10.** Seven M-03 baselines passed. The sandbox's PID namespace runs PID 1 as the same unprivileged UID as the test process, exposing an invalid assumption in the live foreign-process test. Candidate generation was not reached and no candidate/branch was created. 3.1.51 makes that integration assertion namespace-aware and adds deterministic UID comparison coverage without weakening verified-ownership enforcement.
+
+
+**T0-07 attempt 17/21 — 2026-12-10.** Seven M-03 baselines and sandbox validation passed. Gemini returned candidate patch text, but the patch did not apply cleanly and was discarded before candidate SHA/branch creation. Mainline remained untouched by candidate. The carousel-backed Gemini request path is operational; exact successful credential index is not logged. Four bounded attempts remain.

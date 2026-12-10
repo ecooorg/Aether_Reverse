@@ -161,3 +161,9 @@ Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed
 - Attempt 16 workflow `48590362638`, base SHA `eeddba1243110a765613b893e6c5b63655ac7a73`: seven M-03 baselines passed; sandbox Node test 195 failed because PID 1 in the isolated namespace has the same UID as the unprivileged test process. Candidate generation was not reached. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. Artifact `16427250260`; state-only commit `4946b9ec698e726f2bc06d9580547078b07e169b`.
 - 3.1.51 makes the live foreign-PID assertion conditional on a distinct UID being visible and adds direct unit coverage for owned, foreign and unknown UID comparisons. Production ownership verification remains fail-closed.
 - Five attempts remain in the owner-authorized tranche 15–21. Do not consume another attempt until exact-SHA tests pass.
+
+
+## Attempt 17/21 Gemini generation checkpoint — 2026-12-10 (3.1.52)
+
+- Attempt 17 workflow `48591328392`, base SHA `e8b4de4f7aaf2284864c8f4c6eb5bd15638494dd`: seven M-03 baselines and candidate sandbox validation passed; Gemini generation returned a patch, but the patch did not apply cleanly. Status `rolled_back`, no candidate SHA/branch, `mainline_modified_by_candidate=false`. Four attempts remain in the renewed tranche. Provider request path reached successful content generation; exact key index was not logged.
+- Exact-SHA Aether CI `48591328346` and Capabilities `48591328303` failed only recursive formatting for `tests/process-inspector.test.ts`; all 209 Node tests passed. Structure `48591328339` and Supply chain `48591328409` passed. 3.1.52 corrects formatting.
