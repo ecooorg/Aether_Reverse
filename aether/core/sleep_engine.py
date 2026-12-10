@@ -166,7 +166,6 @@ def _g5_codelet_iteration_status(repo_root=None):
     return {
         **manifest,
         "status": "passed" if passed else "pending",
-        "eligible": passed,
         "iterations_remaining": remaining,
         "missing_scenarios": missing,
         "comparison_count": len(shadow),
