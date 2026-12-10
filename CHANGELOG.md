@@ -5,7 +5,9 @@
 - Require direct-to-main product delivery; branches are limited to isolated tests and experiments.
 - Add repository-structure regression checks for the package queue and mandatory assistant protocol.
 - Reconcile mainline CI evidence: Aether CI, Capabilities, Structure and Supply chain passed on the recorded SHA; accelerated G3/G4 acceptance failure remains an open Package 1 task.
+- Add launch-readiness count/authority regression assertions, exact-run G5 finalizer assertions, G7 read-only snapshot non-mutation test and G6 public-dashboard privacy/accessibility checks.
 - Preserve `evolution_enabled=false`, G5 shadow mode and all existing owner authorization and protected-path safeguards.
+- Record accelerated G4 failure evidence: M-04 CV 0.167779 and M-06 CV 0.137678 exceed the unchanged 0.10 limit; G3 passed 7/7 and seeded M-03 correctly detected regression.
 
 ## 3.1.26 — Mainline reliability and iteration plan
 
