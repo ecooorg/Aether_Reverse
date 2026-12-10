@@ -16,7 +16,7 @@ A package closes only after all executable tasks and feasible iterations are com
 
 Latest mainline delivery checkpoint (SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`; documentation reconciliation continues in subsequent commits):
 - Structure `48511531235`, Capabilities `48511531300`, Supply chain `48511531470`: success.
-- Owner Console Pages `48511531273` and private chat Worker deploy `48511531099`: success. The Worker deploy job completed successfully, including deployment/configuration. This proves deployment, not manual OAuth or send/reply acceptance.
+- Owner Console Pages `48511531273` and private chat Worker deploy `48511531099`: success. The Worker deploy job completed successfully, including deployment/configuration. The owner subsequently confirmed installed-PWA OAuth and private send/reply acceptance as PASS; deployment evidence and owner acceptance are tracked separately.
 - The PWA chat polling fix is live: sequential 10-second polling, stable-ID/signature incremental DOM reconciliation, scroll-position preservation and explicit jump-to-new-messages control.
 - Aether CI, Aether measurement, Aether Sleep/dispatch and accelerated G3/G4 have not yet been shown green on this exact final documentation SHA. The most recent accelerated G3/G4 run `48490179256` passed 7/7 graph evaluations but failed G4 noise/same-code controls for M-04/M-05/M-06; thresholds remain CV ≤ 0.10.
 - G3 registered signed/Critic-reviewed scenario iterations, G5 eight scenarios, G7 nine scenarios, G6 installed-PWA acceptance is owner-confirmed PASS (OAuth, private send/reply, history/scroll and no public Issue/comment fallback); Ed25519 keypair configuration is owner-reported complete, while signed scenario evidence remains open.
@@ -61,10 +61,10 @@ Iteration counts are only assigned to registered scenarios. G4, T0-08/09, T2-04+
 
 - P1.1 and P1.2 implementation and regression contracts are already present; exact-SHA rerun is still required after the final package changes.
 - P1.3 has unit/regression coverage for WAL crash recovery, backup/restore, telemetry persistence, corruption fail-closed behavior and storage integrity. It does not yet have the nine unique signed/Critic-reviewed G7 scenario records or a completed measured growth/tamper evidence run.
-- P1.4 automated privacy/accessibility/browser-contract coverage is present. Installed-PWA owner acceptance is manual and remains unrecorded.
+- P1.4 automated privacy/accessibility/browser-contract coverage is present. Installed-PWA owner acceptance is recorded as PASS by the owner; automated coverage/trust scenarios and exact-SHA CI remain separate gates.
 - P1.5 documentation reconciliation now includes SECURITY, AETHER_OPERATIONS, AETHER_ARCHITECTURE, ARCHITECTURE and the GROUND phase journal; remaining TRACE/operational stale-claim review and exact-SHA docs checks are still required.
 - P1.6 Ed25519 verifier/signer and positive/negative unit tests exist. Owner reports the paired Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` configured; source workflows still need real scenario artifact producers and exact-SHA signed-manifest acceptance.
-- P1.7 private Worker and Pages deployments succeeded on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. The authenticated owner OAuth and private send/reply round-trip remain a manual acceptance task.
+- P1.7 private Worker and Pages deployments succeeded on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. The owner-confirmed OAuth and private send/reply round-trip is PASS; exact-SHA CI remains a separate gate.
 - `evolution_enabled=false`; G5 remains shadow. No deployment, dashboard, or manifest verifier grants authority.
 
 
@@ -83,3 +83,8 @@ The owner explicitly confirmed in chat that all previously discussed owner confi
 The owner explicitly confirmed in chat that all previously discussed approval stages and decisions are approved/unlocked, including commencement of controlled test evolution and Package 2. This authorization is recorded as a project decision; it does not need to be requested again.
 
 A separate test-only switch `test_evolution_enabled=true` now routes approved hypotheses through the isolated evolution lane while global `evolution_enabled=false` remains unchanged. Candidates are published only to disposable `aether-test-evolution/<uuid>` refs, validated in the networkless sandbox, checked by the independent Critic and four exact-SHA remote workflows, then deleted with verified cleanup. A bounded scheduled runner records up to three attempts. No candidate is published to `main`, no G5 authority is changed, and no autonomous/production evolution is enabled. The first real test result remains pending.
+
+
+## Previous-session failure reconciliation — 2026-12-10
+
+Aether CI `48526083532` failed two assertions on SHA `b5b9cd04b6af29a0f28f30cbdda6683eb14357ca` because the tests still expected the owner-only signing workflow to be absent and PWA acceptance to remain unrecorded. The tests have since been updated to match the existing signing workflow and the owner's explicit PWA PASS. The first Aether CI run on the current documentation SHA is still required; the current SHA's successful Capabilities, Structure and Supply chain runs do not substitute for it.

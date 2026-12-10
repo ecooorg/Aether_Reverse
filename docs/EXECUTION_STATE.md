@@ -1,7 +1,7 @@
 # Execution State
 
 **Status:** IN_PROGRESS
-**Latest increment:** 3.1.29 — Owner Console private-chat routing and webhook hardening; deployment/round-trip acceptance pending.  
+**Latest increment:** 3.1.30 — documentation parity and stale acceptance-assertion repair; owner PWA acceptance PASS, signed scenario evidence and exact-SHA acceptance remain open.  
 **Objective:** Complete Package 1 — mainline reliability, GROUND evidence closure and owner readiness — on `main`, then continue the ordered queue in `NEXT.md`.
 
 ## Governing constraints
@@ -26,33 +26,31 @@
 
 - Accelerated G3/G4 run `48490179256` on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093`: G3 passed 7/7; G4 failed because M-04, M-05 and M-06 were noisy and the same-code no-change gate failed. No threshold may be relaxed.
 - The previous checkpoint incorrectly described `iteration-readiness-migration` as the current work branch and listed an obsolete base SHA. This checkpoint replaces that stale state; no migration branch is the delivery source of truth.
-- The iteration evaluator previously trusted asserted `integrity.verified` and Critic metadata without verifying a signature. Ed25519 verification against a pinned public key and fail-closed negative tests have been added; exact-SHA CI and owner key provisioning remain pending.
+- The iteration evaluator previously trusted asserted `integrity.verified` and Critic metadata without verifying a signature. Ed25519 verification against a pinned public key and fail-closed negative tests have been added; exact-SHA CI remains pending; owner reports the paired Actions secret and public-key variable are configured.
 - The repository currently has no committed G3/G5/G7 iteration acceptance manifests under `aether/state/`; all registered scenario iterations remain pending.
 
 ## Current work — Package 1
 
 1. P1.3: finish G7 storage/recovery regressions and obtain the nine distinct real/logical scenario records.
-2. P1.4: preserve the automated dashboard privacy/accessibility/browser harness; obtain the owner's manual installed-PWA acceptance.
+2. P1.4: preserve the automated dashboard privacy/accessibility/browser harness; owner-recorded installed-PWA acceptance is PASS.
 3. P1.5: reconcile ROADMAP, GROUND/TRACE roadmaps, ARCHITECTURE, CAPABILITIES, SECURITY, operational docs and CHANGELOG.
 4. P1.6: cryptographic signing/verification and fail-closed tests are implemented in code; owner must provision the signing private-key secret and pinned public-key variable, then obtain real signed scenario evidence.
 5. G3: seven distinct signed/Critic-approved scenarios remain.
 6. G4: repeat calibrated same-code controls without changing the 0.10 noise limit; long-term baselines and registered scenario evidence remain.
 7. G5: eight distinct signed/Critic-approved scenarios remain; shadow only.
-8. G6: one manual installed-PWA owner acceptance remains.
+8. G6: installed-PWA owner acceptance is PASS; registered automated coverage/trust scenarios remain open.
 9. G7: nine distinct signed/Critic-approved scenarios remain, including real storage/recovery and same-SHA replay.
 10. P0.6: run required CI on the exact final main SHA, including the full platform matrix and Aether Sleep dispatch.
 
 ## External owner actions
 
-- Install/review the Owner Console PWA and record the manual G6 acceptance; assistant must not infer it.
 - After the final package commit, manually dispatch Capabilities with `os: all` and Aether Sleep `workflow_dispatch`; the current GitHub connector is read-only for workflow dispatch.
-- Generate an Ed25519 key pair; store the private PEM as Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and the matching public PEM as Actions variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. Never paste either key into repository files or commit them.
 
 ## Owner chat repair (3.1.29)
 
 - Root cause: Worker static asset and `/config.js` handlers were behind the session gate; unauthenticated boot failed, causing the UI to fall back to public Issues.
 - Code now serves assets/config before session auth, removes Issue fallback, requires same-origin mutation headers, and validates the webhook secret/payload/idempotency.
-- Worker deployment is push-triggered for Worker/PWA changes. Cloudflare Worker deployment/smoke `48506711446` and Pages redirect `48505858379` passed. Exact-final-SHA Actions and owner OAuth/private send-reply acceptance remain.
+- Worker deployment is push-triggered for Worker/PWA changes. Cloudflare Worker deployment/smoke `48506711446` and Pages redirect `48505858379` passed. Exact-final-SHA Actions remain; owner OAuth/private send-reply acceptance is now confirmed PASS.
 
 ## Latest accepted state
 
@@ -82,3 +80,11 @@
 - Documentation protocol commits are on `main`; the SHA immediately before this checkpoint refresh was `5e7c0b12549e00b579af3278dc681a6e8e71695a`. Structure `48538823149` and Supply chain `48538823107` were still processing artifacts; Capabilities `48538823169` was still running its push-triggered Linux job and its full package matrix was skipped. No Aether CI run was observed for this docs-only SHA. These checks must not be reported as all-green.
 - English translations completed in this increment: `aether/AETHER.md`, `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_DECISIONS.md`, `docs/research/AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`, `docs/research/consciousness.md`, `docs/research/consciousness_short.md`, `docs/research/consciousness_opinion.md`, `docs/research/audit_aether.md`. Remaining Russian documentation: `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md`, `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/research/consciousness_opinion_2.md`; inventory search should continue to find any further non-English documentation.
 - Current work remains `IN_PROGRESS`; no Package 1 or Package 2 exit gate is claimed.
+
+
+## Reconciliation after the previous-session Aether CI failure — 2026-12-10
+
+- Aether CI run `48526083532` failed on SHA `b5b9cd04b6af29a0f28f30cbdda6683eb14357ca` with two stale assertions: the test expected the signing workflow to be absent and treated the owner-confirmed PWA acceptance as an external blocker. The later test revisions now assert the dedicated owner-only signing workflow and owner-confirmed PWA PASS; do not reintroduce the obsolete blocker assertions.
+- The English translation batch completed the previously listed TRACE/GROUND specifications and roadmaps plus `docs/research/consciousness_opinion_2.md` by SHA `ef41beca6d8be4913d18491d2d9f1cb94a3a4d18`.
+- Current `main` SHA: `ef41beca6d8be4913d18491d2d9f1cb94a3a4d18`. On this SHA, Capabilities `48548828779`, Supply chain `48548828946`, Structure `48548828997` and controlled test evolution `48548828993` completed successfully. Aether CI was not triggered by the documentation-only upload commit and must be rerun after a change under its watched paths. The exact-SHA full matrix and Sleep dispatch remain manual owner actions.
+- PWA acceptance and key configuration are owner-reported PASS/configured; no key material is present in the repository. G3/G5/G7 signed scenario evidence is still absent, and `evolution_enabled=false` with G5 shadow remains mandatory.

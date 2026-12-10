@@ -8,7 +8,7 @@ GitHub Actions must have read/write access to repository contents and issues for
 
 ## Iteration evidence signing
 
-The G3/G5/G7 iteration verifier requires a pinned Ed25519 public key. The repository contains the signing/verification helper and fail-closed tests, but a dedicated workflow that signs real scenario artifacts is not yet wired. Before that workflow is enabled, configure the matching PEM values in GitHub Actions:
+The G3/G5/G7 iteration verifier requires a pinned Ed25519 public key. The repository contains the signing/verification helper, fail-closed tests, and the owner-only `.github/workflows/aether_sign_iterations.yml` workflow. The remaining gap is that the G3/G5/G7 source workflows do not yet emit the required `iteration-evidence.json` batches with distinct scenario and independent Critic run IDs. The owner reports that the matching PEM values are configured in GitHub Actions:
 
 - Secret: `AETHER_ITERATION_SIGNING_PRIVATE_KEY` — private Ed25519 PEM exposed only to the dedicated owner-approved signing step.
 - Variable: `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` — matching public Ed25519 PEM used by the read-only verifier.
@@ -36,6 +36,6 @@ Do not enable evolution_enabled until a controlled end-to-end trial has demonstr
 
 ## Aether iteration manifests and owner transport
 
-The GROUND iteration verifier uses a repository-pinned Actions public-key variable as its trust anchor; signed manifests bind the gate, scenario, iteration/run IDs, source SHA, evidence references/digest, time model and independent Critic result. The signing private key is not stored in Git. Missing key material, signature mismatch, reused evidence IDs and duplicate scenarios fail closed. The owner must provision the paired Actions secret and variable before signed real-scenario acceptance can proceed.
+The GROUND iteration verifier uses a repository-pinned Actions public-key variable as its trust anchor; signed manifests bind the gate, scenario, iteration/run IDs, source SHA, evidence references/digest, time model and independent Critic result. The signing private key is not stored in Git. Missing key material, signature mismatch, reused evidence IDs and duplicate scenarios fail closed. The owner reports the paired Actions secret and variable are configured; signed real-scenario acceptance still cannot proceed until real scenario artifacts and independent Critic runs exist.
 
-The Owner Console PWA is public static content, while its chat data and mutations are private Worker API operations. The Worker must return `401` for unauthenticated private endpoints; no private owner message may be sent to GitHub Issues. Deployment success does not replace manual OAuth and private send/reply acceptance.
+The Owner Console PWA is public static content, while its chat data and mutations are private Worker API operations. The Worker must return `401` for unauthenticated private endpoints; no private owner message may be sent to GitHub Issues. The owner explicitly reported installed-PWA OAuth and private send/reply acceptance as PASS; deployment success remains distinct from that manual acceptance.

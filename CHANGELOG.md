@@ -1,3 +1,11 @@
+## 3.1.30 — Package 1 documentation parity and stale CI assertion repair
+
+- Reconcile owner-confirmed installed-PWA acceptance and owner-reported Ed25519 key configuration across the roadmap, execution checkpoint, operations guide and iteration plan.
+- Record the exact previous-session Aether CI failure (`48526083532`, two stale assertions on `b5b9cd04b6af29a0f28f30cbdda6683eb14357ca`) and distinguish corrected tests from the still-pending current-SHA rerun.
+- Record completion of the remaining English translations for the GROUND/TRACE specifications and roadmaps and `docs/research/consciousness_opinion_2.md`; retain the line-by-line stale-claim audit as open.
+- Add regression coverage preventing documentation from reintroducing stale PWA-blocker and signing-workflow claims.
+- Keep `evolution_enabled=false`, G5 shadow and all signature/evidence acceptance requirements unchanged.
+
 ## Unreleased — English documentation and atomic package execution protocol
 
 - Add the mandatory atomic package completion protocol to `AGENTS.md` and `NEXT.md`, including task-by-task verification, blocker isolation, and the explicit package exit status.

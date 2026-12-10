@@ -164,3 +164,20 @@ def test_g5_g6_g7_iteration_outcomes_are_in_telemetry_allowlist():
         "g7_storage_iteration_report",
     ):
         assert outcome in database
+
+
+
+def test_package_one_documentation_matches_owner_acceptance_and_signing_state():
+    queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
+    plan = (ROOT / "docs/PRODUCT_AND_ITERATION_PLAN.md").read_text(encoding="utf-8")
+    operations = (ROOT / "docs/AETHER_OPERATIONS.md").read_text(encoding="utf-8")
+    grounding = (ROOT / "docs/AETHER_GROUNDING_ROADMAP.md").read_text(encoding="utf-8")
+
+    assert "Owner manually verified the installed PWA" in queue
+    assert "explicit result received: PASS" in queue
+    assert "installed-PWA owner acceptance is manual and remains unrecorded" not in plan
+    assert "owner OAuth/send/reply manual acceptance remains pending" not in roadmap
+    assert "dedicated workflow that signs real scenario artifacts is not yet wired" not in operations
+    assert "G6-05 PWA manual review remains open" not in grounding
+    assert "source workflows still need real scenario artifacts" in operations
