@@ -103,6 +103,8 @@ def test_package_queue_is_authoritative_and_append_only():
     ]
     assert "maximum feasible number of independent verification iterations" in agents
     assert "Do not declare a package complete" in agents
+    assert "package execution order is defined by `NEXT.md`" in agents
+    assert "do not pull future-package tasks forward" in queue
     assert "committed directly to `main`" in agents
     assert "Branches are permitted **only** for isolated tests" in agents
     assert "Append-only discoveries and verification iterations" in queue
@@ -123,7 +125,7 @@ def test_package_documents_share_the_authoritative_next_queue():
         document = (ROOT / relative).read_text(encoding="utf-8")
         assert "NEXT.md" in document, relative
     plan = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    for task_id in ("P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "T0-07", "T2-03", "Q-1", "R-02", "R-04", "R-20", "F-63", "F-64", "F-83", "F-86", "F-88", "G-01…G-10", "H-03/H-04/H-06/H-08", "H-05/H-07/H-10"):
+    for task_id in ("P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "T0-07", "T2-03", "Q-00", "Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06", "Q-07", "Q-08", "Q-09", "Q-10", "R-02", "R-04", "R-20", "F-63", "F-64", "F-83", "F-86", "F-88", "G-01…G-10", "H-03/H-04/H-06/H-08", "H-05/H-07/H-10"):
         assert task_id in plan
 
 
