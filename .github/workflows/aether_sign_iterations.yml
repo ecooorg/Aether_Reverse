@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   sign:
-    if: github.repository == 'ecooorg/reverse' && github.actor == 'ecooorg'
+    if: github.repository == 'ecooorg/reverse' && github.ref == 'refs/heads/main' && github.actor == 'ecooorg'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
