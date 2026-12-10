@@ -1,3 +1,9 @@
+## 3.1.41 — Preserve build outputs across sandbox validation stages
+
+- Run baseline and candidate build, Node tests and Python tests sequentially inside one disposable sandbox container, so build artifacts remain available to the following test commands.
+- Capture per-stage exit codes, durations and bounded output in a deterministic validation report.
+- Fix the three test-fixture issues found by the 3.1.40 Aether CI run: test-mode flags, generated-bytecode status lines, and graph-target mocking.
+
 ## 3.1.40 — Keep generated Python bytecode out of candidate worktree checks
 
 - Set PYTHONDONTWRITEBYTECODE=1 and use python -B in the controlled baseline/corpus steps.

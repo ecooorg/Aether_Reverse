@@ -227,3 +227,13 @@ def test_controlled_baseline_steps_disable_bytecode_worktree_noise():
     assert "PYTHONDONTWRITEBYTECODE: \"1\"" in workflow
     assert "python -B tests/aether/corpus/build_corpus.py" in workflow
     assert "python -B - <<'PY'" in workflow
+
+
+def test_evolution_sandbox_runs_build_and_test_suites_in_one_container():
+    source = (ROOT / "aether/core/evolution.py").read_text(encoding="utf-8")
+    assert "def _validate_sandbox_tree(workspace):" in source
+    assert '["npm", "run", "build"]' in source
+    assert '["npm", "test"]' in source
+    assert '["python", "-m", "pytest", "-q", "tests/aether", "tests/reverse"]' in source
+    assert "baseline_validation=_validate_sandbox_tree(baseline_root)" in source
+    assert "candidate_validation=_validate_sandbox_tree(worktree)" in source

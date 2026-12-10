@@ -370,3 +370,6 @@ The next scenario is selected from `missing_scenarios`/`next_iterations` in the 
 
 
 **T0-07 attempt 10 — 2026-12-10.** Seven independent controlled G4 baseline observations were recorded on the exact source fingerprint. Critic v2 had sufficient M-03 baseline evidence and the preregistration gate was reached, but candidate application stopped safely because Python imports left untracked __pycache__ files in the disposable worktree. 3.1.40 disables bytecode generation in the baseline steps and excludes only bytecode artifacts from the dirty-worktree check; no source changes were applied.
+
+
+**T0-07 attempt 11 — 2026-12-10.** Seven real current-SHA M-03 baseline observations were recorded. The candidate reached the isolated validation phase, but the runner executed build, Node tests and Python tests in separate disposable containers; the generated build outputs therefore did not survive between steps. 3.1.41 changes baseline and candidate validation to run all stages sequentially in one container with bounded per-stage diagnostics. No candidate was applied.

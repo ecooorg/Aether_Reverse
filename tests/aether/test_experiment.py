@@ -38,6 +38,7 @@ def test_active_experiment_preregisters_before_entering_candidate_pipeline(monke
     }
     hypothesis = ConsciousHypothesis.model_validate(payload)
     monkeypatch.setattr(experiment, "load_settings", lambda: settings)
+    monkeypatch.setattr(experiment, "eligible_evolution_targets", lambda _settings: ["src/analysis-demo.ts"])
     monkeypatch.setattr(experiment, "has_api_key", lambda: True)
     monkeypatch.setattr(experiment, "load_metric_registry", lambda: registry)
     monkeypatch.setattr(experiment, "load_core_memory", lambda: {})

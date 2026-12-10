@@ -165,6 +165,64 @@ def _update_safety_ledger(ledger_id, status, verdict, pushed_sha=None, close=Fal
         )
 
 
+def _validate_sandbox_tree(workspace):
+    """Build and run both test suites in one disposable container/workspace."""
+    script = """import json
+import subprocess
+import sys
+import time
+
+commands = {
+    "build": ["npm", "run", "build"],
+    "node_tests": ["npm", "test"],
+    "python_tests": ["python", "-m", "pytest", "-q", "tests/aether", "tests/reverse"],
+}
+results = {}
+for name, argv in commands.items():
+    started = time.monotonic()
+    try:
+        completed = subprocess.run(
+            argv, capture_output=True, text=True, timeout=240, check=False
+        )
+        results[name] = {
+            "ok": completed.returncode == 0,
+            "exit_code": completed.returncode,
+            "seconds": round(time.monotonic() - started, 3),
+            "stdout": completed.stdout[-1800:],
+            "stderr": completed.stderr[-1800:],
+        }
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        results[name] = {
+            "ok": False,
+            "exit_code": None,
+            "seconds": round(time.monotonic() - started, 3),
+            "error": str(exc)[:500],
+        }
+print("AETHER_VALIDATION_RESULT=" + json.dumps(results, sort_keys=True))
+sys.exit(0 if all(item["ok"] for item in results.values()) else 1)
+"""
+    result = _run(["python", "-c", script], workspace, timeout=300)
+    marker = "AETHER_VALIDATION_RESULT="
+    payload = next(
+        (line[len(marker):] for line in result.get("stdout", "").splitlines()
+         if line.startswith(marker)),
+        None,
+    )
+    try:
+        steps = json.loads(payload) if payload else {}
+    except (TypeError, ValueError):
+        steps = {}
+    complete = set(steps) == {"build", "node_tests", "python_tests"}
+    return {
+        "ok": bool(result.get("ok")) and complete
+        and all(item.get("ok") is True for item in steps.values()),
+        "seconds": float(result.get("seconds", 0.0)),
+        "steps": steps,
+        "stdout": str(result.get("stdout", ""))[-1800:],
+        "stderr": str(result.get("stderr", ""))[-1800:],
+    }
+
+
 def _only_mutable_state_is_dirty():
     status=subprocess.run(["git","status","--porcelain","--untracked-files=all"],cwd=ROOT,
                           capture_output=True,text=True,check=True).stdout.splitlines()
@@ -333,27 +391,16 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
         if (baseline_root/".git").exists():
             raise RuntimeError("Baseline snapshot unexpectedly contains Git metadata")
         phase_started=time.monotonic()
-        baseline_build=_run(["npm","run","build"],baseline_root)
-        baseline_tests=_run(["npm","test"],baseline_root)
-        baseline_py=_run(["python","-m","pytest","-q","tests/aether","tests/reverse"],baseline_root)
+        baseline_validation=_validate_sandbox_tree(baseline_root)
         phase_timings["baseline_validation_seconds"]=round(time.monotonic()-phase_started,3)
-        if not (baseline_build["ok"] and baseline_tests["ok"] and baseline_py["ok"]):
+        if not baseline_validation["ok"]:
             failures = {
-                name: {
-                    "exit_code": result.get("exit_code"),
-                    "stdout": str(result.get("stdout", ""))[-1000:],
-                    "stderr": str(result.get("stderr", ""))[-1000:],
-                }
-                for name, result in (
-                    ("build", baseline_build),
-                    ("node_tests", baseline_tests),
-                    ("python_tests", baseline_py),
-                )
+                name: result for name, result in baseline_validation["steps"].items()
                 if not result.get("ok")
             }
             raise RuntimeError(
                 "Sandbox baseline validation failed; refusing candidate: "
-                + json.dumps(failures, sort_keys=True)
+                + json.dumps(failures or baseline_validation, sort_keys=True)
             )
 
         worktree=temp_root/"candidate"
@@ -422,14 +469,19 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
         )
 
         phase_started=time.monotonic()
-        candidate_build=_run(["npm","run","build"],worktree)
-        candidate_tests=_run(["npm","test"],worktree)
-        candidate_py=_run(["python","-m","pytest","-q","tests/aether","tests/reverse"],worktree)
+        candidate_validation=_validate_sandbox_tree(worktree)
         phase_timings["candidate_validation_seconds"]=round(time.monotonic()-phase_started,3)
-        if not (candidate_build["ok"] and candidate_tests["ok"] and candidate_py["ok"]):
-            raise RuntimeError("Candidate validation failed; isolated worktree will be discarded")
-        baseline_seconds=baseline_build["seconds"]+baseline_tests["seconds"]+baseline_py["seconds"]
-        candidate_seconds=candidate_build["seconds"]+candidate_tests["seconds"]+candidate_py["seconds"]
+        if not candidate_validation["ok"]:
+            failures = {
+                name: result for name, result in candidate_validation["steps"].items()
+                if not result.get("ok")
+            }
+            raise RuntimeError(
+                "Candidate validation failed; isolated worktree will be discarded: "
+                + json.dumps(failures or candidate_validation, sort_keys=True)
+            )
+        baseline_seconds=baseline_validation["seconds"]
+        candidate_seconds=candidate_validation["seconds"]
         if candidate_seconds>max(30.0,baseline_seconds*2.0):
             raise RuntimeError("Candidate validation runtime regressed by more than 2x")
         if test_mode:

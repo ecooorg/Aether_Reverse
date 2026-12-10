@@ -732,7 +732,7 @@ def test_evolution_rejects_altered_intent_before_candidate_generation(monkeypatc
     )
     monkeypatch.setattr(evolution, "load_settings", lambda: {
         "security": {
-            "evolution_enabled": True,
+            "evolution_enabled": False,
             "test_evolution_enabled": True,
             "critic_min_score": 0.70,
             "protected_paths": ["aether/core/", "aether/storage/", ".github/workflows/"],
@@ -792,7 +792,34 @@ def test_evolution_worktree_check_ignores_only_python_bytecode_artifacts(monkeyp
     monkeypatch.setattr(
         evolution.subprocess, "run",
         lambda *_args, **_kwargs: SimpleNamespace(
-            stdout="?? aether/__pycache__/module.cpython-312.pyc\\n?? src/analysis-new.ts\\n"
+            stdout="?? aether/__pycache__/module.cpython-312.pyc" + chr(10) + "?? src/analysis-new.ts" + chr(10)
         ),
     )
     assert evolution._only_mutable_state_is_dirty() == ["src/analysis-new.ts"]
+
+
+def test_sandbox_build_and_both_test_suites_share_one_container(tmp_path, monkeypatch):
+    import json
+    import aether.core.evolution as evolution
+
+    steps = {
+        "build": {"ok": True, "seconds": 1.0},
+        "node_tests": {"ok": True, "seconds": 2.0},
+        "python_tests": {"ok": True, "seconds": 3.0},
+    }
+    def fake_run(args, workspace, timeout):
+        assert args[:2] == ["python", "-c"]
+        assert "npm" in args[2] and "pytest" in args[2]
+        assert timeout == 300
+        return {
+            "ok": True,
+            "seconds": 6.0,
+            "stdout": "AETHER_VALIDATION_RESULT=" + json.dumps(steps),
+            "stderr": "",
+        }
+
+    monkeypatch.setattr(evolution, "_run", fake_run)
+    result = evolution._validate_sandbox_tree(tmp_path)
+    assert result["ok"] is True
+    assert set(result["steps"]) == {"build", "node_tests", "python_tests"}
+    assert result["seconds"] == 6.0
