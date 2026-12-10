@@ -146,10 +146,11 @@ def test_readiness_dashboard_harness_is_in_preflight_and_ci_syntax_checks():
 
 
 
-def test_g6_installed_pwa_acceptance_remains_an_explicit_owner_blocker():
+def test_g6_installed_pwa_acceptance_is_recorded_as_owner_confirmed_pass():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     readiness = (ROOT / "aether-ui/readiness.html").read_text(encoding="utf-8")
-    assert "owner-recorded installed-PWA acceptance remains an external blocker" in queue
+    assert "Owner manually verified the installed PWA" in queue
+    assert "explicit result received: PASS" in queue
     assert "ручную PWA-приёмку" in readiness
     assert "не предоставляет полномочий" in readiness
 
