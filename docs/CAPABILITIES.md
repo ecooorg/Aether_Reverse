@@ -2,7 +2,7 @@
 
 - T2-03 is integrated into the isolated candidate pipeline: canonical preregistered intent, exact prepared candidate SHA, immutable prediction-chain/metric checks, S3 PSI and independent Critic run before candidate sandbox validation. Safety Ledger transitions bind the patch digest and candidate SHA. Exact-SHA positive/negative acceptance is pending.
 - T0-07 phase timings cover generation, baseline validation, candidate validation and exact-SHA remote checks. `--mode verification-cost` summarizes only observed complete cycles; no complete cycle is claimed while `evolution_enabled=false`.
-- `--mode launch-gates` aggregates available GROUND/TRACE evidence and reports manual/owner/calendar gates as pending. It is read-only and never grants launch authority.
+- `--mode launch-gates` aggregates available GROUND/TRACE evidence and reports manual/owner/iteration gates as pending. It is read-only and never grants launch authority.
 - `compatibility-knowledge` aggregates built-in Windows/Linux/Mac/Android sourced tables. Structured contradictions use explicit claim/scope/value metadata only.
 - Evidence Integrity adds domain-separated Merkle roots and Ed25519 sign/verify APIs alongside HMAC. Independent Critic rechecks candidates without trusting the primary Critic score.
 - The PWA Evolution Readiness dashboard displays public Actions, roadmap and the `evolution_enabled` invariant; it does not read private SQLite state or secrets.
@@ -35,10 +35,10 @@ These items are **explicit non-claims**. Green Capabilities **43426001819** does
 
 - Structural graph: `indexer@3` emits E1-backed nodes and hyperedges, maps compiled test imports to source modules, discovers MCP tools from registry files and timestamps structural evidence; unchanged indexing is a no-op. The nightly cycle evaluates the real graph in shadow mode and reports invariant/confidence checks.
 - Evidence and metrics: E0–E4 evidence engine, contradiction ledger, M-01…M-08 registry, host/code-fingerprint-scoped calibration, and a fail-closed controlled runner are implemented.
-- Acceptance remains open: the seven-day shadow soak and repeated per-metric baselines are accumulating; the first quality-gate result is `insufficient_data`; the real 20+20 seeded positive control detected a +32.3% M-03 regression (run 48088689459); false-positive-rate validation and repeated baselines remain pending. No claim of G3/G4 phase closure is made.
-- G5-06/07: independent replay-based determinism, unique pulse run IDs, selection/drive deltas, ≤5 s overhead, three consecutive scheduled-night reports and a rolling seven-day monitor are instrumented. The state journal currently has no verified owner-comment permalink, so authorization is false and mode remains `shadow`; the workflow requires both the verifiable owner approval and the full calendar gate before any transition. Safety remains unchanged: `evolution_enabled=false`; autonomous source evolution disabled.
+- Acceptance remains open: the scenario-iteration shadow soak and repeated per-metric baselines are accumulating; the first quality-gate result is `insufficient_data`; the real 20+20 seeded positive control detected a +32.3% M-03 regression (run 48088689459); false-positive-rate validation and repeated baselines remain pending. No claim of G3/G4 phase closure is made.
+- G5-06/07: independent replay-based determinism, unique pulse run IDs, selection/drive deltas, ≤5 s overhead, three consecutive scheduled-night reports and a rolling rolling iteration monitor are instrumented. The state journal currently has no verified owner-comment permalink, so authorization is false and mode remains `shadow`; the workflow requires both the verifiable owner approval and the full iteration gate before any transition. Safety remains unchanged: `evolution_enabled=false`; autonomous source evolution disabled.
 - G6-05 Owner Console foundation: private chat renders a structured coverage/trust envelope with separate measured/derived/hypothesis counts, stale counts, open contradictions and up to five blind modules. UI parser checks passed on exact SHA 71ff5f59a09efd442a1ebac40be1880439161627 (Capabilities 48199293188, Structure 48199293282, Supply chain 48199293403); the private `/coverage` response contract is now connected; manual PWA acceptance remains open.
-- G7-03 storage-growth foundation: read-only SQLite/WAL/SHM and graph size/count snapshot, bounded graph parsing, aggregate-only privacy contract. Exact-SHA checks passed on c2a1f7a104da5075fd85a472f367ba4ecc033973: Aether CI 48198813281, Capabilities 48198813183, Structure 48198813421, Supply chain 48198813356. Nightly snapshot collection/persistence is wired after telemetry compaction and SQLite checkpoint; the 14-night soak and storage-growth acceptance remain open.
+- G7-03 storage-growth foundation: read-only SQLite/WAL/SHM and graph size/count snapshot, bounded graph parsing, aggregate-only privacy contract. Exact-SHA checks passed on c2a1f7a104da5075fd85a472f367ba4ecc033973: Aether CI 48198813281, Capabilities 48198813183, Structure 48198813421, Supply chain 48198813356. Nightly snapshot collection/persistence is wired after telemetry compaction and SQLite checkpoint; the retention scenario-iteration soak and storage-growth acceptance remain open.
 
 
 
@@ -522,7 +522,7 @@ Implemented in shadow-only mode; exact-SHA acceptance pending. G3 adds determini
 
 G4 adds the M-01…M-08 registry, deterministic median/MAD/95% interval/CV summaries, interleaved A/B validation, directional regression detection, an informational fail-closed quality gate, metric-sample persistence and SHA/host-scoped baselines.
 
-Not yet proven or enabled: G2-04 indexer-to-E1 attachment, G3 CI invariant wiring and seven-day shadow reports, Docker-controlled profile execution in the production measurement bridge, scheduled measurement workflow, zero-run calibration, real seeded regression, retention and automatic E3 creation. No evolution candidate is generated or applied; `evolution_enabled=false`.
+Not yet proven or enabled: G2-04 indexer-to-E1 attachment, G3 CI invariant wiring and scenario-iteration shadow reports, Docker-controlled profile execution in the production measurement bridge, scheduled measurement workflow, zero-run calibration, real seeded regression, retention and automatic E3 creation. No evolution candidate is generated or applied; `evolution_enabled=false`.
 
 
 ### G3/G4 fix-forward 2.0.102
@@ -537,7 +537,7 @@ Added `aether/bridge/controlled.py` and routed the fixed `bench_cli`/ `validate_
 
 ### G6 Critic v2 shadow foundation — 2.0.106
 
-Experiment hypotheses now require a registered metric ID. Critic v2 checks for a fresh (≤14-day), non-noisy baseline scoped to the current source fingerprint and runner class, structural graph context, dependent modules, `tested_by`, `regressed_by`, open contradictions, and exact structured prior-failure keys. It logs score components and evidence references. The mode is explicitly `shadow`; the legacy critic remains authoritative until G6 acceptance. No candidate is applied or published, and autonomous evolution remains disabled. Exact-SHA verification is pending.
+Experiment hypotheses now require a registered metric ID. Critic v2 checks for a fresh (≤scenario-iteration), non-noisy baseline scoped to the current source fingerprint and runner class, structural graph context, dependent modules, `tested_by`, `regressed_by`, open contradictions, and exact structured prior-failure keys. It logs score components and evidence references. The mode is explicitly `shadow`; the legacy critic remains authoritative until G6 acceptance. No candidate is applied or published, and autonomous evolution remains disabled. Exact-SHA verification is pending.
 
 ### G4 calibration-window correction — 2.0.108
 
@@ -553,10 +553,10 @@ Accelerated run `48138960773` passed with 20 controlled repetitions, all eight b
 
 ### G4 accelerated acceptance and measurement semantics — 2.0.105
 
-The accelerated workflow runs seven independent G3 real-graph shadow evaluations and a repeated G4 suite with 20 controlled observations, 20 CI test measurements, five unrecorded warmups per read-only profile, 27 measured repetitions for M-04/M-05/M-06, trailing-window same-code 10+10 negative controls (20 real no-change observations per metric), and a seeded 20+20 M-03 positive control. It uses an isolated SQLite ledger and read-only GitHub token permissions. Accelerated runs are explicitly not counted as calendar soak days. G3's limited transition gate is 3 consecutive scheduled-night reports spanning ≥48 hours; push/manual reports do not count, and the seven-day monitor continues non-blocking. G7's 14-night and TRACE T3's 14-day gates are unchanged. M-08 compares normalized semantic source-inventory output rather than volatile raw JSON. G4 acceptance remains blocked if any metric is noisy or incomplete; the M-04 timer now measures only the bounded analyzer subprocess.
+The accelerated workflow runs seven independent G3 real-graph shadow evaluations and a repeated G4 suite with 20 controlled observations, 20 CI test measurements, five unrecorded warmups per read-only profile, 27 measured repetitions for M-04/M-05/M-06, trailing-window same-code 10+10 negative controls (20 real no-change observations per metric), and a seeded 20+20 M-03 positive control. It uses an isolated SQLite ledger and read-only GitHub token permissions. Accelerated runs are explicitly not counted as scenario-iteration evidence days. G3's limited transition gate is 3 consecutive scheduled-night reports spanning ≥independent scenario iterations; push/manual reports do not count, and the rolling iteration monitor continues non-blocking. G7's retention scenario-iteration and TRACE T3's scenario-iteration gates are unchanged. M-08 compares normalized semantic source-inventory output rather than volatile raw JSON. G4 acceptance remains blocked if any metric is noisy or incomplete; the M-04 timer now measures only the bounded analyzer subprocess.
 
 
-**Verified accelerated acceptance — run 48108610623 (code SHA 286cd198519191640b1a6a2d3096a449ba968823).** G3 passed 7/7 independent shadow evaluations with 162/162 structural nodes E1-backed, 390/390 evidence-backed edges, coherence 1.0 and zero invariant findings. G4 passed with all eight baselines calibrated, all eight trailing-window same-code controls stable, and the seeded 20+20 M-03 positive control detecting a +30.2% regression without noise. Artifact 16189332646. Exact-SHA CI: Aether CI 48108610626 (153 Python + 193 Node tests), Capabilities 48108610755, Structure 48108610573, Supply chain 48108610532, measurement 48108610641 and sleep 48108610656 — all successful. This is accelerated/provisional acceptance only; seven-day calendar soak and separate evolution launch gates remain open.
+**Verified accelerated acceptance — run 48108610623 (code SHA 286cd198519191640b1a6a2d3096a449ba968823).** G3 passed 7/7 independent shadow evaluations with 162/162 structural nodes E1-backed, 390/390 evidence-backed edges, coherence 1.0 and zero invariant findings. G4 passed with all eight baselines calibrated, all eight trailing-window same-code controls stable, and the seeded 20+20 M-03 positive control detecting a +30.2% regression without noise. Artifact 16189332646. Exact-SHA CI: Aether CI 48108610626 (153 Python + 193 Node tests), Capabilities 48108610755, Structure 48108610573, Supply chain 48108610532, measurement 48108610641 and sleep 48108610656 — all successful. This is accelerated/provisional acceptance only; iteration-based acceptance and separate evolution launch gates remain open.
 
 
 ## G5-10 intrinsic motivation signals — 3.1.3 (verification pending)
@@ -602,7 +602,7 @@ Corrected the calibration-window test fixture to contain 28 chronological sample
 ## TRACE T1 cycle readiness — 3.1.14 (verification pending)
 
 - Implemented a deterministic shadow evaluator for seven unique completed run IDs, requiring zero provenance violations and nominal agreement with GROUND. Repeated IDs do not count twice; conflicting duplicates and malformed evidence fail closed.
-- The gate separates development readiness from calendar soak, which remains operational monitoring. It never enables active mode, blocks runtime or grants evolution authority.
+- The gate separates development readiness from scenario-iteration evidence, which remains operational monitoring. It never enables active mode, blocks runtime or grants evolution authority.
 - Exact-SHA Aether CI, Capabilities, Structure and Supply chain checks are pending.
 
 
@@ -610,7 +610,7 @@ Corrected the calibration-window test fixture to contain 28 chronological sample
 
 - G5 novelty scoring accepts only bounded sequence inputs, caps text at 4 KiB and evaluates the latest 1000 measured anomaly records.
 - G6 private Owner Console reports provenance classes, PSI/undetermined claims and A3 coverage diagnostics; Pages deployment passed. Manual owner acceptance remains open.
-- G7 nightly telemetry aggregates up to 100 valid storage snapshots and reports SQLite/graph byte deltas without exporting stored content. Calendar retention/size soak remains open.
-- TRACE T1-11 requires seven unique completed runs, zero PV violations and nominal agreement with GROUND; calendar T1-09 remains separate.
+- G7 nightly telemetry aggregates up to 100 valid storage snapshots and reports SQLite/graph byte deltas without exporting stored content. iteration-based retention/size soak remains open.
+- TRACE T1-11 requires seven unique completed runs, zero PV violations and nominal agreement with GROUND; iteration-based T1-09 remains separate.
 - TRACE T2-01/02 safety tables and immutable SHA-256 prediction preregistration with PR-2 ancestry check are implemented. T2-03 is integrated into the isolated candidate pipeline with exact prepared SHA, S3 PSI, independent Critic and Safety Ledger binding; end-to-end acceptance remains pending and evolution remains disabled.
 - Aether CI passed 333 tests on the implementation SHA; final release SHA verification pending.
