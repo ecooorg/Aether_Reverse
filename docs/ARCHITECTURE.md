@@ -486,9 +486,9 @@ The compatibility knowledge aggregator combines all built-in sourced Windows, Li
 
 ## Evidence-Based Iteration Readiness (3.1.25)
 
-AETHER development readiness is measured by Verification Iterations, not calendar duration. The canonical contract is implemented in aether/core/iteration_verification.py and consumed by aether/core/launch_gates.py.
+AETHER development readiness is measured by Verification Iterations, not elapsed duration. The canonical contract is implemented in aether/core/iteration_verification.py and consumed by aether/core/launch_gates.py.
 
-1. Calendar-free readiness: elapsed days, scheduled nights and soak duration are not development completion criteria.
+1. Iteration-based readiness: elapsed days, scheduled nights and soak duration are not development completion criteria.
 2. Verification Iteration: one uniquely identified scenario execution with a run ID, source SHA, evidence IDs/digest, independent Critic verdict and verified signature.
 3. Evidence-gated completion: a gate passes only when its required scenario coverage, quality thresholds, negative controls, Critic review and integrity checks pass.
 4. Logical time: deterministic simulation may accelerate expiry, timer and schedule logic; each record declares time_model=logical.
