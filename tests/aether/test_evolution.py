@@ -854,3 +854,29 @@ def test_candidate_patch_application_is_atomic_and_scoped(tmp_path):
     assert target.read_text(encoding="utf-8") == before
     assert _git(["diff", "--name-only"], cwd=repo) == ""
     assert not (repo / ".aether-candidate.patch").exists()
+
+
+
+def test_disposable_ref_cleanup_failure_is_not_reported_as_verified(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    import aether.core.git_sync as git_sync
+
+    branch = "aether-test-evolution/" + "e" * 32
+    calls = []
+
+    def fake_run(args, cwd=None, timeout=30):
+        calls.append(args)
+        if args[:3] == ["push", "origin", "--delete"]:
+            return SimpleNamespace(returncode=1, stdout="", stderr="remote rejected")
+        return SimpleNamespace(
+            returncode=0,
+            stdout="f" * 40 + "\trefs/heads/" + branch + "\n",
+            stderr="",
+        )
+
+    monkeypatch.setattr(git_sync, "_run", fake_run)
+    result = git_sync.delete_test_candidate_branch(tmp_path, branch)
+    assert result["verified"] is False
+    assert result["branch"] == branch
+    assert calls[0] == ["push", "origin", "--delete", branch]
+    assert calls[1] == ["ls-remote", "origin", f"refs/heads/{branch}"]
