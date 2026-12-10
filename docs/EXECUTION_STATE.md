@@ -98,3 +98,13 @@ Aether CI `48553814542` on `bf132f20c07c59ef2486976263a288c099123e95` passed the
 ## Documentation regression-test correction — 2026-12-10
 
 Aether CI `48554487856` on SHA `41a3a56308c88934f1fd1510385b5988b1cc4c37` passed Ruff/preflight but failed two documentation assertions (403 passed, 2 failed): the queue no longer contained the exact `workflow_dispatch acceptance` phrase expected by an existing contract test, and the new parity test expected wording different from the operations guide. Both assertions are corrected to match the documented owner-triggered Sleep gate and the actual missing artifact-producer state. The run also confirms the unused-import lint error is fixed.
+
+
+## Package 1 carry-over / Package 2 continuation — 2026-12-10 (3.1.42)
+
+- Current execution remains `IN_PROGRESS`; no package exit is claimed.
+- Version 3.1.42 commit: `295d7c75da6e4a57aa56914d1e8310f8fe2273c1` (based on `ae552f507e280c6a74b3992e88d740c0a73d873e)); it corrects one stale workflow-safety assertion to match the intended `python -B` corpus invocation and synchronizes all version carriers plus ROADMAP/CHANGELOG.
+- Aether CI `48569278991` on the parent SHA passed preflight and 423 Python tests, then failed only that stale assertion. Structure `48569279080`, Supply chain `48569279133`, Capabilities push `48569279310`, Aether Sleep push `48569279334` and accelerated G3/G4 `48569279256` passed on the parent SHA; these are not acceptance evidence for 3.1.42.
+- Package 1 remaining: P1.3 nine G7 signed/Critic-reviewed scenarios and exact-SHA Sleep acceptance; P1.5 line-by-line stale-claim/documentation audit; P1.6 real scenario artifact producers, independent Critic runs, signing and verification; P0.6 exact-final-SHA Aether CI, Structure, Supply chain, applicable G3/G4, owner-triggered Capabilities `os: all` and Sleep `workflow_dispatch`. G3/G5/G7 registered signed scenarios remain outstanding; G6 manual PWA acceptance is owner-reported PASS.
+- Package 2 remaining: T0-07 one complete successful candidate cycle and cost sample within the cumulative 14-attempt budget; T0-09 verification-run policy after T0-07/D-5; seven distinct T1 cycles; exact-SHA T2-03 positive/negative pipeline acceptance; three T2-04 probation cycles on distinct source SHAs; T2-04+ safety scenario decomposition; ELG-1…ELG-9 manifests and negative controls; dependency-gated D/QT decision records. Global `evolution_enabled=false`, G5 shadow and no mainline candidate publication remain mandatory.
+- First next action: inspect exact-SHA Actions for the 3.1.42 commit and diagnose any failures; continue the next unblocked Package 2 task. Manual full-matrix/Sleep dispatch remains unavailable through the current GitHub connection and requires owner UI action.
