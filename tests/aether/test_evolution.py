@@ -654,10 +654,29 @@ def test_test_evolution_branch_cleanup_is_verified_without_touching_main(monkeyp
 
 
 def test_remote_checks_reject_non_test_non_main_refs(monkeypatch):
-    import os
     import aether.core.git_sync as git_sync
     monkeypatch.setenv("GITHUB_REPOSITORY", "ecooorg/reverse")
     monkeypatch.setenv("GH_TOKEN", "test-token")
     result = git_sync.dispatch_required_checks("a" * 40, ref="feature/untrusted")
     assert result["ok"] is False
     assert "disposable test-evolution refs" in result["reason"]
+
+
+def test_test_evolution_requires_global_evolution_to_remain_disabled(monkeypatch):
+    import aether.core.evolution as evolution
+    hypothesis = ConsciousHypothesis(target_component="src/analysis-x.ts", intervention="reduce work", expected_effect="latency", risk_factors=[])
+    monkeypatch.setattr(evolution, "load_settings", lambda: {"security": {
+        "evolution_enabled": True, "test_evolution_enabled": True, "critic_min_score": 0.70
+    }})
+    result = evolution.run_evolution(hypothesis, {"approved": True, "approval_score": 0.99}, test_mode=True)
+    assert result["status"] == "test_evolution_disabled"
+
+
+def test_test_evolution_mode_is_available_without_enabling_global_evolution(monkeypatch):
+    import aether.core.evolution as evolution
+    hypothesis = ConsciousHypothesis(target_component="src/analysis-x.ts", intervention="reduce work", expected_effect="latency", risk_factors=[])
+    monkeypatch.setattr(evolution, "load_settings", lambda: {"security": {
+        "evolution_enabled": False, "test_evolution_enabled": True, "critic_min_score": 0.70
+    }})
+    result = evolution.run_evolution(hypothesis, {"approved": True, "approval_score": 0.69}, test_mode=True)
+    assert result["status"] == "rejected_critic_score"
