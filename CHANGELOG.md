@@ -1,3 +1,10 @@
+## Execution checkpoint — owner-directed Package 1/2 carryover (2026-12-10; no version change)
+
+- Record the owner's instruction to transfer Package 1/2 work not completed in this session into Package 3, preserving original task IDs and evidence gates.
+- Do not claim Packages 1/2 technically complete: GROUND signed scenario evidence, G7 real recovery evidence, signer artifacts/Critic runs, full workflow-dispatch acceptance, a successful T0-07 candidate cycle, T1/T2 verification cycles and ELG manifests remain outstanding.
+- Confirm exact-SHA push results on `fd22fbf92b000346162dc8a19a39b32bac6d2d9c`: Aether CI `48594961915`, Capabilities `48594961902`, Structure `48594962115` and Supply chain `48594961966` passed. These do not substitute for owner-triggered Sleep dispatch or full `os: all` matrix acceptance.
+- Preserve controlled-evolution safety: attempt history remains 21/21 exhausted; no new attempt authorized; `evolution_enabled=false`, G5 shadow, no candidate publication and no autonomy promotion.
+
 ## 3.1.56 — Record final bounded-trial outcome
 
 - Record the final authorized attempt 21/21: seven M-03 baselines and sandbox validation passed, Gemini returned patch content, but patch application failed cleanly; no candidate SHA/branch and no mainline modification by candidate.
