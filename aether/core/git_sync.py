@@ -184,12 +184,69 @@ def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
     return {"verified":True,"run_id":rollback_run.get("databaseId"),"rollback_commit":revert.get("sha")}
 
 
+
+def publish_test_candidate(worktree,commit_sha,expected_sha,branch):
+    """Publish a reviewed candidate only to a disposable test ref, never to main."""
+    import re
+    if not isinstance(branch,str) or re.fullmatch(r"aether-test-evolution/[0-9a-f]{32}",branch) is None:
+        raise RuntimeError("Invalid isolated test-evolution ref")
+    remote=_run(["ls-remote","origin","refs/heads/main"],cwd=worktree)
+    if remote.returncode!=0:
+        raise RuntimeError("Unable to read origin/main before test candidate publication")
+    remote_sha=remote.stdout.split()[0] if remote.stdout.split() else ""
+    if remote_sha!=expected_sha:
+        raise RuntimeError("origin/main moved; refusing stale test candidate")
+    parent=_run(["rev-parse",commit_sha+"^"],cwd=worktree)
+    subject=_run(["show","-s","--format=%s",commit_sha],cwd=worktree)
+    if parent.returncode!=0 or parent.stdout.strip()!=expected_sha:
+        raise RuntimeError("Test candidate is not a direct child of the pinned main SHA")
+    if subject.returncode!=0 or not subject.stdout.strip().startswith("evo(reverse):"):
+        raise RuntimeError("Test candidate commit subject is not an Aether evolution commit")
+    push=_run(["push","origin",f"{commit_sha}:refs/heads/{branch}"],cwd=worktree,timeout=90)
+    verify=_run(["ls-remote","origin",f"refs/heads/{branch}"],cwd=worktree)
+    published=verify.stdout.split()[0] if verify.returncode==0 and verify.stdout.split() else ""
+    if published!=commit_sha:
+        raise RuntimeError("Isolated test candidate ref publication could not be verified: "+push.stderr[-800:])
+    return {"branch":branch,"commit":commit_sha,"base_sha":expected_sha,"verified":True}
+
+
+def delete_test_candidate_branch(worktree,branch):
+    """Delete and verify a disposable test ref; never touches main."""
+    import re
+    if not isinstance(branch,str) or re.fullmatch(r"aether-test-evolution/[0-9a-f]{32}",branch) is None:
+        return {"verified":False,"reason":"invalid_test_evolution_ref"}
+    removed=_run(["push","origin","--delete",branch],cwd=worktree,timeout=90)
+    verify=_run(["ls-remote","origin",f"refs/heads/{branch}"],cwd=worktree)
+    exists=bool(verify.stdout.split()) if verify.returncode==0 else True
+    if not exists:
+        return {"verified":True,"branch":branch,"delete_exit_code":removed.returncode}
+    return {"verified":False,"branch":branch,"reason":removed.stderr[-800:] or verify.stderr[-800:]}
+
+
+def _delete_test_candidate_ref(branch,repo,token):
+    import re
+    if re.fullmatch(r"aether-test-evolution/[0-9a-f]{32}",branch) is None:
+        return {"verified":False,"reason":"invalid_test_evolution_ref"}
+    deleted=_gh(["api","--method","DELETE",f"repos/{repo}/git/refs/heads/{branch}"],token)
+    checked=_gh(["api",f"repos/{repo}/git/ref/heads/{branch}"],token)
+    if checked.returncode != 0:
+        return {"verified":True,"branch":branch,"delete_exit_code":deleted.returncode}
+    return {"verified":False,"branch":branch,"reason":"test_candidate_ref_still_exists"}
+
+
 def dispatch_required_checks(commit_sha,settings=None,ref="main"):
     """Dispatch every required remote gate explicitly; GITHUB_TOKEN push events are not relied upon."""
     repo=os.environ.get("GITHUB_REPOSITORY","")
     token=os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not repo or not token:
         return {"ok":False,"reason":"GITHUB_REPOSITORY and GH_TOKEN are required to dispatch remote checks"}
+    if ref != "main":
+        import re
+        if re.fullmatch(r"aether-test-evolution/[0-9a-f]{32}",ref) is None:
+            return {"ok":False,"reason":"non-main verification is restricted to disposable test-evolution refs"}
+    def rollback_candidate():
+        return (_dispatch_rollback(commit_sha,repo,token) if ref == "main"
+                else _delete_test_candidate_ref(ref,repo,token))
     dispatched=[]
     for workflow,ubuntu_input in _REQUIRED_WORKFLOWS:
         args=["api","--method","POST",f"repos/{repo}/actions/workflows/{workflow}/dispatches","-f",f"ref={ref}"]
@@ -197,7 +254,7 @@ def dispatch_required_checks(commit_sha,settings=None,ref="main"):
             args.extend(["-f","inputs[os]=ubuntu-latest"])
         result=_gh(args,token)
         if result.returncode!=0:
-            rollback=_dispatch_rollback(commit_sha,repo,token)
+            rollback=rollback_candidate()
             return {"ok":False,"reason":"Dispatch failed for "+workflow+": "+result.stderr[-1000:],
                     "dispatched":dispatched,"rollback":rollback}
         dispatched.append(workflow)
