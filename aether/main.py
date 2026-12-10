@@ -347,7 +347,7 @@ def coverage_report(limit=20):
 
 def main():
     parser=argparse.ArgumentParser(description="Aether cognitive kernel")
-    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index","reproducibility","retrodict","launch-gates","verification-cost"],default="status")
+    parser.add_argument("--mode",choices=["pulse","sleep","experiment","status","measure","ledger","index","reproducibility","retrodict","launch-gates","verification-cost","trace-scorecard"],default="status")
     parser.add_argument("--issue-number",type=int)
     parser.add_argument("--stimulus",default="")
     parser.add_argument("--sender",default=os.getenv("AETHER_EVENT_SENDER",""))
@@ -372,6 +372,11 @@ def main():
     if args.mode == "verification-cost":
         from aether.core.verification_cost import verification_cycle_cost_report
         result = verification_cycle_cost_report()
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    if args.mode == "trace-scorecard":
+        from aether.core.trace_scorecard import trace_scorecard_report
+        result = trace_scorecard_report()
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     if args.mode == "index":

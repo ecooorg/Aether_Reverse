@@ -120,3 +120,20 @@ Recording this ADR does not close T0 as a whole: implementation conformance and 
 ## Decision — evidence-based verification iterations
 
 Readiness is expressed in unique completed verification iterations and remaining scenario tasks. Elapsed time is not a development-completion criterion. Logical-time simulation is accepted only for logic that can be simulated; real storage, restart, crash, backup and external-service behavior requires real infrastructure evidence. Every iteration binds a run ID, source SHA, evidence digest, independent Critic result and integrity proof. Owner authorization remains a separate control.
+
+
+## T0-08 — Owner decision safe defaults (recorded 2026-12-10)
+
+The following values are the specification's safe defaults, not inferred owner approvals. Authorization for isolated controlled test evolution does not authorize live evolution.
+
+| Decision | Recorded default / state | Boundary |
+|---|---|---|
+| D-1 | `Ring-Change` enforcement remains `warn` | Do not switch to `enforce` before T2-07 parity acceptance. |
+| D-2 | Prior-family expansion requires an assistant ADR proposal and explicit owner approval | No family expansion is approved by this record. |
+| D-3 | A separate Auditor GitHub App is not required for this stage; shared-token identity remains a documented residual risk | Revisit before T3. |
+| D-4 | World mode is deferred (`later`) | T-K8 is not active; no world-mode execution is authorized. |
+| D-5 | **Pending measurement and owner decision.** The provisional ceiling remains 2 controlled candidate-verification runs/week; the 280-second/4.67-runner-minute remote-gate baseline is only a lower bound and is not the full candidate-cycle cost. | Set the Actions-minute budget and `verification_runs_per_week` only after a valid T0-07 full-cycle sample and explicit owner decision. |
+| D-6 | Live evolution remains disabled | A fresh explicit owner instruction is required after ELG-1…ELG-9 and mandatory drills. |
+| D-6′ | A3→A4 promotion remains disabled | Requires a separate explicit owner decision after A3 criteria. |
+
+The owner authorized controlled test evolution in an isolated disposable-ref lane only. This is not D-6 approval, does not enable `evolution_enabled`, and does not authorize candidate publication to `main`.

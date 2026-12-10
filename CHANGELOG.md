@@ -1,3 +1,10 @@
+## 3.1.37 — TRACE T0 decisions, scorecard baseline and launch-gate manifests
+
+- Record D-1…D-6 safe defaults without inventing an owner decision; D-5 remains pending until a measured full T0-07 cycle and explicit owner budget decision.
+- Add a deterministic read-only `trace-scorecard` CLI and frozen T-K1…T-K9 target/sample registry; every metric is explicitly `not_measured`.
+- Register positive/negative scenario manifests and evidence contracts for ELG-1…ELG-9; registry validation grants no execution authority.
+- Include bounded build/Node/Python sandbox failure diagnostics in the isolated candidate ledger to make baseline-validation failures actionable.
+
 ## 3.1.36 — Bind headerless candidate hunks and resume bounded trial
 
 - Safely bind a headerless unified diff hunk to the already prevalidated single target path; reject malformed/headerless patches when no trusted target is supplied or when Git metadata is ambiguous.

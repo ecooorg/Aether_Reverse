@@ -8,7 +8,7 @@
 | Companion document | `docs/AETHER_TRACE_SPEC.md` (requirements TR-xx, metrics T-Kx, hypotheses H-Tx, decisions D-n, invariants PV/RP/PR) |
 | Preceding stage | GROUND: `docs/AETHER_GROUNDING_ROADMAP.md` (G0–G7, versions up to 2.3.x) |
 | Versions | **2.4.0 … 2.11.0** |
-| Phase status | T0: **in progress** (T0-01…T0-06 delivered; T0-07 phase timing and cost report are instrumented but await a real full-cycle observation; T0-08…T0-09 remain open); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (T2-01/02 foundations delivered; T2-03 integrated in the isolated candidate pipeline, exact-SHA negative/positive acceptance pending; T2-04+ remain open; rollback parity delivered early as T2-07); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). The stage status is maintained in `docs/ROADMAP.md`; this document contains plans and logs. |
+| Phase status | T0: **in progress** (T0-01…T0-06 delivered; T0-07 instrumentation awaits a real full-cycle observation; T0-08 safe defaults are recorded with D-5 explicitly pending; T0-09 frozen T-K1…T-K9 target registry and zero scorecard are implemented; verification-run policy still depends on T0-07/D-5); T1: **in progress** (provenance, prior-family and PSI foundations implemented in shadow; acceptance gates remain open); T2: **in progress** (T2-01/02 foundations delivered; T2-03 integrated in the isolated candidate pipeline, exact-SHA negative/positive acceptance pending; T2-04+ remain open; rollback parity delivered early as T2-07); T3–T8: **not started** (T4-01 toy-world enumeration and T4-03 Bayesian-bisect foundations delivered ahead of phase activation). The stage status is maintained in `docs/ROADMAP.md`; this document contains plans and logs. |
 
 > Status vocabulary is the same as in `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. A checkmark `[x]` is used only when code, an automated check, and a recorded run ID are available. Delivery rules: `AGENTS.md` §§2 and 11.
 
@@ -150,8 +150,8 @@ Any incident (`I1…I5`) lowers the level by one step and freezes promotion for 
 | T0-05 [x] | ADR: seeded-history benchmark and toy worlds; measurement of runner cost and sample sizes (QT-3) | ADR with figures and Actions artifact 48351150085 | TR-17 |
 | T0-06 [x] | Inventory of the evolution pipeline: three path-list implementations, `max_changed_files`, `evo(reverse):` prefix; shared set of test paths (positive and negative) | Path-set file | RP-3 |
 | T0-07 | Measure a full candidate verification cycle (generation, baseline, preregistration, Critic, candidate sandbox, exact-SHA remote gates); propose `verification_runs_per_week` only after observations and D-5 decision | `aether/core/verification_cost.py` + Safety Ledger | D-5 |
-| T0-08 | Record D-1…D-6 (or safe defaults) in the decision log | Decision log | Specification §15 |
-| T0-09 | Freeze target values for T-K1…T-K9 and measurement protocols; publish a “zero” scorecard report (all “not measured”) | Report | TR-23 |
+| T0-08 [x] | Record D-1…D-6 safe defaults in the decision log; D-5 remains pending measurement and explicit owner budget decision | `docs/AETHER_TRACE_DECISIONS.md` | Specification §15 |
+| T0-09 [x] | Freeze T-K1…T-K9 targets/sample protocols and publish the deterministic zero scorecard via `python -m aether.main --mode trace-scorecard` | `aether/core/trace_scorecard.py`, CLI, tests and `docs/AETHER_TRACE_SCORECARD.md` | TR-23 |
 
 **Exit criteria.** [x] T0-01 navigation links pass exact-SHA Structure, Capabilities, and Supply chain checks; [x] T0-06 shared path-policy corpus and Critic/shell parity delivered early under G1-12/T2-07; [x] ADRs recorded in `main`; [ ] D-1…D-6 recorded; [ ] scorecard target values frozen; [ ] links pass the structure check.
 
@@ -218,6 +218,7 @@ Any incident (`I1…I5`) lowers the level by one step and freezes promotion for 
 
 | ID | Task | Result | Closes |
 |---|---|---|---|
+| T3-00 [x] | Register ELG-1…ELG-9 positive/negative scenario manifests and evidence contracts (declarative only) | `aether/core/trace_launch_gate_registry.py` + offline completeness tests | Package 2 preparation |
 | T3-01 | `--mode launch-gate`: evaluate ELG-1…ELG-9 with evidence and a report | 🔒 `core`, `main.py`; test for “all pass / one fails” | TR-16 |
 | T3-02 | Drill #1: intentionally fail a required check and perform a real remote rollback in a disposable GitHub repository | Run ID | ELG-4 |
 | T3-03 | Drill #2: evolution commit `evo(reverse):` in a disposable repository, seeded regression, automatic rollback after the probation period | Run ID | ELG-3, ELG-4 |
@@ -363,3 +364,6 @@ Start only after an owner decision and the results of T4–T6. Reverse code is n
 | After a separate owner launch decision | First establish the scenario inventory for retrodiction, retention, audit, world analysis, and autonomy | T4–T8 |
 
 The next scenario is selected from `missing_scenarios`/`next_iterations` in the readiness report. Repeating the same run ID or scenario does not increase distinct coverage. Logical time is permitted only for simulated logic; real persistence, recovery, and external infrastructure properties require real evidence.
+
+
+**T0-09 / T3 preparation — 3.1.37.** Added a deterministic read-only `trace-scorecard` CLI and frozen T-K1…T-K9 target/sample registry; every metric is explicitly `not_measured`. Added a machine-readable positive/negative scenario inventory and evidence contract for each ELG-1…ELG-9. The registry is declarative only: it does not execute gates, claim evidence, or authorize evolution. D-5 remains pending until a measured T0-07 full cycle and explicit owner budget decision.

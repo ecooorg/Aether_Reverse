@@ -332,7 +332,23 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
         baseline_py=_run(["python","-m","pytest","-q","tests/aether","tests/reverse"],baseline_root)
         phase_timings["baseline_validation_seconds"]=round(time.monotonic()-phase_started,3)
         if not (baseline_build["ok"] and baseline_tests["ok"] and baseline_py["ok"]):
-            raise RuntimeError("Sandbox baseline validation failed; refusing candidate")
+            failures = {
+                name: {
+                    "exit_code": result.get("exit_code"),
+                    "stdout": str(result.get("stdout", ""))[-1000:],
+                    "stderr": str(result.get("stderr", ""))[-1000:],
+                }
+                for name, result in (
+                    ("build", baseline_build),
+                    ("node_tests", baseline_tests),
+                    ("python_tests", baseline_py),
+                )
+                if not result.get("ok")
+            }
+            raise RuntimeError(
+                "Sandbox baseline validation failed; refusing candidate: "
+                + json.dumps(failures, sort_keys=True)
+            )
 
         worktree=temp_root/"candidate"
         patch_file=temp_root/"candidate.patch"
