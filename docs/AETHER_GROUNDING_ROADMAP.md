@@ -3,12 +3,12 @@
 | Поле | Значение |
 |---|---|
 | Документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Версия документа | 1.8 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA matrix and sleep acceptance recorded; см. §17) |
-| Дата | 2026-12-09 |
+| Версия документа | 1.9 (G5-11 accepted; G5-12 goal registry and G6-09 structured Reflexion implemented; exact-SHA matrix and sleep acceptance recorded; см. §17) |
+| Дата | 2026-12-10 |
 | Парный документ | `docs/AETHER_GROUNDING_SPEC.md` (требования GR-xx, KPI K-x, инварианты I-x, риски RK-x) |
 | Старт от | Reverse / Aether **2.0.45**, `evolution_enabled: false` |
 | Результат | **2.3.0** — Aether с рабочим леджером измерений, графом на доказательствах, реальными кодлетами/драйвами и Critic v2 |
-| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-01…09 accepted; G2-06 exact-SHA CLI dispatch regression accepted in 3.1.20 (Aether CI 48361501860; Capabilities 48361501532; Structure 48361501626; Supply chain 48361501508)); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated G3 7/7 independent real-graph evaluations passed with 0 invariant violations (latest run 48363706820); scenario-iteration acceptance remains 0/7; manual sleep telemetry is not a substitute for the 7 registered G3 scenario iterations); G4: **in progress** (G4-01/02/05/10 accepted; run 48363706820 passed 28 controlled repetitions, calibrated M-01…M-08, seeded regression and same-code control; full acceptance still awaits scenario-iteration evidence and long-term baselines); G5: **in progress** (G5-01…05/G5-10/G5-11 accepted; G5-12 hierarchy and proposal-only tests; G5-06/07 shadow instrumentation, independent replay, scenario-iteration evaluator and owner-authorized activation/legacy-rollback workflow implemented; exact-SHA sleep acceptance 48378128170 finalized G5 evidence, but `owner_authorization_ref=null`, eight G5 scenario iterations including runtime-safety evidence remain open; mode stays shadow; Aether CI 48375770642 passed); G6: **in progress** (G6-01…04/G6-06/07/G6-09 implemented; G6-05 PWA manual review remains open); G7: **in progress** (G7-03 storage telemetry delivered; sleep acceptance 48378128170 captured two same-SHA reproducibility windows and five read-only profiles, but G7 retention and recovery scenario iterations remain open) |
+| Статус фаз | **G0: done**; **G1: done**; G2: **done** (G2-01…09 accepted; G2-06 exact-SHA CLI dispatch regression accepted in 3.1.20 (Aether CI 48361501860; Capabilities 48361501532; Structure 48361501626; Supply chain 48361501508)); G3: **in progress** (G3-01…04/G3-07 accepted; accelerated G3 7/7 independent real-graph evaluations passed with 0 invariant violations (latest accelerated run 48490179256); scenario-iteration acceptance remains 0/7; manual sleep telemetry is not a substitute for the 7 registered G3 scenario iterations); G4: **in progress** (G4-01/02/05/10 accepted; run 48489069225 calibrated M-01…M-08 and passed same-code controls, but later rerun 48490179256 failed with noisy M-04/M-05/M-06 and a failed same-code control; full acceptance still awaits stable calibration, scenario-iteration evidence and long-term baselines); G5: **in progress** (G5-01…05/G5-10/G5-11 accepted; G5-12 hierarchy and proposal-only tests; G5-06/07 shadow instrumentation, independent replay, scenario-iteration evaluator and owner-authorized activation/legacy-rollback workflow implemented; exact-SHA sleep acceptance 48490837769 finalized G5 evidence, but `owner_authorization_ref=null`, eight G5 scenario iterations including runtime-safety evidence remain open; mode stays shadow; Aether CI 48375770642 passed); G6: **in progress** (G6-01…04/G6-06/07/G6-09 implemented; G6-05 PWA manual review remains open); G7: **in progress** (G7-03 storage telemetry delivered; sleep acceptance 48490837769 captured two same-SHA reproducibility windows and five read-only profiles, but G7 retention and recovery scenario iterations remain open) |
 
 > Словарь статусов как в `ROADMAP.md`: done / in progress / not started / open / partial / pending verification. Галочка `[x]` ставится только при наличии кода, автоматической проверки и записанного run ID.
 
@@ -383,3 +383,13 @@ G3 и G4 после G2 можно вести параллельно, если а
 
 Следующая итерация выбирается из next_iterations в launch-gate report. Проваленный, дублированный, неподписанный или не прошедший Critic run не закрывает сценарий. Logical time используется только для моделируемых таймеров/expiry; storage reopen, restart, crash/WAL recovery и backup restore требуют real infrastructure evidence.
 
+
+
+## 18. Package 1 integrity and recovery follow-up (2026-12-10; product 3.1.28)
+
+- Accelerated run 48490179256 passed seven independent G3 graph checks with zero invariant violations. It did not provide the seven distinct signed/Critic-reviewed G3 scenario iterations.
+- The same run failed G4: M-04, M-05 and M-06 were classified noisy, and the same-code no-change gate did not pass. The earlier successful G4 control run 48489069225 remains historical evidence only; thresholds are unchanged.
+- Aether Sleep 48490837769 completed two same-SHA reproducibility windows and the read-only G7 capture. Those windows do not replace the nine registered G7 scenarios.
+- Added a G7 corrupt-database negative regression. Snapshot telemetry must fail closed and leave the corrupted database bytes unchanged.
+- Iteration manifests now require Ed25519 verification against the pinned Actions public-key variable. The signing payload binds gate, scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Missing key material, tampering, duplicate scenarios and reused evidence IDs are rejected.
+- Owner configuration remains required: Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and matching Actions variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. No gate is promoted by this change; G3/G5/G7 stay in progress and G5 stays shadow.

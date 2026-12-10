@@ -6,6 +6,15 @@ Add repository secret `GEMINI_API_KEY` to enable Gemini-backed responses to free
 
 GitHub Actions must have read/write access to repository contents and issues for state commits and issue comments. The current workflows persist only Aether state and graph files; autonomous Reverse source evolution is disabled.
 
+## Iteration evidence signing
+
+The G3/G5/G7 iteration verifier requires a pinned Ed25519 public key. Configure the matching PEM values in GitHub Actions:
+
+- Secret: `AETHER_ITERATION_SIGNING_PRIVATE_KEY` — private Ed25519 PEM used only by the evidence-signing step.
+- Variable: `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` — matching public Ed25519 PEM used by the read-only verifier.
+
+The signature binds the scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Missing keys, invalid signatures, duplicate scenarios and reused evidence IDs fail closed. Never commit either key or print key material in Actions logs. These keys do not authorize candidate execution or autonomous evolution.
+
 ## Run locally
 
 ```bash

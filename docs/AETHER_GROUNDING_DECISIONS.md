@@ -9,7 +9,7 @@ Status: accepted technical decisions for GROUND; implementation remains staged a
 - Reverse has no dedicated CLI command to export or verify a research session.
 - The MCP surface exposes get_research_session, verify_evidence_integrity, and session/evidence resources under reverse://.
 - Research sessions contain append-only SHA-256 hash-linked entries. Evidence records are individually hashed and matched to their hash-chained entries.
-- An optional HMAC-SHA256 signature uses REVERSE_EVIDENCE_KEY; without that key the chain can be verified but no HMAC signature is asserted. This is not Ed25519 signing.
+- The TypeScript library now provides optional HMAC-SHA256 plus Ed25519 signing/verification and domain-separated Merkle roots. Ed25519 verification checks the signature against the public key carried by the session; callers still need an independently pinned trust anchor and key lifecycle. No dedicated CLI export/verify command or complete trust-store UX is claimed.
 - Decision: Aether keeps its own ledger. Reverse references are stored as external_ref with repository commit, session_id, evidence_id, evidence hash and verification result. An external reference alone never upgrades evidence class or confidence.
 
 ## D-02 — Evidence weights, confidence and thresholds

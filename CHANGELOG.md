@@ -1,3 +1,12 @@
+## 3.1.28 — Package 1 integrity and storage-recovery hardening
+
+- Verify G3/G5/G7 iteration records with Ed25519 against the pinned Actions public-key variable; bind signatures to scenario, run ID, source SHA, evidence digest and Critic result.
+- Fail closed when the trusted key is missing, a signature is invalid, a scenario is duplicated or evidence IDs are reused.
+- Add a G7 corrupt-SQLite regression proving read-only storage telemetry reports corruption without modifying the database.
+- Replace the stale execution checkpoint and record the latest failed G4 rerun without relaxing noise limits.
+- Correct stale evidence-integrity documentation; retain open GROUND/TRACE scenarios and owner acceptance as pending.
+- Keep `evolution_enabled=false` and G5 in shadow.
+
 ## 3.1.27 — Package execution protocol and four-package queue
 
 - Make `NEXT.md` the authoritative append-only four-package execution queue.

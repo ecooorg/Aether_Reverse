@@ -1,3 +1,19 @@
+## Audit 92 — 2026-12-10 — Package 1 G4 rerun, iteration trust and documentation integrity
+
+**Version:** 3.1.28. **Inspection SHA:** `8c9e38e81bb2f649039cf00f8d817cfcefbef112`.
+
+- The latest accelerated G3/G4 run `48490179256` on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093` passed G3 7/7 with zero invariant violations, but G4 failed: M-04, M-05 and M-06 were noisy and the same-code no-change gate failed. Earlier run `48489069225` passed G4 controls; the later failure is retained and thresholds are not relaxed.
+- Aether Sleep `48490837769` completed on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093`, including two same-SHA reproducibility windows and G5 finalization. This does not close the nine G7 scenarios, eight G5 scenarios or seven G3 scenarios.
+- The previous `docs/EXECUTION_STATE.md` still named the obsolete `iteration-readiness-migration` branch and base SHA `293de2df503349c1208175796e6cb76ae4bf9513`; it has been replaced with a checkpoint tied to current `main`.
+- Found a trust-boundary defect in `evaluate_iteration_manifest`: it trusted caller-supplied `integrity.verified`, `signature_ref` and Critic metadata without cryptographically verifying the signature. Added Ed25519 signing/verification against the pinned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`, signature binding over scenario/run/SHA/evidence/Critic fields, duplicate scenario/evidence rejection, and positive/negative tests. Missing keys fail closed.
+- Added a G7 corrupt-database regression proving the telemetry snapshot reports partial/unavailable state and does not mutate the corrupted database.
+- Corrected stale SECURITY and GROUND D-01 claims: Reverse already has Ed25519/Merkle library APIs, but the CLI export/verify and external trust-anchor/key lifecycle remain open.
+- Required owner configuration for signed iteration evidence: Actions secret `AETHER_ITERATION_SIGNING_PRIVATE_KEY` and matching Actions variable `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. No private key is committed or exposed in logs.
+
+**Package 1 remains in progress:** exact-SHA CI for 3.1.28 is pending; G4 long-term baselines and registered iterations remain; G3 7, G5 8 and G7 9 scenario iterations remain; G6 manual PWA acceptance remains; full Capabilities `os: all` and Aether Sleep dispatch must be rerun on the final SHA. Evolution remains disabled and G5 shadow.
+
+---
+
 ## Audit 91 — 2026-12-10 — Package 1 exact-SHA verification and G5 telemetry routing fix
 
 **Accepted code SHA:** `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`.

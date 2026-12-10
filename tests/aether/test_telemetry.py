@@ -134,6 +134,27 @@ def test_storage_snapshot_does_not_modify_database_or_graph(tmp_path, monkeypatc
 
 
 
+
+def test_storage_snapshot_detects_corrupt_database_without_mutating_it(tmp_path):
+    import hashlib
+
+    db_path = tmp_path / "corrupt.db"
+    graph_path = tmp_path / "missing-graph.json"
+    payload = b"this is not a SQLite database"
+    db_path.write_bytes(payload)
+    before = hashlib.sha256(db_path.read_bytes()).hexdigest()
+
+    snapshot = collect_storage_snapshot(
+        db_path, graph_path, repo_sha="c" * 40
+    )
+
+    assert snapshot["database"]["status"] == "partial"
+    assert snapshot["database"]["main_bytes"] == len(payload)
+    assert hashlib.sha256(db_path.read_bytes()).hexdigest() == before
+    assert not graph_path.exists()
+
+
+
 def test_g7_recovers_committed_wal_data_after_process_exit(tmp_path, monkeypatch):
     import os
     import subprocess

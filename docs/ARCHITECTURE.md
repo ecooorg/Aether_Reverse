@@ -501,3 +501,8 @@ AETHER development readiness is measured by Verification Iterations, not elapsed
 7. Owner-controlled launch: readiness reporting is diagnostic only. evolution_enabled=false remains mandatory until all launch gates pass and the owner separately authorizes activation.
 
 The initial scenario catalogs require G3 = 7, G5 = 8 and G7 = 9 unique scenario iterations. These are minimum coverage sets, not a claim that any scenario has already passed. G7 additionally requires owner verification. Every failed, malformed, duplicated, unsigned or non-independent record fails closed.
+
+
+## GROUND iteration evidence integrity (3.1.28)
+
+G3/G5/G7 iteration manifests are accepted only when their Ed25519 signatures verify against the pinned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. The signed payload binds the gate, scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Duplicate scenarios, reused evidence IDs, missing trust anchors and altered payloads fail closed. The matching private key is an Actions secret and is never stored in the repository. This verifier does not create scenario evidence or close any gate by itself; registered scenario runs and independent Critic results remain required.

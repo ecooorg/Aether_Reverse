@@ -1,8 +1,10 @@
-## Package execution protocol — 3.1.27
+## Package execution protocol — 3.1.28
 
 - The authoritative four-package queue is root `NEXT.md`; package execution and exact-SHA closure rules are in `AGENTS.md`.
 - Accepted code SHA `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`: Aether CI 48489069242, Capabilities 48489069177, full platform matrix 48489263340, Structure 48489069220, Supply chain 48489069144, Aether measurement 48489069305, accelerated G3/G4 48489069225 and exact Aether Sleep dispatch 48489687358 all passed. G4 remains provisionally accepted pending long-term baselines and registered iteration evidence.
 - No green check from a different SHA closes the active package; Aether Sleep push run 48483579831 was cancelled and is not evidence.
+- Later accelerated rerun `48490179256` on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093` passed G3 7/7 but failed G4 because M-04/M-05/M-06 were noisy and the same-code control failed; no threshold was changed.
+- Ed25519 iteration-manifest verification requires the pinned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`; missing or invalid signatures fail closed. Owner key provisioning and exact-SHA CI remain pending.
 - G5 remains shadow and `evolution_enabled=false`.
 
 ## Aether safety and readiness increment — 3.1.24

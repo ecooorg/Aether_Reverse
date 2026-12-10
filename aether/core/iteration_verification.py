@@ -1,9 +1,15 @@
 """Evidence-driven verification iteration contracts for Aether launch gates."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
 import re
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,6 +52,105 @@ G7_SCENARIOS = (
     "storage_growth_bound",
     "same_sha_replay_reproducibility",
 )
+TRUSTED_PUBLIC_KEY_ENV = "AETHER_ITERATION_TRUSTED_PUBLIC_KEY"
+SIGNING_PRIVATE_KEY_ENV = "AETHER_ITERATION_SIGNING_PRIVATE_KEY"
+TRUSTED_ANCHOR_REF = "github-actions-variable:AETHER_ITERATION_TRUSTED_PUBLIC_KEY"
+
+
+def _iteration_signing_payload(record, gate):
+    payload = {
+        "schema": SCHEMA,
+        "gate": gate,
+        "iteration_id": record.get("iteration_id"),
+        "scenario_id": record.get("scenario_id"),
+        "run_id": record.get("run_id"),
+        "status": record.get("status"),
+        "base_sha": record.get("base_sha"),
+        "evidence_ids": record.get("evidence_ids"),
+        "evidence_sha256": record.get("evidence_sha256"),
+        "time_model": record.get("time_model"),
+        "critic": record.get("critic"),
+    }
+    return json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+
+
+def sign_iteration_record(record, gate, private_key_pem=None, verification_run_id=None):
+    """Sign a complete scenario record with the repository's Ed25519 iteration key."""
+    if not isinstance(record, dict) or not isinstance(gate, str) or not gate:
+        raise ValueError("invalid_iteration_signing_input")
+    pem = private_key_pem or os.getenv(SIGNING_PRIVATE_KEY_ENV)
+    if not isinstance(pem, str) or not pem.strip():
+        raise ValueError("iteration_signing_private_key_unavailable")
+    try:
+        private_key = serialization.load_pem_private_key(pem.encode("utf-8"), password=None)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("iteration_signing_private_key_invalid") from exc
+    if not isinstance(private_key, Ed25519PrivateKey):
+        raise ValueError("iteration_signing_key_must_be_ed25519")
+    public_key = private_key.public_key()
+    public_der = public_key.public_bytes(
+        serialization.Encoding.DER,
+        serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+    fingerprint = hashlib.sha256(public_der).hexdigest()
+    signature = private_key.sign(_iteration_signing_payload(record, gate)).hex()
+    verification_run_id = str(
+        verification_run_id or os.getenv("GITHUB_RUN_ID", "")
+    ).strip()
+    if not verification_run_id:
+        raise ValueError("iteration_verification_run_id_required")
+    signed = dict(record)
+    signed["integrity"] = {
+        "verified": True,
+        "algorithm": "ed25519",
+        "signer_fingerprint": fingerprint,
+        "signature_ref": "ed25519:" + hashlib.sha256(bytes.fromhex(signature)).hexdigest(),
+        "signature": signature,
+        "signed_evidence_sha256": record.get("evidence_sha256"),
+        "verification_run_id": verification_run_id,
+        "trusted_anchor_ref": TRUSTED_ANCHOR_REF,
+    }
+    return signed
+
+
+def _verify_iteration_integrity(record, gate):
+    """Verify the signature against the pinned public key; metadata alone is never proof."""
+    integrity = record.get("integrity")
+    pem = os.getenv(TRUSTED_PUBLIC_KEY_ENV)
+    if not isinstance(integrity, dict) or not isinstance(pem, str) or not pem.strip():
+        return False
+    signature = integrity.get("signature")
+    if not isinstance(signature, str) or re.fullmatch(r"[0-9a-f]{128}", signature) is None:
+        return False
+    try:
+        public_key = serialization.load_pem_public_key(pem.encode("utf-8"))
+        if not isinstance(public_key, Ed25519PublicKey):
+            return False
+        public_der = public_key.public_bytes(
+            serialization.Encoding.DER,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        fingerprint = hashlib.sha256(public_der).hexdigest()
+        if (
+            integrity.get("verified") is not True
+            or integrity.get("algorithm") != "ed25519"
+            or integrity.get("signer_fingerprint") != fingerprint
+            or integrity.get("signature_ref")
+            != "ed25519:" + hashlib.sha256(bytes.fromhex(signature)).hexdigest()
+            or integrity.get("signed_evidence_sha256") != record.get("evidence_sha256")
+            or not isinstance(integrity.get("verification_run_id"), str)
+            or not integrity["verification_run_id"]
+            or integrity.get("trusted_anchor_ref") != TRUSTED_ANCHOR_REF
+        ):
+            return False
+        public_key.verify(bytes.fromhex(signature), _iteration_signing_payload(record, gate))
+        return True
+    except (InvalidSignature, TypeError, ValueError, OSError):
+        return False
+
+
 REAL_TIME_SCENARIOS = {
     "real_storage_reopen",
     "process_restart_recovery",
@@ -86,6 +191,8 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
     valid_by_scenario = {}
     seen_iteration_ids = set()
     seen_run_ids = set()
+    seen_scenarios = set()
+    seen_evidence_ids = set()
     invalid_records = 0
     if not isinstance(records, list):
         records = []
@@ -128,7 +235,7 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             and critic.get("evidence_sha256") == record.get("evidence_sha256")
             and isinstance(integrity, dict)
             and integrity.get("verified") is True
-            and integrity.get("algorithm") in {"ed25519", "hmac-sha256"}
+            and integrity.get("algorithm") == "ed25519"
             and isinstance(integrity.get("signer_fingerprint"), str)
             and bool(integrity["signer_fingerprint"])
             and isinstance(integrity.get("signature_ref"), str)
@@ -136,8 +243,8 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
             and integrity.get("signed_evidence_sha256") == record.get("evidence_sha256")
             and isinstance(integrity.get("verification_run_id"), str)
             and bool(integrity["verification_run_id"])
-            and isinstance(integrity.get("trusted_anchor_ref"), str)
-            and bool(integrity["trusted_anchor_ref"])
+            and integrity.get("trusted_anchor_ref") == TRUSTED_ANCHOR_REF
+            and _verify_iteration_integrity(record, gate)
         )
         if scenario in REAL_TIME_SCENARIOS:
             valid = valid and record.get("time_model") == "real"
@@ -146,9 +253,14 @@ def evaluate_iteration_manifest(manifest, gate, required_scenarios, owner_requir
         if not valid:
             invalid_records += 1
             continue
+        if scenario in seen_scenarios or any(item in seen_evidence_ids for item in evidence_ids):
+            invalid_records += 1
+            continue
         seen_iteration_ids.add(iteration_id)
         seen_run_ids.add(run_id)
-        valid_by_scenario.setdefault(scenario, record)
+        seen_scenarios.add(scenario)
+        seen_evidence_ids.update(evidence_ids)
+        valid_by_scenario[scenario] = record
 
     missing = [scenario for scenario in required if scenario not in valid_by_scenario]
     owner_ok = (

@@ -1,15 +1,36 @@
 import copy
 
+import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from aether.core.iteration_verification import (
     G3_SCENARIOS,
     G5_SCENARIOS,
     G7_SCENARIOS,
     LogicalClock,
     evaluate_iteration_manifest,
+    sign_iteration_record,
 )
 
+_PRIVATE_KEY = Ed25519PrivateKey.generate()
+_PRIVATE_PEM = _PRIVATE_KEY.private_bytes(
+    serialization.Encoding.PEM,
+    serialization.PrivateFormat.PKCS8,
+    serialization.NoEncryption(),
+).decode("utf-8")
+_PUBLIC_PEM = _PRIVATE_KEY.public_key().public_bytes(
+    serialization.Encoding.PEM,
+    serialization.PublicFormat.SubjectPublicKeyInfo,
+).decode("utf-8")
 
-def _record(scenario, index):
+
+@pytest.fixture(autouse=True)
+def _trusted_iteration_key(monkeypatch):
+    monkeypatch.setenv("AETHER_ITERATION_TRUSTED_PUBLIC_KEY", _PUBLIC_PEM)
+
+
+def _record(scenario, index, gate):
     real = scenario in {
         "real_storage_reopen",
         "process_restart_recovery",
@@ -18,13 +39,12 @@ def _record(scenario, index):
     }
     digest = "b" * 64
     run_id = f"run-{index}"
-    base_sha = "a" * 40
-    return {
+    record = {
         "iteration_id": f"iteration-{index}",
         "scenario_id": scenario,
         "run_id": run_id,
         "status": "passed",
-        "base_sha": base_sha,
+        "base_sha": "a" * 40,
         "evidence_ids": [f"evidence-{index}"],
         "evidence_sha256": digest,
         "time_model": "real" if real else "logical",
@@ -33,32 +53,30 @@ def _record(scenario, index):
             "independent": True,
             "critic_id": "critic-v1",
             "run_id": run_id,
-            "base_sha": base_sha,
+            "base_sha": "a" * 40,
             "evidence_sha256": digest,
         },
-        "integrity": {
-            "verified": True,
-            "algorithm": "ed25519",
-            "signer_fingerprint": "key-fingerprint",
-            "signature_ref": f"signature-{index}",
-            "signed_evidence_sha256": digest,
-            "verification_run_id": f"verify-{index}",
-            "trusted_anchor_ref": "local-trust-anchor-v1",
-        },
     }
+    return sign_iteration_record(
+        record, gate, private_key_pem=_PRIVATE_PEM,
+        verification_run_id=f"verify-{index}",
+    )
 
 
 def _manifest(gate, scenarios):
     return {
         "schema": "aether-iteration-manifest@1",
         "gate": gate,
-        "iterations": [_record(scenario, index) for index, scenario in enumerate(scenarios)],
+        "iterations": [
+            _record(scenario, index, gate)
+            for index, scenario in enumerate(scenarios)
+        ],
         "owner_verified": True,
         "run_ref": "https://github.com/ecooorg/reverse/actions/runs/1",
     }
 
 
-def test_g3_and_g5_require_unique_scenario_iterations():
+def test_g3_and_g5_require_unique_signed_scenario_iterations():
     for gate, scenarios in (("g3", G3_SCENARIOS), ("g5", G5_SCENARIOS)):
         result = evaluate_iteration_manifest(_manifest(gate, scenarios), gate, scenarios)
         assert result["status"] == "passed"
@@ -72,10 +90,11 @@ def test_g7_requires_logical_and_real_time_evidence_classes():
     )
     assert result["status"] == "passed"
     altered = copy.deepcopy(_manifest("g7", G7_SCENARIOS))
-    next(
+    target = next(
         item for item in altered["iterations"]
         if item["scenario_id"] == "backup_restore"
-    )["time_model"] = "logical"
+    )
+    target["time_model"] = "logical"
     result = evaluate_iteration_manifest(altered, "g7", G7_SCENARIOS, True)
     assert result["status"] == "pending"
     assert "backup_restore" in result["missing_scenarios"]
@@ -119,16 +138,12 @@ def test_logical_clock_advances_without_wall_clock_sleep():
 def test_logical_clock_rejects_invalid_advances():
     clock = LogicalClock()
     for value in (-1, float("nan"), float("inf"), True, "10"):
-        try:
+        with pytest.raises(ValueError):
             clock.advance(value)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("invalid logical time advance was accepted")
     assert clock.monotonic() == 0.0
 
 
-def test_iteration_gate_binds_critic_and_trusted_signature_to_same_evidence():
+def test_iteration_gate_binds_critic_and_signature_to_same_evidence():
     manifest = _manifest("g3", G3_SCENARIOS)
     manifest["iterations"][0]["critic"]["evidence_sha256"] = "c" * 64
     manifest["iterations"][1]["integrity"]["signed_evidence_sha256"] = "c" * 64
@@ -136,3 +151,30 @@ def test_iteration_gate_binds_critic_and_trusted_signature_to_same_evidence():
     result = evaluate_iteration_manifest(manifest, "g3", G3_SCENARIOS)
     assert result["status"] == "pending"
     assert result["invalid_records"] == 3
+
+
+def test_iteration_gate_rejects_missing_trusted_key(monkeypatch):
+    monkeypatch.delenv("AETHER_ITERATION_TRUSTED_PUBLIC_KEY")
+    result = evaluate_iteration_manifest(
+        _manifest("g3", G3_SCENARIOS), "g3", G3_SCENARIOS
+    )
+    assert result["status"] == "pending"
+    assert result["invalid_records"] == len(G3_SCENARIOS)
+
+
+def test_iteration_gate_rejects_tampered_evidence_digest():
+    manifest = _manifest("g3", G3_SCENARIOS)
+    manifest["iterations"][0]["evidence_sha256"] = "c" * 64
+    result = evaluate_iteration_manifest(manifest, "g3", G3_SCENARIOS)
+    assert result["status"] == "pending"
+    assert result["invalid_records"] == 1
+
+
+def test_iteration_gate_rejects_duplicate_scenario_even_with_distinct_signature():
+    manifest = _manifest("g3", G3_SCENARIOS)
+    duplicate = _record(G3_SCENARIOS[0], 100, "g3")
+    manifest["iterations"].append(duplicate)
+    result = evaluate_iteration_manifest(manifest, "g3", G3_SCENARIOS)
+    assert result["status"] == "pending"
+    assert result["invalid_records"] == 1
+    assert result["iterations_completed"] == len(G3_SCENARIOS)

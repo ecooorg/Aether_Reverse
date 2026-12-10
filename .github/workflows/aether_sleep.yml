@@ -65,6 +65,7 @@ jobs:
         id: sleep
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AETHER_ITERATION_TRUSTED_PUBLIC_KEY: ${{ vars.AETHER_ITERATION_TRUSTED_PUBLIC_KEY }}
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           AETHER_GEMINI_DIRECT_MODE: ${{ vars.AETHER_GEMINI_DIRECT_MODE || 'true' }}
