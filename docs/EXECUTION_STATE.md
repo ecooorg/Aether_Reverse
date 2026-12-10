@@ -61,3 +61,12 @@
 - Required exact-SHA checks on the current/final main SHA: pending.
 
 **Next action:** inspect every Actions run triggered by this Package 1 increment, correct failures directly on `main`, then obtain the remaining owner-provided keys and manual acceptance evidence.
+
+
+## Package 1 execution checkpoint — 2026-12-10
+
+- Private Aether chat UI and Worker are deployed; Worker run `48511531099` and Pages run `48511531273` succeeded on `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. The latest chat regression suite is being rerun on the current package SHA.
+- The owner must still perform OAuth login and private send/reply acceptance, and verify that no public Issue comment is created.
+- The Ed25519 verifier/signer helper and negative tests exist, but no dedicated workflow currently consumes real scenario artifacts and signs them. This integration is still executable Package 1 work; owner secret/public-key provisioning is a separate external prerequisite.
+- G3/G5/G7 signed scenario iterations and G6 manual PWA acceptance remain open. G4 noise acceptance failed in the latest accelerated run; do not relax CV ≤ 0.10.
+- Keep `evolution_enabled=false` and G5 in shadow. This report is diagnostic only.
