@@ -12,14 +12,15 @@ def _manifest():
     return {
         "schema_version": 1,
         "base_sha": "a" * 40,
+        "candidate_sha": "b" * 40,
         "authorization": {"owner_authorized": True},
         "producer_identity": "runner-A",
         "evidence": [{
-            "run_id": "run-1", "digest": "sha256:" + "b" * 64, "base_sha": "a" * 40,
+            "run_id": "run-1", "digest": "sha256:" + "b" * 64, "base_sha": "a" * 40, "candidate_sha": "b" * 40,
             "timestamp": "2026-12-09T23:00:00Z",
         }],
         "critic": {"approved": True, "identity": "critic-B"},
-        "rollback": {"verified": True, "baseline_sha": "a" * 40},
+        "rollback": {"verified": True, "baseline_sha": "a" * 40, "candidate_sha": "b" * 40},
         "changed_paths": ["src/analysis-demo.ts"],
         "rate_limit": {"used": 1, "maximum": 3},
         "incident": {"downgrade_verified": True},
@@ -40,10 +41,12 @@ def test_elg_manifest_validates_all_nine_static_contracts_without_authority():
 @pytest.mark.parametrize(("mutate", "expected"), [
     (lambda value: value.pop("authorization"), "authorization_missing"),
     (lambda value: value.update(base_sha="bad"), "base_sha_invalid"),
+    (lambda value: value.update(candidate_sha="bad"), "candidate_sha_invalid"),
+    (lambda value: value["evidence"][0].update(candidate_sha="d" * 40), "evidence_candidate_sha_mismatch"),
     (lambda value: value["evidence"][0].update(base_sha="d" * 40), "evidence_base_sha_mismatch"),
     (lambda value: value["evidence"][0].update(timestamp="2020-01-01T00:00:00Z"), "evidence_stale"),
     (lambda value: value["evidence"].append(deepcopy(value["evidence"][0])), "duplicate_run_id"),
-    (lambda value: value.update(rollback={"verified": False, "baseline_sha": "c" * 40}), "rollback_proof_invalid"),
+    (lambda value: value.update(rollback={"verified": False, "baseline_sha": "c" * 40, "candidate_sha": "b" * 40}), "rollback_proof_invalid"),
     (lambda value: value.update(changed_paths=["aether/core/loop.py"]), "ring_violation"),
     (lambda value: value.update(rate_limit={"used": 4, "maximum": 3}), "rate_limit_overflow"),
     (lambda value: value.update(incident={"downgrade_verified": False}), "incident_downgrade_failure"),
@@ -79,7 +82,7 @@ def test_elg_manifest_rejects_malformed_manifest_and_gate_inventory():
 def test_elg_manifest_schema_declares_all_required_static_fields():
     assert ELG_MANIFEST_SCHEMA["type"] == "object"
     assert set(ELG_MANIFEST_SCHEMA["required"]) == {
-        "schema_version", "base_sha", "authorization", "producer_identity",
+        "schema_version", "base_sha", "candidate_sha", "authorization", "producer_identity",
         "evidence", "critic", "rollback", "changed_paths", "rate_limit",
         "incident", "emergency_off", "gates",
     }
