@@ -141,3 +141,11 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'if(polling||!authenticated||document.hidden)return;' in APP
     assert 'schedulePoll(document.hidden?15000:10000);' in APP
     assert 'document.addEventListener("visibilitychange"' in APP
+
+
+def test_package_one_records_deployment_and_unclosed_owner_signing_gates():
+    queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
+    assert "dedicated owner-only signing workflow" in queue
+    assert "48511531099" in queue
+    assert "owner OAuth login and private send/reply round-trip" in queue
+    assert "G5 remains shadow" in queue
