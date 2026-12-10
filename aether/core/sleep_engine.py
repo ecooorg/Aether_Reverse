@@ -515,7 +515,7 @@ def sleep_cycle(dry_run=False, experiment=False):
         g5_iteration_status = _g5_codelet_iteration_status()
         g6_report = _g6_grounding_report()
         trigger = os.getenv("GITHUB_EVENT_NAME", "manual")
-        nightly_payload = {
+        iteration_payload = {
             "trigger": trigger,
             "comparison_count": g5_iteration_status["comparison_count"],
             "independent_run_count": g5_iteration_status.get("independent_run_count", 0),
@@ -537,8 +537,8 @@ def sleep_cycle(dry_run=False, experiment=False):
                 else "legacy"
             ),
         }
-        reflect(json.dumps(nightly_payload, sort_keys=True), "g5_codelet_shadow_iteration_report")
-        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_nightly_report")
+        reflect(json.dumps(iteration_payload, sort_keys=True), "g5_codelet_shadow_iteration_report")
+        reflect(json.dumps(g6_report, sort_keys=True), "g6_grounding_iteration_report")
         reflect(
             f"Sleep consolidation indexed {inspection['total']} Reverse source files "
             f"using {inspection.get('indexer')}; graph changed={inspection.get('changed')}.",
