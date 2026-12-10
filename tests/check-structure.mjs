@@ -100,3 +100,35 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(`structure OK: ${files.length} files checked${built ? ' (including built targets)' : ''}`);
+
+
+// 4. Package execution policy: NEXT.md is the four-package append-only queue.
+const agentsPolicy = readFileSync('AGENTS.md', 'utf8');
+const nextPlan = readFileSync('NEXT.md', 'utf8');
+const requiredPolicy = [
+  'Package protocol',
+  'maximum feasible number of independent verification iterations',
+  'do not close the package',
+  'directly to `main`',
+  'isolated tests',
+];
+for (const phrase of requiredPolicy) {
+  if (!agentsPolicy.includes(phrase)) {
+    errors.push(`AGENTS.md is missing mandatory package rule: ${phrase}`);
+  }
+}
+const packageHeadings = [...nextPlan.matchAll(/^## Package [1-4] — /gm)];
+if (packageHeadings.length !== 4) {
+  errors.push(`NEXT.md must define exactly four ordered packages (found ${packageHeadings.length})`);
+}
+for (let index = 1; index <= 4; index += 1) {
+  if (!nextPlan.includes(`## Package ${index} —`)) {
+    errors.push(`NEXT.md is missing Package ${index}`);
+  }
+}
+if (!nextPlan.includes('Append-only discoveries and verification iterations')) {
+  errors.push('NEXT.md must retain its append-only task intake section');
+}
+if (!nextPlan.includes('evolution_enabled=false')) {
+  errors.push('NEXT.md must preserve the disabled evolution safety baseline');
+}
