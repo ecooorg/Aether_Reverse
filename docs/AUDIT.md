@@ -1,3 +1,21 @@
+## Audit 90 — 2026-12-10 — Four-package delivery contract and Package 1 verification hardening
+
+**Version:** 3.1.27.
+
+- Established root `NEXT.md` as the authoritative append-only four-package queue. Updated `AGENTS.md`, README, ROADMAP, PRODUCT_AND_ITERATION_PLAN, ITERATION_READINESS, CAPABILITIES and GROUND/TRACE roadmaps to require package-based parallel implementation, maximum feasible independent verification iterations, direct-to-main delivery, and green exact-SHA CI before package closure.
+- Added structure and Python regression checks for exactly four packages, mandatory assistant rules, package-document parity, public readiness UI privacy/accessibility, and launch-readiness counts/diagnostic-only authority.
+- Added G5 finalizer hardening: exactly one iteration report must match the current workflow run ID, and the report's `repo_sha` must equal `GITHUB_SHA`. The report producer now stamps that SHA. Missing, duplicate or mismatched reports fail closed.
+- Added G7 read-only snapshot non-mutation, abrupt-process-exit WAL recovery and SQLite backup/restore integrity regressions.
+- Preserved `evolution_enabled=false`, G5 shadow mode, protected paths, Critic thresholds, rollback policy and owner authorization requirements.
+
+**Baseline measurement evidence:** accelerated run 48483579856 passed G3 7/7 with zero invariant violations. G4 remained not passed: M-04 CV 0.167779 and M-06 CV 0.137678 at 21 samples each, above the unchanged 0.10 maximum; same-code control was not accepted. The seeded M-03 positive control correctly detected the injected regression. No threshold was relaxed.
+
+**Verification status:** Structure run 48486254059 passed on pre-final SHA `aa6359a602171cce0862310fddf4cfdd849a755b`; Supply chain 48486254134 and Aether measurement 48486254142 passed on that same pre-final SHA. Aether CI 48486254056 and accelerated G3/G4 48486254095 were still running at the time of this audit. These results do not close the final SHA `c89e309dbadb48b74ccededfe7c2a6221f43c91a`; exact-SHA checks must be observed after the final package commit.
+
+**External acceptance remains open:** G6 installed-PWA owner acceptance and T0-07 controlled candidate-cycle trial require separate owner action. No such acceptance or authorization is inferred.
+
+---
+
 ## Audit 89 — 2026-12-09 — Patch Q Environment Registry and unified L0–L3 preservation foundation
 
 **Version:** 3.1.23.
