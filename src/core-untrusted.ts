@@ -115,3 +115,5 @@ export function wrapUntrusted(value: unknown): {
     const obj = { ...(bounded as Record<string, unknown>), untrustedContent: marker, ...budget };
     return { text: obj, structured: obj };
 }
+
+// Package 4: JSON envelopes keep target-derived values inert at prompt and resource boundaries.
