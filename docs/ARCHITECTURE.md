@@ -506,3 +506,11 @@ The initial scenario catalogs require G3 = 7, G5 = 8 and G7 = 9 unique scenario 
 ## GROUND iteration evidence integrity (3.1.28)
 
 G3/G5/G7 iteration manifests are accepted only when their Ed25519 signatures verify against the pinned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. The signed payload binds the gate, scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Duplicate scenarios, reused evidence IDs, missing trust anchors and altered payloads fail closed. The matching private key is an Actions secret and is never stored in the repository. This verifier does not create scenario evidence or close any gate by itself; registered scenario runs and independent Critic results remain required.
+
+
+## Package 1 delivery checkpoint — 2026-12-10
+
+- Mainline SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`: Structure `48511531235`, Capabilities `48511531300`, Supply chain `48511531470`, Pages `48511531273` and private Worker deploy `48511531099` all succeeded. Worker deploy completed the deployment/configuration job successfully.
+- The private chat UI now polls sequentially every 10 seconds, reconciles messages by stable ID/signature, preserves reading position, and does not redraw the full message list on every poll. This checkpoint is deployed.
+- Package 1 remains open: exact-final-SHA Aether CI/measurement/sleep and accelerated G3/G4 acceptance must be green; G4's latest measured run failed unchanged noise limits; G3/G5/G7 signed scenario evidence, G6 manual PWA acceptance, owner-provisioned Ed25519 key pair and owner OAuth chat round-trip remain explicit blockers.
+- This status does not infer owner approval and does not change `evolution_enabled=false` or G5 shadow mode.
