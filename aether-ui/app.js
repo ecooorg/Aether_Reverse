@@ -167,17 +167,6 @@ async function loadRuns(){
  const data=await get("/actions/runs?per_page=12"),host=$("runs");host.replaceChildren();
  (data.workflow_runs||[]).forEach(r=>{const row=document.createElement("div");row.className="run";const left=document.createElement("div"),name=document.createElement("b"),detail=document.createElement("small"),badge=document.createElement("span");name.textContent=r.name;detail.textContent=date(r.updated_at)+" · "+r.head_sha.slice(0,7);left.append(name,detail);badge.className="badge"+(r.conclusion==="failure"?" failure":"");badge.textContent=r.status==="completed"?(r.conclusion||"завершён"):"выполняется";row.append(left,badge);row.onclick=()=>window.open(r.html_url,"_blank","noopener");host.append(row)});
 }
-async function refresh(){
- try{
-  if(!CHAT_API)throw new Error("Защищённый API не настроен. Публичный канал Issues отключён.");
-  await refreshPrivateChat();
- }catch(e){
-  authenticated=false;$("send").disabled=true;$("connection").textContent="Нет связи";
-  $("notice").textContent=e.status===401?"Сессия истекла. Войди через GitHub снова.":e.message||"Не удалось обновить защищённый чат.";
-  $("channel-detail").textContent="Защищённый чат недоступен";
-  $("privacy").textContent="Публичная отправка через GitHub Issues отключена. Повтори подключение позже.";
- }
-}
 async function sendMessage(e){
  e?.preventDefault();const input=$("message"),text=input.value.trim();if(!text)return;
  if(!CHAT_API||!authenticated){$("notice").textContent="Сначала войди в защищённый чат.";return}
