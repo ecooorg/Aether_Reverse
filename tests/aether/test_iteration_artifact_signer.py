@@ -7,6 +7,13 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from aether.scripts.sign_iteration_artifact import main
 
 
+
+
+@pytest.fixture(autouse=True)
+def _deterministic_verification_run_id(monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "99999")
+
+
 def _keys():
     private = Ed25519PrivateKey.generate()
     private_pem = private.private_bytes(

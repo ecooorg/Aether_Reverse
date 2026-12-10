@@ -297,7 +297,6 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
     dirty=_only_mutable_state_is_dirty()
     if dirty: return {"status":"rejected_worktree","paths":dirty}
 
-    head=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
     trace_binding = critic_result.get("trace_preregistration")
     if not isinstance(trace_binding, dict):
         return {"status":"rejected_t2_03","reason":"preregistration_binding_required"}
@@ -305,6 +304,7 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
     evidence_ids = trace_binding.get("evidence_ids")
     if not isinstance(prediction_id, str) or not isinstance(evidence_ids, list) or not evidence_ids:
         return {"status":"rejected_t2_03","reason":"preregistration_binding_invalid"}
+    head=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
     try:
         from aether.core.evidence import evidence_for_edge
         from aether.core.trace_preregistration import (

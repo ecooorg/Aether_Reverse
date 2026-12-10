@@ -1,3 +1,10 @@
+## 3.1.43 — Make candidate sandbox tests independent of host CI metadata
+
+- Reject missing T2-03 preregistration before reading Git HEAD, so the negative gate is testable in the source-only sandbox.
+- Mock the GitHub CLI boundary directly in remote-gate and rollback unit tests; do not execute helper binaries from the sandbox's noexec /tmp.
+- Give artifact-signer tests an explicit deterministic workflow-run ID rather than inheriting host GitHub environment state.
+- Attempt 12 (48575874399) remains rolled back with no candidate; these fixes address its baseline-test failures and do not claim a successful candidate cycle.
+
 ## 3.1.42 — Correct controlled-evolution workflow contract
 
 - Align the baseline-corpus workflow safety assertion with the explicit `python -B` invocation; bytecode suppression remains enabled and workflow behavior is unchanged.
