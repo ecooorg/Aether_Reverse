@@ -1,3 +1,7 @@
+## 3.1.64 — Remove unreachable MCP dispatch statement
+
+- Remove an unreachable return left after the modern prompts/list response branch; preserve both modern and legacy response behavior.
+
 ## 3.1.63 — Apply canonical MCP protocol formatting
 
 - Apply the exact TypeScript 5.9.3 printer output to the MCP server and end-to-end protocol tests; preserve all protocol assertions and behavior.

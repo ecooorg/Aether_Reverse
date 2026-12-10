@@ -484,7 +484,6 @@ async function handleLine(line: string) {
                         : result });
                 return;
             }
-            return;
         case 'prompts/get': {
             try {
                 const name = req.params?.name;
