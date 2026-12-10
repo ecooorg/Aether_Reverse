@@ -1,3 +1,7 @@
+## 3.1.65 — Reconcile current product version in roadmap dashboard
+
+- Update the ROADMAP status dashboard version row to the shipped version so the capability consistency assertion matches the version heading.
+
 ## 3.1.64 — Remove unreachable MCP dispatch statement
 
 - Remove an unreachable return left after the modern prompts/list response branch; preserve both modern and legacy response behavior.
