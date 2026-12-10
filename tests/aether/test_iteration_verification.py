@@ -1,0 +1,71 @@
+import copy
+
+from aether.core.iteration_verification import (
+    G3_SCENARIOS, G5_SCENARIOS, G7_SCENARIOS, evaluate_iteration_manifest,
+)
+
+
+def _record(scenario, index):
+    real = scenario in {
+        "real_storage_reopen", "process_restart_recovery",
+        "crash_and_wal_recovery", "backup_restore",
+    }
+    return {
+        "iteration_id": f"iteration-{index}", "scenario_id": scenario,
+        "run_id": f"run-{index}", "status": "passed", "base_sha": "a" * 40,
+        "evidence_ids": [f"evidence-{index}"], "evidence_sha256": "b" * 64,
+        "time_model": "real" if real else "logical",
+        "critic": {"status": "passed", "independent": True, "critic_id": "critic-v1"},
+        "integrity": {"verified": True, "algorithm": "ed25519",
+                      "signer_fingerprint": "key-fingerprint",
+                      "signature_ref": f"signature-{index}"},
+    }
+
+
+def _manifest(gate, scenarios):
+    return {"schema": "aether-iteration-manifest@1", "gate": gate,
+            "iterations": [_record(scenario, i) for i, scenario in enumerate(scenarios)],
+            "owner_verified": True,
+            "run_ref": "https://github.com/ecooorg/reverse/actions/runs/1"}
+
+
+def test_g3_and_g5_require_unique_scenario_iterations():
+    for gate, scenarios in (("g3", G3_SCENARIOS), ("g5", G5_SCENARIOS)):
+        result = evaluate_iteration_manifest(_manifest(gate, scenarios), gate, scenarios)
+        assert result["status"] == "passed"
+        assert result["iterations_completed"] == len(scenarios)
+        assert result["iterations_remaining"] == 0
+
+
+def test_g7_requires_logical_and_real_time_evidence_classes():
+    result = evaluate_iteration_manifest(_manifest("g7", G7_SCENARIOS), "g7", G7_SCENARIOS, True)
+    assert result["status"] == "passed"
+    altered = copy.deepcopy(_manifest("g7", G7_SCENARIOS))
+    next(item for item in altered["iterations"] if item["scenario_id"] == "backup_restore")["time_model"] = "logical"
+    result = evaluate_iteration_manifest(altered, "g7", G7_SCENARIOS, True)
+    assert result["status"] == "pending"
+    assert "backup_restore" in result["missing_scenarios"]
+
+
+def test_iteration_gate_rejects_duplicate_ids_unreviewed_and_unsigned_evidence():
+    manifest = _manifest("g3", G3_SCENARIOS)
+    manifest["iterations"][1]["iteration_id"] = manifest["iterations"][0]["iteration_id"]
+    manifest["iterations"][2]["critic"]["independent"] = False
+    manifest["iterations"][3]["integrity"]["verified"] = False
+    result = evaluate_iteration_manifest(manifest, "g3", G3_SCENARIOS)
+    assert result["status"] == "pending"
+    assert result["invalid_records"] == 3
+    assert result["iterations_remaining"] == 3
+
+
+def test_missing_manifest_fails_closed_and_counts_missing_owner_record():
+    result = evaluate_iteration_manifest({}, "g7", G7_SCENARIOS, True)
+    assert result["status"] == "pending"
+    assert result["iterations_completed"] == 0
+    assert result["iterations_remaining"] == len(G7_SCENARIOS) + 2
+
+
+def test_gate_and_schema_binding_are_required():
+    result = evaluate_iteration_manifest(_manifest("g3", G3_SCENARIOS), "g5", G5_SCENARIOS)
+    assert result["status"] == "pending"
+    assert result["manifest_valid"] is False
