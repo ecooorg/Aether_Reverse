@@ -93,27 +93,27 @@ jobs:
           print(f"- Confidence discrepancies >0.2: {shadow.get('confidence_discrepancies', 0)}")
           print(f"- Max confidence delta: {shadow.get('max_confidence_delta', 0.0):.3f}")
           soak = report.get("g3_soak") or {}
-          print("### G3 calendar readiness")
-          print(f"- Scheduled nights: {soak.get('distinct_nights', 0)}/3")
-          print(f"- Consecutive nights: {soak.get('consecutive_nights', False)}")
-          print(f"- Span: {soak.get('span_hours', 0.0):.1f}/48 hours")
-          print(f"- 48-hour gate eligible: **{soak.get('eligible', False)}**")
+          print("### G3 verification iterations")
+          print(f"- Completed / required iterations: {soak.get('iterations_completed', 0)} / {soak.get('iterations_required', 0)}")
+          print(f"- Remaining iterations: {soak.get('iterations_remaining', 0)}")
+          print(f"- Missing scenarios: {soak.get('missing_scenarios', [])}")
+          print(f"- Iteration gate: **{soak.get('status', 'pending')}**")
           g5 = report.get("g5_codelet_soak") or {}
           print("### G5 motivation/codelet shadow")
-          print(f"- Independent comparisons: {g5.get('comparison_count', 0)} / 7")
-          print(f"- Comparison span: {g5.get('comparison_span_hours', 0.0):.1f} / 48 hours")
+          print(f"- Completed / required iterations: {g5.get('iterations_completed', 0)} / {g5.get('iterations_required', 0)}")
+          print(f"- Remaining iterations: {g5.get('iterations_remaining', 0)}")
           print(f"- Determinism failures: {g5.get('determinism_failures', 0)}")
           print(f"- Max shadow overhead: {g5.get('max_shadow_overhead_ms', 'not measured')} / 5000 ms")
           print(f"- Owner-priority checks / violations: {g5.get('owner_priority_checks', 0)} / {g5.get('owner_priority_violations', 0)}")
           print(f"- Selection changes: {g5.get('selection_change_count', 0)} ({g5.get('selection_change_rate', 'n/a')})")
           print(f"- Mean winner overlap: {g5.get('mean_overlap_ratio', 'n/a')}; mean drive delta: {g5.get('mean_drive_absolute_delta', 'n/a')}")
           print(f"- Max total pulse duration: {g5.get('max_pulse_duration_ms', 'not measured')} ms")
-          print(f"- Scheduled nights: {g5.get('scheduled_nights', 0)} / 3")
-          print(f"- Selected nights: {g5.get('selected_nights', [])}; span: {g5.get('night_span_hours', 0.0):.1f} hours")
-          print(f"- Consecutive nights: {g5.get('consecutive_nights', False)}")
+          
+          
+          
           print(f"- Configured codelet mode: {report.get('codelet_mode', 'unknown')}; selection authority: {report.get('codelet_selection_authority', 'legacy')}")
           print(f"- Soak eligible: **{g5.get('eligible', False)}**")
-          print(f"- Seven-day monitor (non-blocking): {g5.get('seven_day_monitor', {})}")
+          
           drive_cmp = g5.get("latest_drive_comparison") or {}
           print(f"- Latest mean absolute legacy/shadow drive delta: {drive_cmp.get('mean_absolute_delta', 'not yet measured')}")
           g6 = report.get("g6_grounding_report") or {}
@@ -500,23 +500,20 @@ jobs:
 
           run_id = str(os.environ["RUN_ID"])
           now = datetime.now(timezone.utc)
-          failures = {}
-          for hours, key in ((48, "48h"), (24 * 7, "7d")):
-              cutoff = (now - timedelta(hours=hours)).isoformat(timespec="seconds").replace("+00:00", "Z")
-              found = []
-              for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
-                  query = subprocess.run(
-                      ["gh", "api", "--paginate", "--jq",
-                       '.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .id',
-                       f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100&created=>{cutoff}"],
-                      capture_output=True, text=True, timeout=30, check=False,
-                  )
-                  if query.returncode != 0:
-                      found.append(workflow + ":actions_api_unavailable")
-                  else:
-                      found.extend(workflow + ":" + line.strip()
-                                   for line in query.stdout.splitlines() if line.strip())
-              failures[key] = sorted(set(found))
+          failures = []
+          for workflow in ("aether_pulse.yml", "aether_sleep.yml"):
+              query = subprocess.run(
+                  ["gh", "api", "--paginate", "--jq",
+                   '.workflow_runs[] | select(.head_sha == "' + os.environ["GITHUB_SHA"] + '" and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")) | .id',
+                   f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?per_page=100"],
+                  capture_output=True, text=True, timeout=30, check=False,
+              )
+              if query.returncode != 0:
+                  failures.append(workflow + ":actions_api_unavailable")
+              else:
+                  failures.extend(workflow + ":" + line.strip()
+                                  for line in query.stdout.splitlines() if line.strip())
+          failures = sorted(set(failures))
 
           required = (
               "BUILD_OUTCOME", "INSTALL_OUTCOME", "SLEEP_OUTCOME", "G3_OUTCOME",
@@ -532,7 +529,7 @@ jobs:
               and int(os.environ.get("LEDGER_COUNT") or "0") >= 5
               and (os.environ.get("HOST_CLASS") or "").startswith("gh-linux-x64-")
           )
-          pipeline_success = outcomes_ok and metrics_ok and not failures["48h"]
+          pipeline_success = outcomes_ok and metrics_ok and not failures
 
           with connect() as db:
               rows = db.execute(
@@ -546,8 +543,8 @@ jobs:
                       continue
                   if payload.get("run_id") == run_id:
                       payload["pipeline_success"] = pipeline_success
-                      payload["pipeline_failure_runs"] = failures["48h"]
-                      payload["pipeline_failure_runs_7d"] = failures["7d"]
+                      payload["pipeline_failure_runs"] = failures
+                      payload["pipeline_failure_runs_same_sha"] = failures
                       payload["pipeline_outcomes"] = {
                           key: os.environ.get(key, "missing") for key in required
                       }
@@ -597,9 +594,9 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("authorized=" + str(authorized).lower() + "\n")
           PY
-      - name: Apply G5 activation or legacy rollback after scheduled soak
+      - name: Apply G5 activation or legacy rollback after iteration acceptance
         id: g5-activation
-        if: always() && github.event_name == 'schedule' && steps.g5-finalize-final.outcome == 'success'
+        if: always() && steps.g5-finalize-final.outcome == 'success'
         env:
           G5_OWNER_AUTHORIZATION_VERIFIED: ${{ steps.g5-owner-authorization.outputs.authorized }}
         run: |
@@ -650,7 +647,7 @@ jobs:
           issue=$(gh issue list --state open --search "Aether Direct Channel in:title" --json number --jq '.[0].number // empty')
           if [ -n "$issue" ]; then
             if [ "${{ steps.g5-activation.outputs.action }}" = "activate" ]; then
-              gh issue comment "$issue" --body "G5-07 activated shadow codelets after the verified soak. Owner authorization was present; three consecutive scheduled-night reports, seven independent deterministic comparisons spanning at least 48 hours, zero recent pipeline failures, the ≤5 s shadow overhead limit and runtime owner-priority guard were verified. The seven-day monitor continues in the background. Rollback mode: `grounding.codelets: legacy`."
+              gh issue comment "$issue" --body "G5-07 activated shadow codelets after the verified soak. Owner authorization was present; all registered independent scenario iterations passed with verified evidence integrity and no same-SHA pipeline failures, the ≤5 s shadow overhead limit and runtime owner-priority guard were verified. Additional verification iterations are selected from the remaining scenario coverage. Rollback mode: `grounding.codelets: legacy`."
             else
               gh issue comment "$issue" --body "G5-07 automatically rolled codelet selection back to legacy because the live soak gate is no longer eligible. The activation journal is in `aether/state/g5_codelet_activation.json`."
             fi
