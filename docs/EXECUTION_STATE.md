@@ -60,13 +60,25 @@
 - Latest relevant Actions: Aether Sleep `48490837769` success on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093`; Aether workflow dispatch probe `48491029397` success on SHA `8c9e38e81bb2f649039cf00f8d817cfcefbef112`; accelerated G3/G4 `48490179256` failure on SHA `585d24ae2a1a122ae373b102f65c2dd23bbbc093`.
 - Required exact-SHA checks on the current/final main SHA: pending.
 
-**Next action:** inspect every Actions run triggered by this Package 1 increment, correct failures directly on `main`, then obtain the remaining owner-provided keys and manual acceptance evidence.
+**Next action:** finish real G3/G5/G7 evidence producers and signed scenario manifests, complete the remaining English documentation inventory, then obtain exact-final-SHA CI acceptance. Owner key provisioning and manual PWA acceptance have been reported PASS.
 
 
 ## Package 1 execution checkpoint — 2026-12-10
 
 - Private Aether chat UI and Worker are deployed; Worker run `48511531099` and Pages run `48511531273` succeeded on `42ffbdbf7ba4bf399060b7907dc48a78306638a3`. The latest chat regression suite is being rerun on the current package SHA.
-- The owner must still perform OAuth login and private send/reply acceptance, and verify that no public Issue comment is created.
-- The Ed25519 verifier/signer helper and negative tests exist, but no dedicated workflow currently consumes real scenario artifacts and signs them. This integration is still executable Package 1 work; owner secret/public-key provisioning is a separate external prerequisite.
-- G3/G5/G7 signed scenario iterations and G6 manual PWA acceptance remain open. G4 noise acceptance failed in the latest accelerated run; do not relax CV ≤ 0.10.
+- Owner reported installed-PWA acceptance PASS: OAuth, private send/reply, history/scroll and no public Issue/comment fallback.
+- The Ed25519 verifier/signer helper, negative tests and owner-only signing workflow exist. Owner reports that the private-key Actions secret and matching public-key variable are configured. Real G3/G5/G7 scenario artifact producers and signed manifests remain incomplete.
+- G3/G5/G7 signed scenario iterations remain open; G6 manual installed-PWA acceptance is PASS by owner report. G4 pinned-runner G3/G4 pass `48518198484` is recorded in NEXT; long-term baselines and registered scenario evidence remain open. Do not relax CV ≤ 0.10.
 - Keep `evolution_enabled=false` and G5 in shadow. This report is diagnostic only.
+
+
+## Updated execution checkpoint — 2026-12-10, owner authorization and Package 2 trial
+
+- Owner explicitly confirmed in chat that all previously discussed approvals are granted, all related gates are unlocked, and controlled test evolution and Package 2 may begin. This authorization does not authorize production/live evolution or autonomy promotion.
+- Owner reports PWA acceptance PASS and Ed25519 private/public key configuration complete.
+- Global `evolution_enabled=false`; `test_evolution_enabled=true`; G5 remains shadow.
+- Controlled test-evolution attempt budget: seven attempts were consumed. State file `aether/state/test_evolution_trial.json` records the attempt history. No candidate SHA or disposable branch was produced; the final result is `rolled_back`, and `mainline_modified_by_candidate=false`. Run `48538031860` completed the seventh attempt; run `48538823129` skipped because the cap was exhausted. Do not clear or rewrite this history.
+- The final attempt's diagnostic says `Generated patch paths rejected: {'approved': True, 'rejected': []}`. The path allowlist itself approved the parsed paths; the separate exact-target comparison failed. Split these conditions and report the parsed/expected path mismatch explicitly before a new bounded tranche.
+- Documentation protocol commits are on `main`; latest SHA at this checkpoint is `c3748ae38d26a1ed7db4479fdf8b151b0c636456`. Structure `48538823149` and Supply chain `48538823107` were still processing artifacts; Capabilities `48538823169` was still running its push-triggered Linux job and its full package matrix was skipped. No Aether CI run was observed for this docs-only SHA. These checks must not be reported as all-green.
+- English translations completed in this increment: `aether/AETHER.md`, `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_DECISIONS.md`, `docs/research/AETHER_STATE_ASSESSMENT_2026-12-09_v2.md`, `docs/research/consciousness.md`, `docs/research/consciousness_short.md`, `docs/research/consciousness_opinion.md`, `docs/research/audit_aether.md`. Remaining Russian documentation: `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md`, `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/research/consciousness_opinion_2.md`; inventory search should continue to find any further non-English documentation.
+- Current work remains `IN_PROGRESS`; no Package 1 or Package 2 exit gate is claimed.
