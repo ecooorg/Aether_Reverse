@@ -29,6 +29,8 @@ def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback
     assert "id: g5-finalize-final" in sleep
     assert "steps.nightly-acceptance.outcome" in sleep
     assert "pipeline_failure_runs_same_sha" in sleep
+    assert "g5_iteration_report_for_run_count:" in sleep
+    assert "g5_iteration_report_sha_mismatch" in sleep
     assert "if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'" in sleep
     assert "id: g5-activation" in sleep
     assert "steps.g5-finalize-final.outcome == 'success'" in sleep
@@ -122,3 +124,9 @@ def test_package_documents_share_the_authoritative_next_queue():
     plan = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     for task_id in ("P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "T0-07", "T2-03", "Q-1", "R-20"):
         assert task_id in plan
+
+
+
+def test_g5_iteration_report_carries_the_exact_source_sha():
+    sleep_engine = (ROOT / "aether/core/sleep_engine.py").read_text(encoding="utf-8")
+    assert '"repo_sha": os.getenv("GITHUB_SHA", "").strip().lower()' in sleep_engine
