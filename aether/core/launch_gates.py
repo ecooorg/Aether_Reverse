@@ -8,7 +8,7 @@ from pathlib import Path
 from aether.config_loader import load_settings
 from aether.core.metrics import load_metric_registry
 from aether.core.iteration_verification import (
-    G3_SCENARIOS, G5_SCENARIOS, G7_SCENARIOS, load_iteration_manifest,
+    G3_SCENARIOS, G7_SCENARIOS, load_iteration_manifest,
 )
 from aether.core.trace_preregistration import verify_prediction_chain
 from aether.core.trace_uncertainty import evaluate_trace_cycle_gate
