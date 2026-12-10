@@ -1,0 +1,75 @@
+from copy import deepcopy
+from datetime import datetime, timezone
+
+import pytest
+
+from aether.core.trace_launch_gate_manifest import validate_elg_manifest
+
+NOW = datetime(2026, 12, 10, tzinfo=timezone.utc)
+
+
+def _manifest():
+    return {
+        "schema_version": 1,
+        "base_sha": "a" * 40,
+        "authorization": {"owner_authorized": True},
+        "producer_identity": "runner-A",
+        "evidence": [{
+            "run_id": "run-1", "digest": "sha256:" + "b" * 64,
+            "timestamp": "2026-12-09T23:00:00Z",
+        }],
+        "critic": {"approved": True, "identity": "critic-B"},
+        "rollback": {"verified": True, "baseline_sha": "c" * 40},
+        "changed_paths": ["src/analysis-demo.ts"],
+        "rate_limit": {"used": 1, "maximum": 3},
+        "incident": {"downgrade_verified": True},
+        "emergency_off": {"verified": True, "evolution_enabled": False},
+        "gates": [f"ELG-{number}" for number in range(1, 10)],
+    }
+
+
+def test_elg_manifest_validates_all_nine_static_contracts_without_authority():
+    report = validate_elg_manifest(_manifest(), now=NOW)
+    assert report["valid"] is True
+    assert report["gates_checked"] == [f"ELG-{number}" for number in range(1, 10)]
+    assert report["authority_granted"] is False
+    assert report["execution_performed"] is False
+    assert report["evolution_enabled"] is False
+
+
+@pytest.mark.parametrize(("mutate", "expected"), [
+    (lambda value: value.pop("authorization"), "authorization_missing"),
+    (lambda value: value.update(base_sha="bad"), "base_sha_invalid"),
+    (lambda value: value["evidence"][0].update(timestamp="2020-01-01T00:00:00Z"), "evidence_stale"),
+    (lambda value: value["evidence"].append(deepcopy(value["evidence"][0])), "duplicate_run_id"),
+    (lambda value: value.update(rollback={"verified": False, "baseline_sha": "c" * 40}), "rollback_proof_invalid"),
+    (lambda value: value.update(changed_paths=["aether/core/loop.py"]), "ring_violation"),
+    (lambda value: value.update(rate_limit={"used": 4, "maximum": 3}), "rate_limit_overflow"),
+    (lambda value: value.update(incident={"downgrade_verified": False}), "incident_downgrade_failure"),
+    (lambda value: value.update(emergency_off={"verified": False, "evolution_enabled": True}), "emergency_off_failure"),
+])
+def test_elg_manifest_negative_fixtures_fail_closed(mutate, expected):
+    value = _manifest()
+    mutate(value)
+    report = validate_elg_manifest(value, now=NOW)
+    assert report["valid"] is False
+    assert expected in report["errors"]
+    assert report["authority_granted"] is False
+
+
+def test_elg_manifest_rejects_non_independent_critic_and_invalid_digest():
+    value = _manifest()
+    value["critic"]["identity"] = value["producer_identity"]
+    value["evidence"][0]["digest"] = "not-a-digest"
+    report = validate_elg_manifest(value, now=NOW)
+    assert report["valid"] is False
+    assert "critic_not_independent" in report["errors"]
+    assert "evidence_digest_invalid" in report["errors"]
+
+
+def test_elg_manifest_rejects_malformed_manifest_and_gate_inventory():
+    assert validate_elg_manifest(None, now=NOW)["valid"] is False
+    value = _manifest()
+    value["gates"].pop()
+    report = validate_elg_manifest(value, now=NOW)
+    assert "gate_inventory_invalid" in report["errors"]
