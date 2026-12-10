@@ -1,5 +1,5 @@
 {
-  "attempt_count": 19,
+  "attempt_count": 20,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -126,10 +126,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48591998281"
+    },
+    {
+      "attempt_count": 19,
+      "base_sha": "9beacc82308b28f8c9879fead2082a4480b846b0",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48592783266"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
-  "base_sha": "9beacc82308b28f8c9879fead2082a4480b846b0",
+  "base_sha": "474fba42bf57869b8f1ac6fbfb036b521e06fc54",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -137,7 +144,7 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 21,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T16:28:18.570067+00:00",
+  "recorded_at": "2026-12-10T16:31:07.775953+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -151,5 +158,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48592783266"
+  "workflow_run_id": "48593340395"
 }
