@@ -59,6 +59,7 @@ def test_t2_03_candidate_gate_requires_verified_preregistration_and_ancestor(mon
         trace_critic, "verify_prediction_ancestor",
         lambda *_args: {"status": "verified", "is_ancestor": True},
     )
+    monkeypatch.setattr(trace_critic, "evidence_for_edge", lambda _ids: [{"id": "ev-1"}])
     monkeypatch.setattr(
         trace_critic, "evaluate_critic_trace_gate",
         lambda *_args, **_kwargs: {"actionable": True, "uncertainty": {"psi": 0.05}},
@@ -178,3 +179,29 @@ def test_t2_03_candidate_gate_rejects_missing_evidence(monkeypatch):
     assert report["reason"] == "candidate_evidence_missing"
     assert report["candidate_execution_authorized"] is False
     assert report["evolution_authority"] is False
+
+
+def test_t2_03_candidate_gate_rejects_duplicate_and_unregistered_evidence(monkeypatch):
+    monkeypatch.setattr(trace_critic, "verify_prediction_chain", lambda: {"verified": True})
+    monkeypatch.setattr(trace_critic, "load_prediction_record", lambda _id: {
+        "metric_ids": ["M-03"], "correctness_metric_ids": [],
+        "direction": "lower", "commit_sha": "a" * 40,
+    })
+    monkeypatch.setattr(trace_critic, "load_metric_registry", lambda: {
+        "M-03": {"kind": "performance", "direction": "lower"},
+    })
+    monkeypatch.setattr(trace_critic, "verify_prediction_ancestor", lambda *_: {
+        "is_ancestor": True, "status": "verified",
+    })
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, ["ev-1", "ev-1"]
+    )
+    assert report["candidate_gate_passed"] is False
+    assert report["reason"] == "candidate_evidence_ids_invalid"
+
+    monkeypatch.setattr(trace_critic, "evidence_for_edge", lambda _ids: [])
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, ["ev-missing"]
+    )
+    assert report["candidate_gate_passed"] is False
+    assert report["reason"] == "candidate_evidence_not_registered"
