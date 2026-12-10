@@ -824,3 +824,33 @@ def test_sandbox_validation_preserves_concise_node_failure_names():
     assert 'line.lstrip().startswith("not ok ")' in source
     assert '"failure_summary": failure_summary' in source
     assert 'completed.stdout[-500:]' in source
+
+
+
+def test_candidate_patch_application_is_atomic_and_scoped(tmp_path):
+    from aether.core.evolution import _apply_candidate_patch
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(["init", "-q", "-b", "main"], cwd=repo)
+    _git(["config", "user.name", "test"], cwd=repo)
+    _git(["config", "user.email", "test@example.invalid"], cwd=repo)
+    target = repo / "src" / "analysis-demo.ts"
+    target.parent.mkdir()
+    target.write_text("export const value = 1;\n", encoding="utf-8")
+    _git(["add", "src/analysis-demo.ts"], cwd=repo)
+    _git(["commit", "-qm", "baseline"], cwd=repo)
+    good = "--- a/src/analysis-demo.ts\n+++ b/src/analysis-demo.ts\n@@ -1 +1 @@\n-export const value = 1;\n+export const value = 2;\n"
+    _apply_candidate_patch(repo, good, "src/analysis-demo.ts")
+    assert target.read_text(encoding="utf-8") == "export const value = 2;\n"
+    assert _git(["diff", "--name-only"], cwd=repo) == "src/analysis-demo.ts"
+    assert not (repo / ".aether-candidate.patch").exists()
+
+    _git(["restore", "--worktree", "--", "src/analysis-demo.ts"], cwd=repo)
+    drifted = good.replace("value = 1", "value = 9")
+    before = target.read_text(encoding="utf-8")
+    with pytest.raises(RuntimeError, match="does not apply cleanly"):
+        _apply_candidate_patch(repo, drifted, "src/analysis-demo.ts")
+    assert target.read_text(encoding="utf-8") == before
+    assert _git(["diff", "--name-only"], cwd=repo) == ""
+    assert not (repo / ".aether-candidate.patch").exists()
