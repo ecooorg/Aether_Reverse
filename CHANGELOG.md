@@ -1,3 +1,9 @@
+## Unreleased — English documentation and atomic package execution protocol
+
+- Add the mandatory atomic package completion protocol to `AGENTS.md` and `NEXT.md`, including task-by-task verification, blocker isolation, and the explicit package exit status.
+- Set English as the language for all project documentation; remove the former Russian-language exception for GROUND/TRACE planning documents.
+- Translate `docs/AETHER_TRACE_DECISIONS.md` and the four historical Aether research documents under `docs/research/` into English, preserving technical identifiers, evidence, dates and historical status.
+
 ## Unreleased — Stable private chat polling, pinned G4 runner and Package 1 checkpoint
 
 - Replace five-second full chat-list redraws with ID/signature-based incremental DOM reconciliation, sequential polling and scroll-position preservation; add a new-message jump affordance and session-expiry login action.
