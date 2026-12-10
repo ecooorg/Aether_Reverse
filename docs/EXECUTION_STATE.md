@@ -1,9 +1,11 @@
 # Execution state
 
 **Status:** in progress  
-**Objective:** Package 5 — final evidence, external validation and pre-evolution launch gate.  
+**Objective:** Package 6 — deferred evidence, platform completion and maintainer acceptance.  
 **Authoritative queue:** `NEXT.md`, Packages 5 and 6.  
-**Verified implementation SHA:** `4b9e1d8dad239d9508ecd57590499c79300c3974`.  
+**Prior verified implementation SHA:** `4b9e1d8dad239d9508ecd57590499c79300c3974`.
+**Current increment:** M–P golden acceptance suite and unsupported MCP-method negative tests; initial exact-SHA run `48648352551` (Aether CI) and `48648352225` (Capabilities) exposed a missing fixture path and canonical-format drift; corrected in 3.1.70, reruns pending.
+**Current documentation/version checkpoint:** `3.1.70`.  
 **Current documentation/version checkpoint:** `3.1.68`.
 
 ## Work delivered

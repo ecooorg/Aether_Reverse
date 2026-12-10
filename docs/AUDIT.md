@@ -1,6 +1,6 @@
 ## Audit 97 — 2026-12-10 — M–P reference-trial golden acceptance gap
 
-**Version:** 3.1.69. **Inspection base SHA:** `c24f145b0cb7b64c548b383e0c40184b35c5e1c3`.
+**Version:** 3.1.70. **Inspection base SHA:** `c24f145b0cb7b64c548b383e0c40184b35c5e1c3`.
 
 - The manual Nightly Full Verification workflow ran the Windows and Linux reference-trial test plus Android L0 trials, but did not assert a unified golden result for all four M–P platform families; classic Mac had no corresponding manual golden-result gate.
 - Added `tests/legacy-platform-reference-golden.test.ts` and a machine-readable golden fixture covering the Windows, Linux, classic Mac and Android reference-trial IDs/statuses. The manual Nightly Full Verification job now executes this suite.
@@ -8,7 +8,7 @@
 - The reference fixtures are crafted, local and L0. They do not establish behavior on licensed OS images, hardware, emulators or operator platforms, nor cross-family behavioral equivalence.
 - The official MCP 2026-07-28 specification was re-checked. The product continues to claim only its bounded stateless stdio subset; Streamable HTTP, MRTR, Tasks, subscriptions, pagination, completions and extension negotiation remain explicit limitations.
 
-**Verification:** exact-SHA CI pending. The manual Nightly Full Verification workflow is workflow_dispatch-only and has not been run on this increment.
+**Verification:** first exact-SHA run on 3.1.69: Aether CI `48648352551` and Capabilities `48648352225` failed because the new test read its JSON fixture from the compiled output directory and the source had canonical-format drift. Both defects are corrected in 3.1.70; exact-SHA reruns are pending. The manual Nightly Full Verification workflow is workflow_dispatch-only and has not been run on this increment.
 
 **Status:** pending verification in 3.1.69; maintainer acceptance of the bounded MCP limitation and real platform-oracle evidence remain open in Package 6.
 

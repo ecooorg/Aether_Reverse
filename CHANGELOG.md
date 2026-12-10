@@ -1,3 +1,9 @@
+## 3.1.70 — Fix M–P golden-suite fixture resolution and canonical formatting
+
+- Resolve the golden JSON fixture relative to the compiled `dist-tests` directory.
+- Apply the repository's canonical TypeScript printer output to the new test.
+- Record and correct the exact-SHA failures observed on 3.1.69; no test or safety gate is weakened.
+
 ## 3.1.69 — Add M–P cross-platform reference-trial golden acceptance
 
 - Add one deterministic golden-result suite covering the Windows, Linux, classic Mac and Android reference-trial families (M–P), with explicit L0/oracle limitations retained.
