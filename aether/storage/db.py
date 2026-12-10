@@ -509,8 +509,11 @@ def remember(content, source="internal"):
 TELEMETRY_OUTCOMES = {
     "g3_shadow_report",
     "g5_codelet_shadow_nightly_report",
+    "g5_codelet_shadow_iteration_report",
     "g6_grounding_nightly_report",
+    "g6_grounding_iteration_report",
     "g7_storage_nightly_report",
+    "g7_storage_iteration_report",
     "g7_reproducibility_run",
 }
 
