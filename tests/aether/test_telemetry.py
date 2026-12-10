@@ -131,3 +131,84 @@ def test_storage_snapshot_does_not_modify_database_or_graph(tmp_path, monkeypatc
     assert snapshot["mode"] == "read_only"
     assert hashlib.sha256(db_path.read_bytes()).hexdigest() == before_db
     assert hashlib.sha256(graph_path.read_bytes()).hexdigest() == before_graph
+
+
+
+def test_g7_recovers_committed_wal_data_after_process_exit(tmp_path, monkeypatch):
+    import os
+    import subprocess
+    import sys
+
+    db_path = tmp_path / "memory.db"
+    monkeypatch.setattr(db_module, "DB_PATH", db_path)
+    with db_module.connect() as db:
+        db.execute(
+            "INSERT INTO episodes(content, source) VALUES(?, ?)",
+            ("before-crash", "g7-recovery-test"),
+        )
+
+    script = """
+import os
+from aether.storage.db import connect
+manager = connect()
+db = manager.__enter__()
+db.execute(
+    "INSERT INTO episodes(content, source) VALUES(?, ?)",
+    ("committed-before-process-exit", "g7-wal-recovery"),
+)
+db.commit()
+os._exit(0)
+"""
+    environment = dict(os.environ)
+    environment["AETHER_DB_PATH"] = str(db_path)
+    environment["PYTHONPATH"] = str(db_module.ROOT)
+    subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=db_module.ROOT,
+        env=environment,
+        check=True,
+        timeout=20,
+    )
+
+    with db_module.connect() as db:
+        rows = db.execute(
+            "SELECT content FROM episodes WHERE source='g7-wal-recovery'"
+        ).fetchall()
+    assert [row["content"] for row in rows] == ["committed-before-process-exit"]
+
+
+def test_g7_sqlite_backup_can_be_restored_and_verified(tmp_path, monkeypatch):
+    import sqlite3
+
+    db_path = tmp_path / "memory.db"
+    backup_path = tmp_path / "memory.backup.db"
+    restored_path = tmp_path / "memory.restored.db"
+    monkeypatch.setattr(db_module, "DB_PATH", db_path)
+    with db_module.connect() as db:
+        db.execute(
+            "INSERT INTO episodes(content, source) VALUES(?, ?)",
+            ("backup-recovery-record", "g7-backup-test"),
+        )
+
+    source = sqlite3.connect(db_path)
+    backup = sqlite3.connect(backup_path)
+    try:
+        source.backup(backup)
+    finally:
+        backup.close()
+        source.close()
+
+    backup_source = sqlite3.connect(backup_path)
+    restored = sqlite3.connect(restored_path)
+    try:
+        backup_source.backup(restored)
+        integrity = restored.execute("PRAGMA integrity_check").fetchone()[0]
+        row = restored.execute(
+            "SELECT content FROM episodes WHERE source='g7-backup-test'"
+        ).fetchone()
+    finally:
+        restored.close()
+        backup_source.close()
+
+    assert integrity == "ok"
+    assert row == ("backup-recovery-record",)
