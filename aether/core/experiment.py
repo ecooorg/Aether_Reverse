@@ -63,9 +63,16 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
             critic_mode = "shadow"
         active_critic = critic_shadow if critic_mode == "active" else legacy_critic
 
-        if (
+        test_evolution = (
+            settings["security"].get("test_evolution_enabled") is True
+            and settings["security"].get("evolution_enabled") is not True
+        )
+        production_evolution = (
             settings["security"].get("evolution_enabled", False)
             and critic_mode == "active"
+        )
+        if (
+            (test_evolution or production_evolution)
             and critic_shadow.get("approved", False)
         ):
             from aether.core.trace_preregistration import candidate_intent_hash, register_prediction
@@ -120,7 +127,7 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
                 "evidence_ids": sorted(set(evidence_ids)),
             }
             from aether.core.evolution import run_evolution
-            return run_evolution(hypothesis, critic_shadow)
+            return run_evolution(hypothesis, critic_shadow, test_mode=test_evolution)
 
         return {
             "status": "proposal_only",
@@ -129,6 +136,7 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
             "critic_v2_shadow": critic_shadow,
             "critic_mode": critic_mode,
             "evolution_enabled": bool(settings["security"].get("evolution_enabled", False)),
+            "test_evolution_enabled": bool(settings["security"].get("test_evolution_enabled", False)),
             "note": "No source file was changed. Critic v2 remains shadow-only until G6 acceptance; isolated worktree tests, measured candidate comparison and verified rollback are still required.",
         }
     except Exception as exc:
