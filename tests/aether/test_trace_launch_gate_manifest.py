@@ -19,7 +19,7 @@ def _manifest():
             "timestamp": "2026-12-09T23:00:00Z",
         }],
         "critic": {"approved": True, "identity": "critic-B"},
-        "rollback": {"verified": True, "baseline_sha": "c" * 40},
+        "rollback": {"verified": True, "baseline_sha": "a" * 40},
         "changed_paths": ["src/analysis-demo.ts"],
         "rate_limit": {"used": 1, "maximum": 3},
         "incident": {"downgrade_verified": True},
