@@ -32,7 +32,7 @@ If `BLOCKED > 0`, immediately follow the tag with a concise list of the owner ac
 
 # NEXT — R&A package execution queue
 
-**Source of truth:** this file. **Delivery branch:** `main`. **Queue:** four ordered packages.  
+**Source of truth:** this file. **Delivery branch:** `main`. **Queue:** five ordered packages (Packages 1–2 contain only verified completed scope; Packages 3–4 contain bounded repository-local work; Package 5 is the final evidence/external-validation gate before any full-scale evolution decision).  
 **Execution rule:** work every task in the active package; parallelize independent product changes and verification iterations; do not close the package until its executable work and maximum feasible verification are complete and exact-SHA CI is green. Product changes go directly to `main`; branches are only for isolated experiments/tests.  
 **Safety baseline:** global `evolution_enabled=false`; G5 shadow; production/mainline candidate publication and autonomy promotion remain disabled. On 2026-12-10 the owner explicitly authorized beginning controlled test evolution in an isolated, non-mainline lane. This does not authorize publishing generated candidates to `main`, enabling production evolution, or autonomy promotion. Manual owner acceptance is recorded only from explicit chat confirmation.
 
