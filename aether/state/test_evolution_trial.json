@@ -1,5 +1,5 @@
 {
-  "attempt_count": 11,
+  "attempt_count": 12,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -70,10 +70,17 @@
       "candidate_sha": null,
       "status": "rejected_worktree",
       "workflow_run_id": "48567293774"
+    },
+    {
+      "attempt_count": 11,
+      "base_sha": "14f5e1dc54507626df5fb717551e35a1708f5575",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48568020277"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10",
-  "base_sha": "14f5e1dc54507626df5fb717551e35a1708f5575",
+  "base_sha": "ee2845b1da393beb4563e367a9a5807c15aeb7fc",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -81,11 +88,11 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 14,
   "owner_authorized": true,
-  "recorded_at": "2026-12-10T14:30:06.149860+00:00",
+  "recorded_at": "2026-12-10T15:07:13.548223+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"node_tests\": {\"exit_code\": 1, \"stderr\": \"\", \"stdout\": \"idence\\n  ---\\n  duration_ms: 16.784947\\n  type: 'test'\\n  ...\\n# Subtest: promotion looks at the content of the evidence, not only its type (closure of the promotion bypass)\\nok 40 - promotion looks at the content of the evidence, not only its type (closure of the promotion bypass)\\n  ---\\n  duration_ms: 18.556147\\n  type: 'test'\\n  ...\\n# Subtest: evidence HMAC signatures bind the verified terminal hash and refuse invalid chains\\nok 41 - evidence HMAC signatures bind the verified terminal hash and refuse invalid chains\\n  ---\\n  duration_ms: 2.874277\\n  type: 'test'\\n  ...\\n# Subtest: evidence Merkle root and Ed25519 signature verify without exposing private key\\nok 42 - evidence Merkle root and Ed25519 signature verify without exposing private key\\n  ---\\n  duration_ms: 6.183399\\n  type: 'test'\\n  ...\\n# Subtest: sandbox refuses to run without CONTROLLED_EXECUTION and confirm\\nok 43 - sandbox refuses to run without CONTROLLED_EXECUTION and confirm\\n  ---\\n  duration_ms: 1.651665\\n  type: 'test'\\n  ...\\n# Subtes\"}, \"python_tests\": {\"exit_code\": 1, \"stderr\": \"\", \"stdout\": \".get('stdin') is not None:\\n                raise ValueError('stdin and input arguments may not both be used.')\\n            kwargs['stdin'] = PIPE\\n    \\n        if capture_output:\\n            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:\\n                raise Value",
+      "reason": "Sandbox baseline validation failed; refusing candidate: {\"ok\": false, \"seconds\": 24.069010995, \"stderr\": \"\", \"stdout\": \"g.DER,\\\\n            serialization.PublicFormat.SubjectPublicKeyInfo,\\\\n        )\\\\n        fingerprint = hashlib.sha256(public_der).hexdigest()\\\\n        signature = private_key.sign(_iteration_signing_payload(record, gate)).hex()\\\\n        verification_run_id = str(\\\\n            verification_run_id or os.getenv(\\\\\\\"GITHUB_RUN_ID\\\\\\\", \\\\\\\"\\\\\\\")\\\\n        ).strip()\\\\n        if not verification_run_id:\\\\n>           raise ValueError(\\\\\\\"iteration_verification_run_id_required\\\\\\\")\\\\nE           ValueError: iteration_verification_run_id_required\\\\n\\\\naether/core/iteration_verification.py:103: ValueError\\\\n=========================== short test summary info ============================\\\\nFAILED tests/aether/test_evolution.py::test_remote_check_dispatch_requires_all_four_workflows - assert False is True\\\\nFAILED tests/aether/test_evolution.py::test_remote_rollback_refuses_non_evolution_sha_before_dispatch - assert 'not an Aether evolution commit' in \\\\\\\"Cannot inspect candidate commit before rollback: [Errno 13] Permission denied: 'gh'\\\\\\\"\\\\nFAILED tests/aether/test_evolution.py::test_failed_remote_check_dispatches_and_verifies_rollback - assert False is True\\\\nFAILED tests/aether/test_evolution.py::test_evolution_refuses_missing_t2_preregistration_before_model_generation - subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero ",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -95,5 +102,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48568020277"
+  "workflow_run_id": "48575874399"
 }
