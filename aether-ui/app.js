@@ -3,7 +3,8 @@ const CHAT_API=(window.AETHER_API_URL||"").replace(/\/$/,"");
 const CHAT_URL=(window.AETHER_CHAT_URL||"").replace(/\/$/,"");
 if(CHAT_URL&&location.origin!==new URL(CHAT_URL).origin)location.replace(CHAT_URL);
 const $=id=>document.getElementById(id);
-let lastRefresh=0,authenticated=false;
+let lastRefresh=0,authenticated=false,polling=false,pollTimer=null,newMessageCount=0;
+const messageSignatures=new Map();
 const date=v=>v?new Date(v).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"}):"";
 async function get(path){const r=await fetch(API+path,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw Error("GitHub API "+r.status);return r.json()}
 async function api(path,options={}){
@@ -86,27 +87,81 @@ function renderPrivateMessage(message){
  if(owner&&["queued","failed"].includes(message.status)){const state=document.createElement("small");state.className="technical";state.textContent=message.status==="queued"?"Aether обрабатывает сообщение…":"Сообщение не обработано. Попробуй отправить ещё раз.";body.append(document.createElement("br"),state)}
  box.append(meta,body);return box
 }
-async function refreshPrivateChat(){
- const me=await api("/api/me");authenticated=!!me.authenticated;
- $("privacy").textContent="Защищённый чат: переписка доступна только владельцу. Не отправляй пароли и API-ключи.";
- const action=$("auth-action");action.hidden=false;
- const host=$("messages");host.replaceChildren();
- $("empty").hidden=true;
- $("channel-detail").textContent="Защищённый чат";
- if(!authenticated){
-  action.textContent="Войти через GitHub ↗";action.href=CHAT_API+"/auth/login";action.onclick=null;
-  $("send").disabled=true;$("notice").textContent="Войди в аккаунт ecooorg владельца репозитория, чтобы начать защищённый диалог.";
-  host.innerHTML='<div class="welcome"><div class="welcome-mark">A</div><b>Aether</b><p>Войди через GitHub, чтобы открыть личный чат.</p></div>';
- }else{
-  action.textContent="Выйти";action.href="#logout";action.onclick=async e=>{e.preventDefault();await api("/api/logout",{method:"POST"});await refresh()};
-  $("send").disabled=false;$("notice").textContent="Защищённое соединение установлено. Ответы обновляются автоматически.";
-  const data=await api("/api/messages"),items=data.messages||[];
-  if(!items.length)host.innerHTML='<div class="welcome"><div class="welcome-mark">A</div><b>Aether</b><p>Привет! Я на связи. Напиши, что будем делать.</p></div>';
-  else items.forEach(item=>host.append(renderPrivateMessage(item)));
-  host.scrollTop=host.scrollHeight;
+function nearBottom(host){return host.scrollHeight-host.scrollTop-host.clientHeight<90}
+function showNewMessages(count){
+ newMessageCount=count;
+ const button=$("new-messages");button.hidden=count===0;
+ button.textContent=count===1?"Новое сообщение ↓":"Новых сообщений: "+count+" ↓";
+}
+function syncMessages(items,{initial=false,forceBottom=false}={}){
+ const host=$("messages"),wasAtBottom=nearBottom(host),oldTop=host.scrollTop;
+ const welcome=host.querySelector(".welcome");if(welcome)welcome.remove();
+ if(!items.length&&!host.children.length){
+  host.innerHTML='<div class="welcome"><div class="welcome-mark">A</div><b>Aether</b><p>Привет! Я на связи. Напиши, что будем делать.</p></div>';
+  return;
  }
- $("connection").textContent=authenticated?"● Защищено":"● Требуется вход";
- lastRefresh=Date.now();
+ let added=0;
+ for(const item of items){
+  if(!item||!item.id)continue;
+  const signature=JSON.stringify(item),previous=messageSignatures.get(item.id);
+  if(previous===signature)continue;
+  const node=renderPrivateMessage(item);node.dataset.messageId=item.id;
+  const existing=Array.from(host.children).find(child=>child.dataset.messageId===item.id);
+  if(existing)existing.replaceWith(node);
+  else{host.append(node);if(previous===undefined)added++}
+  messageSignatures.set(item.id,signature);
+ }
+ if(initial||forceBottom||wasAtBottom){host.scrollTop=host.scrollHeight;showNewMessages(0)}
+ else if(added){showNewMessages(newMessageCount+added);host.scrollTop=oldTop}
+}
+async function pollMessages(options={}){
+ if(polling||!authenticated||document.hidden)return;
+ polling=true;
+ try{
+  const data=await api("/api/messages");
+  syncMessages(data.messages||[],options);
+  lastRefresh=Date.now();
+  $("connection").textContent="● Защищено";
+  if(!$("notice").dataset.error)$("notice").textContent="Защищённое соединение установлено. Новые сообщения появляются автоматически.";
+ }catch(e){
+  if(e.status===401){authenticated=false;$("send").disabled=true;$("connection").textContent="Сессия истекла";$("notice").textContent="Сессия истекла. Войди через GitHub снова."}
+  else{$("connection").textContent="Повторное подключение…";$("notice").textContent="Временно нет связи. Переписка сохранена; повторяем подключение."}
+ }finally{polling=false}
+}
+async function refresh(){
+ clearTimeout(pollTimer);
+ try{
+  if(!CHAT_API)throw new Error("Защищённый API не настроен. Публичный канал Issues отключён.");
+  const me=await api("/api/me");authenticated=!!me.authenticated;
+  $("privacy").textContent="Защищённый чат: переписка доступна только владельцу. Не отправляй пароли и API-ключи.";
+  const action=$("auth-action");action.hidden=false;
+  $("channel-detail").textContent="Защищённый чат";
+  if(!authenticated){
+   messageSignatures.clear();$("messages").replaceChildren();showNewMessages(0);
+   action.textContent="Войти через GitHub ↗";action.href=CHAT_API+"/auth/login";action.onclick=null;
+   $("send").disabled=true;$("notice").textContent="Войди через GitHub, чтобы открыть защищённый личный чат.";
+   $("messages").innerHTML='<div class="welcome"><div class="welcome-mark">A</div><b>Aether</b><p>Войди через GitHub, чтобы открыть личный чат.</p></div>';
+   $("connection").textContent="● Требуется вход";
+  }else{
+   action.textContent="Выйти";action.href="#logout";action.onclick=async e=>{e.preventDefault();await api("/api/logout",{method:"POST"});messageSignatures.clear();await refresh()};
+   $("send").disabled=false;$("notice").dataset.error="";
+   await pollMessages({initial:messageSignatures.size===0});
+  }
+ }catch(e){
+  authenticated=false;$("send").disabled=true;$("connection").textContent="Нет связи";
+  $("notice").textContent=e.status===401?"Сессия истекла. Войди через GitHub снова.":e.message||"Не удалось подключиться к защищённому чату.";
+  $("channel-detail").textContent="Защищённый чат недоступен";
+  $("privacy").textContent="Публичная отправка через GitHub Issues отключена. Повтори подключение позже.";
+ }
+ schedulePoll();
+}
+function schedulePoll(delay=10000){
+ clearTimeout(pollTimer);
+ if(!authenticated)return;
+ pollTimer=setTimeout(async()=>{
+  if(!document.hidden)await pollMessages();
+  schedulePoll(document.hidden?15000:10000);
+ },delay);
 }
 async function loadRuns(){
  const data=await get("/actions/runs?per_page=12"),host=$("runs");host.replaceChildren();
@@ -125,23 +180,27 @@ async function refresh(){
 }
 async function sendMessage(e){
  e?.preventDefault();const input=$("message"),text=input.value.trim();if(!text)return;
- if(CHAT_API){
-  if(!authenticated){$("notice").textContent="Сначала войди через GitHub.";return}
-  $("send").disabled=true;$("draft-state").textContent="Отправка…";
-  try{await api("/api/send",{method:"POST",body:JSON.stringify({message:text})});input.value="";input.style.height="44px";$("draft-state").textContent="Отправлено";$("notice").textContent="Сообщение доставлено Aether. Ответ появится здесь.";await refresh()}
-  catch(err){$("notice").textContent=err.status===401?"Сессия истекла. Войди снова.":"Не удалось отправить сообщение: "+err.message;$("draft-state").textContent="Черновик сохранён"}
-  finally{$("send").disabled=!authenticated;input.focus()}
-  return;
- }
- $("notice").textContent="Защищённый чат недоступен. Сообщение осталось в поле ввода.";
- input.focus();
+ if(!CHAT_API||!authenticated){$("notice").textContent="Сначала войди в защищённый чат.";return}
+ $("send").disabled=true;$("draft-state").textContent="Отправка…";
+ try{
+  await api("/api/send",{method:"POST",body:JSON.stringify({message:text})});
+  input.value="";input.style.height="44px";$("draft-state").textContent="Отправлено";
+  $("notice").textContent="Сообщение доставлено Aether. Ответ появится здесь.";
+  await pollMessages({forceBottom:true});
+ }catch(err){
+  $("notice").textContent=err.status===401?"Сессия истекла. Войди снова.":"Не удалось отправить сообщение: "+err.message;
+  $("draft-state").textContent="Черновик сохранён";
+ }finally{$("send").disabled=!authenticated;input.focus()}
 }
 $("composer").addEventListener("submit",sendMessage);
 $("message").addEventListener("input",()=>{$("message").style.height="auto";$("message").style.height=Math.min($("message").scrollHeight,100)+"px"});
 $("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("composer").requestSubmit()}});
-$("refresh").onclick=refresh;
+$("refresh").onclick=()=>refresh();
+$("new-messages").onclick=()=>{const host=$("messages");host.scrollTo({top:host.scrollHeight,behavior:"smooth"});showNewMessages(0)};
+$("messages").addEventListener("scroll",()=>{if(nearBottom($("messages")))showNewMessages(0)},{passive:true});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&authenticated){pollMessages();schedulePoll(10000)}else clearTimeout(pollTimer)});
 $("back-chat").onclick=()=>{$("activity-view").hidden=true;$("chat-view").hidden=false};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("activity-view").hidden){$("activity-view").hidden=true;$("chat-view").hidden=false}});
 const activityLink=document.createElement("button");activityLink.className="text-button";activityLink.textContent="Активность";activityLink.onclick=async()=>{$("chat-view").hidden=true;$("activity-view").hidden=false;try{await loadRuns()}catch{$("runs").textContent="Не удалось загрузить запуски"}};document.querySelector(".top-actions").prepend(activityLink);
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-refresh();setInterval(()=>{if(Date.now()-lastRefresh>(CHAT_API?4000:85000))refresh()},CHAT_API?5000:90000);
+refresh();
