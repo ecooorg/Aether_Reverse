@@ -150,3 +150,14 @@ def test_g6_installed_pwa_acceptance_remains_an_explicit_owner_blocker():
     assert "owner-recorded installed-PWA acceptance remains an external blocker" in queue
     assert "ручную PWA-приёмку" in readiness
     assert "не предоставляет полномочий" in readiness
+
+
+
+def test_g5_g6_g7_iteration_outcomes_are_in_telemetry_allowlist():
+    database = (ROOT / "aether/storage/db.py").read_text(encoding="utf-8")
+    for outcome in (
+        "g5_codelet_shadow_iteration_report",
+        "g6_grounding_iteration_report",
+        "g7_storage_iteration_report",
+    ):
+        assert outcome in database
