@@ -94,11 +94,15 @@ jobs:
           printf '%s' "$GITHUB_APP_CLIENT_SECRET" | wrangler secret put GITHUB_APP_CLIENT_SECRET --config wrangler.toml
           printf '%s' "$SESSION_ENCRYPTION_KEY" | wrangler secret put SESSION_ENCRYPTION_KEY --config wrangler.toml
           printf '%s' "$AETHER_API_WEBHOOK_SECRET" | wrangler secret put AETHER_WORKFLOW_SECRET --config wrangler.toml
-          url=$(grep -Eo 'https://[^[:space:]]+workers\.dev' /tmp/wrangler-deploy.log | tail -1)
-          if [ -n "$url" ]; then
-            echo "::notice::Worker deployed at $url"
-            echo "::notice::Ensure repository Variables AETHER_API_URL and AETHER_CHAT_URL point to this Worker origin."
-          else
-            echo "::warning::Worker URL was not parsed. Review Wrangler deploy output above."
-          fi
-          rm -f wrangler.toml
+          url=$(grep -Eo 'https://[^[:space:]]+workers\\.dev' /tmp/wrangler-deploy.log | tail -1)
+          test -n "$url"
+          echo "::notice::Worker deployed at $url"
+          echo "::notice::Ensure repository Variables AETHER_API_URL and AETHER_CHAT_URL point to this Worker origin."
+          html=$(curl --fail --silent --show-error "$url/")
+          printf '%s' "$html" | grep -F '<title>Aether — Чат</title'
+          config=$(curl --fail --silent --show-error "$url/config.js")
+          printf '%s' "$config" | grep -F 'window.AETHER_API_URL = location.origin;'
+          api_status=$(curl --silent --show-error -o /tmp/aether-api-me.json -w '%{http_code}' -H "Origin: $url" "$url/api/me")
+          test "$api_status" = "401"
+          grep -F 'authentication_required' /tmp/aether-api-me.json
+          rm -f wrangler.toml /tmp/aether-api-me.json

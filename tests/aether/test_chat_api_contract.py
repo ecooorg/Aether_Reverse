@@ -96,3 +96,9 @@ def test_runtime_config_is_valid_javascript_and_worker_webhook_requires_configur
 def test_pages_console_redirects_to_the_private_worker_by_default():
     assert 'process.env.AETHER_CHAT_URL || "https://aether-chat-api.ecooorg.workers.dev"' in PAGES
     assert 'location.replace(CHAT_URL)' in APP
+
+
+def test_worker_deployment_smoke_checks_public_assets_and_protected_api():
+    assert 'html=$(curl --fail --silent --show-error "$url/")' in DEPLOY
+    assert 'config=$(curl --fail --silent --show-error "$url/config.js")' in DEPLOY
+    assert 'test "$api_status" = "401"' in DEPLOY
