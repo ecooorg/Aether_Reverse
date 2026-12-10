@@ -9,3 +9,5 @@
 .coverage-metric small,.coverage-card>small{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.45}
 .coverage-state,.coverage-blind{font-size:10px;color:var(--muted);line-height:1.5;margin:9px 0 0;overflow-wrap:anywhere}
 @media(max-width:420px){.coverage-grid{grid-template-columns:1fr}.coverage-metric{display:grid;grid-template-columns:75px 1fr;gap:5px}.coverage-metric b{margin:0}.coverage-metric small{grid-column:2}}
+
+.new-messages{position:relative;align-self:center;margin:-48px 0 8px;z-index:2;border:1px solid #477c86;border-radius:999px;padding:9px 15px;background:#17313a;color:var(--accent);font-size:11px;box-shadow:0 4px 18px #0007}.new-messages[hidden]{display:none}
