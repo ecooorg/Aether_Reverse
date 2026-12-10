@@ -8,7 +8,7 @@ from pathlib import Path
 from aether.config_loader import load_settings
 from aether.core.metrics import load_metric_registry
 from aether.core.iteration_verification import (
-    G3_SCENARIOS, G7_SCENARIOS, load_iteration_manifest,
+    G3_SCENARIOS, G7_SCENARIOS, T2_03_SCENARIOS, T2_04_SCENARIOS, load_iteration_manifest,
 )
 from aether.core.trace_preregistration import verify_prediction_chain
 from aether.core.trace_uncertainty import evaluate_trace_cycle_gate
@@ -91,7 +91,11 @@ def evaluate_launch_gates(repo_root=None):
     gates["GROUND-G6-PWA"] = _item(
         "passed" if pwa_passed else "pending",
         "owner-recorded manual PWA acceptance" if pwa_passed else "manual owner PWA acceptance record is absent",
-        {"record_present": bool(pwa), "run_ref": pwa.get("run_ref") if isinstance(pwa, dict) else None},
+        {"record_present": bool(pwa), "run_ref": pwa.get("run_ref") if isinstance(pwa, dict) else None,
+         "tasks_remaining": 0 if pwa_passed else 1,
+         "iterations_required": 1, "iterations_completed": 1 if pwa_passed else 0,
+         "iterations_remaining": 0 if pwa_passed else 1,
+         "next_iterations": [] if pwa_passed else [{"scenario_id": "manual_pwa_acceptance", "time_model": "real"}]},
         manual=True,
     )
 
@@ -119,7 +123,13 @@ def evaluate_launch_gates(repo_root=None):
         "pending",
         "requires exact candidate SHA, registered intent, evidence IDs, S3 PSI and independent Critic result",
         {"pipeline_integration": "implemented_fail_closed", "candidate_trials": "not_yet_recorded",
-         "tasks_remaining": 1, "iterations_remaining": 1},
+         "tasks_remaining": 1,
+         "iterations_required": len(T2_03_SCENARIOS), "iterations_completed": 0,
+         "iterations_remaining": len(T2_03_SCENARIOS),
+         "missing_scenarios": list(T2_03_SCENARIOS),
+         "next_iterations": [
+             {"scenario_id": scenario, "time_model": "real"} for scenario in T2_03_SCENARIOS
+         ]},
     )
 
     try:
@@ -157,16 +167,37 @@ def evaluate_launch_gates(repo_root=None):
         cost_report = verification_cycle_cost_report()
     except Exception:
         cost_report = {"status": "undetermined", "sample_count": 0}
+    cost_passed = cost_report.get("status") == "measured"
+    cost_report.update({
+        "tasks_remaining": 0 if cost_passed else 1,
+        "iterations_required": 1,
+        "iterations_completed": 1 if cost_passed else 0,
+        "iterations_remaining": 0 if cost_passed else 1,
+        "next_iterations": [] if cost_passed else [
+            {"scenario_id": "full_candidate_verification_cycle", "time_model": "real"}
+        ],
+    })
     gates["TRACE-T0-07"] = _item(
-        "passed" if cost_report.get("status") == "measured" else "pending",
+        "passed" if cost_passed else "pending",
         "at least one complete candidate verification cycle has been measured"
-        if cost_report.get("status") == "measured"
+        if cost_passed
         else "full candidate-cycle cost requires an observed end-to-end candidate cycle",
         cost_report,
     )
-    gates["TRACE-T0-08"] = _item("not_started", "full verification-cost budget decision remains open")
-    gates["TRACE-T0-09"] = _item("not_started", "verification-run cadence and owner budget remain open")
-    gates["TRACE-T2-04+"] = _item("not_started", "remaining T2 safety-envelope tasks are not accepted")
+    gates["TRACE-T0-08"] = _item("not_started", "full verification-cost budget decision remains open",
+        {"tasks_remaining": 1, "iterations_remaining": 0})
+    gates["TRACE-T0-09"] = _item("not_started", "verification-run policy and owner budget decision remain open",
+        {"tasks_remaining": 1, "iterations_remaining": 0})
+    gates["TRACE-T2-04"] = _item(
+        "pending", "three probation iterations on three distinct source SHAs are required",
+        {"tasks_remaining": 1, "iterations_required": len(T2_04_SCENARIOS),
+         "iterations_completed": 0, "iterations_remaining": len(T2_04_SCENARIOS),
+         "next_iterations": [
+             {"scenario_id": scenario, "time_model": "real"} for scenario in T2_04_SCENARIOS
+         ]},
+    )
+    gates["TRACE-T2-04+"] = _item("not_started", "remaining T2 safety-envelope tasks are not accepted",
+        {"tasks_remaining": 1, "iterations_remaining": 0})
     gates["TRACE-T3"] = _item("not_started", "Evolution Launch Gates phase acceptance is not complete")
     gates["TRACE-T4"] = _item(
         "not_started", "T4-01/T4-03 are preparatory components only; retrodiction benchmarks and full /why acceptance remain open"
@@ -183,7 +214,7 @@ def evaluate_launch_gates(repo_root=None):
         for value in pending
     )
     remaining_iterations = sum(
-        max(1, int(value.get("evidence", {}).get("iterations_remaining", 0)))
+        max(0, int(value.get("evidence", {}).get("iterations_remaining", 0)))
         for value in pending
     )
     next_iterations = [
@@ -198,7 +229,7 @@ def evaluate_launch_gates(repo_root=None):
         "pending_tasks": pending_tasks,
         "remaining_iterations": remaining_iterations,
         "next_iterations": next_iterations,
-        "iteration_count_basis": "missing registered scenarios plus one minimum closure iteration for each other open gate",
+        "iteration_count_basis": "only explicitly registered missing scenarios; open tasks without a defined scenario inventory are reported separately",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "overall": "blocked" if pending or not evolution_enabled else "ready_for_owner_decision",
         "launch_gates_passed": len(passed),
