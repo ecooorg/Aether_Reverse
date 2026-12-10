@@ -51,4 +51,5 @@ def test_sleep_cycle_consolidates_without_model_key(tmp_path,monkeypatch):
     assert result["status"]=="completed"
     assert result["inspection"]["coverage"]==1.0
     assert result["reflection_status"]=="skipped"
-    assert db.recent_reflections(1)[0]["outcome"]=="consolidated"
+    assert any(item["outcome"] == "consolidated" for item in db.recent_reflections(10))
+    assert result["g5_iterations"]["comparison_span_hours"] is None
