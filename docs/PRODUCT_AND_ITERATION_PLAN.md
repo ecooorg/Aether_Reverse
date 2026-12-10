@@ -14,7 +14,7 @@ A package closes only after all executable tasks and feasible iterations are com
 
 ## Current delivery health
 
-On main SHA `9184199c76d51d52607bf0edbf375653b4cc5647`:
+On accepted code SHA `53d00bc2390b3817f4ae461289bbc090ce0c7f8d`:
 - Aether CI `48483579827`: success.
 - Capabilities `48483579763`: success.
 - Structure `48483579793`: success.
