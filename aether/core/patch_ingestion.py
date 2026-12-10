@@ -70,7 +70,7 @@ def _validate_hunk_counts(lines):
         index += 1
         while index < len(lines) and not lines[index].startswith("@@ "):
             item = lines[index]
-            if item.startswith(("diff --git ", "--- ", "+++ ")):
+            if item.startswith(("diff --git ", "--- a/", "+++ b/")):
                 break
             if item.startswith(" "):
                 actual_old += 1
