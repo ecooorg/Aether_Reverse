@@ -1,26 +1,26 @@
-> **Ненормативный исследовательский материал.** Этот файл сохранён для исторического контекста. Он не является спецификацией, требованием, решением владельца или источником статуса. Нормативные контракты находятся в `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_SPEC.md` и `docs/ROADMAP.md`.
+> **Non-normative research material.** This file is retained for historical context. It is not a specification, requirement, owner decision or source of status. Normative contracts are in `docs/AETHER_MOTIVATION.md`, `docs/AETHER_TRACE_SPEC.md` and `docs/ROADMAP.md`.
 
-# Внутренняя мотивация Aether — кратко
+# Aether intrinsic motivation — brief
 
-Утверждённая архитектура: [AETHER_MOTIVATION.md](../AETHER_MOTIVATION.md).
+Approved architecture: [AETHER_MOTIVATION.md](../AETHER_MOTIVATION.md).
 
-**Цель:** функциональная самомотивация и собственные долгосрочные Research Goals. Это инженерная цель, не утверждение о субъективном сознании.
+**Goal:** functional self-motivation and its own long-term Research Goals. This is an engineering goal, not a claim about subjective consciousness.
 
-**Берём лучшее из девяти источников:**
-- pymdp — Active Inference и информационная ценность;
-- ICM / noreward-rl — ошибка предсказания и удивление с учётом шума;
-- Intrinsic-Reward-Motivation-RL — новизна, episodic curiosity, причинная мотивация;
-- MotivationModels — взаимодействие драйвов;
-- Reflexion — структурированные уроки из опыта;
-- ProactiveAgent — проактивные предложения задач;
-- agent-autonomy-kit — долгосрочные цели и возобновление задач;
-- the_consciousness_ai — конкуренция за Global Workspace;
-- CTM-AI — специализированные процессы и распределённое внимание.
+**Best ideas from the nine sources:**
+- pymdp — Active Inference and information value;
+- ICM / noreward-rl — prediction error and surprise adjusted for noise;
+- Intrinsic-Reward-Motivation-RL — novelty, episodic curiosity and causal motivation;
+- MotivationModels — interaction between drives;
+- Reflexion — structured lessons from experience;
+- ProactiveAgent — proactive task proposals;
+- agent-autonomy-kit — long-term goals and task resumption;
+- the_consciousness_ai — competition for the Global Workspace;
+- CTM-AI — specialized processes and distributed attention.
 
-**Интеграция:** GROUND G5–G7 (мотивационные сигналы, Reflexion, shadow evaluation), TRACE T0–T3 (контракты, неопределённость, safety envelope, launch gates); дальнейшая ретродикция и аудит — T4–T8.
+**Integration:** GROUND G5–G7 (motivational signals, Reflexion, shadow evaluation), TRACE T0–T3 (contracts, uncertainty, safety envelope, launch gates); further retrodiction and audit work belongs to T4–T8.
 
-Существующие Codelets, Global Workspace, Homeostasis, Hypergraph, Memory, Sleep Engine и Critic сохраняются. Внешние проекты не подключаются как runtime-зависимости без отдельного обоснования.
+Existing Codelets, Global Workspace, Homeostasis, Hypergraph, Memory, Sleep Engine and Critic are retained. External projects are not added as runtime dependencies without separate justification.
 
-**Жёсткая граница:** мотивация может предлагать и ранжировать задачи, но не может менять правила безопасности или разрешать source evolution. Эволюция остаётся `evolution_enabled: false` до всех ELG-1…ELG-9 и свежего явного решения владельца.
+**Hard boundary:** motivation may propose and rank tasks, but it cannot change safety rules or authorize source evolution. Evolution remains `evolution_enabled: false` until all ELG-1…ELG-9 gates pass and a fresh explicit owner decision is received.
 
-Первоначальное мнение — [архив](consciousness_opinion.md); полный каталог — [consciousness.md](consciousness.md).
+Initial opinion — [archive](consciousness_opinion.md); full catalog — [consciousness.md](consciousness.md).
