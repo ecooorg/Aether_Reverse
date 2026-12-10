@@ -1,3 +1,9 @@
+## 3.1.45 — Reconcile the roadmap version contract
+
+- Synchronize the status-dashboard version row with package metadata (3.1.45), fixing the sole Capabilities failure on 3.1.44.
+- Add a regression test binding the published roadmap version and T2-04+ scenario-decomposition status to the repository contract.
+- Record exact-SHA 3.1.44 verification: Aether CI passed; Capabilities failed only the stale roadmap row; Structure, Supply chain, Aether measurement and Sleep push passed. Owner-dispatched full matrix and Sleep acceptance remain open.
+
 ## 3.1.44 — Register the remaining TRACE T2 safety envelope
 
 - Remove the three unused test imports found by Aether CI 48577269884 on 3.1.43.

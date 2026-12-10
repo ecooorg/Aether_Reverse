@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from aether.core.iteration_verification import T2_04_SCENARIOS
 from aether.core.trace_safety_scenarios import (
     T2_04_PLUS_SCENARIOS,
@@ -32,3 +35,11 @@ def test_t2_04_plus_scenarios_are_explicitly_pending_and_non_authoritative():
 
 def test_t2_04_retains_three_distinct_probation_cycle_requirements():
     assert T2_04_SCENARIOS == ("probation_cycle_1", "probation_cycle_2", "probation_cycle_3")
+
+
+def test_trace_roadmap_version_and_t2_04_plus_status_match_the_registry():
+    root = Path(__file__).resolve().parents[2]
+    version = json.loads((root / "package.json").read_text(encoding="utf-8"))["version"]
+    roadmap = (root / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+    assert f"| What is the product version? | **{version}**" in roadmap
+    assert "T2-04+ residual safety work is decomposed into nine read-only scenarios" in roadmap

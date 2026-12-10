@@ -175,3 +175,10 @@ New tasks discovered during execution are appended below with a stable ID, packa
 
 - Aether CI run `48569278991` on `ae552f507e280c6a74b3992e88d740c0a73d873e` passed repository preflight and 423 Python tests, then failed one stale workflow-contract assertion: the workflow correctly invokes `python -B tests/aether/corpus/build_corpus.py`, while the test expected the old command without `-B`. Version 3.1.42 updates that assertion to the actual bytecode-disabled command; no workflow behavior or safety control is weakened. Exact-SHA rerun is pending.
 - On the same SHA, Structure `48569279080`, Supply chain `48569279133`, Capabilities push job `48569279310`, Aether Sleep push job `48569279334`, and accelerated G3/G4 `48569279256` succeeded. These do not substitute for the owner-triggered full `os: all` matrix or Aether Sleep `workflow_dispatch` acceptance.
+
+
+### Package 1 / Package 2 verification — 2026-12-10 (3.1.45)
+
+- 3.1.44 commit `7c858ef2ef489c8bcca7431f0923bbc98ddfb088`: Aether CI `48578372948` passed isolated candidate sandbox, repository preflight, Python tests and T0-05 measurement. Capabilities `48578373138` failed only because the ROADMAP version row still said 3.1.42; 3.1.45 corrects it and adds a regression assertion. Structure `48578372878`, Supply chain `48578372800`, Aether measurement `48578372974` and Aether Sleep push `48578372975` passed. Full Capabilities matrix and Sleep `workflow_dispatch` were skipped on push.
+- Controlled evolution push run `48578372982` was cancelled before its job started; it did not consume attempt 14. State remains attempt 13/14, no candidate SHA, no disposable branch, and `mainline_modified_by_candidate=false`. One bounded attempt remains; no claim of a successful T0-07 cycle.
+- T2-04+ decomposition is delivered in `aether/core/trace_safety_scenarios.py`: nine scenario records, 18 positive/negative test-contract IDs, dependency/evidence/time-model fields, and no iteration estimates or execution authority. Behavior-level safety tests and three probation cycles remain open.
