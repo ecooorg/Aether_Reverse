@@ -89,7 +89,7 @@ def test_iteration_gate_rejects_duplicate_ids_unreviewed_and_unsigned_evidence()
     result = evaluate_iteration_manifest(manifest, "g3", G3_SCENARIOS)
     assert result["status"] == "pending"
     assert result["invalid_records"] == 3
-    assert result["iterations_remaining"] == 6
+    assert result["iterations_remaining"] == 3
     assert result["tasks_remaining"] == 1
 
 
