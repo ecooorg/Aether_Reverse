@@ -77,6 +77,7 @@ def main() -> None:
     seen_scenarios: set[str] = set()
     seen_iteration_ids: set[str] = set()
     seen_evidence_ids: set[str] = set()
+    seen_critic_run_ids: set[str] = set()
     signed_records = []
     for record in records:
         if not isinstance(record, dict):
@@ -101,7 +102,14 @@ def main() -> None:
             fail("evidence_digest_invalid")
         if not isinstance(critic, dict) or critic.get("status") != "passed" or critic.get("independent") is not True:
             fail("independent_critic_acceptance_required")
-        if critic.get("run_id") != str(source_run_id) or critic.get("base_sha") != source_sha:
+        critic_run_id = critic.get("run_id") if isinstance(critic, dict) else None
+        if (
+            not isinstance(critic_run_id, str) or not critic_run_id.isdigit()
+            or critic_run_id == record.get("run_id")
+            or critic_run_id == str(source_run_id)
+            or critic_run_id in seen_critic_run_ids
+            or critic.get("base_sha") != source_sha
+        ):
             fail("critic_source_binding_mismatch")
         if critic.get("evidence_sha256") != record.get("evidence_sha256"):
             fail("critic_evidence_digest_mismatch")
@@ -116,6 +124,7 @@ def main() -> None:
         seen_scenarios.add(scenario)
         seen_iteration_ids.add(iteration_id)
         seen_evidence_ids.update(evidence_ids)
+        seen_critic_run_ids.add(critic_run_id)
         signed_records.append(signed)
 
     output = dict(manifest)
