@@ -141,6 +141,8 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 - [ ] P5-45 (source H-05/H-07/H-10/F-64): preserve and extend authorization enforcement, L0 oracle requirements and authorization/evidence provenance in reports for every new O–Q family; existing M/N closure does not imply later-family acceptance.
 - [ ] P5-46 (source Audit 8): for CVE/registry queries, dependency-size recommendations, test-framework discovery, continuous Frida profiles, ETW hotspots, per-process network I/O and full CFG/decompilation/xrefs/BSim without a corpus, implement only approved provider-backed slices with tests or retain exact limitations; never claim unavailable tooling.
 - [ ] P5-47: close or explicitly disposition every open carry-over debt row and approved audit finding; reconcile CAPABILITIES limitations and ROADMAP backlog so no task is lost.
+- [ ] P5-51 (source R-04): extend property/fuzz coverage to every newly added Q binary/metadata parser and newly supported input family, with bounded hostile-input corpora and resource limits.
+- [ ] P5-52 (source R-02): extend adversarial untrusted-content wrapping and fixtures to any additional M/O/P/Q input source introduced after P4-01; retain explicit provenance and instruction/data separation.
 
 ### P5-E — Final pre-full-scale-evolution authorization gate
 - [ ] P5-48: verify all preceding P5 work is complete or individually dispositioned with evidence and required maintainer/owner sign-off; reconcile exact final SHA, run IDs, signed evidence digests, Critic results and rollback proof.
