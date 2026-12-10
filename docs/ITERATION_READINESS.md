@@ -29,7 +29,7 @@ A manifest uses schema aether-iteration-manifest@1 and contains:
 - status=passed: only passed iterations count.
 - base_sha: exact 40-character source commit SHA.
 - evidence_ids[] and evidence_sha256: evidence references and 64-character digest.
-- critic: status=passed, independent=true, and a Critic identity.
+- critic: status=passed, independent=true, a Critic identity, and its own distinct successful run ID bound to the same source SHA and evidence digest. A Critic run may not be the scenario run or the manifest-collector run.
 - integrity: verified Ed25519 or HMAC-SHA256 proof, signer fingerprint and signature reference.
 - time_model: logical or real, according to the scenario contract.
 
