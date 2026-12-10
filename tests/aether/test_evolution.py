@@ -715,3 +715,71 @@ def test_patch_parser_requires_one_complete_unified_diff_file_header():
         "+new",
     ]) + "\n"
     assert _patch_paths(complete) == ["src/analysis-a.ts"]
+
+
+def test_evolution_rejects_altered_intent_before_candidate_generation(monkeypatch):
+    from types import SimpleNamespace
+    import aether.core.evolution as evolution
+    from aether.core import evidence, trace_preregistration
+
+    target = "src/analysis-binary.ts"
+    hypothesis = ConsciousHypothesis(
+        target_component=target,
+        intervention="remove repeated parsing",
+        expected_effect="reduce latency",
+        metric_id="M-03",
+        risk_factors=["parser compatibility"],
+    )
+    monkeypatch.setattr(evolution, "load_settings", lambda: {
+        "security": {
+            "evolution_enabled": True,
+            "test_evolution_enabled": True,
+            "critic_min_score": 0.70,
+            "protected_paths": ["aether/core/", "aether/storage/", ".github/workflows/"],
+            "allowed_evolution_paths": ["src/**/analysis-*.ts"],
+            "max_changed_files": 1,
+        }
+    })
+    monkeypatch.setattr(evolution, "path_decision", lambda *_args: (True, "allowlisted"))
+    monkeypatch.setattr(evolution, "_only_mutable_state_is_dirty", lambda: [])
+    monkeypatch.setattr(
+        evolution.subprocess, "run",
+        lambda *_args, **_kwargs: SimpleNamespace(stdout="a" * 40, returncode=0),
+    )
+    monkeypatch.setattr(
+        trace_preregistration, "verify_prediction_chain",
+        lambda: {"verified": True, "status": "verified"},
+    )
+    monkeypatch.setattr(
+        trace_preregistration, "load_prediction_record",
+        lambda _prediction_id: {
+            "target_path": target,
+            "candidate_hash": "sha256:" + "b" * 64,
+        },
+    )
+    monkeypatch.setattr(
+        trace_preregistration, "candidate_intent_hash",
+        lambda _hypothesis: "sha256:" + "a" * 64,
+    )
+    monkeypatch.setattr(evidence, "evidence_for_edge", lambda _ids: [{"id": "ev-1"}])
+    generated = {"called": False}
+    monkeypatch.setattr(
+        evolution, "generate",
+        lambda *_args, **_kwargs: generated.update(called=True),
+    )
+
+    result = evolution.run_evolution(
+        hypothesis,
+        {
+            "approved": True,
+            "approval_score": 0.95,
+            "trace_preregistration": {
+                "prediction_id": "pred-1",
+                "evidence_ids": ["ev-1"],
+            },
+        },
+        test_mode=True,
+    )
+    assert result["status"] == "rejected_t2_03"
+    assert result["reason"] == "prediction_intent_hash_mismatch"
+    assert generated["called"] is False

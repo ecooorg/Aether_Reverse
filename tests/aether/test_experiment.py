@@ -72,3 +72,24 @@ def test_active_experiment_preregisters_before_entering_candidate_pipeline(monke
         "evidence_ids": ["ev-a", "ev-b"],
     }
     assert events[1][2] is False
+
+
+def test_eligible_evolution_targets_are_existing_allowlisted_graph_nodes(tmp_path, monkeypatch):
+    from aether.core import evolution, experiment, hypergraph
+
+    good = tmp_path / "src" / "analysis-good.ts"
+    absent_from_graph = tmp_path / "src" / "analysis-not-indexed.ts"
+    good.parent.mkdir()
+    good.write_text("export const good = true;\\n", encoding="utf-8")
+    absent_from_graph.write_text("export const ignored = true;\\n", encoding="utf-8")
+    monkeypatch.setattr(
+        hypergraph, "load_graph",
+        lambda: {"nodes": [{"id": "module:src/analysis-good.ts"}], "hyperedges": []},
+    )
+    monkeypatch.setattr(evolution, "path_decision", lambda path, _settings: (path.startswith("src/analysis-"), "allowlisted"))
+
+    targets = experiment.eligible_evolution_targets(
+        {"security": {"allowed_evolution_paths": ["src/**/analysis-*.ts"]}},
+        repo_root=tmp_path,
+    )
+    assert targets == ["src/analysis-good.ts"]

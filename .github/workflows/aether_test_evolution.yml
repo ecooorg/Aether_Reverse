@@ -70,7 +70,28 @@ jobs:
       - name: Build the credential-free evolution sandbox
         if: steps.guard.outputs.run_trial == 'true'
         run: |
-          tar -cf - package.json package-lock.json aether/requirements.lock aether/requirements-dev.txt .github/docker/aether-evolution-sandbox.Dockerfile | docker build --pull --tag aether-evolution-sandbox:node22-python312 --file .github/docker/aether-evolution-sandbox.Dockerfile -
+          tar -cf - package.json package-lock.json aether/requirements.lock .github/docker/aether-evolution-sandbox.Dockerfile | docker build --pull --tag aether-evolution-sandbox:node22-python312 --file .github/docker/aether-evolution-sandbox.Dockerfile -
+
+      - name: Build Reverse CLI and deterministic measurement corpus
+        if: steps.guard.outputs.run_trial == 'true'
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          python tests/aether/corpus/build_corpus.py
+
+      - name: Establish seven independent current-SHA M-03 baseline observations
+        if: steps.guard.outputs.run_trial == 'true'
+        env:
+          PYTHONPATH: .
+        run: |
+          python - <<'PY'
+          from aether.bridge.controlled import run_controlled_suite
+          for index in range(7):
+              report = run_controlled_suite()
+              if report.get("status") != "completed":
+                  raise SystemExit(f"baseline_observation_{index + 1}_failed:{report.get('errors')}")
+              print(f"Recorded baseline observation {index + 1}/7: {report.get('run_id')}")
+          PY
 
       - name: Run one bounded test-evolution attempt
         if: steps.guard.outputs.run_trial == 'true'

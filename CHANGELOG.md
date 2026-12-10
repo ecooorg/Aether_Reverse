@@ -1,3 +1,10 @@
+## 3.1.39 — Establish real TRACE baselines and bind candidate targets to graph evidence
+
+- Before the controlled test-evolution proposal, build the Reverse CLI/corpus and collect seven independent real G4 M-03 baseline observations on the exact source fingerprint; persist the measurement ledger with the trial evidence.
+- Restrict model-proposed targets to existing, allowlisted, size-bounded files already represented in the evidence graph; never accept invented or unindexed paths.
+- Add a seven-scenario T2-03 registry bound to real unit-test functions, including altered-intent and missing-evidence negative controls. This is unit-level coverage only; full exact-SHA candidate acceptance remains open.
+- Pin pytest directly in the credential-free sandbox image, avoiding an absent nested build-context file.
+
 ## 3.1.38 — Complete the isolated evolution sandbox test environment
 
 - Install `aether/requirements-dev.txt` in the credential-free Docker sandbox and include it in the Docker build context, so baseline validation can actually run `pytest`.

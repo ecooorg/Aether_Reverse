@@ -208,6 +208,15 @@ def test_controlled_trial_guard_allows_only_remaining_cumulative_attempts():
 def test_evolution_sandbox_installs_the_python_test_dependencies_it_executes():
     dockerfile = (ROOT / ".github/docker/aether-evolution-sandbox.Dockerfile").read_text(encoding="utf-8")
     workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "aether/requirements-dev.txt" in workflow
-    assert "COPY aether/requirements.lock aether/requirements-dev.txt /tmp/" in dockerfile
-    assert "pip install --no-cache-dir -r /tmp/requirements-dev.txt" in dockerfile
+    assert "aether/requirements-dev.txt" not in workflow
+    assert "COPY aether/requirements.lock /tmp/aether-requirements.txt" in dockerfile
+    assert "pip install --no-cache-dir -r /tmp/aether-requirements.txt pytest==9.0.2" in dockerfile
+
+
+def test_evolution_trial_builds_cli_and_seeds_seven_real_baseline_observations():
+    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
+    assert "npm run build" in workflow
+    assert "python tests/aether/corpus/build_corpus.py" in workflow
+    assert "for index in range(7)" in workflow
+    assert "run_controlled_suite()" in workflow
+    assert "aether/memory/memory.db" in workflow

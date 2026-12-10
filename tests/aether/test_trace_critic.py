@@ -143,3 +143,38 @@ def test_t2_03_candidate_gate_rejects_non_ancestor_and_psi_failure(monkeypatch):
     assert report["candidate_gate_passed"] is False
     assert report["reason"] == "prior_sensitivity_undetermined"
     assert report["candidate_execution_authorized"] is False
+
+
+def test_t2_03_candidate_gate_rejects_missing_evidence(monkeypatch):
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_chain",
+        lambda: {"status": "verified", "verified": True},
+    )
+    monkeypatch.setattr(
+        trace_critic, "load_prediction_record",
+        lambda _id: {
+            "metric_ids": ["M-03"],
+            "correctness_metric_ids": ["M-07"],
+            "direction": "lower",
+            "commit_sha": "a" * 40,
+        },
+    )
+    monkeypatch.setattr(
+        trace_critic, "load_metric_registry",
+        lambda: {
+            "M-03": {"kind": "performance", "direction": "lower"},
+            "M-07": {"kind": "correctness", "direction": "target"},
+        },
+    )
+    monkeypatch.setattr(
+        trace_critic, "verify_prediction_ancestor",
+        lambda *_args: {"status": "verified", "is_ancestor": True},
+    )
+
+    report = trace_critic.evaluate_preregistered_candidate_gate(
+        "pred-example", "b" * 40, []
+    )
+    assert report["candidate_gate_passed"] is False
+    assert report["reason"] == "candidate_evidence_missing"
+    assert report["candidate_execution_authorized"] is False
+    assert report["evolution_authority"] is False

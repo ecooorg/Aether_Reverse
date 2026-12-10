@@ -11,6 +11,40 @@ from aether.storage.db import recent_reflections
 from aether.storage.schemas import ConsciousHypothesis
 
 
+def eligible_evolution_targets(settings, repo_root=None):
+    """Return existing, graph-indexed files accepted by the active path policy."""
+    from aether.core.evolution import path_decision
+    from aether.core.hypergraph import load_graph
+
+    root = Path(repo_root or Path(__file__).resolve().parents[2]).resolve()
+    security = settings.get("security", {})
+    patterns = security.get("allowed_evolution_paths", [])
+    graph = load_graph()
+    indexed = {
+        node.get("id", "").removeprefix("module:")
+        for node in graph.get("nodes", [])
+        if isinstance(node, dict) and isinstance(node.get("id"), str)
+        and node.get("id", "").startswith("module:")
+    }
+    targets = set()
+    for pattern in patterns if isinstance(patterns, list) else []:
+        if not isinstance(pattern, str) or not pattern:
+            continue
+        for candidate in root.glob(pattern):
+            if not candidate.is_file() or candidate.is_symlink():
+                continue
+            try:
+                relative = candidate.resolve(strict=True).relative_to(root).as_posix()
+                if candidate.stat().st_size > 50_000:
+                    continue
+            except (OSError, ValueError):
+                continue
+            allowed, _reason = path_decision(relative, settings)
+            if allowed and relative in indexed:
+                targets.add(relative)
+    return sorted(targets)
+
+
 def propose_hypothesis(goal, dry_run=False, reset_budget=True):
     if not goal.strip():
         return {"status": "missing_goal", "note": "Use /experiment followed by a concrete research goal."}
@@ -23,6 +57,13 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
     if reset_budget:
         reset_pulse_budget()
     metric_ids = sorted(load_metric_registry())
+    eligible_targets = eligible_evolution_targets(settings)
+    if not eligible_targets:
+        return {
+            "status": "proposal_only",
+            "reason": "no_graph_indexed_allowlisted_target",
+            "note": "No existing allowlisted source file is currently represented in the evidence graph; no candidate was generated.",
+        }
     schema = {
         "type": "OBJECT",
         "properties": {
@@ -43,7 +84,8 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
         "You are Aether's experiment planner. Return one low-dimensional, falsifiable hypothesis. "
         "Choose exactly one registered metric_id and explain the expected effect in terms of that metric. "
         "Set min_effect as a fractional minimum effect from 0 to 1 and give a concrete, falsifiable stop_rule. "
-        "Choose only a single source file matching the explicit allowed evolution paths. "
+        "Choose exactly one target_component from this existing graph-indexed allowlisted file list: "
+        f"{json.dumps(eligible_targets)}. Never invent a path. "
         "Never target Aether, tests, docs, package metadata or GitHub workflows. "
         "Do not claim that the proposed change was applied.\n"
         f"Registered metric IDs: {json.dumps(metric_ids)}\n"
