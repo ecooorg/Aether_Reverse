@@ -212,7 +212,7 @@ def evaluate_trace_cycle_gate(cycle_reports, owner_authorized=False):
         "cycle_count": count,
         "iterations_required": 7,
         "iterations_completed": min(count, 7),
-        "iterations_remaining": max(0, 7 - count),
+        "iterations_remaining": max(0, 7 - count) + int(bool(malformed or (cycles and (pv_violations or not nominal_matches)))),
         "readiness_model": "evidence_based_iterations",
         "distinct_run_ids": count,
         "distinct_repo_shas": len({item["repo_sha"] for item in cycles}),
