@@ -159,6 +159,27 @@ def _only_mutable_state_is_dirty():
     return dirty
 
 
+def _verify_preregistration_base(prediction_commit_sha, head_sha, repo_root=None):
+    """Accept the registered current base; candidate commits are checked strictly later."""
+    root = Path(repo_root or ROOT)
+    valid = lambda value: (
+        isinstance(value, str) and len(value) == 40
+        and all(char in "0123456789abcdef" for char in value)
+    )
+    if not valid(prediction_commit_sha) or not valid(head_sha):
+        return {"status": "rejected", "is_ancestor": False, "reason": "invalid_commit_sha"}
+    if prediction_commit_sha == head_sha:
+        exists = subprocess.run(
+            ["git", "cat-file", "-e", prediction_commit_sha + "^{commit}"],
+            cwd=root, capture_output=True, text=True, timeout=10, check=False,
+        )
+        if exists.returncode == 0:
+            return {"status": "verified", "is_ancestor": True, "reason": "prediction_is_current_base"}
+        return {"status": "undetermined", "is_ancestor": False, "reason": "base_commit_not_found"}
+    from aether.core.trace_preregistration import verify_prediction_ancestor
+    return verify_prediction_ancestor(prediction_commit_sha, head_sha, root)
+
+
 def run_evolution(hypothesis,critic_result,test_mode=False):
     settings=load_settings()
     security=settings["security"]
@@ -244,7 +265,7 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
             return {"status":"rejected_t2_03","reason":"preregistered_correctness_metric_unavailable"}
         if any(item.get("direction") != prediction.get("direction") for item in selected):
             return {"status":"rejected_t2_03","reason":"preregistered_metric_direction_changed"}
-        ancestry = verify_prediction_ancestor(prediction.get("commit_sha"), head, ROOT)
+        ancestry = _verify_preregistration_base(prediction.get("commit_sha"), head, ROOT)
         if ancestry.get("is_ancestor") is not True:
             return {"status":"rejected_t2_03","reason":"preregistration_not_current_head_ancestor","ancestry":ancestry}
     except Exception:
