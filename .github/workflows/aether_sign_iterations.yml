@@ -82,6 +82,48 @@ jobs:
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           ARTIFACT_NAME: ${{ inputs.artifact_name }}
         run: gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT_NAME" --dir /tmp/iteration-source
+      - name: Verify every scenario run in the evidence batch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GATE: ${{ inputs.gate }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          gate = os.environ["GATE"]
+          expected_path = {
+              "g3": ".github/workflows/aether_accelerated_acceptance.yml",
+              "g5": ".github/workflows/aether_sleep.yml",
+              "g7": ".github/workflows/aether_sleep.yml",
+          }[gate]
+          manifest = json.loads(Path("/tmp/iteration-source/iteration-evidence.json").read_text(encoding="utf-8"))
+          records = manifest.get("iterations")
+          if not isinstance(records, list) or not records:
+              sys.exit("scenario_records_missing")
+          run_ids = [item.get("run_id") for item in records if isinstance(item, dict)]
+          if len(run_ids) != len(records) or any(not isinstance(value, str) or not value.isdigit() for value in run_ids):
+              sys.exit("scenario_run_ids_invalid")
+          if len(set(run_ids)) != len(run_ids):
+              sys.exit("scenario_runs_must_be_unique")
+          for run_id in run_ids:
+              response = subprocess.run(
+                  ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}"],
+                  check=True, capture_output=True, text=True, timeout=20,
+              )
+              run = json.loads(response.stdout)
+              valid = (
+                  run.get("status") == "completed"
+                  and run.get("conclusion") == "success"
+                  and run.get("head_branch") == "main"
+                  and run.get("head_sha") == os.environ["SOURCE_SHA"]
+                  and run.get("path") == expected_path
+              )
+              print(f"scenario run {run_id}: {'PASS' if valid else 'FAIL'}")
+              if not valid:
+                  sys.exit("scenario_run_not_eligible_for_signing")
+          PY
       - name: Sign and locally verify evidence
         env:
           PYTHONPATH: .
