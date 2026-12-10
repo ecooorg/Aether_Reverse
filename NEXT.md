@@ -95,7 +95,7 @@ Statuses: `not started`, `in progress`, `pending verification`, `blocked externa
 - [ ] P5-05 (source G3): obtain seven unique signed/Critic-approved scenario iterations: graph invariant replay, structural evidence coverage, confidence drift, contradiction detection, stale-node handling, independent rebuild and same-SHA reproducibility.
 - [ ] P5-06 (source G4): collect long-term calibrated baselines and registered signed scenarios; preserve `max_cv=0.10`, same-code controls and the pinned runner. Accelerated calibration alone is not phase closure.
 - [ ] P5-07 (source G5): obtain eight unique signed/Critic-approved scenarios: selection determinism, authority isolation, owner priority, overhead bound, capacity/overlap, drive replay, pipeline-failure refusal and live runtime-safety guard. G5 remains shadow.
-- [ ] P5-08 (source G6): complete automated coverage/trust/browser scenarios and exact-SHA acceptance. The manual installed-PWA acceptance in P1.4a remains PASS and must not be requested again unless regressed.
+- [ ] P5-08 (source G6): complete automated coverage/trust/browser scenarios, the full matrix and workflow_dispatch acceptance on exact SHA. The manual installed-PWA acceptance in P1.4a remains PASS and must not be requested again unless regressed.
 - [ ] P5-09 (source G7): reconcile all G7 scenario artifacts, measured bounds, independent Critic and signature verification into the phase acceptance record; no duplicate credit for tests already counted in P5-01.
 
 ### P5-B — Deferred Package 2 / TRACE T0–T2 acceptance

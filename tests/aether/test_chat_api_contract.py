@@ -156,3 +156,4 @@ def test_package_one_records_deployment_and_owner_confirmed_acceptance_gates():
     assert "same-code no-change acceptance `48518198484` passed on `ubuntu-24.04`" in queue
     assert "full matrix" in queue
     assert "workflow_dispatch acceptance" in queue
+    assert "the full matrix and workflow_dispatch acceptance on exact SHA" in queue
