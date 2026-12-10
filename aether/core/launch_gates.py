@@ -36,12 +36,12 @@ def evaluate_launch_gates(repo_root=None):
         "GROUND-G2": _item("documented", "graph schema and structural indexing acceptance is tracked in the stage roadmap"),
     }
     try:
-        from aether.core.sleep_engine import _g5_codelet_soak_status, _g6_quality_gate_report
+        from aether.core.sleep_engine import _g5_codelet_iteration_status, _g6_quality_gate_report
         g3 = load_iteration_manifest(root, "g3", G3_SCENARIOS)
         gates["GROUND-G3"] = _item(
             g3["status"], "independent graph-verification scenario coverage", g3,
         )
-        g5 = _g5_codelet_soak_status(root)
+        g5 = _g5_codelet_iteration_status(root)
         gates["GROUND-G5"] = _item(
             g5["status"], "independent shadow-selection scenarios and runtime safety evidence", g5,
         )
