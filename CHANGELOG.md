@@ -4,7 +4,8 @@
 - Add a sanitized patch-format compatibility corpus covering wrappers, hunk-only input, path prefixes, context drift, malformed hunk counts, multi-file/duplicate paths, traversal, binary and rename rejection.
 - Strengthen T2-03 to require unique, bounded, actually registered evidence IDs; extend deterministic positive/negative candidate-contract tests.
 - Add a static ELG-1…ELG-9 manifest validator binding authorization, evidence freshness/digests/base SHA, independent Critic identity, rollback proof, protected ring, rate limits, incident downgrade and emergency-off. It grants no execution or evolution authority.
-- Keep \`evolution_enabled=false\` and G5 shadow. Offline verification and exact-SHA Actions evidence are pending; no live Gemini call or controlled-evolution attempt was made.
+- Exact-SHA Aether CI \`48613480497\` PASS on \`f72f1a139d85d835338e88add10555ce1ad08477\`; repository preflight: 473 passed. Credential-free sandbox, isolated candidate sandbox, Structure, Capabilities, Supply chain and Measurement checks passed.
+- Keep \`evolution_enabled=false\` and G5 shadow. No live Gemini call, controlled-evolution attempt, or candidate publication was made.
 
 ## Execution checkpoint — owner-directed Package 1/2 carryover (2026-12-10; no version change)
 

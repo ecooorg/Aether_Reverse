@@ -489,11 +489,11 @@ The compatibility knowledge aggregator combines all built-in sourced Windows, Li
 
 
 
-## Offline TRACE candidate-pipeline hardening (3.1.57; verification pending)
+## Offline TRACE candidate-pipeline hardening (3.1.57; Aether CI PASS on f72f1a139d85d835338e88add10555ce1ad08477)
 
 The isolated candidate pipeline now normalizes the documented JSON patch response and Gemini content wrapper forms, accepts bounded fenced/raw unified diffs and target-bound hunk-only diffs, and rejects ambiguous wrappers, unsafe path variants, malformed hunk counts, binary/rename/mode changes and multi-file patches. Patch files are created inside the detached candidate worktree so the sandbox-visible path is valid; Git checks the patch before application, and a failed application restores the authorized target. The T2-03 gate also requires unique, bounded evidence IDs that resolve to registered evidence records.
 
-A separate read-only ELG-1…ELG-9 manifest validator checks exact base-SHA binding, evidence freshness/digests and unique run IDs, independent Critic identity, rollback proof, protected-ring paths, rate limits, incident downgrade and emergency-off state. Static validation never runs a launch drill, changes configuration or grants execution authority. Global \`evolution_enabled=false\` remains in force and G5 remains shadow.
+A separate read-only ELG-1…ELG-9 manifest validator checks exact base/candidate-SHA binding, evidence freshness/digests and unique run IDs, independent Critic identity, rollback proof, protected-ring paths, rate limits, incident downgrade and emergency-off state. Static validation never runs a launch drill, changes configuration or grants execution authority. Global \`evolution_enabled=false\` remains in force and G5 remains shadow.
 
 ## Evidence-Based Iteration Readiness (3.1.25)
 
