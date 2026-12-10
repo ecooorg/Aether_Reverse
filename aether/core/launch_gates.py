@@ -197,7 +197,7 @@ def evaluate_launch_gates(repo_root=None):
          ]},
     )
     gates["TRACE-T2-04+"] = _item("not_started", "remaining T2 safety-envelope tasks are not accepted",
-        {"tasks_remaining": 1, "iterations_remaining": 0})
+        {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
     gates["TRACE-T3"] = _item("not_started", "Evolution Launch Gates phase acceptance is not complete", {"tasks_remaining": 1, "iterations_remaining": None, "iteration_inventory_defined": False})
     gates["TRACE-T4"] = _item(
         "not_started", "T4-01/T4-03 are preparatory components only; retrodiction benchmarks and full /why acceptance remain open",
