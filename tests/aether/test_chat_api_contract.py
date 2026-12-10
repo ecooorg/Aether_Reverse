@@ -119,3 +119,9 @@ def test_deploy_worker_url_parser_uses_a_single_regex_escape():
 def test_worker_smoke_probes_private_messages_endpoint_not_public_session_status():
     assert '"$url/api/messages"' in DEPLOY
     assert 'test "$api_status" = "401"' in DEPLOY
+
+
+def test_private_chat_package_queue_entry_uses_real_markdown_newlines():
+    queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
+    assert r"\n\n### GROUND verification iterations" not in queue
+    assert "P1.7 — Private Aether chat transport" in queue
