@@ -1,4 +1,4 @@
-## 3.1.30 — Stable private chat polling and Package 1 checkpoint
+## Unreleased — Stable private chat polling and Package 1 checkpoint
 
 - Replace five-second full chat-list redraws with ID/signature-based incremental DOM reconciliation, sequential polling and scroll-position preservation; add a new-message jump affordance and session-expiry login action.
 - Deploy the private chat Worker and Pages redirect on final UI SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`: Worker run `48511531099` and Pages run `48511531273` both succeeded; the Worker deployment job completed its secret/configuration step.
