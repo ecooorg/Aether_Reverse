@@ -211,13 +211,14 @@ def evaluate_launch_gates(repo_root=None):
     pending = [key for key, value in gates.items() if value["status"] != "passed"]
     pending_gates = len(pending)
     pending_tasks = sum(
-        max(1, int(value.get("evidence", {}).get("tasks_remaining", 0)))
-        for value in pending
+        max(1, int(gates[gate_id].get("evidence", {}).get("tasks_remaining", 0)))
+        for gate_id in pending
     )
     remaining_iterations = sum(
         max(0, int(value["evidence"]["iterations_remaining"]))
-        for value in pending
-        if isinstance(value.get("evidence", {}).get("iterations_remaining"), int)
+        for value in gates.values()
+        if value["status"] != "passed"
+        and isinstance(value.get("evidence", {}).get("iterations_remaining"), int)
         and not isinstance(value.get("evidence", {}).get("iterations_remaining"), bool)
     )
     iterations_not_yet_estimated = [
