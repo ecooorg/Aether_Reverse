@@ -116,7 +116,16 @@ def extract_candidate_patch(response, expected_target):
         raise ValueError("Renames and cross-file diffs are rejected")
     normalized = []
     for line in lines:
-        if line.startswith("--- "):
+        if line.startswith("diff --git "):
+            parts = line.split()
+            if len(parts) != 4:
+                raise ValueError("Malformed Git diff header")
+            git_old = _safe_path(parts[2].removeprefix("a/"), expected_target)
+            git_new = _safe_path(parts[3].removeprefix("b/"), expected_target)
+            if git_old != git_new:
+                raise ValueError("Git diff header targets multiple files")
+            normalized.append("diff --git a/" + git_old + " b/" + git_new)
+        elif line.startswith("--- "):
             normalized.append("--- a/" + old_path)
         elif line.startswith("+++ "):
             normalized.append("+++ b/" + new_path)
