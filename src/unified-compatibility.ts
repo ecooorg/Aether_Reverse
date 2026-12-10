@@ -158,6 +158,7 @@ export function buildUnifiedReport(input: {
     const family = input.family ?? detectFamilyFromProfile(input.profile);
     const generation = classifyGeneration({ family, profile: input.profile, hints: input.hints });
     const fields: UnifiedProfileField<unknown>[] = [];
+    // Reject unsupported confidence and evidence-free assertions before report serialization.
     const push = (key: string, value: unknown, confidence: number, evidence: string[]) => {
         if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1)
             throw new TypeError(`compatibility_profile_confidence_invalid:${key}`);

@@ -65,9 +65,10 @@ function ageInDays(retrievedAt: string, asOf: string): number | null {
         return null;
     return Math.floor((Date.parse(`${asOf}T00:00:00.000Z`) - Date.parse(`${retrievedAt}T00:00:00.000Z`)) / 86400000);
 }
-export function validateCompatibilityKnowledgeRecord(value: unknown, asOf = new Date().toISOString().slice(0, 10)): CompatibilityKnowledgeRecordValidation {
+export function validateCompatibilityKnowledgeRecord(value: unknown, asOf?: string): CompatibilityKnowledgeRecordValidation {
     const errors: string[] = [];
-    if (!isValidIsoDate(asOf))
+    const referenceDate = asOf ?? new Date().toISOString().slice(0, 10);
+    if (!isValidIsoDate(referenceDate))
         return { ok: false, errors: ['asOf must be a real YYYY-MM-DD date'] };
     if (!value || typeof value !== 'object' || Array.isArray(value))
         return { ok: false, errors: ['record must be an object'] };
@@ -82,7 +83,7 @@ export function validateCompatibilityKnowledgeRecord(value: unknown, asOf = new 
         errors.push('record.family is invalid');
     if (!isValidIsoDate(record.retrievedAt))
         errors.push('record.retrievedAt must be a real YYYY-MM-DD date');
-    else if (record.retrievedAt > asOf)
+    else if (record.retrievedAt > referenceDate)
         errors.push('record.retrievedAt cannot be after asOf');
     if (typeof record.confidence !== 'number' || !Number.isFinite(record.confidence)
         || record.confidence < 0 || record.confidence > 1)
@@ -93,7 +94,7 @@ export function validateCompatibilityKnowledgeRecord(value: unknown, asOf = new 
     }
     else {
         const state = staleness as Record<string, unknown>;
-        const age = ageInDays(String(record.retrievedAt ?? ''), asOf);
+        const age = ageInDays(String(record.retrievedAt ?? ''), referenceDate);
         const expectedStatus = age === null ? 'unknown'
             : age > COMPATIBILITY_KNOWLEDGE_STALE_AFTER_DAYS ? 'stale' : 'current';
         if (state.status !== expectedStatus)
