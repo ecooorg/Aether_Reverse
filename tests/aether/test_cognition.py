@@ -98,12 +98,12 @@ def test_g5_07_active_codelets_require_soak_and_preserve_owner_priority():
     legacy = generate_codelets(owner_message=True)
     shadow = generate_shadow_codelets(owner_message=True)
     blocked, blocked_report = select_codelet_winners(
-        legacy, shadow, mode="active", soak_eligible=False, owner_message=True, activation_authorized=True,
+        legacy, shadow, mode="active", iteration_gate_passed=False, owner_message=True, activation_authorized=True,
     )
     assert blocked == legacy
     assert blocked_report["selection_authority"] == "legacy"
     active, active_report = select_codelet_winners(
-        legacy, shadow, mode="active", soak_eligible=True, owner_message=True, activation_authorized=True,
+        legacy, shadow, mode="active", iteration_gate_passed=True, owner_message=True, activation_authorized=True,
     )
     assert active == shadow
     assert active_report["selection_authority"] == "shadow"
@@ -117,7 +117,7 @@ def test_g5_07_active_mode_falls_back_if_owner_would_lose():
     other = Signal(source="OtherCodelet", content="other", urgency=0.1,
                    novelty=0.1, drive_alignment=0.1)
     blocked, report = select_codelet_winners(
-        [owner], [other], mode="active", soak_eligible=True, owner_message=True, activation_authorized=True,
+        [owner], [other], mode="active", iteration_gate_passed=True, owner_message=True, activation_authorized=True,
     )
     assert blocked == [owner]
     assert report["activation_gate"] == "blocked"
@@ -181,7 +181,7 @@ def test_g5_07_active_mode_requires_explicit_owner_authorization():
     legacy = generate_codelets(owner_message=False)
     shadow = generate_shadow_codelets(owner_message=False)
     winners, report = select_codelet_winners(
-        legacy, shadow, mode="active", soak_eligible=True,
+        legacy, shadow, mode="active", iteration_gate_passed=True,
         activation_authorized=False,
     )
     assert winners == legacy
