@@ -34,7 +34,7 @@
 
 - Full exact-SHA Linux/Windows/macOS Node 22/24 matrix passed on code SHA `092e37706768454603fedd1609ba0d404baabcc4`; Aether CI, Capabilities, Structure, Supply chain and remote dispatch acceptance passed.
 - Rollback guard negative test refused a non-evolution SHA (expected); no rollback was applied.
-- Exact-SHA sleep acceptance completed G3/G5/G7 shadow evidence and persisted state-only commits; G5 activation remained skipped because owner authorization and scheduled soak gates are incomplete. `evolution_enabled=false`.
+- Exact-SHA sleep acceptance completed G3/G5/G7 shadow evidence and persisted state-only commits; G5 activation remained blocked because required scenario-iteration manifests and separate owner authorization were incomplete. `evolution_enabled=false`.
 
 ## Reverse compatibility — 2026-12-09
 

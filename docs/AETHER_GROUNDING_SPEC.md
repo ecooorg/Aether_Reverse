@@ -8,7 +8,7 @@
 | Базовая версия продукта | Reverse / Aether **2.0.45** (Q partial; `evolution_enabled: false`) |
 | Целевые версии | **2.1.x – 2.3.x** (см. `AETHER_GROUNDING_ROADMAP.md`) |
 | Парный документ | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| Статус | G0 and G1 done; G2 in progress (G2-06 delivery pending exact-SHA CI); G3 in progress (scheduled-night soak 0/3); G4 in progress (E3 provenance and GR-16 compaction implementation pending exact-SHA CI); G5 in progress (G5-01/G5-10 shadow foundations delivered); G6 in progress; G7 in progress (G7-03 read-only storage telemetry foundation delivered; nightly wiring/acceptance remains open). Всё ниже — нормативные требования и проектные решения; фазовый статус — в ROADMAP.md |
+| Статус | G0 and G1 done; G2 in progress (G2-06 delivery pending exact-SHA CI); G3 in progress (7 registered graph-verification scenario iterations pending); G4 in progress (E3 provenance and GR-16 compaction implementation pending exact-SHA CI); G5 in progress (G5-01/G5-10 shadow foundations delivered); G6 in progress; G7 in progress (G7-03 read-only storage telemetry foundation delivered; 9 registered retention/recovery scenario iterations remain to be evidenced). Всё ниже — нормативные требования и проектные решения; фазовый статус — в ROADMAP.md |
 
 > Нумерация. В репозитории `R-xx` — это идентификаторы находок аудита (например, R-21), а `A–Q` — продуктовые патчи. Чтобы не путать, этот этап называется **GROUND**, требования — **GR-xx**, фазы — **G0–G7**.
 
@@ -98,11 +98,13 @@ Aether сегодня знает о Reverse только то, что Reverse з
 
 Реализация GROUND/TRACE не является последовательной очередью, где следующая задача ждёт полного завершения тестов предыдущей. Ассистенты обязаны заранее планировать все независимые компоненты доступных фаз и разрабатывать их параллельно. Проверки выполняются непрерывно в фоне и служат сигналом готовности к интеграции: компонент подключается к следующему runtime-уровню после прохождения его контрактных и затронутых интеграционных/safety-проверок. До этого он остаётся изолированным, выключенным или в shadow/proposal-only режиме. Неуспешный тест блокирует подключение затронутого компонента, но не независимую разработку. Каждый ассистент при старте формирует широкий dependency-aware план с несколькими активными workstreams и следующими действиями; после каждого инкремента продолжает следующий незаблокированный пункт. Подробные операционные правила — в [AGENTS.md §2](../AGENTS.md) и [GROUND roadmap §18](AETHER_GROUNDING_ROADMAP.md).
 
+Примечание: расписание workflow — только механизм запуска эксплуатационных задач. Оно не задаёт срок разработки, не закрывает gate и не используется для расчёта readiness; готовность определяется исключительно evidence и завершёнными verification iterations.
+
 ## 3. Целевая архитектура
 
 ```
                     ┌─────────────────────────── GitHub Actions ───────────────────────────┐
-                    │  aether_sleep (nightly)      aether_measure (weekly/dispatch)         │
+                    │  aether_sleep (scheduled trigger)      aether_measure (manual/dispatch trigger)         │
                     │   index + read-only measure   perf + correctness in Docker sandbox    │
                     └───────────────┬───────────────────────────┬───────────────────────────┘
                                     │                           │
@@ -317,7 +319,7 @@ CREATE TABLE IF NOT EXISTS measure_queue(
 | Ограничение | Значение |
 |---|---|
 | Размер `knowledge_graph.json` | ≤ 2 МиБ; при превышении — шардирование по каталогам/префиксам и индекс шардов |
-| Размер `memory.db` | ≤ 8 МиБ; рост ≤ 1 МиБ/нед. |
+| Размер `memory.db` | ≤ 8 МиБ; рост ≤ 1 МиБ на 1 000 завершённых workload iterations |
 | Что хранится в БД | Только `summary` (≤ 2 КиБ), дайджест и ссылка на артефакт; полный вывод Reverse — в артефакте Actions (хранение 30 дней) |
 | Ретенция | Сырые строки `observations` — 90 дней; затем свёртка в суточные агрегаты. Наблюдения, на которые ссылается `evidence`, не удаляются (остаются дайджест и сводка) |
 | Конфликты слияния | Состояние коммитится из одного сериализованного job-а (группа `aether-cognitive-lock`); `git_sync` — pull --rebase с повтором, без force-push |
@@ -363,7 +365,7 @@ CREATE TABLE IF NOT EXISTS measure_queue(
 | Пульс (каждые 30 мин, и чат) | Только чтение уже записанного леджера; `health` | 0 дополнительных вызовов LLM, +≤ 5 с к такту |
 | Команда владельца `/measure` | Read-only профили, цель — из корпуса/репозитория | ≤ 60 с, ≤ 5 наблюдений за вызов, лимит частоты |
 | Ночной сон (`aether_sleep`) | Индексация + read-only профили по плану планировщика | ≤ 20 мин |
-| `aether_measure` (раз в неделю и по `workflow_dispatch`) | Все профили, включая `controlled-exec` | Время ограничено заданием; артефакты 30 дней |
+| `aether_measure` (по настроенному operational trigger и `workflow_dispatch`) | Все профили, включая `controlled-exec` | Время ограничено заданием; артефакты 30 дней |
 
 ### 6.4. Корпус измерений
 
@@ -411,7 +413,7 @@ CREATE TABLE IF NOT EXISTS measure_queue(
 - База хранится по ключу `(metric_id, repo_sha, host_class)`: медиана, MAD, доверительный интервал. Метрика с CV выше порога получает `noisy = 1`.
 - Шум раннеров GitHub оценивается на фазе G4 по серии «нулевых» запусков (один и тот же коммит дважды), пороги корректируются по реальному разбросу.
 
-**Ускоренный протокол приёмки (решение владельца от 2026-12-08).** Для ограниченного перехода G3-06 достаточно трёх последовательных `schedule`-отчётов за ≥ 48 часов, 7/7 независимых ускоренных проверок реального графа, 100% E1-покрытия структурных узлов, нуля нарушений I-1…I-7 и нуля необъяснённых расхождений confidence > 0.2. Push/manual runs не считаются календарными ночами. Семидневное наблюдение остаётся включённым, но не блокирует этот ограниченный переход. G4 использует 20 реальных same-code no-change наблюдений на метрику (две непересекающиеся группы 10+10) и seeded positive control 20+20; M-04 и M-06 используют baseline window из 21 последнего наблюдения, поскольку окно из 7 оставалось noisy; `control_min_runs=10` применяется только к 10+10 same-code negative control, а реальные candidate comparisons сохраняют 21 наблюдение на arm; `max_cv=0.10` и все пороги CV/noise не ослабляются. Это не меняет G7 (14 последовательных ночей), TRACE T3 (14 дней) или ELG-6 (14-дневный shadow period).
+**Итерационный протокол приёмки (решение владельца от 2026-12-08).** G3-06 закрывается только после 7/7 уникальных graph-verification scenario iterations с 100% E1-покрытием структурных узлов, нулём нарушений I-1…I-7 и нулём необъяснённых расхождений confidence > 0.2; scheduled/manual workflow runs являются лишь триггерами сбора evidence и не заменяют сценарии. G4 использует 20 реальных same-code no-change наблюдений на метрику (две непересекающиеся группы 10+10) и seeded positive control 20+20; M-04 и M-06 используют baseline window из 21 последнего наблюдения, поскольку окно из 7 оставалось noisy; `control_min_runs=10` применяется только к 10+10 same-code negative control, а реальные candidate comparisons сохраняют 21 наблюдение на arm; `max_cv=0.10` и все пороги CV/noise не ослабляются. G5 требует 8 зарегистрированных shadow/runtime-safety iterations, G7 — 9 retention/recovery scenario iterations с logical time только для expiry-логики и real infrastructure evidence для reopen/restart/crash/backup. TRACE T3 и ELG-6 должны иметь собственные scenario inventories и независимые evidence manifests; фиксированное календарное ожидание не является критерием готовности.
 
 ---
 
@@ -464,7 +466,7 @@ cost_efficiency = 1 − min(1, ожидаемое_время_с / бюджет_�
 
 Дополнительно к проверке путей:
 
-1. **Наличие базы.** Если целевая метрика из `expected_effect` не входит в реестр или нет свежей базы (≤ 14 дней, не `noisy`) — отклонить с причиной `no_baseline`.
+1. **Наличие базы.** Если целевая метрика из `expected_effect` не входит в реестр или нет валидной базы, связанной с актуальными source SHA, runner class и registry revision, — отклонить с причиной `no_baseline`. Возраст записи сам по себе не является критерием готовности.
 2. **Риск по графу.** `risk = f(число_зависимых_модулей, наличие tested_by, история regressed_by, открытые противоречия)`; значения берутся из графа, а не из совпадений строк.
 3. **Прошлые неудачи.** Совпадение с рефлексиями — по структурным ключам (цель, метрика, исход), а не по подстроке.
 4. `approval_score` складывается из компонентов, каждый логируется; `approved = score ≥ critic_min_score` и все жёсткие условия выполнены.
@@ -520,7 +522,7 @@ grounding:
 ### 9.4. Workflows
 
 - `aether_sleep.yml` (правка): шаги `index` и `measure --plan` (read-only) перед консолидацией памяти.
-- `aether_measure.yml` (новый): `schedule` раз в неделю + `workflow_dispatch`; собирает Reverse, генерирует корпус, строит образ песочницы, запускает `controlled-exec` профили только в песочнице; загружает сырые выводы как артефакт (30 дней); коммитит состояние через `git_sync` с повтором; `concurrency: aether-cognitive-lock`, `cancel-in-progress: false`; права `contents: write`.
+- `aether_measure.yml` (новый): настроенный operational trigger + `workflow_dispatch`; собирает Reverse, генерирует корпус, строит образ песочницы, запускает `controlled-exec` профили только в песочнице; загружает сырые выводы как артефакт (30 дней); коммитит состояние через `git_sync` с повтором; `concurrency: aether-cognitive-lock`, `cancel-in-progress: false`; права `contents: write`.
 - `aether_ci.yml` (правка): прогон новых тестов и проверка инвариантов графа I-1…I-7 на синтетических и реальных данных.
 
 ---
@@ -595,9 +597,9 @@ grounding:
 | K-5 | Воспроизводимость | 100 % совпадений структурных дайджестов на двух запусках одного коммита |
 | K-6 | Шум метрик | ≥ 5 из 6 perf-метрик имеют CV ≤ 10 % на раннере; остальные корректно помечены `noisy` |
 | K-7 | Детектор регрессий | Обнаружение ≥ 95 %, ложные срабатывания ≤ 5 % |
-| K-8 | Нагрузка | Пульс +≤ 5 с; ночной `measure --plan` ≤ 20 мин |
-| K-9 | Рост репозитория | `memory.db` + граф ≤ 10 МиБ; рост ≤ 1 МиБ/нед. |
-| K-10 | Устойчивость | 14 ночей подряд без падения конвейера измерений; все сбои зафиксированы в леджере |
+| K-8 | Нагрузка | Пульс +≤ 5 с; один `measure --plan` verification iteration ≤ 20 мин |
+| K-9 | Рост репозитория | `memory.db` + граф ≤ 10 МиБ; рост ≤ 1 МиБ на 1 000 завершённых workload iterations |
+| K-10 | Устойчивость | 9/9 зарегистрированных G7 retention/recovery scenario iterations пройдены; все сбои и восстановления зафиксированы в Safety Ledger |
 | K-11 | Критик | Любая гипотеза без свежей базы отклоняется (100 % на тестовом наборе) |
 
 ---
@@ -629,7 +631,7 @@ grounding:
 | Q-2 | Точные сигнатуры и схемы вывода `hotspots`, `compare`, `fixtures` | Снять `--help` и образцы в CI на G0; профили без подтверждения не включаются |
 | Q-3 | Достаточно ли `REVERSE_COMMAND_ALLOWLIST` для запуска сценариев корпуса внутри песочницы | Проверить на G4; запасной вариант — внешний таймер сценариев в песочнице без `benchmark` |
 | Q-4 | Нужно ли измерять `npm run build`/`test` (M-01, M-02) тем же мостом | Это команды не Reverse; выполняются песочницей как отдельный профиль `external_build`, помечены классом E2 |
-| Q-5 | Допустим ли еженедельный запуск по минутам Actions и квотам | Репозиторий публичный; при ограничении — переход на выборочные профили |
+| Q-5 | Как выбирать dispatch/event triggers с учётом Actions minutes и квот | Репозиторий публичный; при ограничении — переход на выборочные профили |
 | Q-6 | Нужна ли отдельная метка версии схемы графа в отчётах владельцу | Да, `schema_version` показывается в `/coverage` |
 | Q-7 | Какие инструменты и конфигурации предполагают плоский `src/` | Известно по архиву: `tsconfig.json` (`include: src/*.ts`, `rootDir: src`), `knip.json` и `biome.json` (`src/*.ts`), `tests/check-structure.mjs` (правило глубины и проверка «импорт не покидает плоский `src/`»), `aether/skills/repo_inspector.py` (`glob("*.ts")`), `aether/core/critic.py` (`fnmatch`), `allowed_evolution_paths`; `.jscpd.json` обходит `src` рекурсивно. Прямых обращений в `size-gate`, `quality-static`, `format-check`, `mcp-docs` беглый поиск не нашёл — подтвердить на G0 (G0-11) |
 | Q-8 | Как Reverse (`source`, `binary`) обходит вложенные каталоги и разрешает `../`-импорты | Снять образцы на вложенной фикстуре на G0; если обход нерекурсивный — записать как ограничение профиля, а не обходить собственным кодом |
@@ -642,7 +644,7 @@ grounding:
 
 1. Все требования GR-01…GR-20 со статусом MUST закрыты, SHOULD закрыты или явно перенесены с причиной.
 2. KPI K-1…K-11 достигнуты и подтверждены запусками Actions с записанными идентификаторами (по стандарту репозитория: ссылка на run ID в `ROADMAP.md`).
-3. Журнал 14 ночных запусков без непонятных сбоев (K-10).
+3. G7 manifest подтверждает 9/9 обязательных retention/recovery scenario iterations; каждая имеет уникальные run/iteration IDs, source SHA, evidence digest, независимый Critic и проверенную подпись.
 4. Документы синхронизированы: `README.md`, `docs/ROADMAP.md` (статус и версия), `docs/ARCHITECTURE.md` («planned» → «implemented»), `docs/CAPABILITIES.md`, `docs/AETHER_*`, `AGENTS.md` (§2, §3, §3.0), `docs/GITHUB.md`, `CHANGELOG.md`; версии согласованы в `package.json`, `package-lock.json`, `src/core-version.ts`, `server.json`.
 5. `evolution_enabled` остаётся `false`. Решение о подключении гейта §7.2 к конвейеру эволюции принимается отдельно, после этапа, вместе с выполнением оставшихся условий R-21 (провальный дрил отката в одноразовом репозитории и пробный кандидат от модели).
 6. Явный отчёт о границах: что измерено, на каком хосте, какие метрики помечены `noisy`, какие ограничения индексатора известны.

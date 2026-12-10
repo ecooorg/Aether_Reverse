@@ -34,11 +34,11 @@ async function load(){
   $("readiness-grid").append(
    card("GROUND G3–G7","in progress",line("| GROUND G2–G4 |")+" "+line("| G5-06/07 |")+" "+line("| G6/G7 |")),
    card("TRACE T0–T2","in progress",line("| TRACE T0 |")+" "+line("| TRACE T1/T2 |")),
-   card("TRACE T3–T8","not started","Launch phases remain gated; T3–T8 acceptance evidence is not inferred from code."),
+   card("TRACE T3–T8","not started","Open phases are decomposed into tasks and registered scenario iterations before any numeric iteration estimate is shown; code presence is not acceptance."),
    card("Compatibility Knowledge Base","partial","Windows/Linux/Mac/Android sourced tables are aggregated. Oracle trials, image provenance and remaining Patch Q coverage still require evidence."),
    card("Evidence Integrity + Critic","in progress","Merkle/Ed25519 verification and independent candidate review are code-level checks; runtime acceptance remains pending."),
-   card("T0-07 full cycle","pending","Requires observed end-to-end candidate verification iterations including exact-SHA remote checks."),
-   card("Iteration-based readiness","in progress","G3: 7 graph scenarios · G5: 8 shadow scenarios · G7: 9 retention/recovery scenarios. Actual completion is counted only from independent Critic and integrity-verified manifests.")
+   card("T0-07 full cycle","pending","One complete end-to-end verification iteration is required, including exact candidate/pushed SHA equality and all mandatory remote checks. No candidate is generated while evolution is disabled."),
+   card("Iteration-based readiness","in progress","34 registered scenario iterations: G3 7 · G5 8 · G7 9 · T2-03 7 · T2-04 3. Actual remaining iterations are calculated by the fail-closed Aether launch-gates report from signed manifests; this public page does not expose private SQLite evidence.")
   );
   const disabled=/^\s*evolution_enabled:\s*false\s*$/m.test(settings);
   $("evolution-state").textContent="evolution_enabled: "+(disabled?"false (verified)":"not confirmed false");
