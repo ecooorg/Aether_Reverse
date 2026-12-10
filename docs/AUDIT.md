@@ -223,7 +223,7 @@ G2-06 is accepted. The CLI regression verifies that the owner `/graph` command d
 | Structure | 48361501626 | success |
 | Supply chain | 48361501508 | success |
 
-GROUND G2 is complete. G3/G4 remain in progress; the accelerated G3/G4 acceptance run 48361501728 has passed its seven independent real-graph G3 shadow evaluations and is still executing the G4 repetitions/control sample. No G3 active transition is claimed; its three scheduled-night/48-hour soak remains a separate gate.
+GROUND G2 is complete. G3/G4 remain in progress; the accelerated G3/G4 acceptance run 48361501728 has passed its seven independent real-graph G3 shadow evaluations and is still executing the G4 repetitions/control sample. No G3 active transition is claimed; its seven registered graph-verification scenario iterations remain a separate gate.
 
 Package 1 macOS full-matrix acceptance remains pending because the previous run cancelled both queued macOS jobs. T0-05 runner-cost measurement is recorded; T0-07 remains open. G5 remains shadow; `evolution_enabled=false`.
 
@@ -330,7 +330,7 @@ The 20-sample G4 no-change run `48134790322` exposed M-04 and M-06 as noisy unde
 
 ## Audit 66 — 2026-12-08 — Minimum iteration gates and 20-run G4 negative control
 
-Implemented the accepted acceleration design. G3 limited shadow→active readiness is measured by seven independent graph-verification scenario iterations; push/manual runs are explicitly excluded. The iteration-based long-term monitor continues in the background but no longer blocks this limited transition. G5 shadow comparisons use the same 48-hour/three-night minimum plus at least seven independent deterministic comparisons before a separate active switch. G4 same-code no-change controls now require 20 real observations split into disjoint 10+10 arms; the seeded positive control remains 20+20. No noise/CV threshold is relaxed. G7's 14 consecutive nights, TRACE T3's scenario-iterations and ELG-6's scenario-iteration shadow period are unchanged. G3 readiness is read-only and does not switch modes automatically.
+Implemented the accepted acceleration design. G3 limited shadow→active readiness is measured by seven independent graph-verification scenario iterations; push/manual runs are explicitly excluded. The iteration-based long-term monitor continues in the background but no longer blocks this limited transition. G5 shadow acceptance requires eight registered scenario iterations, runtime safety guard, zero determinism/owner-priority violations and separate owner authorization. G4 same-code no-change controls now require 20 real observations split into disjoint 10+10 arms; the seeded positive control remains 20+20. No noise/CV threshold is relaxed. G7's 14 consecutive nights, TRACE T3's scenario-iterations and ELG-6's scenario-iteration shadow period are unchanged. G3 readiness is read-only and does not switch modes automatically.
 
 **Verification:** exact-SHA checks pending for the 2.0.107 implementation.
 
