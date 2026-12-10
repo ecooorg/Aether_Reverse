@@ -58,8 +58,8 @@ def test_active_experiment_preregisters_before_entering_candidate_pipeline(monke
         return {"status": "preregistered", "prediction_id": "pred-test"}
     monkeypatch.setattr(prereg, "register_prediction", fake_register)
 
-    def fake_evolution(candidate, critic):
-        events.append(("evolution", critic))
+    def fake_evolution(candidate, critic, test_mode=False):
+        events.append(("evolution", critic, test_mode))
         return {"status": "candidate_pipeline_called"}
     import aether.core.evolution as evolution
     monkeypatch.setattr(evolution, "run_evolution", fake_evolution)
@@ -71,3 +71,4 @@ def test_active_experiment_preregisters_before_entering_candidate_pipeline(monke
         "prediction_id": "pred-test",
         "evidence_ids": ["ev-a", "ev-b"],
     }
+    assert events[1][2] is False
