@@ -7,7 +7,7 @@ on:
         description: GROUND gate represented by the source artifact
         required: true
         type: choice
-        options: [G3, G5, G7]
+        options: [g3, g5, g7]
       source_run_id:
         description: Completed successful source workflow run ID
         required: true
@@ -49,9 +49,9 @@ jobs:
           run = json.load(open("/tmp/source-run.json", encoding="utf-8"))
           gate = os.environ["GATE"]
           expected = {
-              "G3": ".github/workflows/aether_accelerated_acceptance.yml",
-              "G5": ".github/workflows/aether_sleep.yml",
-              "G7": ".github/workflows/aether_sleep.yml",
+              "g3": ".github/workflows/aether_accelerated_acceptance.yml",
+              "g5": ".github/workflows/aether_sleep.yml",
+              "g7": ".github/workflows/aether_sleep.yml",
           }[gate]
           checks = {
               "source_run_completed": run.get("status") == "completed",
