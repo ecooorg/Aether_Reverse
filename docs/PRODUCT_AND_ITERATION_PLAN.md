@@ -4,7 +4,7 @@
 **Delivery branch:** `main`  
 **Authoritative queue:** [root NEXT.md](../NEXT.md)  
 **Product scope:** Reverse maintenance and Patch Q residuals; Aether GROUND and TRACE.  
-**Safety baseline:** `evolution_enabled=false`; G5 remains shadow; candidate execution remains separately authorized.
+**Safety baseline:** global `evolution_enabled=false`; G5 remains shadow; owner-authorized test candidate execution is confined to disposable refs and verified cleanup; production/mainline candidate publication and autonomy promotion remain disabled.
 
 ## Package execution contract
 
@@ -19,7 +19,7 @@ Latest mainline delivery checkpoint (SHA `42ffbdbf7ba4bf399060b7907dc48a78306638
 - Owner Console Pages `48511531273` and private chat Worker deploy `48511531099`: success. The Worker deploy job completed successfully, including deployment/configuration. This proves deployment, not manual OAuth or send/reply acceptance.
 - The PWA chat polling fix is live: sequential 10-second polling, stable-ID/signature incremental DOM reconciliation, scroll-position preservation and explicit jump-to-new-messages control.
 - Aether CI, Aether measurement, Aether Sleep/dispatch and accelerated G3/G4 have not yet been shown green on this exact final documentation SHA. The most recent accelerated G3/G4 run `48490179256` passed 7/7 graph evaluations but failed G4 noise/same-code controls for M-04/M-05/M-06; thresholds remain CV ≤ 0.10.
-- G3 registered signed/Critic-reviewed scenario iterations, G5 eight scenarios, G7 nine scenarios, G6 manual PWA acceptance, owner OAuth/private chat round-trip, and owner-provisioned Ed25519 key pair remain open.
+- G3 registered signed/Critic-reviewed scenario iterations, G5 eight scenarios, G7 nine scenarios, G6 installed-PWA acceptance is owner-confirmed PASS (OAuth, private send/reply, history/scroll and no public Issue/comment fallback); Ed25519 keypair configuration is owner-reported complete, while signed scenario evidence remains open.
 
 A green workflow on a different SHA does not close a current exact-SHA gate. Do not relax thresholds or infer owner approval.
 
@@ -76,3 +76,10 @@ On code SHA `6a0ba6bac0731b7eb499422dea9ffa7589bf6bff`, accelerated acceptance `
 ## Owner decision update — 2026-12-10
 
 The owner explicitly confirmed in chat that all previously discussed owner confirmations and decisions are approved and unlocked, including commencement of controlled test evolution and Package 2. This is not a request to enable production autonomy: global `evolution_enabled=false`, G5 shadow, no candidate publication to `main`, and no autonomy promotion remain hard safety constraints. Controlled test evolution must use a separate isolated lane and produce auditable candidate, validation, Critic, remote-check and rollback evidence.
+
+
+## Owner authorization and controlled test-evolution update — 2026-12-10
+
+The owner explicitly confirmed in chat that all previously discussed approval stages and decisions are approved/unlocked, including commencement of controlled test evolution and Package 2. This authorization is recorded as a project decision; it does not need to be requested again.
+
+A separate test-only switch `test_evolution_enabled=true` now routes approved hypotheses through the isolated evolution lane while global `evolution_enabled=false` remains unchanged. Candidates are published only to disposable `aether-test-evolution/<uuid>` refs, validated in the networkless sandbox, checked by the independent Critic and four exact-SHA remote workflows, then deleted with verified cleanup. A bounded scheduled runner records up to three attempts. No candidate is published to `main`, no G5 authority is changed, and no autonomous/production evolution is enabled. The first real test result remains pending.
