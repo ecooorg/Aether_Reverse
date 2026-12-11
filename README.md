@@ -2,13 +2,15 @@
 
 The Aether Owner Console uses the authenticated private Worker chat; the composer never falls back to public GitHub Issues. The CLI exposes `environment-registry` for a read-only compatibility-runtime inventory, `compatibility-knowledge` for the sourced Windows/Linux/Mac/Android knowledge base, and `unified-preservation --input FILE` for conservative cross-family L0–L3 oracle reporting. The Aether PWA includes an evidence-backed [Evolution Readiness dashboard](./aether-ui/readiness.html); it is diagnostic-only.
 
+Canonical repositories: production Reverse/Aether is maintained in [ecooorg/Aether_Reverse](https://github.com/ecooorg/Aether_Reverse); isolated evolution experiments live in [ecooorg/Evolution_Lab](https://github.com/ecooorg/Evolution_Lab). Changes in the lab do not deploy to or mutate production.
+
 This repository contains two cooperating systems.
 
 **Reverse** is a compact, local-first analysis core for software investigation and optimization experiments. It ships a CLI and a standalone Model Context Protocol (MCP) stdio server, and focuses on deterministic observations, repeatable interleaved benchmarks, behavior checks and typed, hash-chained research evidence. It does not embed an AI planner and does not reimplement specialist reverse-engineering tools.
 
 **Aether** is an optional Python 3.12 cognitive subsystem that works with Reverse. It keeps persistent memory and a truth-valued knowledge graph, talks to its owner through an authenticated private Worker chat (with a separate legacy Issues integration), consolidates memory nightly, and contains a guarded pipeline for autonomous source evolution that is **currently disabled**.
 
-> **Project status (3.1.41; Package 1 blocked external, Package 2 in progress):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
+> **Project status (4.0.0; Package 1 blocked external, Package 2 in progress):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
 
 ## Contents
 
@@ -31,8 +33,8 @@ No Ghidra, Frida, Rizin, GDB, perf, eBPF, ETW, Instruments or native compiler is
 ## Install from source
 
 ```bash
-git clone https://github.com/ecooorg/reverse.git
-cd reverse
+git clone https://github.com/ecooorg/Aether_Reverse.git
+cd Aether_Reverse
 npm ci
 npm run build
 npm test
