@@ -1,5 +1,5 @@
 {
-  "attempt_count": 46,
+  "attempt_count": 47,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -315,10 +315,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48711670971"
+    },
+    {
+      "attempt_count": 46,
+      "base_sha": "e0787c742e97fed6c685ffd093a512aa99ab9b64",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48712716741"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
-  "base_sha": "e0787c742e97fed6c685ffd093a512aa99ab9b64",
+  "base_sha": "53d99a327b96b3b471cb4aa2765638406a2a34cf",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -326,11 +333,11 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
-  "recorded_at": "2026-12-11T04:23:50.763598+00:00",
+  "recorded_at": "2026-12-11T05:09:57.490055+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "Patch does not apply cleanly: error: patch failed: src/analysis-binary-parse.ts:5\nerror: src/analysis-binary-parse.ts: patch does not apply\n",
+      "reason": "T2-03 candidate gate rejected: stake_or_leave_one_out_gate",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -340,5 +347,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48712716741"
+  "workflow_run_id": "48718409386"
 }
