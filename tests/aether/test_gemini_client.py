@@ -32,6 +32,12 @@ def _clear_keys(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
+def test_repository_runtime_budgets_are_sevenfold():
+    runtime = gemini_client.load_settings()["runtime"]
+    assert runtime["max_api_calls_per_pulse"] == 98
+    assert runtime["max_tokens_per_pulse"] == 84000
+
+
 def test_configured_keys_are_ordered_and_deduplicated(monkeypatch):
     for index, name in enumerate(KEY_NAMES):
         monkeypatch.setenv(name, "shared-key" if index == 1 else f"key-{index}")
