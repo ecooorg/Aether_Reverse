@@ -1,5 +1,5 @@
 {
-  "attempt_count": 45,
+  "attempt_count": 46,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -308,10 +308,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48711097681"
+    },
+    {
+      "attempt_count": 45,
+      "base_sha": "fd0b1050238a4059035a694eca7dbd107449c486",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48711670971"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
-  "base_sha": "fd0b1050238a4059035a694eca7dbd107449c486",
+  "base_sha": "e0787c742e97fed6c685ffd093a512aa99ab9b64",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -319,11 +326,11 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
-  "recorded_at": "2026-12-11T04:15:04.166385+00:00",
+  "recorded_at": "2026-12-11T04:23:50.763598+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "Unified-diff hunk line counts do not match its header",
+      "reason": "Patch does not apply cleanly: error: patch failed: src/analysis-binary-parse.ts:5\nerror: src/analysis-binary-parse.ts: patch does not apply\n",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -333,5 +340,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48711670971"
+  "workflow_run_id": "48712716741"
 }
