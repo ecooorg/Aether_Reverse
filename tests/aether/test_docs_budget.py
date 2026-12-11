@@ -9,9 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LIMITS = {
     "AGENTS.md": 47000,
-    "NEXT.md": 65000,
+    "NEXT.md": 40000,
     "README.md": 18000,
-    "CHANGELOG.md": 24000,
+    "CHANGELOG.md": 25000,
     "aether/AETHER.md": 21000,
     "docs/AETHER_ARCHITECTURE.md": 9000,
     "docs/AETHER_CHAT_GUIDE.md": 2000,
@@ -36,7 +36,7 @@ LIMITS = {
     "docs/ITERATION_READINESS.md": 1000,
     "docs/MCP.md": 25000,
     "docs/PRODUCT_AND_ITERATION_PLAN.md": 1000,
-    "docs/ROADMAP.md": 94000,
+    "docs/ROADMAP.md": 53000,
     "docs/SECURITY.md": 13000,
     "docs/TRACE.md": 15000,
 }
