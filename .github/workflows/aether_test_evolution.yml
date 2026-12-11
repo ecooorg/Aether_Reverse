@@ -216,7 +216,27 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A aether/state aether/memory
+          # The attempt counter and history (aether/state) are committed after every attempt.
+          # memory.db (about 4 MB, rewritten whole) is committed only every 10th attempt or when
+          # the remote checks passed; every run still uploads it as a 90-day artifact above.
+          keep_db=$(python - <<'PY'
+          import json
+          try:
+              state = json.load(open("aether/state/test_evolution_trial.json"))
+          except Exception:
+              print("yes")
+              raise SystemExit
+          attempts = int(state.get("attempt_count") or 0)
+          passed = (state.get("remote_checks") or {}).get("ok") is True
+          print("yes" if passed or attempts % 10 == 0 else "no")
+          PY
+          )
+          git add -A aether/state
+          if [ "$keep_db" = "yes" ]; then
+            git add -A aether/memory
+          else
+            git restore --worktree --staged -- aether/memory 2>/dev/null || true
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "chore(aether): retain controlled test-evolution evidence"
             git fetch origin main
