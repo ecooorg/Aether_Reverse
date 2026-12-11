@@ -1,5 +1,5 @@
 {
-  "attempt_count": 62,
+  "attempt_count": 63,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -427,55 +427,93 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48770338798"
+    },
+    {
+      "attempt_count": 62,
+      "base_sha": "d36058b4915310c3758d9bda01432185c0d8ef4e",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48771521395"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "d36058b4915310c3758d9bda01432185c0d8ef4e",
+  "base_sha": "645cdd65b46b728bf3c9be82adf7a85dce54dc87",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
   "global_evolution_enabled": false,
-  "last_completed_phase": "t2_03_gate",
+  "last_completed_phase": "candidate_validation",
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_validation_seconds": 54.166,
-    "candidate_application_seconds": 0.237,
-    "candidate_formatting_changed": true,
-    "candidate_formatting_seconds": 0.464,
+    "baseline_validation_seconds": 47.086,
+    "candidate_application_seconds": 0.093,
+    "candidate_formatting_changed": false,
+    "candidate_formatting_seconds": 0.332,
     "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 1.882,
-    "candidate_preparation_seconds": 0.068,
-    "t2_03_gate_seconds": 0.014
+    "candidate_generation_seconds": 1.063,
+    "candidate_preparation_seconds": 0.006,
+    "candidate_validation_seconds": 46.304,
+    "independent_critic_seconds": 0.017,
+    "t2_03_gate_seconds": 0.015
   },
-  "recorded_at": "2026-12-11T11:18:25.997889+00:00",
+  "recorded_at": "2026-12-11T11:25:17.860270+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "last_completed_phase": "t2_03_gate",
-      "phase_timings": {
-        "baseline_validation_seconds": 54.166,
-        "candidate_application_seconds": 0.237,
-        "candidate_formatting_changed": true,
-        "candidate_formatting_seconds": 0.464,
-        "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 1.882,
-        "candidate_preparation_seconds": 0.068,
-        "t2_03_gate_seconds": 0.014
+      "admission_forecast": {
+        "admitted_count": 26,
+        "admitted_targets": [
+          "src/analysis-android.ts",
+          "src/analysis-binary-parse.ts",
+          "src/analysis-binary.ts",
+          "src/analysis-dependencies.ts",
+          "src/analysis-dotnet.ts",
+          "src/analysis-javascript.ts",
+          "src/analysis-source.ts",
+          "src/analysis-wasm.ts",
+          "src/benchmark-engine.ts",
+          "src/benchmark-environment.ts",
+          "src/benchmark-gate.ts",
+          "src/benchmark-resources.ts",
+          "src/benchmark-stats.ts",
+          "src/benchmark-suite.ts",
+          "src/benchmark-validation.ts",
+          "src/providers-android-tools.ts",
+          "src/providers-bootstrap.ts",
+          "src/providers-detect-tools.ts",
+          "src/providers-discover.ts",
+          "src/providers-frida.ts"
+        ],
+        "chosen": {
+          "admitted": true,
+          "confidence": 0.9999999999999731,
+          "evidence_count": 22,
+          "mode": "shadow",
+          "psi": 0.1500002529522012,
+          "reason": "shadow_gate_passed",
+          "robustness": 0.999999999999848
+        },
+        "chosen_target": "src/analysis-source.ts",
+        "mode": "shadow",
+        "target_count": 26
       },
-      "reason": "T2-03 candidate gate rejected: admission_psi_or_robustness_gate",
-      "rollback": "isolated worktree discarded; main was not modified",
-      "t2_03_gate": {
-        "confidence": 0.9561134832795589,
-        "evidence_count": 2,
-        "gate": "admission",
-        "most_influential_evidence_id": "ev_a4b6782fabb0b03bb96ad579",
-        "most_influential_nominal_delta": 0.16560459026114327,
-        "psi": 0.1656045559713445,
-        "reason": "admission_psi_or_robustness_gate",
-        "robustness": 0.8343954097388567
-      }
+      "last_completed_phase": "candidate_validation",
+      "phase_timings": {
+        "baseline_validation_seconds": 47.086,
+        "candidate_application_seconds": 0.093,
+        "candidate_formatting_changed": false,
+        "candidate_formatting_seconds": 0.332,
+        "candidate_generation_attempts": 1,
+        "candidate_generation_seconds": 1.063,
+        "candidate_preparation_seconds": 0.006,
+        "candidate_validation_seconds": 46.304,
+        "independent_critic_seconds": 0.017,
+        "t2_03_gate_seconds": 0.015
+      },
+      "reason": "Candidate validation failed; isolated worktree will be discarded: {\"capability_check\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 86 - Source \\u2014 files above the size cap are counted but not read; the file cap is exact (AUDIT F-09)\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 20.186, \"tail\": \" a zero score without a local engine\\n  ---\\n  duration_ms: 0.478572\\n  type: 'test'\\n  ...\\n1..192\\n# tests 192\\n# suites 0\\n# pass 191\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 20160.229692\\n\"}}",
+      "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
   },
@@ -484,5 +522,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48771521395"
+  "workflow_run_id": "48772436834"
 }
