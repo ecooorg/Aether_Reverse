@@ -115,8 +115,8 @@ def test_owner_authorization_comment_must_exist_and_be_from_repository_owner(mon
             "body": "I authorize AETHER G5 codelet activation",
         }), stderr="")
     monkeypatch.setattr("aether.core.g5_activation.subprocess.run", fake_run)
-    assert verify_owner_authorization_ref(reference, "ecooorg/reverse", "ecooorg") is True
-    assert calls and calls[0][-1] == "repos/ecooorg/reverse/issues/comments/123456789"
+    assert verify_owner_authorization_ref(reference, "ecooorg/Aether_Reverse", "ecooorg") is True
+    assert calls and calls[0][-1] == "repos/ecooorg/Aether_Reverse/issues/comments/123456789"
 
     def wrong_owner(command, **kwargs):
         return SimpleNamespace(returncode=0, stdout=json.dumps({
@@ -124,7 +124,7 @@ def test_owner_authorization_comment_must_exist_and_be_from_repository_owner(mon
             "body": "I authorize AETHER G5 codelet activation",
         }), stderr="")
     monkeypatch.setattr("aether.core.g5_activation.subprocess.run", wrong_owner)
-    assert verify_owner_authorization_ref(reference, "ecooorg/reverse", "ecooorg") is False
+    assert verify_owner_authorization_ref(reference, "ecooorg/Aether_Reverse", "ecooorg") is False
 
 
 
