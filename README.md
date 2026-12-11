@@ -12,7 +12,7 @@ This repository contains two cooperating systems.
 
 **Aether** is an optional Python 3.12 cognitive subsystem that works with Reverse. It keeps persistent memory and a truth-valued knowledge graph, talks to its owner through an authenticated private Worker chat (with a separate legacy Issues integration), consolidates memory nightly, and contains a guarded pipeline for autonomous source evolution that is **currently disabled**.
 
-> **Project status (4.0.0; Package 1 blocked external, Package 2 in progress):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
+> **Project status (4.0.0; Package 3 verified, Package 5 bounded stateless MCP slice implemented, Package 6 in progress):** Reverse patches A–P are complete (Patch P closed at 1.5.22). Partial: **Patch Q** remains partial. The authoritative product version, GROUND/TRACE phase status, verification evidence and open limitations are maintained in [Roadmap → Status at a glance](docs/ROADMAP.md#status-at-a-glance). Read [CAPABILITIES.md](docs/CAPABILITIES.md) before relying on any result. GROUND writes remain shadow-only; autonomous evolution remains disabled.
 
 ## Contents
 
