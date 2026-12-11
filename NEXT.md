@@ -93,7 +93,6 @@ Package 4 (reconciled below) and P6-24…P6-46 (Q residuals needing licensed cor
 - P0.6 exact-SHA follow-up (stale PWA assertions at `b5b9cd04`): obsolete; later exact-SHA runs passed.
 - "Budget exhausted at 21/21, fresh authorization required": replaced by the standing authorization and ceiling 147 above.
 
-
 ## Package 1 — Verified mainline reliability increments
 **Status:** done (verified tasks only; all incomplete stage gates are moved to Package 5).
 **Scope rule:** this package contains only tasks with recorded implementation and a completed check or explicit owner acceptance. This status does not claim that the original full GROUND exit criteria passed.
@@ -279,7 +278,6 @@ Package 4 (reconciled below) and P6-24…P6-46 (Q residuals needing licensed cor
 ## Append-only discoveries and verification iterations
 New tasks discovered during execution are appended below with a stable ID, package, dependency, test/evidence contract and safety gate. Do not delete this section or silently discard unresolved items.
 
-
 ### Owner decision record — 2026-12-10
 
 - [x] Owner confirmed in chat that all previously discussed owner confirmations and decisions are approved and unlocked; no …
@@ -288,36 +286,16 @@ New tasks discovered during execution are appended below with a stable ID, packa
 - [x] Implementation boundary: keep `evolution_enabled=false` globally; run candidates only in an isolated test lane with no publication to `main`, no production mutation, no G5 activation and no autonomy promotion. This is a safety implementation task, not an outstanding owner approval.
 - [ ] P0.6 exact-SHA follow-up at `b5b9cd04b6af29a0f28f30cbdda6683eb14357ca`: G3/G4 accelerated, Sleep, Structure and Supply chain passed; Aether CI failed 2 stale owner-PWA assertions; Capabilities package matrix skipped on …
 
-
 ### Package 1 carry-over into Package 2
 - [ ] P1.3/P0.6 — Re-run Aether CI, Structure, Supply chain, Aether Sleep `workflow_dispatch` and exact-SHA G3/G4 after the compaction/FK and pipefail fixes; verify all nine G7 scenarios and signed evidence remain open until …
 - [ ] P1.5 — Finish the line-by-line stale-claim audit and documentation acceptance checks; reconcile every version/status carrier against the final exact SHA.
 - [ ] P1.6/G3/G5/G7 — Produce distinct registered scenario and independent Critic runs, sign complete exact-SHA manifests, and verify signatures. Do not count aggregate accelerated checks as scenario iterations.
 
-- [ ] T0-07 diagnostic — isolated attempt 8 (`48563043136`) failed during baseline validation before candidate generation. 3.1.37 records bounded build/Node/Python sandbox output in the failure ledger; no candidate or cost sample …
+- [ ] T0-07 — attempts 8–11 diagnostics (image without pytest, missing M-03 baseline, `__pycache__` at the worktree guard) were fixed in 3.1.37–3.1.40; full text in `archive/NEXT_pre_4.22.md`. Superseded by A5 (done, attempt 71).
 
-- [ ] T0-07 follow-up — attempt 8 failed because the isolated Docker image omitted pytest from `requirements-dev.txt`; 3.1.38 fixes the image/build context. Re-run remaining bounded attempts and only accept a full candidate-cycle …
+### Candidate-generation hardening (CG-01…CG-10)
 
-- [ ] T0-07 follow-up — attempt 9 (`48565301334`) was proposal-only because Critic v2 lacked a fresh M-03 baseline and evidence. 3.1.39 runs seven real controlled G4 baseline observations before proposing and restricts targets to …
-
-- [ ] T0-07 follow-up — attempt 10 recorded seven real M-03 baselines, then rejected only generated __pycache__ files at the worktree guard; 3.1.40 prevents/ignores bytecode. Attempt 11 (`48568020277`) repeated the seven baseline …
-
-
-### Candidate-generation hardening — assistant patch for owner review (not CI-verified)
-
-Owner instruction (quoted): "сделай все улучшения и исправления, которые ты предлагаешь." Evidence contract: a task is verified only after exact-SHA CI passes and, for CG-01/CG-02, a bounded owner-authorized controlled run …
-
-- CG-01 SEARCH/REPLACE edits with local diff construction and bounded repair — implemented in the patch, pending verification.
-- CG-02 Applicability check before the baseline sandbox run — implemented in the patch, pending verification.
-- CG-03 Documentation/config drift guard for the per-pulse budget and state-size early-warning test — implemented, pending verification.
-- CG-04 Deterministic `expected_information_gain` helper — implemented but not wired into planning, pending verification.
-- CG-05 Cache the baseline sandbox result per base SHA — not started; depends on CG-02 evidence.
-- CG-06 Several candidates per hypothesis with independent selection — not started; depends on CG-01 results.
-- CG-07 Fitness metric from the calibration corpus — not started.
-- CG-08 Wire expected information gain into the planner in shadow mode — not started; depends on CG-04.
-- CG-09 `memory.db` retention/compaction (G7 size target) — not started; state files must not be hand-edited.
-- CG-10 Stronger `deep_model` — not started; owner/configuration decision.
-
+Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05…CG-08 as B2–B5, CG-09 as B1, CG-10 not feasible, CG-12 as B6, CG-13 added in 4.25). Original list: `archive/NEXT_pre_4.22.md`.
 
 ### NEXT.md rewrite and two-stage T2-03 gate — 2026-12-11 (4.6.0)
 
@@ -327,7 +305,6 @@ Owner instruction (quoted): "сделай все улучшения и испр�
 - Test change disclosed: `test_trace_critic.py` expected reason set now names `admission_psi_or_robustness_gate` instead of `stake_or_leave_one_out_gate` for the same weak-evidence fixture, which is still rejected. New tests: …
 - State-file change: `run_test_evolution.py` now records `phase_timings` and `last_completed_phase`, and `authorization_basis` names the 2026-12-11 standing authorization.
 - Not done and why: B1–B6 and C1–C2 are queued in the Execution order above; they need live attempt data (A3) or are separate changes. Exact-SHA CI for 4.6.0 is pending.
-
 
 ### Condensed history (4.22)
 
@@ -354,4 +331,9 @@ Per-attempt notes are in `archive/NEXT_pre_4.22.md`; live counts are in `aether/
 - EV-02 record: forecast true positive 1/1 (attempt 71), true negatives 7/7 (64–70). Attempt 72 (`48796800546`, base `96b9fc3`): forecast admitted, candidate failed to compile (TS2451 redeclare in `src/analysis-binary.ts`) after a 58.6 s baseline.
 - [x] CG-13 (new, Wave B) — host-side `tsc --noEmit` of the edited target before the sandbox; target diagnostics go back to the model as untrusted data within the existing repair budget (`MAX_REPAIRS`=2). Evidence contract: attempts record `candidate_type_check_repairs`; a compile failure in sandbox validation after 4.25 is a CG-13 defect.
 - [ ] B1 — 4.25 measures the hypothesis metric (M-03 benchmark, M-04 binary on the node executable, M-05 source, M-06 dependencies; same input for every arm, findings digest as correctness); M-01/M-02 and correctness metrics return `metric_not_sandbox_measurable`.
+- Attempt 73 (`48798195182`, base `b50225e`, 4.25.0): second `test_validated`; `src/benchmark-engine.ts`, metric M-01; remote checks `48798764278`, `48798767462`, `48798770540`, `48798774159` success; cycle 278 s; `candidate_type_check_repairs`=0; `e4_shadow` = `metric_not_sandbox_measurable` (M-01). EV-02 true positives 2/2.
+
+## 4.26 — EV-03 E4-relevant targets
+
+- [x] EV-03 (new, Wave B) — in the test lane, when any forecast-admitted pair has a sandbox-measurable metric (M-03…M-06) and a target that metric exercises (`E4_METRIC_SCOPE`), only those pairs are offered, so validated candidates can be measured by B1. Evidence contract: the next attempts record `admission_forecast` with an M-03…M-06 metric and a non-`unavailable` `e4_shadow`.
 

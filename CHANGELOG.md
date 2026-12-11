@@ -1,3 +1,11 @@
+## 4.26 — EV-03: offer E4-measurable (metric, target) pairs in the test lane
+
+- Evidence: attempts 71 and 73 (`48796095314`, `48798195182`) both reached `test_validated`, both with metric M-01 (build time), which the B1 sandbox cannot measure per run, so `e4_shadow` was `metric_not_sandbox_measurable` and no publication evidence could ever follow.
+- Change (`aether/core/experiment.py`): `E4_METRIC_SCOPE` maps M-03 to `src/benchmark-*`, M-04 to `src/analysis-binary*`, M-05 to `src/analysis-source*`, M-06 to `src/analysis-dependencies*`. When the EV-02 prefilter is active and at least one forecast-admitted pair is in that scope, only those pairs go to the planner; otherwise all admitted pairs remain (`e4_relevant_only` records which). Admission, T2-03 and every later gate are unchanged; this only narrows choices.
+- Tests: new cases in `tests/aether/test_experiment.py`, including a check that the scope equals the metrics `e4_sandbox` can measure. No existing expectation changed.
+- NEXT.md: condensed the four T0-07 attempt 8-11 notes and the old CG list (originals in `archive/NEXT_pre_4.22.md`).
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.25 — First test_validated cycle; CG-13 type-check repair; metric-aware E4 measurement
 
 - Evidence: attempt 71 (`48796095314`, 4.23.0) is the first `test_validated` cycle: the EV-02 prefilter chose a forecast-admitted target, and T2-03, the independent Critic, sandbox validation and all four remote checks passed on a disposable test ref, which was deleted; main was not modified. Run ids are in NEXT.md.
@@ -119,19 +127,8 @@
 - Owner authorization (quoted): "исправляй всё что считаешь полезным в интересах проекта. подтверждаю разрешение на любые твои действия которые не навредят проекту."
 - WF-01 diagnosis: `Aether measurement`, `Aether sleep`, `Aether pulse` and `Aether controlled test evolution` share the concurrency group `aether-cognitive-lock` with `cancel-in-progress: false`. GitHub keeps only one pending run per group, so when a push touching the Aether sleep paths queued three of them at once, one pending run was cancelled before any …
 
-## 4.7 — Fixes from controlled attempt 54
-
-- Owner instruction (quoted): "сделай всё что ты предлагаешь чтобы устранить блокировки и двигаться дальше к настоящей эволюции." and "исправляй всё что считаешь полезным в интересах проекта."
-- Attempt 54 (run 48759780662) was the first candidate to pass admission, the independent Critic and sandbox validation and to be published to a disposable test ref. Remote Aether CI and Capabilities failed only on the recursive format gate; the ledger update then crashed on the `evolution_ledger.status` CHECK constraint.
-- Fixed: test-lane statuses are mapped to allowed ledger statuses (original status kept in …
-
-## 4.6 — Two-stage T2-03 gate, phase timings and rewritten NEXT.md
-
-- Owner instruction (quoted): "Гейт по таблице: допуск PSI 0,30, публикация PSI 0,15 с E4"; "полностью переделай файл NEXT.md"; "сделай всё что ты предлагаешь чтобы устранить блокировки и двигаться дальше к настоящей эволюции."
-- T2-03 now has an admission stage before execution (PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5, preregistered metric; also used by the independent Critic) and a new post-execution publication gate (`aether/core/publication_gate.py`: E4 evidence, PSI ≤ 0.15, robustness ≥ 0.95, green tests, unchanged correctness metrics, ≥ 7 interleaved runs, effect …
-
 ## Older releases
 
-Releases before 4.6 were removed from this file (before 4.0 in 4.19, 4.0-4.5 in 4.23-4.25). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.8 were removed from this file (before 4.0 in 4.19, 4.0-4.7 in 4.23-4.26). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18.md`.
