@@ -16,11 +16,11 @@ KEY_NAMES = (
 )
 
 
-def _runtime(max_calls=14):
+def _runtime(max_calls=98):
     return {
         "runtime": {
             "max_api_calls_per_pulse": max_calls,
-            "max_tokens_per_pulse": 12000,
+            "max_tokens_per_pulse": 84000,
             "fast_model": "fast",
             "deep_model": "deep",
         }
