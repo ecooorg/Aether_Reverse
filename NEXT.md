@@ -362,3 +362,11 @@ Owner instruction (quoted): "сделай все улучшения и испр�
 - CG-09 `memory.db` retention/compaction (G7 size target) — not started; state files must not be hand-edited.
 - CG-10 Stronger `deep_model` — not started; owner/configuration decision.
 
+
+### Controlled attempt 49 — first run on 4.1.0 — 2026-12-11 (4.2.0)
+
+- Workflow run `48750087075`, base SHA `37395c2d5cf8d69166a5bcb6de6bda45cb08c463` (version 4.1.0): status `rolled_back`; no candidate SHA, no disposable branch, `mainline_modified_by_candidate=false`. The recorded reason is a baseline-sandbox failure: `tests/aether/test_state_size_budget.py` needs `aether/memory/memory.db`, which the sandbox copy omits by design. The failure was a defect in the new test, not in the candidate lane; fixed in 4.2.0 (the test skips with an explicit reason when the state files are absent and still enforces the budget in every real checkout).
+- The state file records no phase timings, so it is **not confirmed** whether candidate generation and early application succeeded in this attempt; the code order implies the baseline step is reached only after both, but that is an inference. CG-01/CG-02 stay pending verification until a run records `candidate_generation_attempts` and `candidate_application_seconds`.
+- Exact-SHA checks on `37395c2`: Aether CI `48750087099`, Capabilities `48750087047`, Structure `48750087052`, Supply chain `48750087095` and controlled test evolution `48750087075` completed with conclusion success (the last one is a successful workflow whose evolution result is the rollback above). The six-hourly status digest fails independently of this change (`gh` run outside a git repository; failures also on 2026-12-09 and 2026-12-10) and is tracked here as an open workflow defect.
+- Local verification of 4.2.0 before push: ruff `--select F`, 514 Python tests, a simulated sandbox tree without `aether/memory` and `aether/state` (513 passed, 1 skipped), `npm run quality`, `npm test` (233 tests) and `npm run verify` all passed. Exact-SHA CI for 4.2.0 is pending.
+
