@@ -70,13 +70,16 @@ jobs:
               before, after = os.environ.get("BEFORE", ""), os.environ["AFTER"]
               names = None
               if before and set(before) != {"0"}:
-                  result = subprocess.run(
-                      ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/compare/{before}...{after}",
-                       "--jq", "[.files[].filename]"],
-                      capture_output=True, text=True, check=False,
-                  )
-                  if result.returncode == 0:
-                      names = json.loads(result.stdout or "[]")
+                  try:
+                      result = subprocess.run(
+                          ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/compare/{before}...{after}",
+                           "--jq", "[.files[].filename]"],
+                          capture_output=True, text=True, check=False,
+                      )
+                      if result.returncode == 0:
+                          names = json.loads(result.stdout or "[]")
+                  except (OSError, ValueError):
+                      names = None
               patterns = sleep_push_paths()
               if names is None:
                   run, reason = False, "push_paths_unknown_sleep_may_hold_the_lock"

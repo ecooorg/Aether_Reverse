@@ -52,7 +52,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 | # | ID | Task | Status | Depends on | Evidence contract |
 |---|---|---|---|---|---|
 | A1 | T2-03-D1 | Two-stage gate. **Admission** before execution: PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5, preregistered metric (`aether/core/trace_uncertainty.py`, used by `trace_critic.py` and `independent_critic.py`). **Publication** to `main` after execution: only E4 evidence (≥ 3 items), PSI ≤ 0.15, robustness ≥ 0.95, green tests, unchanged correctness metrics, ≥ 7 interleaved runs, effect ≥ max(min_effect, noise floor), passing same-code control (`aether/core/publication_gate.py`). The S0–S4 table is unchanged. Owner approved the numbers on 2026-12-11. | pending verification | — | Exact-SHA CI green for 4.6.0 plus tests `test_candidate_gates.py` (observed 4.6.0: Aether CI `48759780551`, Capabilities `48759780512`, Structure `48759780431`, Supply chain `48759782906` on `e7e3928`; 4.7.0 green on `392395d`) |
-| A2 | CG-11 | Persist per-attempt `phase_timings` and `last_completed_phase` in `aether/state/test_evolution_trial.json` and `evolution_log`. | pending verification | A1 | First attempt after 4.6.0 shows the fields |
+| A2 | CG-11 | Persist per-attempt `phase_timings` and `last_completed_phase` in `aether/state/test_evolution_trial.json` and `evolution_log`. | done (observed in attempts 56 `48763989905` and 57 `48765468788`) | A1 | First attempt after 4.6.0 shows the fields |
 | A3 | EV-01 | Observe attempts on 4.6.0: record the phase where each stops. If the same phase stops three consecutive attempts, diagnose it (never by loosening a gate). | in progress | A2 | Run IDs and `phase_timings` in the state file |
 | A4 | CG-01, CG-02 | Confirm search/replace generation and early application on a live run. | pending verification | A3 | `candidate_generation_attempts` and `candidate_application_seconds` recorded |
 | A5 | P6-10 (T0-07) | One full isolated cycle reaches `test_validated`: admitted, sandbox-validated, published to a disposable test ref only, required remote checks pass, ref cleanup verified, cost measured. | not started | A3 | Run ID, candidate SHA, `remote_checks.ok=true`, cleanup verified |
@@ -60,7 +60,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 ### Wave B — raise candidate yield (after A3 shows candidates reaching the sandbox)
 | # | ID | Task | Status | Depends on |
 |---|---|---|---|---|
-| B1 | CG-09 | E4 producer: benchmark the executed candidate in the sandbox (≥ 7 interleaved runs, same-code control, effect versus noise floor) and emit E4 evidence plus the measurements the publication gate requires. **Required before any publication to `main`**; until it exists `evolution.py` fails closed there. | not started | A5 |
+| B1 | CG-09 | E4 producer: benchmark the executed candidate in the sandbox (≥ 7 interleaved runs, same-code control, effect versus noise floor) and emit E4 evidence plus the measurements the publication gate requires. **Required before any publication to `main`**; until it exists `evolution.py` fails closed there. | in progress (4.10.0: statistics and evidence module in shadow, `aether/core/e4_producer.py`; sandbox wiring not started) | A5 |
 | B2 | CG-05 | Cache the baseline sandbox result per exact base SHA (Actions cache; hit only if SHA and sandbox image digest are identical). Worth doing only if A2 shows the baseline is a large share of the cycle. | not started | A2 |
 | B3 | CG-06 | Several candidates per hypothesis (≤ 3) with cheap filters first (apply, compile) and independent selection; archive the best. | not started | A5 |
 | B4 | CG-07 | Fitness metric from the calibration corpus. | not started | A5 |
@@ -70,7 +70,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 ### Wave C — workflow hygiene (small, parallel)
 | # | ID | Task | Status |
 |---|---|---|---|
-| C1 | WF-01 | Find why "Aether measurement" was cancelled on `819739b`. | pending verification |
+| C1 | WF-01 | Find why "Aether measurement" was cancelled on `819739b`. | done (4.9.0; observed on `9b93aac`: sleep `48765395505`, measurement `48765395575` success, push route skipped the attempt `48765395803`, chained attempt `48765468788`) |
 | C2 | WF-02 | Node 20 deprecation warning for `actions/setup-python` and `actions/upload-artifact`; repin by exact SHA after review. | not started |
 | C3 | WF-03 | Confirm the six-hourly digest is green after the 4.3.0 fix. | pending verification |
 
@@ -457,4 +457,11 @@ Owner instruction (quoted): "сделай все улучшения и испр�
 - Attempt 55 (`48763899951`, push, base `369aa93`): `rolled_back`, no candidate SHA, no test branch, main untouched. The 4.8.0 `paths-ignore` did not stop the push trigger (GitHub skips only when every file matches), measurement `48763899702` was cancelled again, and the `workflow_run` route started attempt 56 (`48763989905`).
 - 4.9.0 replaces `paths-ignore` with a `route` job and a job-level lock (see CHANGELOG 4.9). WF-01 stays pending verification until a sleep-path push shows sleep, measurement and exactly one chained attempt without cancellation.
 - Attempt 56 (`48763989905`, workflow_run, base `01f1165`): `rolled_back` at `baseline_validation` with `phase_timings` recorded (CG-11 observed: generation 1.296 s, 1 generation attempt, application 0.116 s, formatting 0.474 s, baseline 32.498 s). Cause: a 4.7.0 defect — the sandbox completeness set omitted `format_check`, so a fully passing baseline was reported failed. Fixed in 4.9.0 (`SANDBOX_VALIDATION_STEPS`). A2/CG-11 is observed on a live attempt.
+
+## CG-09 E4 producer, shadow — 2026-12-11 (4.10.0)
+
+- Implemented the measurement half of B1/CG-09: `aether/core/e4_producer.py` (interleaved A/B/A' schedule, recording runner, deterministic summary producing publication-gate measurements and E4 items). 12 offline tests, including one that passes the real publication gate on a strong synthetic effect.
+- Not done: wiring the producer to real sandbox runs of the built candidate and observing it in the test lane. Production publication remains fail-closed; B1 stays `in progress`.
+- 4.9.0 on `9b93aac`: Aether CI `48765395618`, Capabilities `48765395373`, Structure `48765395372`, Supply chain `48765395700` PASS. WF-01 verified: sleep `48765395505` and measurement `48765395575` both succeeded (no cancellation); the push route job skipped the attempt (`48765395803`) and exactly one attempt ran after sleep.
+- Attempt 57 (`48765468788`, base `7627784`): `rolled_back` at `baseline_validation`. The four-step completeness fix worked (build, format check and Node tests passed); one Python test failed in the sandbox: the 4.9.0 route test used an executable stub in `/tmp`, which the sandbox mounts `noexec`. Fixed in 4.10.0 (in-process stub). Lesson recorded: tests under `tests/aether` must not execute files they create in temporary directories.
 
