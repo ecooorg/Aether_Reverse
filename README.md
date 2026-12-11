@@ -1,5 +1,7 @@
 # Reverse and Aether (R&A)
 
+Product release: **4.0** (SemVer metadata `4.0.0`). Future product versions advance only as 4.1, 4.2, etc. Production repository: [ecooorg/Aether_Reverse](https://github.com/ecooorg/Aether_Reverse); isolated evolution lab: [ecooorg/Evolution_Lab](https://github.com/ecooorg/Evolution_Lab).
+
 The Aether Owner Console uses the authenticated private Worker chat; the composer never falls back to public GitHub Issues. The CLI exposes `environment-registry` for a read-only compatibility-runtime inventory, `compatibility-knowledge` for the sourced Windows/Linux/Mac/Android knowledge base, and `unified-preservation --input FILE` for conservative cross-family L0–L3 oracle reporting. The Aether PWA includes an evidence-backed [Evolution Readiness dashboard](./aether-ui/readiness.html); it is diagnostic-only.
 
 Canonical repositories: production Reverse/Aether is maintained in [ecooorg/Aether_Reverse](https://github.com/ecooorg/Aether_Reverse); isolated evolution experiments live in [ecooorg/Evolution_Lab](https://github.com/ecooorg/Evolution_Lab). Changes in the lab do not deploy to or mutate production.
