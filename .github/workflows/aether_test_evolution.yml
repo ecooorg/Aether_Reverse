@@ -1,7 +1,24 @@
 name: Aether controlled test evolution
 
 on:
+  # WF-01: every workflow in the shared aether-cognitive-lock group keeps at most one
+  # pending run, so a third simultaneous arrival cancels the pending one. A push that
+  # touches the Aether sleep paths already queues sleep and measurement in that group;
+  # for such pushes the attempt is chained after sleep (workflow_run) instead of
+  # arriving as a third concurrent run. Other pushes still trigger it directly.
   push:
+    branches: [main]
+    paths-ignore:
+      - 'aether/core/**'
+      - 'aether/skills/**'
+      - 'aether/bridge/**'
+      - 'aether/storage/**'
+      - 'aether/config/**'
+      - 'tests/aether/**'
+      - '.github/workflows/aether_sleep.yml'
+  workflow_run:
+    workflows: ["Aether sleep"]
+    types: [completed]
     branches: [main]
   schedule:
     - cron: "*/15 * * * *"
@@ -17,7 +34,9 @@ concurrency:
 
 jobs:
   controlled-test-evolution:
-    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && github.actor == 'ecooorg'
+    if: >-
+      github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && github.actor == 'ecooorg' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:

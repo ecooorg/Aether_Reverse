@@ -51,7 +51,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 ### Wave A — verify and unblock the candidate lane (agent work, do first)
 | # | ID | Task | Status | Depends on | Evidence contract |
 |---|---|---|---|---|---|
-| A1 | T2-03-D1 | Two-stage gate. **Admission** before execution: PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5, preregistered metric (`aether/core/trace_uncertainty.py`, used by `trace_critic.py` and `independent_critic.py`). **Publication** to `main` after execution: only E4 evidence (≥ 3 items), PSI ≤ 0.15, robustness ≥ 0.95, green tests, unchanged correctness metrics, ≥ 7 interleaved runs, effect ≥ max(min_effect, noise floor), passing same-code control (`aether/core/publication_gate.py`). The S0–S4 table is unchanged. Owner approved the numbers on 2026-12-11. | pending verification | — | Exact-SHA CI green for 4.6.0 plus tests `test_candidate_gates.py` |
+| A1 | T2-03-D1 | Two-stage gate. **Admission** before execution: PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5, preregistered metric (`aether/core/trace_uncertainty.py`, used by `trace_critic.py` and `independent_critic.py`). **Publication** to `main` after execution: only E4 evidence (≥ 3 items), PSI ≤ 0.15, robustness ≥ 0.95, green tests, unchanged correctness metrics, ≥ 7 interleaved runs, effect ≥ max(min_effect, noise floor), passing same-code control (`aether/core/publication_gate.py`). The S0–S4 table is unchanged. Owner approved the numbers on 2026-12-11. | pending verification | — | Exact-SHA CI green for 4.6.0 plus tests `test_candidate_gates.py` (observed 4.6.0: Aether CI `48759780551`, Capabilities `48759780512`, Structure `48759780431`, Supply chain `48759782906` on `e7e3928`; 4.7.0 green on `392395d`) |
 | A2 | CG-11 | Persist per-attempt `phase_timings` and `last_completed_phase` in `aether/state/test_evolution_trial.json` and `evolution_log`. | pending verification | A1 | First attempt after 4.6.0 shows the fields |
 | A3 | EV-01 | Observe attempts on 4.6.0: record the phase where each stops. If the same phase stops three consecutive attempts, diagnose it (never by loosening a gate). | in progress | A2 | Run IDs and `phase_timings` in the state file |
 | A4 | CG-01, CG-02 | Confirm search/replace generation and early application on a live run. | pending verification | A3 | `candidate_generation_attempts` and `candidate_application_seconds` recorded |
@@ -70,7 +70,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 ### Wave C — workflow hygiene (small, parallel)
 | # | ID | Task | Status |
 |---|---|---|---|
-| C1 | WF-01 | Find why "Aether measurement" was cancelled on `819739b`. | not started |
+| C1 | WF-01 | Find why "Aether measurement" was cancelled on `819739b`. | pending verification |
 | C2 | WF-02 | Node 20 deprecation warning for `actions/setup-python` and `actions/upload-artifact`; repin by exact SHA after review. | not started |
 | C3 | WF-03 | Confirm the six-hourly digest is green after the 4.3.0 fix. | pending verification |
 
@@ -441,3 +441,13 @@ Owner instruction (quoted): "сделай все улучшения и испр�
 - Evidence: run `48759780662` (base `e7e3928`) was the first candidate to pass admission, the independent Critic and sandbox validation and to be published to a disposable test ref. Remote Supply chain and Structure passed; Aether CI and Capabilities failed only on the recursive format gate. The ledger update then failed on the `evolution_ledger.status` CHECK constraint. A manual rollback run (`48760368489`) failed because a test ref was routed to the main-branch rollback.
 - Fixes (4.7.0): test-lane ledger statuses mapped to allowed values; canonical TypeScript formatting before baseline and `format_check` in the sandbox; test refs are deleted (not main-rolled-back) on failed or timed-out remote checks. Pending verification: next controlled attempts must show the candidate passing remote format checks (CG-01/CG-02 stay open until observed).
 - No safeguard loosened; `evolution_enabled=false` unchanged.
+
+
+## Shared cognitive lock and phase-timing fixes — 2026-12-11 (4.8.0)
+
+- 4.7.0 exact-SHA checks observed green: production `392395d` Aether CI `48762392634`, Capabilities `48762392641`, Structure `48762392607`, Supply chain `48762392565`; lab `1517111` Aether CI `48762398804`, Capabilities `48762398848`, Structure `48762398761`, Supply chain `48762398682`. The disposable branch from attempt 54 no longer exists (only `main` and `debug/process-inspector-format` remain).
+- No attempt ran on 4.7.0: push run `48762392787` was cancelled before its job started. WF-01 root cause: four workflows share `aether-cognitive-lock`; GitHub keeps one pending run per group, so a push that queues measurement, sleep and test evolution cancels one pending run (also measurement `48754026700`, `48759780481`). Scheduled runs fire only a few times a day (one scheduled test-evolution run so far, `48712716741`), so pushes are the effective trigger.
+- Fix (4.8.0): controlled test evolution is chained after `Aether sleep` via `workflow_run` for pushes on sleep paths; other pushes trigger it directly. Lock, actor check and ceiling unchanged. WF-01 stays pending verification until a push shows no cancellation.
+- CG-11: every post-publication failure path now records `phase_timings` and `last_completed_phase` (attempt 54 recorded `null`).
+- WF-03: no digest run has happened since the 4.3.0 fix; the latest failed run `48752016430` predates it (base `73e8f80`). Still pending verification on the next scheduled run.
+
