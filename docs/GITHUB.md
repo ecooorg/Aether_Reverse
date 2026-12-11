@@ -1,5 +1,7 @@
 # GitHub delivery and verification
 
+Canonical production repository: `ecooorg/Aether_Reverse`. The separate isolated evolution research repository is `ecooorg/Evolution_Lab`; do not treat lab commits as production releases.
+
 ## Branches, pull requests and direct delivery
 
 - The default branch is main. When the owner authorizes repository work and the connected GitHub integration has write access, the assistant commits directly to main.
