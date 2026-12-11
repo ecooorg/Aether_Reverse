@@ -1,5 +1,5 @@
 {
-  "attempt_count": 56,
+  "attempt_count": 57,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -385,10 +385,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48763899951"
+    },
+    {
+      "attempt_count": 56,
+      "base_sha": "01f116563096dcafdf4105e86b4b360aaa8e027a",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48763989905"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "01f116563096dcafdf4105e86b4b360aaa8e027a",
+  "base_sha": "9b93aac05c4d4d26d3f65d7054a518b0522f740b",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -398,27 +405,27 @@
   "max_attempts": 147,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_validation_seconds": 32.498,
-    "candidate_application_seconds": 0.116,
+    "baseline_validation_seconds": 33.13,
+    "candidate_application_seconds": 0.214,
     "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.474,
+    "candidate_formatting_seconds": 0.482,
     "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 1.296
+    "candidate_generation_seconds": 2.842
   },
-  "recorded_at": "2026-12-11T10:31:52.161713+00:00",
+  "recorded_at": "2026-12-11T10:39:40.721497+00:00",
   "remote_checks": null,
   "result": {
     "details": {
       "last_completed_phase": "baseline_validation",
       "phase_timings": {
-        "baseline_validation_seconds": 32.498,
-        "candidate_application_seconds": 0.116,
+        "baseline_validation_seconds": 33.13,
+        "candidate_application_seconds": 0.214,
         "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.474,
+        "candidate_formatting_seconds": 0.482,
         "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 1.296
+        "candidate_generation_seconds": 2.842
       },
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"ok\": false, \"seconds\": 32.49780306000001, \"stderr\": \"\", \"stdout\": \"type: 'test'\\\\n  ...\\\\n# Subtest: hypothesis prompt embeds caller-supplied target facts as a JSON data envelope\\\\nok 233 - hypothesis prompt embeds caller-supplied target facts as a JSON data envelope\\\\n  ---\\\\n  duration_ms: 0.608786\\\\n  type: 'test'\\\\n  ...\\\\n1..233\\\\n# tests 233\\\\n# suites 0\\\\n# pass 233\\\\n# fail 0\\\\n# cancelled 0\\\\n# skipped 0\\\\n# todo 0\\\\n# duration_ms 19618.002344\\\\n\\\"}, \\\"python_tests\\\": {\\\"exit_code\\\": 0, \\\"failure_summary\\\": [], \\\"ok\\\": true, \\\"seconds\\\": 9.11, \\\"stderr\\\": \\\"\\\", \\\"stdout\\\": \\\"............................................................. [ 39%]\\\\n........................................................................ [ 52%]\\\\n........................................................................ [ 65%]\\\\n..............................................s......................... [ 78%]\\\\n........................................................................ [ 92%]\\\\n...........................................                              [100%]\\\\n546 passed, 1 skipped in 8.01s\\\\n\\\"}}\\n\", \"steps\": {\"build\": {\"exit_code\": 0, \"failure_summary\": [], \"ok\": true, \"seconds\": 0.663, \"stderr\": \"\", \"stdout\": \"\\n> reverse-compact@4.8.0 build\\n> tsc -p tsconfig.json\\n\\n\"}, \"format_check\": {\"exit_code\": 0, \"failure_summary\": [], \"ok\": true, \"seconds\": 1.365, \"stderr\": \"\", \"stdout\": \"TypeScript format check passed (154 file",
+      "reason": "Sandbox baseline validation failed; refusing candidate: {\"python_tests\": {\"exit_code\": 1, \"failure_summary\": [], \"ok\": false, \"seconds\": 9.555, \"stderr\": \"\", \"stdout\": \"e:\\\\n        run, reason = False, \\\"push_paths_unknown_sleep_may_hold_the_lock\\\"\\\\n    elif any(matches(name, pattern) for name in names for pattern in patterns):\\\\n        run, reason = False, \\\"push_touches_sleep_paths_attempt_follows_sleep\\\"\\\\nprint(f\\\"route: run={run} reason={reason}\\\")\\\\nwith open(os.environ[\\\"GITHUB_OUTPUT\\\"], \\\"a\\\", encoding=\\\"utf-8\\\") as output:\\\\n    output.write(\\\"run=\\\" + (\\\"true\\\" if run else \\\"false\\\") + \\\"\\\\\\\\n\\\")\\\\n']' returned non-zero exit status 1.\\n1 failed, 547 passed, 1 skipped in 8.37s\\n\"}}",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -428,5 +435,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48763989905"
+  "workflow_run_id": "48765468788"
 }
