@@ -10,6 +10,8 @@ Last reviewed against product version **4.0.0**. Production repository: `ecooorg
 
 ## 1. Orientation: read before you change anything
 
+Repository identity: this checkout is production `ecooorg/Aether_Reverse`. The separate experimental repository is `ecooorg/Evolution_Lab`; its changes do not constitute production releases.
+
 1. Read `docs/ROADMAP.md` from the top. *Status at a glance* gives the current version, what is finished, what is open and the next concrete step. Reverse product patches A–P are done and Q is partial; further Reverse work is maintenance or scoped deepening of recorded Q residuals. Aether work follows two approved stages, each with its own plan (see section 11): **GROUND** (measurements and a graph built on real data) and **TRACE** (calibrated retrodiction, evolution safety and the launch of autonomous evolution).
 2. Then read what your task touches:
    - Reverse code: `docs/ARCHITECTURE.md` (implemented versus planned), `docs/CAPABILITIES.md` (what really works), `docs/MCP.md`, `docs/SECURITY.md`, and the newest audit at the top of `docs/AUDIT.md`.
