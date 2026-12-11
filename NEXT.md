@@ -71,7 +71,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 | # | ID | Task | Status |
 |---|---|---|---|
 | C1 | WF-01 | Find why "Aether measurement" was cancelled on `819739b`. | done (4.9.0; observed on `9b93aac`: sleep `48765395505`, measurement `48765395575` success, push route skipped the attempt `48765395803`, chained attempt `48765468788`) |
-| C2 | WF-02 | Node 20 deprecation warning for `actions/setup-python` and `actions/upload-artifact`; repin by exact SHA after review. | pending verification (4.11.0 repinned; confirm the warning is gone on the next runs) |
+| C2 | WF-02 | Node 20 deprecation warning for `actions/setup-python` and `actions/upload-artifact`; repin by exact SHA after review. | done (4.11.0; attempt run `48767457755` and Aether CI `48767344106` on `5ac50df` show no Node 20 annotation) |
 | C3 | WF-03 | Confirm the six-hourly digest is green after the 4.3.0 fix. | pending verification |
 
 ### Wave D — owner decisions
@@ -470,4 +470,11 @@ Owner instruction (quoted): "сделай все улучшения и испр�
 - 4.10.0 on `0efbf20`: Aether CI `48766451616`, Capabilities `48766451633`, Structure `48766451491`, Supply chain `48766451817`, sleep `48766451505` and measurement `48766451733` PASS; the push route skipped the attempt (`48766451529`) and one chained attempt ran.
 - Attempt 58 (`48766506327`, base `0efbf20`): first attempt since 54 to pass sandbox baseline validation (25.7 s); target `src/analysis-binary-parse.ts`; rejected by the T2-03 **admission** gate (`admission_psi_or_robustness_gate`). This is a legitimate gate decision, not a pipeline defect; nothing was loosened. 4.11.0 records the gate's numbers on rejection so the next rejections show whether PSI or robustness failed and which evidence item dominates.
 - WF-02: Node 20 pins replaced in both repositories (see CHANGELOG 4.11).
+
+## Attempt 59: first full isolated cycle since 54 — 2026-12-11 (4.12.0)
+
+- 4.11.0 on `5ac50df`: Aether CI `48767344106`, Capabilities `48767344087`, Structure `48767344147`, Supply chain `48767344057`, sleep `48767344369`, measurement `48767344072` PASS; lab `c69b9ed`: Aether CI `48767560026`, Capabilities `48767560139`, Structure `48767560173`, Supply chain `48767560116`, Lab Regression Tests `48767560031` PASS. No Node 20 annotations (WF-02 done).
+- Attempt 59 (`48767457755`, base `5ac50df`): candidate `8e69db9` on `src/benchmark-engine.ts` passed admission (PSI 0.200, confidence 0.991), the independent Critic and sandbox validation, was published only to a disposable test ref, and remote checks ran: Aether CI `48767778751` success, Structure `48767785156` success, Supply chain `48767789246` success, Capabilities `48767782003` failure. Status `test_rolled_back`; test ref deleted and cleanup verified; `mainline_modified_by_candidate=false`. Phase timings: generation 2.1 s, baseline 24.3 s, candidate validation 21.6 s, remote checks 111.8 s, full cycle 162.3 s (first measured end-to-end cost sample of a cycle that reached remote checks; A5 still needs `remote_checks.ok=true`).
+- The Capabilities failure was a real regression (concurrent benchmark repetitions, no stop after a timeout). 4.12.0 adds the capability suite to sandbox validation so such candidates fail locally.
+- A3/EV-01 observations so far: 55 `rolled_back` (pre-fix), 56 and 57 baseline defects (fixed in 4.9.0/4.10.0), 58 T2-03 admission rejection (legitimate), 59 remote Capabilities failure (legitimate, now caught in the sandbox). No phase has stopped three consecutive attempts for the same reason.
 
