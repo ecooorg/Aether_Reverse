@@ -35,7 +35,7 @@ jobs:
           import urllib.request
           from pathlib import Path
 
-          repo = "ecooorg/reverse"
+          repo = "ecooorg/Aether_Reverse"
           headers = {
               "Accept": "application/vnd.github+json",
               "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
@@ -56,7 +56,7 @@ jobs:
               f"Сформировано: **{now}**",
               f"Запуск: {os.environ['GH_RUN_URL']}",
               "",
-              "> Отчёт читает только публичный репозиторий ecooorg/reverse. Приватные репозитории не запрашиваются.",
+              "> Отчёт читает только публичный репозиторий ecooorg/Aether_Reverse. Приватные репозитории не запрашиваются.",
               "",
               "## Последние коммиты",
               "",
@@ -97,7 +97,7 @@ jobs:
               else:
                   report.append("Строка версии в ROADMAP.md не найдена; статус не выводится.")
               report.append("")
-              report.append("Источник статуса: [docs/ROADMAP.md](https://github.com/ecooorg/reverse/blob/main/docs/ROADMAP.md).")
+              report.append("Источник статуса: [docs/ROADMAP.md](https://github.com/ecooorg/Aether_Reverse/blob/main/docs/ROADMAP.md).")
           except Exception as exc:
               report.append(f"⚠️ Не удалось прочитать ROADMAP.md: `{type(exc).__name__}`")
 
