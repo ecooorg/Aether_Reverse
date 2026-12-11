@@ -1,5 +1,7 @@
 # Aether evolution protocol
 
+Production repository: [`ecooorg/Aether_Reverse`](https://github.com/ecooorg/Aether_Reverse). Isolated research and model-backed experiment repository: [`ecooorg/Evolution_Lab`](https://github.com/ecooorg/Evolution_Lab). The lab is not a production deployment path and cannot authorize production source mutation.
+
 ## Current release safety posture
 
 Autonomous source mutation remains disabled (`evolution_enabled: false`). Proposal-only hypothesis generation is available, but the commit path is not approved for production activation.
