@@ -1,3 +1,7 @@
+## Current release and resource policy (4.0)
+
+Production repository: `ecooorg/Aether_Reverse`. Isolated evolution experiments: `ecooorg/Evolution_Lab`. The product's next releases use decimal numbering only: 4.0 → 4.1 → 4.2 (SemVer carriers: 4.0.0 → 4.1.0 → 4.2.0; no patch-digit releases). The seven configured Gemini project keys are `GEMINI_API_KEY` and `GEMINI_API_KEY_4` through `_9`. Per-pulse limits are 98 requests / 84,000 tokens; the controlled test-evolution attempt ceiling is 147. Production evolution remains disabled and safety limits are unchanged.
+
 ## 🚨 CRITICAL EXECUTION PROTOCOL: ATOMIC PACKAGE COMPLETION
 
 You are operating in **Autonomous Batch Execution Mode**. Work is divided into strictly bounded **Packages** containing multiple **Tasks**.
