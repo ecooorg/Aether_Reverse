@@ -1,3 +1,10 @@
+## 4.0.0 — Decimal release baseline, repository identity and expanded Gemini capacity
+
+- Establish the 4.0 release line; future product releases advance only by decimal minor versions (4.1, 4.2, …), represented as SemVer `4.1.0`, `4.2.0`, … in npm metadata.
+- Record `ecooorg/Aether_Reverse` as the production repository and `ecooorg/Evolution_Lab` as the isolated evolution research repository; update repository links and the controlled-evolution workflow guard.
+- Retain the seven configured Google Cloud project keys in the ordered Gemini carousel and raise per-pulse ceilings sevenfold to 98 API requests and 84,000 tokens.
+- Extend the bounded controlled test-evolution attempt ceiling from 21 to 147; keep production evolution disabled and all candidate safety gates unchanged.
+
 ## 3.1.71 — Freeze Reverse feature development
 
 - Owner decision (2026-12-11): Reverse enters maintenance-only mode. Only critical security, data-integrity, supported-behavior regression and CI/release-blocking fixes remain authorized; all other product and compatibility work is deferred while evolution research moves to `ecooorg/reverse-evolution-test`.
