@@ -1,3 +1,12 @@
+## 4.30 — EV-06: baseline CPU profile in the edit prompt; E4 correctness covers evidence
+
+- Evidence: attempt 78 (`48805399574`) ran the B3 pre-screen on GitHub; all three candidates were within noise. The model had no information on where time is spent.
+- EV-06 (`aether/core/e4_sandbox.py`, `evolution.py`): in the test lane, for an E4-measurable metric, the unchanged baseline is built in the sandbox and the same measurement runs once under `node --cpu-prof`; self time is grouped by function (Reverse `dist/` functions by name and file, node built-ins by name and module, everything else lumped). The top 8 shares go to the edit prompt and the B3 alternatives inside an untrusted-data block; the profile is stored as `baseline_profile`. Never raises; no profile means the prompt is as before.
+- E4 correctness: the in-process digest now covers findings and evidence (kind, source, sha256, details without ids, timestamps and artifact paths). A candidate that skips hashing or drops evidence changes the digest, so it can never yield E4. Local check: the digest is stable across arms for M-04…M-06.
+- Records: G4-FLAKE closed after six consecutive accelerated G3/G4 passes (run ids in NEXT.md).
+- Tests: new cases in `tests/aether/test_e4_sandbox.py`. No expectation changed.
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.29 — B3/CG-06: several candidates per hypothesis, chosen by an E4 pre-screen (test lane)
 
 - Evidence: attempts 71-77 produced five `test_validated` cycles, but no candidate was measurably faster (attempt 77, `48803461438`: in-process noise floor 0.060, effect 0.004). One candidate per hypothesis leaves no choice.
@@ -110,18 +119,8 @@
 - Owner rule (quoted): "в дальнейшем при каждом изменении документации или продуктового кода поднимай версию на одну десятую".
 - `NEXT.md`: attempt 63 (`48772436834`) recorded; Execution-order statuses updated from observed evidence (A1, A2, A4, C1, C2 done; A3 in progress; B1 in progress; C3 pending verification). No code, gate or safeguard changed.
 
-## 4.15 — Shadow admission forecast for evolution targets (EV-01)
-
-- Owner instruction (quoted): "Новые алгоритмы приветствуются, если они улучшают качество генерации кандидатов, отбор или измерение доказательств." (relayed in this conversation; shadow by default).
-- Attempt 62 (`48771521395`, base `d36058b`): with the 4.14.0 fixture fix the sandbox baseline passed all five steps (54.2 s). The candidate (target chosen by the planner) was then rejected by the T2-03 admission gate: two evidence items, PSI 0.166, confidence 0.956, robustness 0.834 < 0.90; the most influential item `ev_a4b6782fabb0b03bb96ad579` moved the nominal confidence by 0.166 …
-
-## 4.14 — Capability suite fixtures fit the sandbox descriptor limit
-
-- Owner authorization (quoted): "исправляй всё что считаешь полезным в интересах проекта."
-- Attempt 61 (`48770338798`, base `23c8818`): the compact result line from 4.13.0 worked and showed the real baseline failure: the capability suite failed 4 of 192 checks inside the sandbox (`Source — scan is capped at 5000 files…`, `Source — files above the size cap…(AUDIT F-09)`, `Docs — ARCHITECTURE.md…(AUDIT F-15)`, `Docs — every finding and recommendation ID of docs/AUDIT.md…`). Reproduced locally with `ulimit -n 1024` (the sandbox limit): two fixtures created 5100 files with one …
-
 ## Older releases
 
-Releases before 4.14 were removed from this file (before 4.0 in 4.19, 4.0-4.13 in 4.23-4.29). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.16 were removed from this file (before 4.0 in 4.19, 4.0-4.15 in 4.23-4.30). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18.md`.
