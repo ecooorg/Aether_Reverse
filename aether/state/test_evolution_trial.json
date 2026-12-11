@@ -1,5 +1,5 @@
 {
-  "attempt_count": 88,
+  "attempt_count": 89,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -665,10 +665,18 @@
       },
       "status": "test_validated",
       "workflow_run_id": "48852286757"
+    },
+    {
+      "attempt_count": 88,
+      "base_sha": "21bd248517bfe019f7d4475a2ed6021e2ab3b298",
+      "candidate_sha": null,
+      "features": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48853395746"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "21bd248517bfe019f7d4475a2ed6021e2ab3b298",
+  "base_sha": "75ee3754a2f9ecc77993ac32fd6f8e30d524dd85",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -678,21 +686,21 @@
   "max_attempts": 147,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_profile_seconds": 1.405,
-    "baseline_validation_seconds": 51.808,
+    "baseline_profile_seconds": 1.666,
+    "baseline_validation_seconds": 52.063,
     "candidate_application_seconds": 0.065,
-    "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.345,
-    "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 5.643,
+    "candidate_formatting_changed": true,
+    "candidate_formatting_seconds": 0.365,
+    "candidate_generation_attempts": 3,
+    "candidate_generation_seconds": 10.482,
     "candidate_preparation_seconds": 0.008,
-    "candidate_prescreen_seconds": 16.115,
-    "candidate_type_check_repairs": 0,
-    "candidate_validation_seconds": 48.085,
-    "independent_critic_seconds": 0.023,
-    "t2_03_gate_seconds": 0.02
+    "candidate_prescreen_seconds": 14.62,
+    "candidate_type_check_repairs": 1,
+    "candidate_validation_seconds": 52.12,
+    "independent_critic_seconds": 0.024,
+    "t2_03_gate_seconds": 0.021
   },
-  "recorded_at": "2026-12-11T19:04:16.537850+00:00",
+  "recorded_at": "2026-12-11T19:10:26.003995+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -722,14 +730,14 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.999999999999972,
-          "evidence_count": 22,
+          "confidence": 0.9999999999999941,
+          "evidence_count": 23,
           "mode": "shadow",
-          "psi": 0.1500003657312189,
+          "psi": 0.15000036690889973,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9999999999998412
+          "robustness": 0.9999999999999665
         },
-        "chosen_target": "src/benchmark-suite.ts",
+        "chosen_target": "src/benchmark-engine.ts",
         "mode": "test_lane_prefilter",
         "target_count": 26
       },
@@ -741,10 +749,15 @@
           [
             "(idle)",
             "",
-            0.295
+            0.279
           ],
           [
-            "(anonymous)",
+            "compileForInternalLoader",
+            "node:internal/bootstrap/realm",
+            0.131
+          ],
+          [
+            "(node and dependencies)",
             "",
             0.098
           ],
@@ -754,18 +767,8 @@
             0.098
           ],
           [
-            "compileForInternalLoader",
-            "node:internal/bootstrap/realm",
-            0.082
-          ],
-          [
-            "(node and dependencies)",
+            "(anonymous)",
             "",
-            0.033
-          ],
-          [
-            "internalBinding",
-            "node:internal/bootstrap/realm",
             0.033
           ],
           [
@@ -774,9 +777,14 @@
             0.033
           ],
           [
-            "runBenchmark",
-            "benchmark-engine.js",
+            "spawn",
+            "node:internal/child_process",
             0.033
+          ],
+          [
+            "(program)",
+            "",
+            0.016
           ]
         ]
       },
@@ -784,42 +792,45 @@
         "candidates": [
           {
             "correctness_unchanged": true,
-            "effect": 0.004412697180273483,
+            "effect": 0.0035269495116530946,
             "index": 0,
-            "noise_floor": 0.072764328063241,
+            "noise_floor": 0.05379578835604318,
             "operator": null,
             "ops_effect": null,
             "ops_status": "unavailable",
             "reason": "failed:interleaved_paired_effect,exact_sign_test",
             "sign_test_wins": 0,
-            "status": "rejected"
+            "status": "rejected",
+            "style_ok": false
           },
           {
             "correctness_unchanged": true,
-            "effect": 0.021285491656847552,
+            "effect": -0.01290581473618806,
             "index": 1,
-            "noise_floor": 0.0765365569472764,
+            "noise_floor": 0.04728437806831684,
             "operator": null,
             "ops_effect": null,
             "ops_status": "unavailable",
             "reason": "failed:interleaved_paired_effect,exact_sign_test",
             "sign_test_wins": 0,
-            "status": "rejected"
+            "status": "rejected",
+            "style_ok": false
           },
           {
             "correctness_unchanged": true,
-            "effect": -0.015772034459907193,
+            "effect": 0.0037266914219069346,
             "index": 2,
-            "noise_floor": 0.048690223761672126,
+            "noise_floor": 0.02219928415351832,
             "operator": null,
             "ops_effect": null,
             "ops_status": "unavailable",
             "reason": "failed:interleaved_paired_effect,exact_sign_test",
-            "sign_test_wins": 0,
-            "status": "rejected"
+            "sign_test_wins": 2,
+            "status": "rejected",
+            "style_ok": false
           }
         ],
-        "chosen": 1,
+        "chosen": 2,
         "chosen_operator": null,
         "evolution_authority": false,
         "generated": 3,
@@ -855,28 +866,28 @@
           "scored": 6
         },
         "chosen": {
-          "basis": "global",
-          "expected_fitness": 0.2,
-          "history_n": 87,
+          "basis": "pair",
+          "expected_fitness": 0.3111,
+          "history_n": 88,
           "metric_id": "M-03",
-          "p_ops_e4": 0.05,
-          "p_validated": 0.1573,
-          "pair_n": 0,
-          "target": "src/benchmark-suite.ts",
-          "target_n": 0
+          "p_ops_e4": 0.0222,
+          "p_validated": 0.6247,
+          "pair_n": 1,
+          "target": "src/benchmark-engine.ts",
+          "target_n": 1
         },
-        "chosen_rank": 35,
+        "chosen_rank": 8,
         "evolution_authority": false,
-        "history_n": 87,
+        "history_n": 88,
         "mode": "shadow",
         "pair_count": 88,
         "top": {
           "basis": "pair",
           "expected_fitness": 0.384,
-          "history_n": 87,
+          "history_n": 88,
           "metric_id": "M-04",
           "p_ops_e4": 0.0041,
-          "p_validated": 0.9312,
+          "p_validated": 0.9311,
           "pair_n": 5,
           "target": "src/analysis-binary.ts",
           "target_n": 5
@@ -884,21 +895,21 @@
         "would_change_choice": true
       },
       "phase_timings": {
-        "baseline_profile_seconds": 1.405,
-        "baseline_validation_seconds": 51.808,
+        "baseline_profile_seconds": 1.666,
+        "baseline_validation_seconds": 52.063,
         "candidate_application_seconds": 0.065,
-        "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.345,
-        "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 5.643,
+        "candidate_formatting_changed": true,
+        "candidate_formatting_seconds": 0.365,
+        "candidate_generation_attempts": 3,
+        "candidate_generation_seconds": 10.482,
         "candidate_preparation_seconds": 0.008,
-        "candidate_prescreen_seconds": 16.115,
-        "candidate_type_check_repairs": 0,
-        "candidate_validation_seconds": 48.085,
-        "independent_critic_seconds": 0.023,
-        "t2_03_gate_seconds": 0.02
+        "candidate_prescreen_seconds": 14.62,
+        "candidate_type_check_repairs": 1,
+        "candidate_validation_seconds": 52.12,
+        "independent_critic_seconds": 0.024,
+        "t2_03_gate_seconds": 0.021
       },
-      "reason": "Candidate validation failed; isolated worktree will be discarded: {\"capability_check\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 103 - Source \\u2014 no source or test line exceeds 140 characters, and the gate can fail\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 21.34, \"tail\": \" a zero score without a local engine\\n  ---\\n  duration_ms: 0.419312\\n  type: 'test'\\n  ...\\n1..192\\n# tests 192\\n# suites 0\\n# pass 191\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 21315.306098\\n\"}}",
+      "reason": "Candidate validation failed; isolated worktree will be discarded: {\"format_check\": {\"exit_code\": 1, \"failure_summary\": [], \"ok\": false, \"seconds\": 1.06, \"tail\": \"HNpZGUgaGFzIG5vIHNhbXBsZXMuICcKICAgICAgICAgICAgICAgICsgJ0JpbmFyeSBzaXplIGlzIGEgcGxhaW4gZGlmZmVyZW5jZS4nCiAgICAgICAgXSwgc3RhdHVzOiB3YXJuaW5ncy5sZW5ndGggPyAncGFydGlhbCcgOiAnY29tcGxldGVkJwogICAgfSk7Cn0K\\n\"}}",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -908,5 +919,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48853395746"
+  "workflow_run_id": "48854719616"
 }
