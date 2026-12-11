@@ -1,5 +1,5 @@
 {
-  "attempt_count": 24,
+  "attempt_count": 25,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -161,10 +161,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48704821380"
+    },
+    {
+      "attempt_count": 24,
+      "base_sha": "cca26e37e245d0a28605c914e97a4a4225ea450f",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48705640847"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
-  "base_sha": "cca26e37e245d0a28605c914e97a4a4225ea450f",
+  "base_sha": "804b1bd4ffd668f3c59e07ae86e304a8e382e271",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -172,11 +179,11 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
-  "recorded_at": "2026-12-11T03:26:20.210854+00:00",
+  "recorded_at": "2026-12-11T03:27:53.170821+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "Unified-diff hunk line counts do not match its header",
+      "reason": "Sandbox baseline validation failed; refusing candidate: {\"python_tests\": {\"exit_code\": 1, \"failure_summary\": [\"tests/aether/test_config.py:7: AssertionError\", \"tests/aether/test_workflow_safety.py:208: AssertionError\"], \"ok\": false, \"seconds\": 5.339, \"stderr\": \"\", \"stdout\": \":test_aether_settings_are_loaded_from_package_directory - assert 98 == 14\\nFAILED tests/aether/test_workflow_safety.py::test_controlled_trial_guard_allows_only_remaining_cumulative_attempts - assert 'run_trial = attempts < 21' in 'name: Aether controlled test evolution\\\\n\\\\non:\\\\n  push:\\\\n    branches: [main]\\\\n  schedule:\\\\n    - cron: \\\"*/15 * * * *\\\"...      PY\\\\n          else\\\\n            echo \\\"No trial artifact was produced.\\\" >> \\\"$GITHUB_STEP_SUMMARY\\\"\\\\n          fi\\\\n'\\n2 failed, 472 passed in 4.48s\\n\"}}",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -186,5 +193,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48705640847"
+  "workflow_run_id": "48705779278"
 }
