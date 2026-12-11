@@ -1,5 +1,5 @@
 {
-  "attempt_count": 60,
+  "attempt_count": 61,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -413,10 +413,17 @@
       "candidate_sha": "8e69db912dfb5f71e1506705f39879e6ad23d90d",
       "status": "test_rolled_back",
       "workflow_run_id": "48767457755"
+    },
+    {
+      "attempt_count": 60,
+      "base_sha": "da9b7ef7c01797a91f73c61297e30b4657a890f9",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48769122582"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "da9b7ef7c01797a91f73c61297e30b4657a890f9",
+  "base_sha": "23c8818c96279e23fe1ad6a3c8c63fe443463923",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -426,27 +433,27 @@
   "max_attempts": 147,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_validation_seconds": 44.936,
-    "candidate_application_seconds": 0.17,
+    "baseline_validation_seconds": 45.714,
+    "candidate_application_seconds": 0.131,
     "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.35,
+    "candidate_formatting_seconds": 0.328,
     "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 1.558
+    "candidate_generation_seconds": 1.94
   },
-  "recorded_at": "2026-12-11T11:03:41.951962+00:00",
+  "recorded_at": "2026-12-11T11:10:49.422440+00:00",
   "remote_checks": null,
   "result": {
     "details": {
       "last_completed_phase": "baseline_validation",
       "phase_timings": {
-        "baseline_validation_seconds": 44.936,
-        "candidate_application_seconds": 0.17,
+        "baseline_validation_seconds": 45.714,
+        "candidate_application_seconds": 0.131,
         "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.35,
+        "candidate_formatting_seconds": 0.328,
         "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 1.558
+        "candidate_generation_seconds": 1.94
       },
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"ok\": false, \"seconds\": 44.93637234200001, \"stderr\": \"\", \"stdout\": \"ype: 'test'\\\\n  ...\\\\n# Subtest: hypothesis prompt embeds caller-supplied target facts as a JSON data envelope\\\\nok 233 - hypothesis prompt embeds caller-supplied target facts as a JSON data envelope\\\\n  ---\\\\n  duration_ms: 0.475872\\\\n  type: 'test'\\\\n  ...\\\\n1..233\\\\n# tests 233\\\\n# suites 0\\\\n# pass 233\\\\n# fail 0\\\\n# cancelled 0\\\\n# skipped 0\\\\n# todo 0\\\\n# duration_ms 17201.330168\\\\n\\\"}, \\\"python_tests\\\": {\\\"exit_code\\\": 0, \\\"failure_summary\\\": [], \\\"ok\\\": true, \\\"seconds\\\": 5.973, \\\"stderr\\\": \\\"\\\", \\\"stdout\\\": \\\"............................................................. [ 38%]\\\\n........................................................................ [ 51%]\\\\n........................................................................ [ 63%]\\\\n.............................................................s.......... [ 76%]\\\\n........................................................................ [ 89%]\\\\n............................................................             [100%]\\\\n563 passed, 1 skipped in 5.18s\\\\n\\\"}}\\n\", \"steps\": {}}",
+      "reason": "Sandbox baseline validation failed; refusing candidate: {\"capability_check\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 36 - Source \\u2014 scan is capped at 5000 files and reports partial coverage\", \"not ok 86 - Source \\u2014 files above the size cap are counted but not read; the file cap is exact (AUDIT F-09)\", \"not ok 87 - Docs \\u2014 ARCHITECTURE.md does not list implemented MCP tools as planned (AUDIT F-15)\"], \"ok\": false, \"seconds\": 19.588, \"tail\": \"e a zero score without a local engine\\n  ---\\n  duration_ms: 0.447085\\n  type: 'test'\\n  ...\\n1..192\\n# tests 192\\n# suites 0\\n# pass 188\\n# fail 4\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 19564.73845\\n\"}}",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -456,5 +463,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48769122582"
+  "workflow_run_id": "48770338798"
 }
