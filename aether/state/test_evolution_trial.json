@@ -1,5 +1,5 @@
 {
-  "attempt_count": 22,
+  "attempt_count": 23,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -147,10 +147,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48594260795"
+    },
+    {
+      "attempt_count": 22,
+      "base_sha": "a5266f8f4ae296973008619a04095360fbd0234d",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48704749043"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
-  "base_sha": "a5266f8f4ae296973008619a04095360fbd0234d",
+  "base_sha": "c9e5ea94fe5fb42ae8969ef6c0e37c61e83555c8",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -158,11 +165,11 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
-  "recorded_at": "2026-12-11T03:19:48.421404+00:00",
+  "recorded_at": "2026-12-11T03:21:02.473099+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"node_tests\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 172 - MCP 2026-07-28: stateless discovery and per-request metadata coexist with legacy stdio\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 18.021, \"stderr\": \"\", \"stdout\": \"btest: wrapUntrusted safely represents scalar results\\nok 232 - wrapUntrusted safely represents scalar results\\n  ---\\n  duration_ms: 0.077425\\n  type: 'test'\\n  ...\\n# Subtest: hypothesis prompt embeds caller-supplied target facts as a JSON data envelope\\nok 233 - hypothesis prompt embeds caller-supplied target facts as a JSON data envelope\\n  ---\\n  duration_ms: 0.353488\\n  type: 'test'\\n  ...\\n1..233\\n# tests 233\\n# suites 0\\n# pass 232\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 17238.566676\\n\"}, \"python_tests\": {\"exit_code\": 1, \"failure_summary\": [\"tests/aether/test_config.py:7: AssertionError\", \"tests/aether/test_workflow_safety.py:193: AssertionError\", \"tests/aether/test_workflow_safety.py:208: AssertionError\"], \"ok\": false, \"seconds\": 5.219, \"stderr\": \"\", \"stdout\": \"\\\" else 1\\\\n\\\\n\\\\nif __name__ == \\\"__main__\\\":\\\\n    raise SystemExit(main())\\\\n'\\nFAILED tests/aether/test_workflow_safety.py::test_controlled_trial_guard_allows_only_remaining_cumulative_attempts - assert 'run_trial = attempts < 21' in 'name: Aether controlled test evolution\\\\n\\\\non:\\\\n  push:\\\\n    branches: [main]\\\\n  schedule:\\\\n    - cron: \\\"*/15 * * * *\\\"...      PY\\",
+      "reason": "Unified-diff hunk line counts do not match its header",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -172,5 +179,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48704749043"
+  "workflow_run_id": "48704821380"
 }
