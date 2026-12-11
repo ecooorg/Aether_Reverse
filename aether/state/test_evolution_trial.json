@@ -1,5 +1,5 @@
 {
-  "attempt_count": 57,
+  "attempt_count": 58,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -392,40 +392,51 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48763989905"
+    },
+    {
+      "attempt_count": 57,
+      "base_sha": "9b93aac05c4d4d26d3f65d7054a518b0522f740b",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48765468788"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "9b93aac05c4d4d26d3f65d7054a518b0522f740b",
+  "base_sha": "0efbf2049fc0d181f714c4db830aa97f280bb5ac",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
   "global_evolution_enabled": false,
-  "last_completed_phase": "baseline_validation",
+  "last_completed_phase": "t2_03_gate",
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_validation_seconds": 33.13,
-    "candidate_application_seconds": 0.214,
+    "baseline_validation_seconds": 25.725,
+    "candidate_application_seconds": 0.169,
     "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.482,
+    "candidate_formatting_seconds": 0.318,
     "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 2.842
+    "candidate_generation_seconds": 1.484,
+    "candidate_preparation_seconds": 0.046,
+    "t2_03_gate_seconds": 0.01
   },
-  "recorded_at": "2026-12-11T10:39:40.721497+00:00",
+  "recorded_at": "2026-12-11T10:46:26.147585+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "last_completed_phase": "baseline_validation",
+      "last_completed_phase": "t2_03_gate",
       "phase_timings": {
-        "baseline_validation_seconds": 33.13,
-        "candidate_application_seconds": 0.214,
+        "baseline_validation_seconds": 25.725,
+        "candidate_application_seconds": 0.169,
         "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.482,
+        "candidate_formatting_seconds": 0.318,
         "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 2.842
+        "candidate_generation_seconds": 1.484,
+        "candidate_preparation_seconds": 0.046,
+        "t2_03_gate_seconds": 0.01
       },
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"python_tests\": {\"exit_code\": 1, \"failure_summary\": [], \"ok\": false, \"seconds\": 9.555, \"stderr\": \"\", \"stdout\": \"e:\\\\n        run, reason = False, \\\"push_paths_unknown_sleep_may_hold_the_lock\\\"\\\\n    elif any(matches(name, pattern) for name in names for pattern in patterns):\\\\n        run, reason = False, \\\"push_touches_sleep_paths_attempt_follows_sleep\\\"\\\\nprint(f\\\"route: run={run} reason={reason}\\\")\\\\nwith open(os.environ[\\\"GITHUB_OUTPUT\\\"], \\\"a\\\", encoding=\\\"utf-8\\\") as output:\\\\n    output.write(\\\"run=\\\" + (\\\"true\\\" if run else \\\"false\\\") + \\\"\\\\\\\\n\\\")\\\\n']' returned non-zero exit status 1.\\n1 failed, 547 passed, 1 skipped in 8.37s\\n\"}}",
+      "reason": "T2-03 candidate gate rejected: admission_psi_or_robustness_gate",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -435,5 +446,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48765468788"
+  "workflow_run_id": "48766506327"
 }
