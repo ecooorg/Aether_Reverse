@@ -1,5 +1,5 @@
 {
-  "attempt_count": 43,
+  "attempt_count": 44,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -294,10 +294,17 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48709231866"
+    },
+    {
+      "attempt_count": 43,
+      "base_sha": "800c6a9e8ece01a3109c33a117895827cd2e0810",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48711087570"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
-  "base_sha": "800c6a9e8ece01a3109c33a117895827cd2e0810",
+  "base_sha": "4be72c233cf67ce9631c88b34d5bbc370bea4771",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
@@ -305,11 +312,11 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
-  "recorded_at": "2026-12-11T04:11:01.132343+00:00",
+  "recorded_at": "2026-12-11T04:12:12.752383+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "reason": "T2-03 candidate gate rejected: stake_or_leave_one_out_gate",
+      "reason": "Unified-diff hunk line counts do not match its header",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -319,5 +326,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48711087570"
+  "workflow_run_id": "48711097681"
 }
