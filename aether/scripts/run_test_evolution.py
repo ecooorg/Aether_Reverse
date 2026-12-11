@@ -11,7 +11,7 @@ from aether.core.experiment import propose_hypothesis
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "aether" / "state" / "test_evolution_trial.json"
-MAX_ATTEMPTS = 21
+MAX_ATTEMPTS = 147
 GOAL = (
     "Run one controlled test-evolution cycle. Select a single low-risk, falsifiable "
     "improvement in an explicitly allowlisted Reverse analysis, benchmark, or provider "
