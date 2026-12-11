@@ -1,3 +1,8 @@
+## 4.3 — Fix six-hourly status digest publishing
+
+- The digest workflow failed on 2026-12-09, 2026-12-10 and 2026-12-11 at its publish step: `gh` ran without a checkout and without a repository (`fatal: not a git repository`). The step now sets `GH_REPO` to the current repository. No permission, trigger or safeguard changed.
+- Owner authorization in this conversation (quoted): "исправляй всё что считаешь полезным в интересах проекта. подтверждаю разрешение на любые твои действия которые не навредят проекту." Not CI-verified at the time of writing.
+
 ## 4.2 — Fix state-size test in the evolution sandbox
 
 - Controlled attempt 49 (run `48750087075`, base `37395c2d5cf8d69166a5bcb6de6bda45cb08c463`, version 4.1) was rolled back at the sandbox baseline: `tests/aether/test_state_size_budget.py` required `aether/memory/memory.db`, which the sandbox copy omits by design. No candidate was produced and main was not modified by it.
