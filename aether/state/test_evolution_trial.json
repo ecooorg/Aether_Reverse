@@ -1,5 +1,5 @@
 {
-  "attempt_count": 61,
+  "attempt_count": 62,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -420,41 +420,62 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48769122582"
+    },
+    {
+      "attempt_count": 61,
+      "base_sha": "23c8818c96279e23fe1ad6a3c8c63fe443463923",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48770338798"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "23c8818c96279e23fe1ad6a3c8c63fe443463923",
+  "base_sha": "d36058b4915310c3758d9bda01432185c0d8ef4e",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
   "global_evolution_enabled": false,
-  "last_completed_phase": "baseline_validation",
+  "last_completed_phase": "t2_03_gate",
   "mainline_modified_by_candidate": false,
   "max_attempts": 147,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_validation_seconds": 45.714,
-    "candidate_application_seconds": 0.131,
-    "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.328,
+    "baseline_validation_seconds": 54.166,
+    "candidate_application_seconds": 0.237,
+    "candidate_formatting_changed": true,
+    "candidate_formatting_seconds": 0.464,
     "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 1.94
+    "candidate_generation_seconds": 1.882,
+    "candidate_preparation_seconds": 0.068,
+    "t2_03_gate_seconds": 0.014
   },
-  "recorded_at": "2026-12-11T11:10:49.422440+00:00",
+  "recorded_at": "2026-12-11T11:18:25.997889+00:00",
   "remote_checks": null,
   "result": {
     "details": {
-      "last_completed_phase": "baseline_validation",
+      "last_completed_phase": "t2_03_gate",
       "phase_timings": {
-        "baseline_validation_seconds": 45.714,
-        "candidate_application_seconds": 0.131,
-        "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.328,
+        "baseline_validation_seconds": 54.166,
+        "candidate_application_seconds": 0.237,
+        "candidate_formatting_changed": true,
+        "candidate_formatting_seconds": 0.464,
         "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 1.94
+        "candidate_generation_seconds": 1.882,
+        "candidate_preparation_seconds": 0.068,
+        "t2_03_gate_seconds": 0.014
       },
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"capability_check\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 36 - Source \\u2014 scan is capped at 5000 files and reports partial coverage\", \"not ok 86 - Source \\u2014 files above the size cap are counted but not read; the file cap is exact (AUDIT F-09)\", \"not ok 87 - Docs \\u2014 ARCHITECTURE.md does not list implemented MCP tools as planned (AUDIT F-15)\"], \"ok\": false, \"seconds\": 19.588, \"tail\": \"e a zero score without a local engine\\n  ---\\n  duration_ms: 0.447085\\n  type: 'test'\\n  ...\\n1..192\\n# tests 192\\n# suites 0\\n# pass 188\\n# fail 4\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 19564.73845\\n\"}}",
-      "rollback": "isolated worktree discarded; main was not modified"
+      "reason": "T2-03 candidate gate rejected: admission_psi_or_robustness_gate",
+      "rollback": "isolated worktree discarded; main was not modified",
+      "t2_03_gate": {
+        "confidence": 0.9561134832795589,
+        "evidence_count": 2,
+        "gate": "admission",
+        "most_influential_evidence_id": "ev_a4b6782fabb0b03bb96ad579",
+        "most_influential_nominal_delta": 0.16560459026114327,
+        "psi": 0.1656045559713445,
+        "reason": "admission_psi_or_robustness_gate",
+        "robustness": 0.8343954097388567
+      }
     },
     "status": "rolled_back"
   },
@@ -463,5 +484,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "48770338798"
+  "workflow_run_id": "48771521395"
 }
