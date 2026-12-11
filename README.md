@@ -1,4 +1,4 @@
-# Reverse and Aether (R&A)
+# Aether and Reverse (A&R)
 
 Product release: **4.0** (SemVer metadata `4.0.0`). Future product versions advance only as 4.1, 4.2, etc. Production repository: [ecooorg/Aether_Reverse](https://github.com/ecooorg/Aether_Reverse); isolated evolution lab: [ecooorg/Evolution_Lab](https://github.com/ecooorg/Evolution_Lab).
 
