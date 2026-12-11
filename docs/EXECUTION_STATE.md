@@ -1,11 +1,13 @@
 # Execution state
 
+> **Historical snapshot:** this execution record documents the 3.1.71 workstream and its exact-SHA evidence. It is not the current product status. The current release is 4.0.0; consult [ROADMAP.md](ROADMAP.md) and [NEXT.md](../NEXT.md) for authoritative status and remaining work.
+
 **Status:** in progress  
 **Objective:** Package 6 — deferred evidence, platform completion and maintainer acceptance.  
 **Authoritative queue:** `NEXT.md`, Packages 5 and 6.  
 **Verified implementation SHA:** `4bca52e97a05d77f264f03e799538fc1a38abb7d`.  
 **Prior Package 5 implementation SHA:** `4b9e1d8dad239d9508ecd57590499c79300c3974`.  
-**Product version:** `3.1.71`.
+**Product version at the time of this snapshot:** `3.1.71` (historical; current release: `4.0.0`).
 
 ## Work delivered
 
