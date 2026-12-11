@@ -287,6 +287,13 @@
       "candidate_sha": null,
       "status": "rolled_back",
       "workflow_run_id": "48708914510"
+    },
+    {
+      "attempt_count": 42,
+      "base_sha": "4e19455735cadd444cbaf0a5e6fc514c644f818d",
+      "candidate_sha": null,
+      "status": "rolled_back",
+      "workflow_run_id": "48709231866"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-10-tranche-2-seven-key-carousel",
