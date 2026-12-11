@@ -1,3 +1,8 @@
+## 3.1.71 — Freeze Reverse feature development
+
+- Owner decision (2026-12-11): Reverse enters maintenance-only mode. Only critical security, data-integrity, supported-behavior regression and CI/release-blocking fixes remain authorized; all other product and compatibility work is deferred while evolution research moves to `ecooorg/reverse-evolution-test`.
+- Runtime evolution settings are unchanged; this policy does not authorize production evolution.
+
 ## 3.1.71 — Record exact-SHA Package 6 regression verification
 
 - Exact-SHA Aether CI `48649505477`, Capabilities `48649505501` (Linux / Node 22), Structure `48649505561`, Supply chain `48649505563` and controlled-test evolution `48649505542` passed on `4bca52e97a05d77f264f03e799538fc1a38abb7d`.
