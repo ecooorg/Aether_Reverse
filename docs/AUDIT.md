@@ -420,7 +420,7 @@ The state assessment identified six areas requiring remediation. The working bra
 3. **Ledger growth:** the scheduled compaction path and v8 telemetry separation already exist in the current baseline; this fix-forward adds schema v9 to deduplicate historical identical reflections and a unique index to prevent duplicate outcome/content rows under concurrent writes. Push-triggered sleep/measurement jobs are guarded as non-persistent and regression-tested.
 4. **TRACE T0:** `AETHER_TRACE_DECISIONS.md` records origin mapping, prior family, PSI classes/thresholds, DI/EIG proxies and the integration definition. T0-05 runner-cost measurement remains open; no owner decision or safety threshold is silently changed.
 5. **Documentation drift:** README now points to ROADMAP as the sole status source; EXECUTION_STATE is reduced to a roadmap pointer; stale consciousness/audit notes move to `docs/research/` with a non-normative banner; obsolete `aether/aether_test.md` is removed; GROUND/TRACE phase headers are reconciled.
-6. **Private digest access:** the six-hour digest reads only `ecooorg/reverse`; it no longer requests the private `reverse-evolution-test` repository with this repository's token.
+6. **Private digest access:** the six-hour digest reads only `ecooorg/Aether_Reverse`; it no longer requests the private `reverse-evolution-test` repository with this repository's token.
 
 No protected-path policy, evolution allowlist, Critic threshold, autonomy level or workflow write permission was relaxed. `evolution_enabled` remains false.
 
