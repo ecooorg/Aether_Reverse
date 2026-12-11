@@ -2,20 +2,13 @@ name: Aether controlled test evolution
 
 on:
   # WF-01: every workflow in the shared aether-cognitive-lock group keeps at most one
-  # pending run, so a third simultaneous arrival cancels the pending one. A push that
-  # touches the Aether sleep paths already queues sleep and measurement in that group;
-  # for such pushes the attempt is chained after sleep (workflow_run) instead of
-  # arriving as a third concurrent run. Other pushes still trigger it directly.
+  # pending run, so a third simultaneous arrival cancels the pending one (attempt
+  # skipped or measurement lost). A push that touches the Aether sleep paths already
+  # queues sleep and measurement in that group, so for such pushes the `route` job
+  # skips the attempt here and it runs after sleep completes (workflow_run). The lock
+  # is taken at job level, so a skipped attempt never enters the group.
   push:
     branches: [main]
-    paths-ignore:
-      - 'aether/core/**'
-      - 'aether/skills/**'
-      - 'aether/bridge/**'
-      - 'aether/storage/**'
-      - 'aether/config/**'
-      - 'tests/aether/**'
-      - '.github/workflows/aether_sleep.yml'
   workflow_run:
     workflows: ["Aether sleep"]
     types: [completed]
@@ -28,15 +21,81 @@ permissions:
   actions: write
   contents: write
 
-concurrency:
-  group: aether-cognitive-lock
-  cancel-in-progress: false
-
 jobs:
+  route:
+    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.route.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/workflows
+
+      - name: Decide whether this event starts the attempt
+        id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          def sleep_push_paths():
+              lines = Path(".github/workflows/aether_sleep.yml").read_text(encoding="utf-8").splitlines()
+              start = next(i for i, line in enumerate(lines) if line.strip() == "paths:")
+              paths = []
+              for line in lines[start + 1:]:
+                  item = line.strip()
+                  if not item.startswith("- "):
+                      break
+                  paths.append(item[2:].strip("'\""))
+              return paths
+
+          def matches(name, pattern):
+              return name.startswith(pattern[:-2]) if pattern.endswith("/**") else name == pattern
+
+          run, reason = True, os.environ["EVENT_NAME"]
+          if os.environ["EVENT_NAME"] == "push":
+              before, after = os.environ.get("BEFORE", ""), os.environ["AFTER"]
+              names = None
+              if before and set(before) != {"0"}:
+                  result = subprocess.run(
+                      ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/compare/{before}...{after}",
+                       "--jq", "[.files[].filename]"],
+                      capture_output=True, text=True, check=False,
+                  )
+                  if result.returncode == 0:
+                      names = json.loads(result.stdout or "[]")
+              patterns = sleep_push_paths()
+              if names is None:
+                  run, reason = False, "push_paths_unknown_sleep_may_hold_the_lock"
+              elif any(matches(name, pattern) for name in names for pattern in patterns):
+                  run, reason = False, "push_touches_sleep_paths_attempt_follows_sleep"
+          print(f"route: run={run} reason={reason}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("run=" + ("true" if run else "false") + "\n")
+          PY
+
   controlled-test-evolution:
+    needs: route
     if: >-
+      needs.route.outputs.run == 'true' &&
       github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && github.actor == 'ecooorg' &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
+    concurrency:
+      group: aether-cognitive-lock
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
