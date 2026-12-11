@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from aether.core.g5_activation import apply_g5_activation, load_g5_activation_state
 
 
-OWNER_REF = "https://github.com/ecooorg/reverse/issues/55#issuecomment-123456789"
+OWNER_REF = "https://github.com/ecooorg/Aether_Reverse/issues/55#issuecomment-123456789"
 
 
 def _settings(path, mode="shadow"):
@@ -29,7 +29,7 @@ def _eligible():
     return {
         "status": "passed", "iterations_required": 8, "iterations_completed": 8,
         "iterations_remaining": 0, "missing_scenarios": [],
-        "run_ref": "https://github.com/ecooorg/reverse/actions/runs/1",
+        "run_ref": "https://github.com/ecooorg/Aether_Reverse/actions/runs/1",
     }
 
 
