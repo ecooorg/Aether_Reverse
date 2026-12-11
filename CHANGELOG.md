@@ -1,3 +1,9 @@
+## 4.4 — Lab-aware test skips for production-only workflow assertions
+
+- Add `tests/aether/repo_role.py`: `IS_LAB` is true only when `lab-session-worker.yml` exists and `aether_test_evolution.yml` is absent. Twenty tests that assert the exact text of production-only workflows (15 in `test_workflow_safety.py`, 4 in `test_chat_api_contract.py`, 1 in `test_accelerated_acceptance.py`) carry `@production_workflow_only` and are skipped with an explicit reason only in the lab. In production the condition is false, so all of them still run; `test_repo_role.py` guards this.
+- No workflow, threshold, allowlist, protected path or `evolution_enabled` changed. Applied here in production; the same files are used in both repositories.
+- Owner instruction (quoted): "сделай всё так как ты рекомендуешь". Not CI-verified at the time of writing.
+
 ## 4.3 — Fix six-hourly status digest publishing
 
 - The digest workflow failed on 2026-12-09, 2026-12-10 and 2026-12-11 at its publish step: `gh` ran without a checkout and without a repository (`fatal: not a git repository`). The step now sets `GH_REPO` to the current repository. No permission, trigger or safeguard changed.
