@@ -1,3 +1,11 @@
+## 4.28 — EV-05: time the analysis functions in-process for M-04…M-06
+
+- Evidence: attempt 76 (`48801520758`) was the fourth `test_validated` cycle; its E4 measurement (M-03 CLI wall time) had noise floor 0.067 and effect 0.001. A whole-process wall time is mostly node start-up and module loading, so edits to an analysis file cannot reach the noise floor.
+- Change (`aether/core/e4_sandbox.py`): for M-04, M-05 and M-06 each observation now imports the arm's built `dist/` module in one node process, makes a warm-up call, then times 3 (binary, source) or 10 (dependencies) calls of `analyzeBinary`, `analyzeSource` or `analyzeDependencies` on the same fixed input; the per-call mean is the metric and the digest of the last call's findings is the correctness fingerprint. M-03 still times the CLI process. Metric names became `analyze_*_call_ms`; `measurement_context` describes the new measurements, so planner and edit prompts state them.
+- Local emulation (not Docker): same code rejected for all three; a seeded 25 ms per call gives E4 for M-06 (effect 0.95, floor 0.076); M-04/M-05 move in the right direction but stay inside this VM's I/O noise.
+- Test change disclosed: `test_faster_candidate_produces_e4_in_shadow` now expects metric name `analyze_binary_call_ms` (was `cli_binary_header_wall_ms`) because the measurement itself changed. New test for the in-process harness.
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.27 — EV-04: tell the planner and the editor what the metric measures
 
 - Evidence: attempt 75 (`48799989966`) reached `test_validated` with EV-03's (M-03, `src/benchmark-engine.ts`) and the B1 E4 measurement ran on GitHub (noise floor 0.080, effect -0.014, no E4). The candidate was valid but not measurably faster; the model was never told what M-03 times.
@@ -114,24 +122,8 @@
 - Owner instruction (quoted): "делай, проверяй, и вноси правки и новые алгоритмы если считаешь это полезным для проекта."
 - Attempt 59 (`48767457755`) was the first full isolated cycle since 54: admission, independent Critic, sandbox baseline and candidate validation passed; the candidate `8e69db9` (one file, `src/benchmark-engine.ts`) was published only to `aether-test-evolution/aa2a1c15…`; remote Aether CI `48767778751`, Structure `48767785156` and Supply chain `48767789246` passed and Capabilities `48767782003` failed; the test ref was deleted and cleanup verified; main untouched. Full …
 
-## 4.11 — Node 24 action pins (WF-02) and diagnosable T2-03 rejections
-
-- Owner authorization (quoted): "исправляй всё что считаешь полезным в интересах проекта."
-- WF-02: runs warned that `actions/setup-python@a26af69…` and `actions/upload-artifact@ea165f8…` target Node 20 (e.g. attempt run `48765468788`). After reviewing the pinned commits (their `action.yml` declares `node20`; the new ones declare `node24`, and every input the workflows use still exists), they are replaced by `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` (v7.1.0) and `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2, already used by …
-
-## 4.10 — E4 evidence producer in shadow mode (CG-09) and a sandbox-safe WF-01 route test
-
-- Owner instruction (quoted): "делай, проверяй, и вноси правки и новые алгоритмы если считаешь это полезным для проекта."
-- New `aether/core/e4_producer.py`: counterbalanced interleaved baseline/candidate/same-code-control schedule, a runner that records every observation (exceptions become failed observations), and a deterministic summary that produces exactly the `measurements` keys `evaluate_publication_gate` reads plus up to three E4 items (`interleaved_paired_effect`, `exact_sign_test`, `same_code_control`). Statistics: median paired relative effect, …
-
-## 4.9 — Correct the WF-01 trigger routing and the sandbox completeness check
-
-- Owner authorization (quoted): "исправляй всё что считаешь полезным в интересах проекта."
-- 4.8.0 did not work: GitHub `paths-ignore` skips a push only when *every* changed file matches, so the 4.8.0 push (`369aa93`, which also changed docs and version files) still started controlled test evolution directly (`48763899951`, attempt 55) and the shared lock again cancelled measurement (`48763899702`). The `workflow_run` route then started a second attempt (`48763989905`).
-- Fix: the workflow-level `paths-ignore` is replaced by a small `route` job (read-only `contents` …
-
 ## Older releases
 
-Releases before 4.9 were removed from this file (before 4.0 in 4.19, 4.0-4.8 in 4.23-4.27). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.12 were removed from this file (before 4.0 in 4.19, 4.0-4.11 in 4.23-4.28). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18.md`.
