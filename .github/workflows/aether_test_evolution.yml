@@ -9,8 +9,10 @@ on:
   # is taken at job level, so a skipped attempt never enters the group.
   push:
     branches: [main]
+  # Chain: a successful attempt starts the next one (the `route` job checks the ceiling and a streak guard), so one
+  # push yields up to the GitHub workflow_run depth limit of attempts. No dispatch is used.
   workflow_run:
-    workflows: ["Aether sleep"]
+    workflows: ["Aether sleep", "Aether controlled test evolution"]
     types: [completed]
     branches: [main]
   schedule:
@@ -35,7 +37,10 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-          sparse-checkout: .github/workflows
+          sparse-checkout: |
+            /.github/workflows/
+            /aether/state/test_evolution_trial.json
+          sparse-checkout-cone-mode: false
 
       - name: Decide whether this event starts the attempt
         id: route
@@ -44,6 +49,9 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name }}
+          TRIGGER_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           python3 - <<'PY'
           import json
@@ -65,7 +73,27 @@ jobs:
           def matches(name, pattern):
               return name.startswith(pattern[:-2]) if pattern.endswith("/**") else name == pattern
 
+          def chain_decision(conclusion):
+              """A finished attempt may start the next one: it must have succeeded, budget must remain and the
+              last three attempts must not all have failed to validate."""
+              if conclusion != "success":
+                  return False, "chain_previous_attempt_not_successful"
+              try:
+                  state = json.loads(Path("aether/state/test_evolution_trial.json").read_text(encoding="utf-8"))
+              except (OSError, ValueError):
+                  return False, "chain_state_unreadable"
+              if str(state.get("workflow_run_id")) != os.environ.get("TRIGGER_RUN_ID", "?"):
+                  return False, "chain_previous_run_made_no_attempt"
+              if int(state.get("attempt_count") or 0) >= 147:
+                  return False, "chain_budget_exhausted"
+              recent = [item.get("status") for item in (state.get("attempt_history") or [])[-3:]]
+              if len(recent) == 3 and "test_validated" not in recent:
+                  return False, "chain_three_attempts_without_validation"
+              return True, "chain_next_attempt"
+
           run, reason = True, os.environ["EVENT_NAME"]
+          if os.environ["EVENT_NAME"] == "workflow_run" and os.environ.get("TRIGGER_WORKFLOW") == "Aether controlled test evolution":
+              run, reason = chain_decision(os.environ.get("TRIGGER_CONCLUSION", ""))
           if os.environ["EVENT_NAME"] == "push":
               before, after = os.environ.get("BEFORE", ""), os.environ["AFTER"]
               names = None
@@ -95,7 +123,8 @@ jobs:
     if: >-
       needs.route.outputs.run == 'true' &&
       github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && github.actor == 'ecooorg' &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push' ||
+       github.event.workflow_run.name == 'Aether controlled test evolution')
     concurrency:
       group: aether-cognitive-lock
       cancel-in-progress: false
