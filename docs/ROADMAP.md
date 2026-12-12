@@ -30,12 +30,12 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **4.56.0** (2026-12-12). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. Autonomous source evolution is disabled (`evolution_enabled=false`) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs up to 250 attempts (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
+State as of **4.57.0** (2026-12-12). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. Autonomous source evolution is disabled (`evolution_enabled=false`) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs up to 250 attempts (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
 
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **4.56.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
+| What is the product version? | **4.57.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed (latest run 48490179256); seven signed scenario iterations remain. pinned-runner G4 run 48518198484 passed all eight metric calibrations and same-code controls at unchanged `max_cv=0.10`. Details: NEXT.md. |
 | G5-06/07 | Implementation delivered; iteration acceptance open | Exact-SHA sleep acceptance 48490837769 completed G5 evidence and read-only comparisons; owner reference remains null, eight independent shadow scenario iterations still gate activation; mode stays shadow |
@@ -93,7 +93,7 @@ One table for every patch. Patches A–L are the completed 1.0 foundation; M–Q
 
 B and C can proceed in parallel after A; E can start at the same time. G and H can proceed in parallel once F is done (historical note; A–L are complete).
 
-**Superseded classification.** Earlier drafts of this table listed N *Execution environments*, O *Behavior capture and replay* and P *Function equivalence lab and migration advisor* as separate patches, and M as "Compatibility diagnosis and legacy formats", "1.1–1.5 (waves; initial Windows slice in 1.1.0-beta.1)", depending on E, F, G and J (N depended on G and M, O on I and N, P on O and J). Audit 18 (F-71) replaced that with the platform sequence above. The three capability areas were not dropped: they are acceptance dimensions 3 to 5 of **every** product patch M–Q (see [Scope and acceptance for every product patch](#scope-and-acceptance-for-every-product-patch)).
+**Superseded classification.** Earlier drafts listed N *Execution environments*, O *Behavior capture and replay* and P *Function equivalence lab and migration advisor* as separate patches and M as "Compatibility diagnosis and legacy formats" (1.1–1.5). Audit 18 (F-71) replaced that with the platform sequence above. The three capability areas were not dropped: they are acceptance dimensions 3 to 5 of **every** product patch M–Q (see [Scope and acceptance for every product patch](#scope-and-acceptance-for-every-product-patch)).
 
 ## Active work: product patches M–Q
 
@@ -482,6 +482,7 @@ One line per release, oldest first. Details are in the patch records above and t
 | 4.4.0 | Mark production-workflow-text tests as not applicable in the isolated lab …|
 | 4.5.0 | Record the T2-03 finding: the S3 PSI limit is unreachable with E0–E3 evidence (documentation …|
 | 4.6.0 | Two-stage T2-03 gate (admission PSI 0.30, publication PSI 0.15 with E4), per-attempt phase …|
+| 4.57.0 | AD-1 Self-Model snapshot | Exact-SHA Actions verification pending |
 | 4.56.0 | Wave H plan (docs only) | Exact-SHA Actions verification pending |
 | 4.55.0 | Ceiling 250, D-5 (4.55) | Exact-SHA Actions verification pending |
 | 4.54.0 | C3 confirmed (4.54) | Exact-SHA Actions verification pending |

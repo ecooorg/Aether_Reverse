@@ -1,3 +1,9 @@
+## 4.57 — AD-1 / H1: Self-Model snapshot
+
+- `aether/core/self_model.py` builds `aether-self-model@1` from existing files (attempt archive, settings, drives): attempts by status and target, ceiling and remaining, autonomy flags, shadow predictor calibration, budgets. Deterministic, no LLM, network or clock (`as_of` is the last recorded attempt); writes only where asked, never inside `aether/state` or `aether/memory`. It changes no selection, gate or setting.
+- First snapshot at 123 attempts: 33 scored, 3 targets, Brier 0.084 vs base 0.607, fitness MAE 0.062 vs 0.135 (`better_than_base` true). The H2 numeric gate is met; enabling selection still needs the owner.
+- Tests: `tests/aether/test_self_model.py` (7). Not changed: gates, Critic, `evolution_enabled=false`. Exact-SHA verification pending.
+
 ## 4.56 — Wave H plan with the Cognitive_Lab
 
 Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is the critical path, ACE runs in parallel in shadow, production autonomy is unchanged (`evolution_enabled=false`, no widened paths). No product code or test changed.

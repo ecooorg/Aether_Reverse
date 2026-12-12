@@ -74,7 +74,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 | C2 | WF-02 | Node 20 deprecation warning for `actions/setup-python` and `actions/upload-artifact`; repin by exact SHA after review. | done (4.11.0; attempt run `48767457755` and Aether CI `48767344106` on `5ac50df` show no Node …
 | C3 | WF-03 | Digest failed without `GH_REPO` (`48752016430`); fixed 4.12.0. GitHub skipped schedules since; 4.52 also runs it after attempts. | done (4.52; `48922575352`, issue 63) |
 | C9 | WF-04 | 4.47: the job runs up to 3 more attempts after the first (`scripts/aether-chain-attempts.sh`; no push or dispatch): budget < 250, stops if nothing was recorded or 3 in a row lack `test_validated`. GitHub rejects a self `workflow_run`. | done (4.48; run `48916359812` ran attempts 97-100) |
-| AD-1 | audit2 §2.6 | Self-Model snapshot: read-only deterministic file from metrics, calibration, attempt archive, budgets (no LLM, shadow, tested). | planned (next) |
+| AD-1 | audit2 §2.6 | Self-Model snapshot: read-only deterministic file from metrics, calibration, attempt archive, budgets (no LLM, shadow, tested). | done (4.57: `aether/core/self_model.py`, `python -m aether.core.self_model`) |
 | AD-2 | audit2 §2.2 | Goal lifecycle (proposed, approved, active, done, dropped; review date) in `goals.py`; Research Goals stay proposals. | planned (after G5-G7 acceptance) |
 | AD-3 | audit2 §8 | Experiments A/B/C (discovery, learning progress, long run) become G7 soak criteria; nothing new is built. | planned (G7) |
 
@@ -97,8 +97,8 @@ Critical path to evolution is the lab (`Evolution_Lab`); ACE (`ecooorg/Cognitive
 | ID | Task | Where | Exit condition | Status |
 |---|---|---|---|---|
 | H0 | Keep collecting test-evolution attempts up to the ceiling 250; no code change | prod | none | in progress |
-| H1 | = AD-1: Self-Model snapshot (metrics, calibration, attempt archive, budgets) as read-only deterministic JSON, no LLM, shadow; also the contract ACE reads | prod, shadow | tests and exact-SHA green checks | planned (next) |
-| H2 | = EV-11 selection: enable only with ≥ 30 scored attempts, ≥ 3 targets, `better_than_base` and owner agreement | prod | gate met | waiting for data |
+| H1 | = AD-1: Self-Model snapshot as read-only deterministic JSON (`aether-self-model@1`), no LLM, shadow; also the contract ACE reads | prod, shadow | tests and exact-SHA green checks | done (4.57); 33 scored, 3 targets |
+| H2 | = EV-11 selection: enable only with ≥ 30 scored attempts, ≥ 3 targets, `better_than_base` and owner agreement | prod | gate met | numbers met (4.57); owner agreement open |
 | H3 | Lab: LAB-P1 remainder (candidate isolation), LAB-P2 (target registry, 11-step cycle), real evolution publication through branch and PR | `Evolution_Lab` | 5 accepted lab candidates with E4 evidence | in progress (LAB-P0, P1 benchmark, lab-ledger done at lab 4.57) |
 | H4 | ACE: first GitHub runs, ACE-3 heuristic-planner baseline, ACE-4 held-out task family | `Cognitive_Lab` | improvement on a held-out family without leakage | started (ACE-0 0.1.0) |
 | H5 | ACE-5 shadow only: compare Brier calibration of ACE with `outcome_predictor.py` on the H1 archive; read interfaces of `prediction.py`, `planner.py`, `evidence.py` first | ACE reads prod | measurable value and owner approval | not started |
