@@ -73,7 +73,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 | C1 | WF-01 | Why measurement was cancelled on `819739b`. | done (4.9.0; observed on `9b93aac`: sleep `48765395505`, measurement `48765395575` success, push route skipped the attempt `48765395803`, chained attempt …
 | C2 | WF-02 | Node 20 deprecation warning for `actions/setup-python` and `actions/upload-artifact`; repin by exact SHA after review. | done (4.11.0; attempt run `48767457755` and Aether CI `48767344106` on `5ac50df` show no Node …
 | C3 | WF-03 | Digest failed without `GH_REPO` (`48752016430`); fixed 4.12.0. GitHub skipped schedules since; 4.52 also runs it after attempts. | done (4.52; `48922575352`, issue 63) |
-| C9 | WF-04 | 4.47: the job runs up to 3 more attempts after the first (`scripts/aether-chain-attempts.sh`; no push or dispatch): budget < 250, stops if nothing was recorded or 3 in a row lack `test_validated`. GitHub rejects a self `workflow_run`. | done (4.48; run `48916359812` ran attempts 97-100) |
+| C9 | WF-04 | 4.47: the job runs up to 3 more attempts after the first (`scripts/aether-chain-attempts.sh`; no push or dispatch): budget < 300, stops if nothing was recorded or 3 in a row lack `test_validated`. GitHub rejects a self `workflow_run`. | done (4.48; run `48916359812` ran attempts 97-100) |
 | AD-1 | audit2 §2.6 | Self-Model snapshot: read-only deterministic file from metrics, calibration, attempt archive, budgets (no LLM, shadow, tested). | done (4.57: `aether/core/self_model.py`, `python -m aether.core.self_model`) |
 | AD-2 | audit2 §2.2 | Goal lifecycle (proposed, approved, active, done, dropped; review date) in `goals.py`; Research Goals stay proposals. | planned (after G5-G7 acceptance) |
 | AD-3 | audit2 §8 | Experiments A/B/C (discovery, learning progress, long run) become G7 soak criteria; nothing new is built. | planned (G7) |
@@ -84,7 +84,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 | T2-03-D1 | Gate redesign, variant C with the numbers in A1 | done (2026-12-11) |
 | CG-10 | Stronger `deep_model` (configuration change in `settings.yaml`) | not feasible: keys give access only to `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` (4.18.0; 4.17.0 reverted) |
 | P6-15 | D-1…D-6 at their registered gates; D-5 uses the cost sample from A5; D-6 live activation is separate and explicit | open |
-| CEILING | Raise the 147-attempt ceiling when about 120 are used | done (4.55: 250) |
+| CEILING | Raise the 147-attempt ceiling when about 120 are used | done (4.55: 250; 4.59: 300) |
 
 ### Wave E — blocked on owner evidence (parked, text unchanged in Package 6)
 P6-01…P6-09 (G3/G4/G5/G6/G7 signed scenarios, owner-only signing), P6-11 and P6-12…P6-23 (TRACE T1–T8 empirical work), P6-47…P6-50 (debt reconciliation and final launch dossier).
@@ -96,7 +96,7 @@ Package 4 (reconciled below) and P6-24…P6-46 (Q residuals needing licensed cor
 Critical path to evolution is the lab (`Evolution_Lab`); ACE (`ecooorg/Cognitive_Lab`) runs in parallel and only in shadow. Production stays `evolution_enabled=false`; nothing here widens `allowed_evolution_paths`/`max_changed_files` or raises autonomy.
 | ID | Task | Where | Exit condition | Status |
 |---|---|---|---|---|
-| H0 | Keep collecting test-evolution attempts up to the ceiling 250; no code change | prod | none | in progress |
+| H0 | Keep collecting test-evolution attempts up to the ceiling 300; no code change | prod | none | in progress |
 | H1 | = AD-1: Self-Model snapshot as read-only deterministic JSON (`aether-self-model@1`), no LLM, shadow; also the contract ACE reads | prod, shadow | tests and exact-SHA green checks | done (4.57); 33 scored, 3 targets |
 | H2 | = EV-11 selection (≥ 20 scored in code, 33 at 4.57), ≥ 3 targets, `better_than_base`, owner agreed | prod | gate met | done (4.58, test lane only) |
 | H3 | Lab: LAB-P1 remainder (candidate isolation), LAB-P2 (target registry, 11-step cycle), real evolution publication through branch and PR | `Evolution_Lab` | 5 accepted lab candidates with E4 evidence | in progress (LAB-P0, P1 benchmark, lab-ledger done at lab 4.57) |
@@ -293,7 +293,7 @@ Why: wall-time E4 has a 4–8% noise floor on GitHub runners while edits give 1�
 **Owner actions to unblock Package 6:**
 - Run the owner-only Aether Sleep/signing workflows on the final SHA and provide the nine G7 recovery artifacts, seven G3 scenarios, eight G5 scenarios, distinct Critic runs and Ed25519 verification records.
 - Trigger Capabilities with `os: all`, Nightly Full Verification with `matrix: all`, Aether Sleep `workflow_dispatch`, and applicable G3/G4 gates; provide the resulting run IDs and artifacts.
-- Controlled-evolution trials are authorized (standing, 2026-12-11) up to the ceiling (250). Decide CG-10, D-4 and D-6 only at their registered gates (Execution order, Wave D).
+- Controlled-evolution trials are authorized (standing, 2026-12-11) up to the ceiling (300). Decide CG-10, D-4 and D-6 only at their registered gates (Execution order, Wave D).
 - Supply lawful, licensed/operator-owned platform corpora and platform-lab access for Windows, Linux, macOS and Android; do not upload proprietary binaries or secrets.
 - Provide the external provider/toolchain observations and maintainer dispositions for the open compatibility, profiling, preservation, security and debt-register rows.
 - Review and sign the final security/recovery dossier; full-scale evolution remains disabled and G5 remains shadow unless a separate explicit authorization is recorded.

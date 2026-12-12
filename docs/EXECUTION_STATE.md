@@ -21,4 +21,4 @@ Checkpoint for the current multi-step execution (AGENTS.md 14.8). Status lives i
 
 1. Watch attempts after 79 for the first `e4_shadow.status=e4_produced`; record it in NEXT.md.
 2. B2 (baseline cache) is low value: every attempt follows a product push, so the cache would almost never hit.
-3. Owner decisions: ceiling raised to 250 on 2026-12-12 (attempts chain in the job); D-5 set to 100 runs per week; D-6 live evolution stays off until 5 accepted lab candidates with E4 evidence and no regression in 48 hours.
+3. Owner decisions: ceiling raised to 250 on 2026-12-12 and to 300 on 2026-12-12 (4.59) (attempts chain in the job); D-5 set to 100 runs per week; D-6 live evolution stays off until 5 accepted lab candidates with E4 evidence and no regression in 48 hours.

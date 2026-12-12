@@ -1,3 +1,8 @@
+## 4.59 — Owner decision of 2026-12-12: attempt ceiling 300
+
+- Owner command, quoted: "подними потолок до 300". The test-evolution attempt ceiling is 300 (was 250): workflow guard (`attempts < 300`, remaining budget text), `MAX_ATTEMPTS`, `scripts/aether-chain-attempts.sh`, and the tests that pin those values (`test_workflow_safety.py`, `test_self_model.py`: expected ceiling and remaining count). `aether/state/test_evolution_trial.json` still says 250 until the next attempt writes it; it was not edited by hand.
+- Unchanged: `evolution_enabled=false`, allowlist, protected paths, Critic threshold, sandbox limits, rollback, D-5 100 runs per week, self-triggered attempts. Used at this point: 132 of 300.
+
 ## 4.58 — EV-11: predictor selection in the test lane (owner decision 2026-12-12)
 
 - `outcome_predictor.select_pairs` keeps the top 2 admitted (metric, target) pairs when the calibration gate holds (≥ 20 scored attempts, `better_than_base`, ≥ 3 targets); otherwise all admitted pairs stay. `experiment._apply_predictor_selection` applies it only in the test lane before the model call and records `details.predictor_selection`. Setting `grounding.predictor_selection: test_lane`; removing it turns the selection off. A predictor failure falls back to all admitted pairs.
@@ -145,12 +150,7 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 - New test `test_attempt_82_candidate_that_changes_behaviour_is_never_preferred`; no test changed.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.33 — Test lane offers pairs with an exact operation count first
 
-- Attempt 81 (`48820902066`, base `cc6cf32`, 4.32.0) chose M-03 (CLI wall time), which has no exact count, so `ops` was `unavailable`: `e4_shadow` rejected (effect -0.002, floor 0.029). The 88 forecast-admitted pairs included M-03.
-- `experiment.exact_ops_pairs`: when any E4-relevant pair uses M-04, M-05 or M-06, only those are offered (`exact_ops_only` in the prefilter report); with only M-03 left, nothing changes. New test in `test_experiment.py`; no test changed.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-Releases before 4.33 were removed from this file (before 4.0 in 4.19, 4.0-4.31 in 4.23-4.58). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.34 were removed from this file (before 4.0 in 4.19, 4.0-4.33 in 4.23-4.59). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.

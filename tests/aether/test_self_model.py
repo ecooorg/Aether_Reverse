@@ -28,7 +28,7 @@ def attempt(number, status, target="src/a.ts", fitness=0.5):
                          "e4": "rejected", "e4_effect": 0.01, "fitness": fitness}}
 
 
-RECORD = {"attempt_count": 3, "max_attempts": 250, "recorded_at": "2026-12-12T00:00:00+00:00", "status": "test_validated",
+RECORD = {"attempt_count": 3, "max_attempts": 300, "recorded_at": "2026-12-12T00:00:00+00:00", "status": "test_validated",
           "target": "src/a.ts", "global_evolution_enabled": False, "workflow_run_id": "3",
           "attempt_history": [attempt(1, "rolled_back"), attempt(2, "test_validated", "src/b.ts")], "result": {}}
 SETTINGS = "evolution:\n  evolution_enabled: false\n  test_evolution_enabled: true\n  max_changed_files: 1\n  allowed_evolution_paths:\n    - a\n    - b\n"
@@ -44,7 +44,7 @@ class SelfModelTests(unittest.TestCase):
         self.assertEqual(snapshot["schema"], "aether-self-model@1")
         self.assertEqual((snapshot["mode"], snapshot["evolution_authority"]), ("shadow", False))
         attempts = snapshot["attempts"]
-        self.assertEqual((attempts["count"], attempts["ceiling"], attempts["remaining"]), (3, 250, 247))
+        self.assertEqual((attempts["count"], attempts["ceiling"], attempts["remaining"]), (3, 300, 297))
         self.assertEqual(attempts["by_status"], {"rolled_back": 1, "test_validated": 2})
         self.assertEqual(attempts["by_target"]["src/b.ts"], {"attempts": 1, "test_validated": 1})
         self.assertEqual(snapshot["autonomy"]["evolution_enabled"], False)
