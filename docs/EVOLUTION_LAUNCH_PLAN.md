@@ -42,10 +42,10 @@ B1-B4 done in ACE 0.13-0.17 (ladder runs seq 7-9, recovery drill with finalizer 
 ### E. After A4 (audit 5, owner 2026-12-12)
 | ID | Task | Where |
 |---|---|---|
-| E1 | VGG v0 measurement on request: `python -m aether_lab.vgg`, `python -m ace.vgg` | done (lab 4.75, ACE 0.18) |
+| E1 | VGG v0 on request: `python -m aether_lab.vgg`, `python -m ace.vgg` | done (lab 4.75, ACE 0.18); 48-hour data run from 2026-12-12 (lab 4.77-4.79, ACE 0.19) |
 | E2 | Failure-cause analysis in the lab's `research.py` (extend, no new engine) | lab |
 | E3 | EKP v0: one JSON schema for verified knowledge, read-only exporters from the three ledgers | all three |
-| E4 | ACE builds its next task family from its own gaps (unlearned tasks, failures) | ACE |
+| E4 | ACE generates its own task families | started early (ACE 0.19, owner 2026-12-12): generated curriculum, unattended chain; gap-driven choice still open |
 Not adopted: evolution levels named E1-E4 (clash with evidence classes; the TRACE autonomy ladder covers it); a separate "Aether Evolution 1.0" document (this plan is it).
 
 ## 3. Launch (D-6)

@@ -1,3 +1,7 @@
+## 4.65 — Launch plan: 48-hour data run
+
+- Documentation only. `docs/EVOLUTION_LAUNCH_PLAN.md` block E: 48-hour unattended data run started 2026-12-12 (lab 4.77-4.79: budget 300/day, ledger 1500, cron every 30 minutes; ACE 0.19: generated curriculum, conductor chain, 48 runs/day). No production change; `evolution_enabled=false`.
+
 ## 4.64 — Analysis on request; audit 5 items in the launch plan
 
 - Owner rule of 2026-12-12, quoted: "Испытания должны проходить автономно, а ты должен анализировать результаты только после моего запроса. тратить лимиты на очень частый анализ - непродуктивно." `AGENTS.md` 14.5 rewritten: runs work unattended; the assistant records run ids, does not poll, analyses on request, and looks once at required checks after its own push; 14.2 and 14.3 step 9 adjusted.
