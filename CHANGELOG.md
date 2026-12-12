@@ -1,3 +1,8 @@
+## 4.53 — EV-11: 20 scored attempts
+
+- Documentation only. At attempt 108 (`48918633534`) `outcome_forecast.calibration` reached `scored=20` with `better_than_base=true` (Brier 0.139 against 0.674, fitness MAE 0.099 against 0.162). Limits: shadow predictor; nearly all attempts target `analysis-source.ts`, so outcomes are uniform and a base rate is easy to beat; selection by the predictor stays off until the owner agrees (owner decision list).
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.52 — Digest refresh after attempts; audit 2 decisions; archive copy
 
 - C3/WF-03: GitHub ran no scheduled digest from 2026-12-11 09:13 UTC (earlier ones failed before the 4.12 fix). `aether_six_hourly_digest.yml` now also runs after "Aether sleep" and "Aether controlled test evolution", skipping when the tracking issue was updated less than five hours ago. Test: `test_status_digest_also_refreshes_after_attempts_but_not_more_than_every_five_hours`. Not verified on GitHub yet.
@@ -137,15 +142,6 @@
 - Also in this release: `docs/EXECUTION_STATE.md` rewritten as a current checkpoint (it described 3.1.71).
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.30 — EV-06: baseline CPU profile in the edit prompt; E4 correctness covers evidence
-
-- Evidence: attempt 78 (`48805399574`) ran the B3 pre-screen on GitHub; all three candidates were within noise. The model had no information on where time is spent.
-- EV-06 (`aether/core/e4_sandbox.py`, `evolution.py`): in the test lane, for an E4-measurable metric, the unchanged baseline is built in the sandbox and the same measurement runs once under `node --cpu-prof`; self time is grouped by function (Reverse `dist/` functions by name and file, node built-ins by name and module, everything else lumped). The top 8 shares go to the edit prompt and the B3 alternatives inside an untrusted-data block; the profile is stored as `baseline_profile`. Never raises; no profile means the prompt is as before.
-- E4 correctness: the in-process digest now covers findings and evidence (kind, source, sha256, details without ids, timestamps and artifact paths). A candidate that skips hashing or drops evidence changes the digest, so it can never yield E4. Local check: the digest is stable across arms for M-04…M-06.
-- Records: G4-FLAKE closed after six consecutive accelerated G3/G4 passes (run ids in NEXT.md).
-- Tests: new cases in `tests/aether/test_e4_sandbox.py`. No expectation changed.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-Releases before 4.30 were removed from this file (before 4.0 in 4.19, 4.0-4.29 in 4.23-4.52). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.31 were removed from this file (before 4.0 in 4.19, 4.0-4.30 in 4.23-4.53). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
