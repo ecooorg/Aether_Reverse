@@ -1,3 +1,7 @@
+## 4.60 — Owner report format rule
+
+- Documentation only. `AGENTS.md` section 13 records the owner rule of 2026-12-12: replies are extremely short; if all stage tasks were done without remarks, only that is said. No code or setting changed.
+
 ## 4.59 — Owner decision of 2026-12-12: attempt ceiling 300
 
 - Owner command, quoted: "подними потолок до 300". The test-evolution attempt ceiling is 300 (was 250): workflow guard (`attempts < 300`, remaining budget text), `MAX_ATTEMPTS`, `scripts/aether-chain-attempts.sh`, and the tests that pin those values (`test_workflow_safety.py`, `test_self_model.py`: expected ceiling and remaining count). `aether/state/test_evolution_trial.json` still says 250 until the next attempt writes it; it was not edited by hand.
@@ -143,14 +147,7 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 - Documentation only. Attempt 83 (`48824236235`, base `502885e`, 4.34.0) was `test_validated`; the exact operation count worked in the real sandbox (7 pairs, noise floor 0, effect 0.0) and the behaviour-changing candidate ranked last. No E4 evidence yet. Details in NEXT.md.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.34 — Pre-screen never prefers a candidate that changed behaviour
 
-- Attempt 82 (`48822586050`, base `55d7878`, 4.33.0, M-04) was `rolled_back` at candidate validation: all three pre-screen candidates removed the file SHA-256 hashing (operation count -99.9%, wall -97%), the E4 correctness digest rejected them, but the pre-screen still chose one by effect and the capability test "Binary result carries a SHA-256 evidence record" failed in the sandbox. Gates and tests worked as designed; main was not touched.
-- `candidate_prescreen`: a candidate whose correctness fingerprint changed ranks last (`correctness_unchanged` in each row). The EV-04 context now tells the model not to drop or change evidence and to prefer fewer repeated reads or larger hash chunks.
-- New test `test_attempt_82_candidate_that_changes_behaviour_is_never_preferred`; no test changed.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-
-Releases before 4.34 were removed from this file (before 4.0 in 4.19, 4.0-4.33 in 4.23-4.59). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.35 were removed from this file (before 4.0 in 4.19, 4.0-4.34 in 4.23-4.60). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
