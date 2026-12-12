@@ -1,3 +1,8 @@
+## 4.54 — C3/WF-03 confirmed on GitHub
+
+- Documentation only. After 4.52 the digest ran three times from `workflow_run` (03:00-03:02 UTC on 2026-12-12): `48922575352` collected the status and updated tracking issue 63, and the next two (`48922753841`, `48922778166`) skipped as fresh, so the guard works. The scheduled trigger itself is still unreliable on GitHub.
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.53 — EV-11: 20 scored attempts
 
 - Documentation only. At attempt 108 (`48918633534`) `outcome_forecast.calibration` reached `scored=20` with `better_than_base=true` (Brier 0.139 against 0.674, fitness MAE 0.099 against 0.162). Limits: shadow predictor; nearly all attempts target `analysis-source.ts`, so outcomes are uniform and a base rate is easy to beat; selection by the predictor stays off until the owner agrees (owner decision list).
@@ -142,6 +147,6 @@
 - Also in this release: `docs/EXECUTION_STATE.md` rewritten as a current checkpoint (it described 3.1.71).
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-Releases before 4.31 were removed from this file (before 4.0 in 4.19, 4.0-4.30 in 4.23-4.53). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.31 were removed from this file (before 4.0 in 4.19, 4.0-4.30 in 4.23-4.54). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
