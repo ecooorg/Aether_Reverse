@@ -1,3 +1,9 @@
+## 4.51 — One task ledger
+
+- Owner question 2026-12-12: lists of done and planned tasks drift apart between documents. Protocol (`docs/INDEX.md` rule 2): `NEXT.md` is the only ledger (table row or `- Done:` line); other documents cite ids without a status. New test `test_task_ids_have_one_ledger_in_next_md` checks that ids cited in ROADMAP, EXECUTION_STATE and AETHER_EVOLUTION exist in NEXT.md and that ids listed as delivered in EXECUTION_STATE are done there.
+- Found by the test: EXECUTION_STATE listed EV-11 as delivered while NEXT.md has it in progress; the line now names the scorer and says the task stays open. ROADMAP has no rows for several ids (EV-10, WF-03, WF-04) that NEXT.md holds; that is allowed, the reverse is not.
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.50 — Audit fixes: chat context size, stale versions in documents
 
 - BUG-01 (owner audit, confirmed): `aether-api/worker.js` sent the last ten messages, and ten replies of 12000 characters exceed GitHub's 65535-character `workflow_dispatch` payload once sealed (UTF-8, AES-GCM, Base64), so the message would be marked failed. `fitContext` now drops the oldest messages (and cuts a single oversized one) until the estimated sealed size is at most 60000 characters. Tests: new `test_conversation_context_is_fitted_to_the_github_dispatch_limit` runs the function in Node; the expectation in `test_private_messages_are_encrypted_before_workflow_dispatch` changed from the literal `list.slice(-10)` call to `fitContext(text,list)` because the code changed.
@@ -141,16 +147,6 @@
 - Tests: new `tests/aether/test_candidate_prescreen.py`; one new case in `test_candidate_generation.py`. No expectation changed.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.28 — EV-05: time the analysis functions in-process for M-04…M-06
-
-- Evidence: attempt 76 (`48801520758`) was the fourth `test_validated` cycle; its E4 measurement (M-03 CLI wall time) had noise floor 0.067 and effect 0.001. A whole-process wall time is mostly node start-up and module loading, so edits to an analysis file cannot reach the noise floor.
-- Change (`aether/core/e4_sandbox.py`): for M-04, M-05 and M-06 each observation now imports the arm's built `dist/` module in one node process, makes a warm-up call, then times 3 (binary, source) or 10 (dependencies) calls of `analyzeBinary`, `analyzeSource` or `analyzeDependencies` on the same fixed input; the per-call mean is the metric and the digest of the last call's findings is the correctness fingerprint. M-03 still times the CLI process. Metric names became `analyze_*_call_ms`; `measurement_context` describes the new measurements, so planner and edit prompts state them.
-- Local emulation (not Docker): same code rejected for all three; a seeded 25 ms per call gives E4 for M-06 (effect 0.95, floor 0.076); M-04/M-05 move in the right direction but stay inside this VM's I/O noise.
-- Test change disclosed: `test_faster_candidate_produces_e4_in_shadow` now expects metric name `analyze_binary_call_ms` (was `cli_binary_header_wall_ms`) because the measurement itself changed. New test for the in-process harness.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-## Older releases
-
-Releases before 4.28 were removed from this file (before 4.0 in 4.19, 4.0-4.27 in 4.23-4.50). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.29 were removed from this file (before 4.0 in 4.19, 4.0-4.28 in 4.23-4.51). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
