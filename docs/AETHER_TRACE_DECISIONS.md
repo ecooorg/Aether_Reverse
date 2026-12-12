@@ -136,4 +136,6 @@ The following values are the specification's safe defaults, not inferred owner a
 | D-6 | Live evolution remains disabled | A fresh explicit owner instruction is required after ELG-1…ELG-9 and mandatory drills. |
 | D-6′ | A3→A4 promotion remains disabled | Requires a separate explicit owner decision after A3 criteria. |
 
+Owner answers of 2026-12-12 to the launch-plan questions (chat, quoted): "Да (рекомендую)" to A5 (lab acceptance with speedup on 7 interleaved pairs and an unchanged correctness digest counts as E4 evidence for the H3 exit); "Ты, после верификатора (рекомендую)" (the assistant may merge `lab-proposal/*` pull requests in `Evolution_Lab` after the independent verifier and CI are green; code never merges); "Да, оба (рекомендую)" (lab proposal turn every 6 entries, worker budget 192 runs per 24 h); "Закрыть без перестановки (рекомендую)" (C3: no production target reordering). None of these touches D-1…D-6 or a production safeguard.
+
 The owner authorized controlled test evolution in an isolated disposable-ref lane only. This is not D-6 approval, does not enable `evolution_enabled`, and does not authorize candidate publication to `main`.

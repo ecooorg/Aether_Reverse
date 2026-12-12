@@ -4,7 +4,7 @@ Checkpoint for the current multi-step execution (AGENTS.md 14.8). Status lives i
 
 **Status:** IN_PROGRESS
 **Objective:** autonomous Aether evolution: candidates that pass every gate in the isolated test lane and carry E4 evidence; `evolution_enabled=false` stays until the owner decides.
-**Version:** 4.56.0 (production `ecooorg/Aether_Reverse` and lab `ecooorg/Evolution_Lab`).
+**Version:** 4.62.0 (lab 4.68.0) (production `ecooorg/Aether_Reverse` and lab `ecooorg/Evolution_Lab`).
 
 ## Delivered in 4.23–4.56 (details and run ids: NEXT.md, "Evolution lane 4.23–4.27" and later lines)
 
@@ -19,6 +19,6 @@ Checkpoint for the current multi-step execution (AGENTS.md 14.8). Status lives i
 
 ## Next actions
 
-1. Watch attempts after 79 for the first `e4_shadow.status=e4_produced`; record it in NEXT.md.
+1. Plan: `docs/EVOLUTION_LAUNCH_PLAN.md`. C2 recorded (exact-count E4 since attempt 90); A5 and C3 decided by the owner 2026-12-12; next: A1 (first lab proposal PR), A2-A4, ACE B1-B4, then D.
 2. B2 (baseline cache) is low value: every attempt follows a product push, so the cache would almost never hit.
 3. Owner decisions: ceiling raised to 250 on 2026-12-12 and to 300 on 2026-12-12 (4.59) (attempts chain in the job); D-5 set to 100 runs per week; D-6 live evolution stays off until 5 accepted lab candidates with E4 evidence and no regression in 48 hours.

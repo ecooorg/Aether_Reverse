@@ -10,16 +10,18 @@ Single detailed plan (owner request 2026-12-12). Goal: self-directed automatic e
 | ACE 0.3-0.11: heuristic baselines, held-out and three fresh families, cycle-wide budget, strict oracle-query limit, conductor, calibration (flat), report format | Cognitive_Lab CHANGELOG; real ledger `ace-ledger` seq 6, 27 skills |
 | Ruleset `protect-ledger-history` (no deletion, no force push) in all three repos, verified `protected=true` for `ace-ledger`, `lab-ledger`, `lab-status`, `main` | owner action 2026-12-12 |
 | Owner decisions: D-1 warn, D-2 none, D-3 shared token, D-4 later, D-5 100 runs/week; D-6 off | `docs/AETHER_TRACE_DECISIONS.md` |
+| Owner answers 2026-12-12 (4.62): A5 yes (lab acceptance = speedup on 7 interleaved pairs + unchanged correctness digest counts as E4 for H3); the assistant merges `lab-proposal/*` PRs after a green independent verifier and CI; lab proposal turn every 6 entries, worker budget 192/24 h (lab 4.68); C3 closed without reordering | `docs/AETHER_TRACE_DECISIONS.md`; lab CHANGELOG 4.68 |
+| C2: exact-count E4 (`e4_shadow.ops` = `e4_produced`) first at attempt 90 (`48855923817`), 36 such attempts by 136; wall-time `e4_shadow.status` rejected in all 42 scored attempts (4-8% runner noise floor, Wave G) | `aether/state/test_evolution_trial.json` history |
 
 ## 2. Remaining, in order (A and B run in parallel; C continuous; D after A-C)
 ### A. Lab evidence (H3) - assistant
 | ID | Task | Exit condition |
 |---|---|---|
 | A1 | Observe the first lab proposal: ledger entries reach a multiple of 12 (next 36) with 2 of 3 targets saturated; drafting step runs; PR `lab-proposal/*` opens; nothing merged by code | proposal run id and PR number recorded in lab CHANGELOG |
-| A2 | Owner reviews/merges a proposal PR; assistant verifies the new target runs in the next session | one new target accepted in the ledger |
+| A2 | Assistant merges a proposal PR after a green verifier and CI (owner delegation 2026-12-12); verifies the new target runs in the next session | one new target accepted in the ledger |
 | A3 | Registry grows to at least 6 targets, each with accepted entries and recorded speedup | `by_target` in `status.json` |
 | A4 | 48 h of unattended conductor operation: no failure streak, no regression of accepted entries, budgets respected | `status.json` history, lab CHANGELOG |
-| A5 | H3 exit "5 accepted lab candidates with E4 evidence": ledger already has about 19 accepted entries on 3 targets; the assistant proposes in A2 whether lab benchmark acceptance (speedup with correctness digest) counts as E4 evidence; recommendation: yes, because the lab has no production E4 lane | owner confirms the definition |
+| A5 | H3 exit "5 accepted lab candidates with E4 evidence" | done: owner confirmed the definition 2026-12-12; ledger has 22 accepted entries on 3 targets (`status.json`, 33 entries) |
 ### B. ACE (H4, then H5) - assistant, shadow only
 | ID | Task | Exit condition |
 |---|---|---|
@@ -30,9 +32,9 @@ Single detailed plan (owner request 2026-12-12). Goal: self-directed automatic e
 ### C. Production monitoring (H0-H2) - assistant, continuous
 | ID | Task | Exit condition |
 |---|---|---|
-| C1 | Attempts up to 300; every green exact-SHA check recorded | NEXT.md |
-| C2 | First `e4_shadow.status=e4_produced` recorded | NEXT.md |
-| C3 | Target diversity: 33 of about 39 scored attempts are on `analysis-source.ts` because steering leaves one pair; no reorder without owner decision; use lab/ACE evidence | owner decision or evidence |
+| C1 | Attempts up to 300 (136 used at 4.62); every green exact-SHA check recorded | NEXT.md |
+| C2 | First `e4_produced` recorded | done (section 1) |
+| C3 | Target diversity in production | done: closed without reordering (owner 2026-12-12); EV-08 attribution leaves one editable hot spot, diversity comes from the lab registry (A3) |
 ### D. Launch dossier (after A-C) 
 | ID | Task | Who | Exit condition |
 |---|---|---|---|
