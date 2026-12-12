@@ -2,16 +2,15 @@
 
 Single detailed plan (owner request 2026-12-12). Goal: self-directed automatic evolution of Aether as early as evidence allows. Production stays `evolution_enabled=false` until D-6. Hard rules never relaxed: no widening of `allowed_evolution_paths`/`max_changed_files`, Critic threshold, protected paths, sandbox limits, remote checks, rollback; no hand edits of `aether/state/`, `aether/memory/`; no secrets in files; Reverse frozen. Task ids match NEXT.md (Wave H). Reports to the owner: extremely short (AGENTS.md section 13). Runs are unattended; assistants analyse only on the owner's request (AGENTS.md 14.5, owner 2026-12-12).
 
-## 1. Done (recorded)
+## 1. Done (recorded; details in each CHANGELOG)
 | Item | Evidence |
 |---|---|
-| Prod: EV-07..EV-11, self-model AD-1 (4.57), predictor selection (4.58), ceiling 250 (4.55) then 300 (4.59, owner "подними потолок до 300") | CHANGELOG 4.55-4.59; used 132 of 300 |
-| Lab 4.61-4.66: LAB-P3 proposal PR (one open PR, never merged by code), LAB-P4 conductor (budget 120 runs/24 h since 4.65), LAB-P5 proposal drafting, Gemini 3.5 to 3.1 fallback (prod already had the cascade), isolation | Evolution_Lab CHANGELOG; CI green on `4b4062fe`; first conductor session `48981056455` (6 of 6 experiments ok); ledger 33 entries |
-| ACE 0.3-0.11: heuristic baselines, held-out and three fresh families, cycle-wide budget, strict oracle-query limit, conductor, calibration (flat), report format | Cognitive_Lab CHANGELOG; real ledger `ace-ledger` seq 6, 27 skills |
-| Ruleset `protect-ledger-history` (no deletion, no force push) in all three repos, verified `protected=true` for `ace-ledger`, `lab-ledger`, `lab-status`, `main` | owner action 2026-12-12 |
-| Owner decisions: D-1 warn, D-2 none, D-3 shared token, D-4 later, D-5 100 runs/week; D-6 off | `docs/AETHER_TRACE_DECISIONS.md` |
-| Owner answers 2026-12-12 (4.62): A5 yes (lab acceptance = speedup on 7 interleaved pairs + unchanged correctness digest counts as E4 for H3); the assistant merges `lab-proposal/*` PRs after a green independent verifier and CI; lab proposal turn every 6 entries, worker budget 192/24 h (lab 4.68); C3 closed without reordering | `docs/AETHER_TRACE_DECISIONS.md`; lab CHANGELOG 4.68 |
-| C2: exact-count E4 (`e4_shadow.ops` = `e4_produced`) first at attempt 90 (`48855923817`), 36 such attempts by 136; wall-time `e4_shadow.status` rejected in all 42 scored attempts (4-8% runner noise floor, Wave G) | `aether/state/test_evolution_trial.json` history |
+| Prod EV-07..EV-11, AD-1, predictor selection, ceiling 300 | CHANGELOG 4.55-4.59 |
+| Lab LAB-P3..P5, conductor, isolation, budgets 300/day and 1500 entries | lab CHANGELOG 4.61-4.80 |
+| ACE baselines, families, conductor, curriculum | ACE CHANGELOG 0.3-0.22 |
+| Ruleset `protect-ledger-history` in all three repos; test branches excluded | owner 2026-12-12 |
+| D-1 warn, D-2 none, D-3 shared token, D-4 later, D-5 100 runs/week; D-6 off; A5 yes; assistant merges lab proposal PRs after a green verifier; C3 closed | `docs/AETHER_TRACE_DECISIONS.md` |
+| C2: exact-count E4 first at attempt 90 (`48855923817`); wall-time E4 rejected in all scored attempts | attempt archive |
 
 ## 2. Remaining, in order (A and B run in parallel; C continuous; D after A-C)
 ### A. Lab evidence (H3) - assistant
@@ -46,6 +45,12 @@ B1-B4 done in ACE 0.13-0.17 (ladder runs seq 7-9, recovery drill with finalizer 
 | E2 | Failure-cause analysis in the lab's `research.py` (extend, no new engine) | lab |
 | E3 | EKP v0: one JSON schema for verified knowledge, read-only exporters from the three ledgers | all three |
 | E4 | ACE generates its own task families | started early (ACE 0.19, owner 2026-12-12): generated curriculum, unattended chain; gap-driven choice still open |
+| E5 | ACE generalization: held-out generated families never used in training, experienced ledger vs empty start (owner list item 3) | 48-hour review |
+| E6 | Does the forecast help: utility planner with pooled predictions (ACE 0.22, Brier 0.25 -> 0.198 on replay) vs `largest_first` (item 4) | 48-hour review |
+| E7 | Conductor resilience (item 7): ACE counts finalizer refusals in its failure streak; retries only for infrastructure errors. Done now: lab chain survives session stops (4.80), ACE dependency order (0.21) | ACE |
+| E8 | One status check (item 8): a script compares `status.json`, ledger heads, plan and NEXT versions | all three |
+| E9 | Production E4 repeatability (item 6): a candidate counts only after independent repeated attempts; after D2 | prod |
+Owner question (lab): `count_distinct` fails only on an input set without headroom (`dense_duplicates`, ratio 1.00); keep "every set above 1.10" (default) or require no regression there.
 Not adopted: evolution levels named E1-E4 (clash with evidence classes; the TRACE autonomy ladder covers it); a separate "Aether Evolution 1.0" document (this plan is it).
 
 ## 3. Launch (D-6)

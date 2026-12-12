@@ -1,3 +1,7 @@
+## 4.66 — Launch plan: owner's list of eight concerns
+
+- Documentation only. `docs/EVOLUTION_LAUNCH_PLAN.md` block E gains E5-E9 (ACE held-out generalization, forecast usefulness, conductor resilience, one status check, production E4 repeatability) and an owner question on the lab acceptance rule for input sets without headroom. Fixed now elsewhere: ACE 0.21-0.22, lab 4.80. `evolution_enabled=false`.
+
 ## 4.65 — Launch plan: 48-hour data run
 
 - Documentation only. `docs/EVOLUTION_LAUNCH_PLAN.md` block E: 48-hour unattended data run started 2026-12-12 (lab 4.77-4.79: budget 300/day, ledger 1500, cron every 30 minutes; ACE 0.19: generated curriculum, conductor chain, 48 runs/day). No production change; `evolution_enabled=false`.
@@ -153,17 +157,6 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 - Documentation only. Attempt 85 (`48829164031`, base `a8b1ee2`, 4.36.0) was `test_validated`; the operation attribution ran in the real sandbox and the walk-forward calibration scored 3 attempts (not better than base yet). Steering fell back because `analysis-source.ts` is not admitted. Details in NEXT.md.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.36 — Attribution steering, mutation operators, predictor calibration
-
-- Owner instruction: continue with EV-08, EV-09, EV-11, B6 and C3. The branch `debug/process-inspector-format` (one old debug commit of 2026-12-10) is gone from `Aether_Reverse`.
-- EV-07 fix: the exact count now also counts `FileHandle` methods (`read`, `readFile`, `stat`, `close`); before, an `open` + `fh.readFile` pair was undercounted, which made a faster edit look slower (404 vs 212 after the fix).
-- EV-08: `e4_sandbox.attribute_ops` counts exact operations per source file for the baseline; `experiment.steer_by_attribution` keeps only pairs whose target produces at least 20 and 10% of them (`details.ops_attribution`). Finding: M-04 is 3772 of 3811 operations in `core-util.ts` (hashing, not editable); M-05 `analysis-source.ts` is the editable hot spot but fails admission (2 evidence items, robustness 0.834).
-- EV-09: `mutation_operators.py` with two tested operators for `analysis-source.ts`; the candidates join the B3 pre-screen before model alternatives. Emulated sandbox: 404 to 212 operations, 7/7 wins, floor 0, digest unchanged.
-- EV-11: `outcome_predictor.walk_forward` (Brier score and fitness error against the previous rates) in `outcome_forecast.calibration`. B6: analysed, no code change. C3: the digest failure (`48752016430`) was a missing `GH_REPO`, added in 4.12.0; still unverified.
-- Tests: `test_mutation_operators.py`, more cases in `test_outcome_predictor.py`; fixture `tests/aether/fixtures/analysis-source-baseline.ts.txt`. No test changed.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-
-Releases before 4.36 were removed from this file (before 4.0 in 4.19, 4.0-4.35 in 4.23-4.61). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.37 were removed from this file (before 4.0 in 4.19, 4.0-4.36 in 4.23-4.66). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
