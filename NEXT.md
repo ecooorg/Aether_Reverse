@@ -92,6 +92,19 @@ P6-01…P6-09 (G3/G4/G5/G6/G7 signed scenarios, owner-only signing), P6-11 and P
 ### Wave F — parked by the Reverse development freeze
 Package 4 (reconciled below) and P6-24…P6-46 (Q residuals needing licensed corpora, platform labs and maintainers). They return only if the owner lifts the freeze.
 
+### Wave H — plan with the Cognitive_Lab (owner accepted 2026-12-12)
+Critical path to evolution is the lab (`Evolution_Lab`); ACE (`ecooorg/Cognitive_Lab`) runs in parallel and only in shadow. Production stays `evolution_enabled=false`; nothing here widens `allowed_evolution_paths`/`max_changed_files` or raises autonomy.
+| ID | Task | Where | Exit condition | Status |
+|---|---|---|---|---|
+| H0 | Keep collecting test-evolution attempts up to the ceiling 250; no code change | prod | none | in progress |
+| H1 | = AD-1: Self-Model snapshot (metrics, calibration, attempt archive, budgets) as read-only deterministic JSON, no LLM, shadow; also the contract ACE reads | prod, shadow | tests and exact-SHA green checks | planned (next) |
+| H2 | = EV-11 selection: enable only with ≥ 30 scored attempts, ≥ 3 targets, `better_than_base` and owner agreement | prod | gate met | waiting for data |
+| H3 | Lab: LAB-P1 remainder (candidate isolation), LAB-P2 (target registry, 11-step cycle), real evolution publication through branch and PR | `Evolution_Lab` | 5 accepted lab candidates with E4 evidence | in progress (LAB-P0, P1 benchmark, lab-ledger done at lab 4.57) |
+| H4 | ACE: first GitHub runs, ACE-3 heuristic-planner baseline, ACE-4 held-out task family | `Cognitive_Lab` | improvement on a held-out family without leakage | started (ACE-0 0.1.0) |
+| H5 | ACE-5 shadow only: compare Brier calibration of ACE with `outcome_predictor.py` on the H1 archive; read interfaces of `prediction.py`, `planner.py`, `evidence.py` first | ACE reads prod | measurable value and owner approval | not started |
+| H6 | D-6 live activation: separate explicit owner decision after H3 (5 accepted lab candidates, no 48-h regression) | prod | all above | not started |
+Parked unchanged: Wave E (owner signatures G3-G7), Wave F (Q residuals), TRACE T3-T8. ACE has proved the mechanism only on six synthetic tasks; production must not depend on it.
+
 ### Wave G — deterministic evolution path (owner agreed 2026-12-11)
 Why: wall-time E4 has a 4–8% noise floor on GitHub runners while edits give 1–2%, so a proof may never appear; the model is not the bottleneck. Order: remove noise, choose targets from measurements, let code do the mechanical edits.
 | ID | Task | Status |
@@ -313,12 +326,7 @@ Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05�
 
 ### NEXT.md rewrite and two-stage T2-03 gate — 2026-12-11 (4.6.0)
 
-- Owner instruction (quoted): "Гейт по таблице: допуск PSI 0,30, публикация PSI 0,15 с E4", "полностью переделай файл NEXT.md", "сделай всё что ты предлагаешь чтобы устранить блокировки и двигаться дальше к настоящей эволюции." …
-- Implemented: `admission_decision` in `trace_uncertainty.py` (PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5) used by both Critics; `publication_gate.py`, called by `evolution.py` before `commit_evolution`, fails closed (production publication has no E4 producer, B1/CG-09). The test lane publishes only a test ref. `STAKES_PSI_LIMITS`, Critic threshold, allowlist, protected paths, remote checks, rollback and `evolution_enabled=false` are unchanged.
-- Reproduction behind the change (local, read-only copy of `memory.db`): admission-class evidence reaches PSI 0.15 (E3), 0.20 (E1), 0.40 (E2) and never below, so S3 PSI ≤ 0.10 was unreachable before execution; with E4 at quality …
-- Test change disclosed: `test_trace_critic.py` expected reason set now names `admission_psi_or_robustness_gate` instead of `stake_or_leave_one_out_gate` for the same weak-evidence fixture, which is still rejected. New tests: …
-- State-file change: `run_test_evolution.py` now records `phase_timings` and `last_completed_phase`, and `authorization_basis` names the 2026-12-11 standing authorization.
-- Not done and why: B1–B6 and C1–C2 are queued in the Execution order above; they need live attempt data (A3) or are separate changes. Exact-SHA CI for 4.6.0 is pending.
+Condensed in 4.56; full verbatim text in `archive/NEXT_rewrite_4.6_arch.md`. Outcome: `admission_decision` (PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5) is used by both Critics; `publication_gate.py` fails closed before `commit_evolution`; the test lane publishes only a disposable test ref; Critic threshold, allowlist, protected paths and remote checks were not weakened. `test_trace_critic.py` now names `admission_psi_or_robustness_gate` for the same weak-evidence fixture (still rejected).
 
 ### Condensed history (4.22)
 
@@ -330,6 +338,6 @@ Causes fixed 4.8–4.15: shared lock cancelling measurements (WF-01), `format_ch
 
 ## Evolution lane 4.23–4.31 (condensed in 4.32; full text in `archive/NEXT_evolution_lane_4.23-4.31_arch.md`)
 
-- Done: EV-02 admission prefilter (4.23; forecast vs T2-03: 7/7 true negatives in attempts 64–70, 7/7 true positives), G4-FLAKE seeded control median of 3 (4.23; accelerated G3/G4 passed six times), B1 E4 sandbox measurement and CG-13 host type check (4.24–4.25), EV-03 E4-measurable pairs (4.26), EV-04 metric context (4.27), EV-05 in-process timing (4.28), B3 pre-screen of up to 3 candidates (4.29), EV-06 baseline CPU profile and evidence-aware digest (4.30). A compile failure after 4.25 is a CG-13 defect; a T2-03 rejection of an admitted pair is an EV-02 false positive to record here.
+- Done: EV-02 prefilter, G4-FLAKE control, B1 E4 sandbox measurement, CG-13 host type check, EV-03, EV-04, EV-05, EV-06, B3 pre-screen.
 - A5/P6-10: first `test_validated` is attempt 71 (`48796095314`, base `778a157`, `src/analysis-binary.ts`, M-01); remote checks `48796638079`, `48796642189`, `48796646063`, `48796649592` success; ref deleted; main unchanged. D-5 cost: cycle 217 s, one model call.
-- Attempts 71-92 (to 85: `archive/NEXT_attempt_log_72-85_arch.md`): eleven `test_validated` cycles without E4 up to 89 (82 `rolled_back`: SHA-256, 4.34; 88, 89 on M-03: style, 4.40-4.41). The 19:13 UTC index admitted `analysis-source.ts` after 4.38 added its test. **Attempt 90 (`48855923817`, 4.41.0): first exact-count E4 evidence**: M-05 `analysis-source.ts`, operator `read_file_direct`, ops effect 0.475, 7/7 wins, p 0.0078, floor 0, remote checks success on test ref `46135bc`. Attempts 91-93, 95, 97-99, 102-105, 107 repeat it. Caveats: shadow, test ref; no wall-time effect, so no proven speedup. Rollbacks 94, 100, 101, 106: `origin/main moved` (a push during a run discards the attempt; batch pushes). Attempts start from pushes, the sleep `workflow_run` and 4.48 chains up to 3 more in the job; a cycle ~5.4 min.
+- Attempts 71-107 (verbatim in `archive/NEXT_attempts_71-107_arch.md`): attempt 90 (`48855923817`, 4.41.0) gave the first exact-count E4 evidence (M-05 `analysis-source.ts`, `read_file_direct`, ops effect 0.475, 7/7, p 0.0078, floor 0, remote checks success on a test ref); later attempts repeat it. Shadow, test ref only, no proven speedup. A push during a run rolls it back: batch pushes.

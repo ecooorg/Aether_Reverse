@@ -1,3 +1,7 @@
+## 4.56 — Wave H plan with the Cognitive_Lab
+
+Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is the critical path, ACE runs in parallel in shadow, production autonomy is unchanged (`evolution_enabled=false`, no widened paths). No product code or test changed.
+
 ## 4.55 — Owner decisions of 2026-12-12: ceiling 250, D-5 budget
 
 - Owner command 2026-12-12, quoted: "все твои рекомендации я принимаю и утверждаю, примени их прямо сейчас". Production changes from it: the attempt ceiling is 250 (workflow guard, `MAX_ATTEMPTS`, chain script, tests; was 147); D-5 `verification_runs_per_week` is 100 (`verification_cost.py`; the two test assertions that expected `None` now expect 100). `evolution_enabled=false`, allowlist, `max_changed_files`, protected paths, Critic threshold, sandbox, remote checks and rollback are unchanged. Production publication still fails closed.
