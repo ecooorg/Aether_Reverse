@@ -1,8 +1,12 @@
-## 4.47 — Attempts chain without a push
+## 4.48 — Attempts chain inside the job
 
-- Owner request 2026-12-12: the next attempt starts right after the previous one. `aether_test_evolution.yml` now listens to `workflow_run` of its own workflow as well as "Aether sleep". The `route` job lets a chained run proceed only if the previous run succeeded, `aether/state/test_evolution_trial.json` carries that run's `workflow_run_id` (so a run that made no attempt stops the chain), `attempt_count` is below 147 and the last three attempts are not all without `test_validated`. No dispatch call is used; the job condition, `github.actor == 'ecooorg'`, the cognitive lock and the in-job 147 guard are unchanged.
-- Tests: `test_workflow_safety.py` runs the embedded route script for success, failure, cancelled, exhausted budget, three failed attempts, a stale run id and a missing state file; one assertion changed because the trigger list is now two workflows. Not verified yet: the chain on GitHub.
+- Owner request 2026-12-12: the next attempt starts right after the previous one. 4.47 (`c8cccbc`) listed the workflow in its own `workflow_run`; GitHub rejected the file (push run `48915050517`, no jobs, so no attempt ran) and that design was removed. New design: the job step "Chain further attempts" runs `scripts/aether-chain-attempts.sh`, up to 3 more attempts in the same job (same lock, 90-minute timeout, no push, no dispatch). Before each it re-checks the 147 ceiling, stops if an attempt recorded nothing and stops after three attempts in a row without `test_validated`; evidence is committed after each. Extra attempts upload no per-attempt artifact (state is committed). Same tree, so the baseline cache (B2) can hit.
+- Tests: `test_workflow_safety.py` has a structural test for the step and script; the 4.47 route tests were removed with that design. Not verified yet: the chain on GitHub.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
+## 4.47 — Attempts chain without a push (failed design)
+
+- `workflow_run` on the workflow itself plus route tests; GitHub reported a workflow file issue and no attempt ran from `c8cccbc`. Superseded by 4.48.
 
 ## 4.46 — Trim CHANGELOG to its size budget
 
@@ -134,6 +138,6 @@
 
 ## Older releases
 
-Releases before 4.28 were removed from this file (before 4.0 in 4.19, 4.0-4.27 in 4.23-4.47). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.28 were removed from this file (before 4.0 in 4.19, 4.0-4.27 in 4.23-4.48). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
