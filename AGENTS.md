@@ -6,7 +6,7 @@ This repository holds three things, and these rules apply to every assistant tha
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded, currently disabled, autonomous evolution pipeline.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
 
-Last reviewed against product version **4.66.0**. Production repository: `ecooorg/Aether_Reverse`; isolated evolution research repository: `ecooorg/Evolution_Lab`. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **4.67.0**. Production repository: `ecooorg/Aether_Reverse`; isolated evolution research repository: `ecooorg/Evolution_Lab`. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ## 1. Orientation: read before you change anything
 
@@ -212,6 +212,14 @@ Rules:
 4. **Phase checklist.** Each phase closes with the checklist in its roadmap (tests, green workflows, version sync, documentation, rollback plan, recorded limitations).
 5. **The evolution launch is the owner's decision.** The launch gate in the TRACE roadmap is evaluated by a script and reported to the owner; setting `evolution_enabled: true` requires the owner's explicit instruction. After launch, the autonomy ladder governs what Aether may change, and any incident demotes the level automatically.
 6. **Stage status** is mirrored in one place only: the *Aether stages* part of `docs/ROADMAP.md`. Phase journals in the stage roadmaps hold details.
+
+### 11.1. Change form for cognitive mechanisms (owner, 2026-12-12)
+
+Any change to attention, motivation, planning, prediction, critic, experiment, memory, Self-Model or the hypergraph (block F
+in `docs/AETHER_COGNITIVE_DEVELOPMENT.md`) states, before code: (1) the existing component it extends; (2) the gap and why a
+change is needed; (3) the smallest change and its interface; (4) risks, resource use, compatibility; (5) tests, baseline and
+acceptance criteria fixed in advance; (6) the disable or rollback path; (7) whether it is observation-only, test-lane-only or
+eligible for an existing promotion gate. A new parallel subsystem is never the answer.
 
 ## 12. Naming
 

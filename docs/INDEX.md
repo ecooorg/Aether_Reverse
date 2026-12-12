@@ -1,6 +1,6 @@
 # Documentation map
 
-Read this first. It names the one authoritative document per topic, so nothing is read twice or trusted when stale. Written for AI assistants; there are no human maintainers of the code.
+Read this first: one authoritative document per topic, so nothing is read twice or trusted when stale. Written for AI assistants.
 
 ## Rules (enforced by `tests/aether/test_docs_budget.py`)
 
@@ -31,12 +31,12 @@ Read this first. It names the one authoritative document per topic, so nothing i
 | GitHub delivery, CI, verification | `docs/GITHUB.md` | reference |
 | Aether architecture, operations, chat | `docs/AETHER_ARCHITECTURE.md`, `docs/AETHER_OPERATIONS.md`, `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`, `aether/AETHER.md`, `aether-api/README.md` | reference |
 | Aether evolution pipeline and gates | `docs/AETHER_EVOLUTION.md` | reference |
-| Aether motivation and goals | `docs/AETHER_MOTIVATION.md` | specification |
+| Aether motivation, goals, cognitive development (block F) | `docs/AETHER_MOTIVATION.md`, `docs/AETHER_COGNITIVE_DEVELOPMENT.md` | specification, plan |
 | GROUND stage | `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/AETHER_GROUNDING_DECISIONS.md` | specification, plan, decisions |
 | TRACE stage | `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md`, `docs/AETHER_TRACE_DECISIONS.md`, `docs/AETHER_TRACE_SCORECARD.md` | specification, plan, decisions, baseline |
 | Iteration rule | `docs/ITERATION_READINESS.md`, `docs/PRODUCT_AND_ITERATION_PLAN.md` | pointers to `AGENTS.md` and `NEXT.md` |
 | Session checkpoint | `docs/EXECUTION_STATE.md` | checkpoint (see `AGENTS.md` 14.8; may be stale) |
-| Investigation skill text (moved by the owner in 4.26) | `archive/research/skill-investigation_arch.md` | archive |
+| Investigation skill text | `archive/research/skill-investigation_arch.md` | archive |
 | Frozen originals of condensed documents | `archive/` | archive (do not read by default) |
 | Documentation map | `docs/INDEX.md` | this file |
 
