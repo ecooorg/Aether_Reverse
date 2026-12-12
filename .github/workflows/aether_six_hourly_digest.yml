@@ -3,6 +3,12 @@ name: Aether six-hourly status digest
 on:
   schedule:
     - cron: "17 */6 * * *"
+  # GitHub skips scheduled runs of this repository for many hours (no digest ran from 2026-12-11 09:13 to 2026-12-12);
+  # a finished controlled attempt or nightly sleep also refreshes the digest, at most once per five hours.
+  workflow_run:
+    workflows: ["Aether sleep", "Aether controlled test evolution"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   pull_request:
     paths:
@@ -22,7 +28,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Skip a workflow_run refresh when the digest is fresh
+        id: fresh
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="AETHER — шестичасовая сводка состояния"
+          updated="$(gh issue list --state open --search "$title in:title" --json updatedAt --jq '.[0].updatedAt // empty')"
+          if [ -n "$updated" ] && [ $(( $(date +%s) - $(date -d "$updated" +%s) )) -lt 18000 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Digest updated at $updated; fresher than five hours."
+          fi
+
       - name: Collect public repository status
+        if: steps.fresh.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -112,7 +133,7 @@ jobs:
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(rendered, encoding="utf-8")
           PY
       - name: Publish the latest digest to one tracking issue
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.fresh.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

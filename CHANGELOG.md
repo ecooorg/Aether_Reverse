@@ -1,3 +1,10 @@
+## 4.52 — Digest refresh after attempts; audit 2 decisions; archive copy
+
+- C3/WF-03: GitHub ran no scheduled digest from 2026-12-11 09:13 UTC (earlier ones failed before the 4.12 fix). `aether_six_hourly_digest.yml` now also runs after "Aether sleep" and "Aether controlled test evolution", skipping when the tracking issue was updated less than five hours ago. Test: `test_status_digest_also_refreshes_after_attempts_but_not_more_than_every_five_hours`. Not verified on GitHub yet.
+- EV-09: attempts 100, 101 and 106 were not candidate failures: `origin/main moved; refusing stale test candidate` (my pushes during the run; so was 94). The guard stays. No operator for `benchmark-*.ts`: ops attribution lists no exact operations there (only `analysis-source.ts` 389, `analysis-binary.ts` 5, `analysis-dependencies.ts` 10), and M-03 is wall time.
+- Owner audit 2 stored as `archive/AUDIT2_MOTIVATION_AND_SELF_IMPROVEMENT_arch.md`; decisions in `docs/AETHER_MOTIVATION.md` section 13 and NEXT.md AD-1 to AD-3 (planned, nothing built).
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.51 — One task ledger
 
 - Owner question 2026-12-12: lists of done and planned tasks drift apart between documents. Protocol (`docs/INDEX.md` rule 2): `NEXT.md` is the only ledger (table row or `- Done:` line); other documents cite ids without a status. New test `test_task_ids_have_one_ledger_in_next_md` checks that ids cited in ROADMAP, EXECUTION_STATE and AETHER_EVOLUTION exist in NEXT.md and that ids listed as delivered in EXECUTION_STATE are done there.
@@ -139,14 +146,6 @@
 - Tests: new cases in `tests/aether/test_e4_sandbox.py`. No expectation changed.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.29 — B3/CG-06: several candidates per hypothesis, chosen by an E4 pre-screen (test lane)
-
-- Evidence: attempts 71-77 produced five `test_validated` cycles, but no candidate was measurably faster (attempt 77, `48803461438`: in-process noise floor 0.060, effect 0.004). One candidate per hypothesis leaves no choice.
-- New `aether/core/candidate_prescreen.py`; `evolution.py` calls it only in the test lane, when `grounding.candidate_prescreen_count` (new, 3; missing means 1 = off) is above 1 and the metric is E4-measurable. Up to two alternative edits are generated (each with CG-13 type-check repair; earlier diffs reach the model only as untrusted data), each alternative is written into a copy of the baseline tree and measured with `measure_candidate_e4`, and the best (E4 evidence first, then effect; ties and unmeasured keep the first) continues. Every later gate is unchanged; `generate_candidate_patch` now also returns the updated text for search/replace edits.
-- Local end-to-end check (emulated sandbox, M-06): a slower first candidate lost to a faster alternative (effect 0.924, E4).
-- Tests: new `tests/aether/test_candidate_prescreen.py`; one new case in `test_candidate_generation.py`. No expectation changed.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-Releases before 4.29 were removed from this file (before 4.0 in 4.19, 4.0-4.28 in 4.23-4.51). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.30 were removed from this file (before 4.0 in 4.19, 4.0-4.29 in 4.23-4.52). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
