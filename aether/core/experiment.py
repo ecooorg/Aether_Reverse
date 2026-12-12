@@ -177,6 +177,28 @@ def _steer_prefilter(prefilter):
             "exact_ops_dropped": prefilter["exact_ops_dropped"]}
 
 
+def predictor_selection_mode(settings):
+    """EV-11 switch (owner agreed 2026-12-12). ``test_lane`` narrows offered pairs there; anything else is off."""
+    grounding = settings.get("grounding") if isinstance(settings.get("grounding"), dict) else {}
+    return "test_lane" if grounding.get("predictor_selection") == "test_lane" else "off"
+
+
+def _apply_predictor_selection(prefilter, settings):
+    """Narrow the test lane's offered pairs to the predictor's best ones when the calibration gate holds."""
+    if prefilter is None or not prefilter.get("pairs") or predictor_selection_mode(settings) != "test_lane":
+        return None
+    try:
+        from aether.core.outcome_predictor import load_history, select_pairs
+
+        pairs, info = select_pairs(load_history(), prefilter["pairs"])
+    except Exception as exc:  # never block an attempt because the predictor failed; fall back to all admitted pairs
+        return {"mode": "test_lane_selection", "applied": False, "reason": type(exc).__name__, "evolution_authority": False}
+    if info.get("applied") and pairs:
+        prefilter["pairs"] = pairs
+    prefilter["predictor_selection"] = info
+    return info
+
+
 def _shadow_outcome_forecast(prefilter, metric_id, target):
     """B5 shadow: the attempt-archive predictor's view of the chosen pair; never changes the choice."""
     if prefilter is None:
@@ -238,6 +260,7 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
     if prefilter is not None:
         if prefilter["pairs"]:
             attribution_summary = _steer_prefilter(prefilter)
+        _apply_predictor_selection(prefilter, settings)
         if not prefilter["pairs"]:
             return {
                 "status": "proposal_only",
@@ -393,6 +416,8 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
                 if isinstance(details, dict):
                     details["admission_forecast"] = admission_forecast
                     details["outcome_forecast"] = outcome_forecast
+                    if prefilter is not None and prefilter.get("predictor_selection"):
+                        details["predictor_selection"] = prefilter["predictor_selection"]
                     details["ops_attribution"] = attribution_summary
                 else:
                     result["admission_forecast"] = admission_forecast

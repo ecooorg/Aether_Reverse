@@ -1,3 +1,9 @@
+## 4.58 — EV-11: predictor selection in the test lane (owner decision 2026-12-12)
+
+- `outcome_predictor.select_pairs` keeps the top 2 admitted (metric, target) pairs when the calibration gate holds (≥ 20 scored attempts, `better_than_base`, ≥ 3 targets); otherwise all admitted pairs stay. `experiment._apply_predictor_selection` applies it only in the test lane before the model call and records `details.predictor_selection`. Setting `grounding.predictor_selection: test_lane`; removing it turns the selection off. A predictor failure falls back to all admitted pairs.
+- It only narrows a set the EV-02 admission forecast already approved: no gate, threshold, allowlist, `max_changed_files` or `evolution_enabled=false` changed. At 4.57 the gate held (33 scored, 3 targets, Brier 0.084 vs 0.607).
+- Tests: `tests/aether/test_predictor_selection.py` (11). Risk to watch: narrowing can concentrate on `analysis-source.ts`; the second pair is kept for exploration. Exact-SHA verification pending.
+
 ## 4.57 — AD-1 / H1: Self-Model snapshot
 
 - `aether/core/self_model.py` builds `aether-self-model@1` from existing files (attempt archive, settings, drives): attempts by status and target, ceiling and remaining, autonomy flags, shadow predictor calibration, budgets. Deterministic, no LLM, network or clock (`as_of` is the last recorded attempt); writes only where asked, never inside `aether/state` or `aether/memory`. It changes no selection, gate or setting.
@@ -145,15 +151,6 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 - `experiment.exact_ops_pairs`: when any E4-relevant pair uses M-04, M-05 or M-06, only those are offered (`exact_ops_only` in the prefilter report); with only M-03 left, nothing changes. New test in `test_experiment.py`; no test changed.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.32 — Exact operation-count E4, fitness score, shadow outcome predictor, improved path
-
-- Owner agreed (2026-12-11) to change course: wall-time E4 is bound by a 4-8% noise floor while edits give 1-2%, so the plan now removes noise first (NEXT.md Wave G, EV-07..EV-11).
-- EV-07: `e4_sandbox` also counts file-system calls, hash updates and 64 KiB blocks for one call after warm-up (M-04..M-06), in the same 7 interleaved pairs with the same correctness digest. The exact count has noise floor 0; `min_effect`, the 7/7 sign test and the same-code control are unchanged. Result: `details.e4_shadow.ops`. The B3 pre-screen ranks exact evidence first. Local check on an emulated sandbox: counts 3777/3775/3777, so a cached `readPrefix` was seen as a 2-operation effect and correctly rejected by `min_effect`.
-- B4: `evolution_fitness.candidate_fitness` (score in [0, 1], 0 when behaviour changed). B5: `outcome_predictor` ranks admitted pairs from archived attempt `features` (shadow, `details.outcome_forecast`); `run_test_evolution.py` now archives `features`, older rows have none.
-- EV-10: LeWorldModel (arXiv 2603.19312) reads as a pixel-based control world model, not an LLM replacement; recorded in NEXT.md.
-- New tests: `test_outcome_predictor.py` plus ops cases in `test_e4_sandbox.py` and `test_candidate_prescreen.py`. No test was changed, weakened or removed.
-- Not changed: `evolution_enabled=false`, allowlist, protected paths, Critic threshold, sandbox limits, remote checks, rollback, the 147 ceiling. Not verified: the ops counters inside the real Docker sandbox on GitHub.
-
-Releases before 4.32 were removed from this file (before 4.0 in 4.19, 4.0-4.31 in 4.23-4.55). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.33 were removed from this file (before 4.0 in 4.19, 4.0-4.31 in 4.23-4.58). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.

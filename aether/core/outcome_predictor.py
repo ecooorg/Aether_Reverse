@@ -17,6 +17,8 @@ STATE = ROOT / "aether" / "state" / "test_evolution_trial.json"
 PRIOR_STRENGTH = 2.0
 MIN_SCORED = 20
 MODE = "shadow"
+SELECTION_MIN_TARGETS = 3
+SELECTION_TOP_K = 2
 
 
 def attempt_features(record):
@@ -139,3 +141,33 @@ def shadow_report(history, pairs, metric_id, target):
             "would_change_choice": bool(top and chosen is not None and chosen != 0
                                         and (top["metric_id"], top["target"]) != (metric_id, target)),
             "chosen": ranking[chosen] if chosen is not None else None}
+
+
+def select_pairs(history, pairs, top_k=SELECTION_TOP_K):
+    """EV-11 test-lane selection: keep only the ``top_k`` best-ranked pairs, and only when the calibration gate holds.
+
+    The gate is the one the owner agreed on: at least ``MIN_SCORED`` scored attempts, ``better_than_base``, and the
+    scored history covers at least ``SELECTION_MIN_TARGETS`` targets. The result is a subset of ``pairs``; it never
+    adds a pair, loosens a gate or touches production (the caller applies it in the test lane only). Returns
+    ``(pairs, info)``; when the gate does not hold, ``pairs`` is returned unchanged and ``info['applied']`` is False.
+    """
+    history = [item for item in history if isinstance(item, dict)]
+    calibration = walk_forward(history)
+    targets = {item["features"].get("target") for item in history
+               if isinstance(item.get("features"), dict) and item["features"].get("target")}
+    info = {"mode": "test_lane_selection", "applied": False, "calibration": calibration, "targets_seen": len(targets),
+            "evolution_authority": False}
+    if not calibration.get("better_than_base") or len(targets) < SELECTION_MIN_TARGETS:
+        info["reason"] = "calibration_gate_not_met"
+        return pairs, info
+    ranking = rank_pairs(history, pairs)[:max(1, int(top_k))]
+    if not ranking:
+        info["reason"] = "no_ranked_pair"
+        return pairs, info
+    chosen = {}
+    for row in ranking:
+        chosen.setdefault(row["metric_id"], []).append(row["target"])
+    info.update({"applied": True, "kept": [{"metric_id": row["metric_id"], "target": row["target"],
+                                            "expected_fitness": row["expected_fitness"]} for row in ranking],
+                 "offered_before": sum(len(items) for items in (pairs or {}).values())})
+    return {metric: sorted(items) for metric, items in sorted(chosen.items())}, info
