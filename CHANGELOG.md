@@ -1,3 +1,7 @@
+## 4.68 — Launch plan: E6 compares the efe planner too
+
+- Owner request 2026-12-13: Cognitive_Lab 0.24 kept the useful parts of the ACAW prototype (expected-free-energy planner `efe`, recorded alternatives per action) and removed `acaw_core/`. Launch-plan item E6 now compares `utility`, `efe` and `largest_first`. Docs only.
+
 ## 4.67 — Block F: develop existing cognitive components; change form
 
 - Owner approval 2026-12-12 (specification "Evolutionary Autonomous Improvement" and audit 6): new `docs/AETHER_COGNITIVE_DEVELOPMENT.md` (block F, after A4, shadow first, existing G5-G7 and TRACE gates; no parallel subsystem, no pymdp/JAX/PyTorch/RND, Jacobian Lens deferred). `AGENTS.md` 11.1: the seven-point change form. Launch plan: link to F, note that E3 is EKP. Docs only; no code, gate or limit changed. License handling is an open owner topic.

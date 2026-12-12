@@ -46,7 +46,7 @@ B1-B4 done in ACE 0.13-0.17 (ladder runs seq 7-9, recovery drill with finalizer 
 | E3 | EKP v0 (E3 is EKP, not a cognitive architecture): one JSON schema for verified knowledge, read-only exporters from the three ledgers | all three |
 | E4 | ACE generates its own task families | started early (ACE 0.19, owner 2026-12-12): generated curriculum, unattended chain; gap-driven choice still open |
 | E5 | ACE generalization: held-out generated families never used in training, experienced ledger vs empty start (owner list item 3) | 48-hour review |
-| E6 | Does the forecast help: utility planner with pooled predictions (ACE 0.22, Brier 0.25 -> 0.198 on replay) vs `largest_first` (item 4) | 48-hour review |
+| E6 | Does the forecast help: utility planner with pooled predictions (ACE 0.22, Brier 0.25 -> 0.198 on replay) and planner `efe` (ACE 0.24, from the ACAW prototype) vs `largest_first` (item 4) | 48-hour review |
 | E7 | Conductor resilience (item 7): ACE counts finalizer refusals in its failure streak; retries only for infrastructure errors. Done now: lab chain survives session stops (4.80), ACE dependency order (0.21) | ACE |
 | E8 | One status check (item 8): a script compares `status.json`, ledger heads, plan and NEXT versions | all three |
 | E9 | Production E4 repeatability (item 6): a candidate counts only after independent repeated attempts; after D2 | prod |
