@@ -1,4 +1,4 @@
-const OWNER="ecooorg", REPO="reverse", WORKFLOW="aether_pulse.yml";
+const OWNER="ecooorg", REPO="Aether_Reverse", WORKFLOW="aether_pulse.yml";
 const COOKIE="aether_session", STATE_COOKIE="aether_oauth_state";
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 const b64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
