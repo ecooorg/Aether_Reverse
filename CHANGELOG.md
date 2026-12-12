@@ -1,3 +1,8 @@
+## 4.64 — Analysis on request; audit 5 items in the launch plan
+
+- Owner rule of 2026-12-12, quoted: "Испытания должны проходить автономно, а ты должен анализировать результаты только после моего запроса. тратить лимиты на очень частый анализ - непродуктивно." `AGENTS.md` 14.5 rewritten: runs work unattended; the assistant records run ids, does not poll, analyses on request, and looks once at required checks after its own push; 14.2 and 14.3 step 9 adjusted.
+- `docs/EVOLUTION_LAUNCH_PLAN.md`: audit 5 accepted items (owner "Да. внеси 1-5"): A3/A4 status (lab 4.75), the D2 ruleset blocker for `aether-test-evolution/*`, block E (VGG done; research.py failure analysis, EKP v0, ACE self-generated families after A4). Documentation only; `evolution_enabled=false`.
+
 ## 4.63 — Launch plan: ACE B1-B4 and lab A1 progress
 
 - Documentation only. `docs/EVOLUTION_LAUNCH_PLAN.md` and `NEXT.md` (H4, H5) record ACE 0.13-0.17 (B1 ladder runs, B2 drill and its finalizer finding, B3 reuse note, B4 Brier 0.0961 against 0.1332 on 42 attempts, shadow only) and lab 4.69-4.72 (proposal drafting reaches the verifier; no PR yet). The ROADMAP version index rows 4.7-4.21 are merged into one row (docs size budget). No code or setting changed; `evolution_enabled=false`.
