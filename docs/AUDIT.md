@@ -5,7 +5,7 @@ Working summary. The full original (106 audit sections, newest first) is in [arc
 ## 4.0 owner-directed evolution budget extension — 2026-12-11
 
 - Production repository: `ecooorg/Aether_Reverse`; isolated experiment repository: `ecooorg/Evolution_Lab`.
-- The prior 21-attempt controlled-evolution ceiling remains historical evidence; the new cumulative ceiling is 147 attempts. Per-pulse budgets are 98 Gemini API calls and 84,000 tokens.
+- The prior 21-attempt controlled-evolution ceiling remains historical evidence; the cumulative ceiling is 250 attempts since 2026-12-12 (147 before). Per-pulse budgets are 98 Gemini API calls and 84,000 tokens.
 - Gemini rotation uses `GEMINI_API_KEY` and `GEMINI_API_KEY_4` through `GEMINI_API_KEY_9`, in deterministic order with duplicate values removed.
 - Production evolution remains disabled. The extension does not relax candidate allowlists, one-file change limits, Critic thresholds, sandbox isolation, rollback, or remote-check requirements.
 

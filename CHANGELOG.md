@@ -1,3 +1,9 @@
+## 4.55 — Owner decisions of 2026-12-12: ceiling 250, D-5 budget
+
+- Owner command 2026-12-12, quoted: "все твои рекомендации я принимаю и утверждаю, примени их прямо сейчас". Production changes from it: the attempt ceiling is 250 (workflow guard, `MAX_ATTEMPTS`, chain script, tests; was 147); D-5 `verification_runs_per_week` is 100 (`verification_cost.py`; the two test assertions that expected `None` now expect 100). `evolution_enabled=false`, allowlist, `max_changed_files`, protected paths, Critic threshold, sandbox, remote checks and rollback are unchanged. Production publication still fails closed.
+- Decisions recorded in `docs/AETHER_TRACE_DECISIONS.md` (D-1, D-5) and `docs/EXECUTION_STATE.md`; D-6 stays off until 5 accepted lab candidates with E4 evidence and no regression in 48 hours.
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`.
+
 ## 4.54 — C3/WF-03 confirmed on GitHub
 
 - Documentation only. After 4.52 the digest ran three times from `workflow_run` (03:00-03:02 UTC on 2026-12-12): `48922575352` collected the status and updated tracking issue 63, and the next two (`48922753841`, `48922778166`) skipped as fresh, so the guard works. The scheduled trigger itself is still unreliable on GitHub.
@@ -138,15 +144,6 @@
 - New tests: `test_outcome_predictor.py` plus ops cases in `test_e4_sandbox.py` and `test_candidate_prescreen.py`. No test was changed, weakened or removed.
 - Not changed: `evolution_enabled=false`, allowlist, protected paths, Critic threshold, sandbox limits, remote checks, rollback, the 147 ceiling. Not verified: the ops counters inside the real Docker sandbox on GitHub.
 
-## 4.31 — archive/ files renamed to NAME_arch.EXT and frozen
-
-- Owner instruction (quoted): "Добавь в обоих репо к именам всех файлов в папке archive и вложенных в нее папках суффикс _arch. ... Чтобы не было путаницы из-за файлов с одинаковыми именами. ... В документации необходимо зафиксировать что файлы в архиве не изменяются и не удаляются."
-- All 30 files under `archive/` (including `docs/` and `research/`) were renamed with `git mv` (for example `AUDIT.md` became `AUDIT_arch.md`); their content is unchanged. Every pointer outside the archive (`NEXT.md`, `CHANGELOG.md`, `docs/*.md`, `tests/aether/test_docs_budget.py`) now uses the new names.
-- Rule recorded in `AGENTS.md` section 1 and `docs/INDEX.md` rule 6: archived files are never edited or deleted; condensing adds a new `_arch` copy.
-- Tests: `test_archive_is_documented_...` uses the new names; new `test_every_archive_file_carries_the_arch_suffix_and_the_freeze_rule_is_documented`. No test was disabled, since none became red.
-- Also in this release: `docs/EXECUTION_STATE.md` rewritten as a current checkpoint (it described 3.1.71).
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-Releases before 4.31 were removed from this file (before 4.0 in 4.19, 4.0-4.30 in 4.23-4.54). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.32 were removed from this file (before 4.0 in 4.19, 4.0-4.31 in 4.23-4.55). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.

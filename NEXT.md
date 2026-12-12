@@ -1,6 +1,6 @@
 ## Current release and resource policy
 
-Production repository: `ecooorg/Aether_Reverse`. Experiments: `ecooorg/Evolution_Lab`. Product versions are decimal only (current version in `package.json`; every change raises it by 0.1; no patch digits). Owner rule of 2026-12-11 (quoted): "в дальнейшем при каждом изменении документации или продуктового кода поднимай версию на одну десятую." — every documentation or product-code change on `main` of both repositories raises the version by one decimal step in all carriers (AGENTS.md section 4). The seven Gemini keys are `GEMINI_API_KEY` and `GEMINI_API_KEY_4` through `_9`. Per-pulse limits: 98 requests / 84,000 tokens. The controlled test-evolution attempt ceiling is 147. Standing owner authorization (quoted): "я разрешаю тебе делать новые попытки и расходовать лимиты если это в интересах развития проекта". Attempts run on pushes to `main` and in job chains; they stay in the isolated test lane. Global `evolution_enabled=false`; production evolution remains disabled and every safeguard is unchanged.
+Production repository: `ecooorg/Aether_Reverse`. Experiments: `ecooorg/Evolution_Lab`. Product versions are decimal only (current version in `package.json`; every change raises it by 0.1; no patch digits). Owner rule of 2026-12-11 (quoted): "в дальнейшем при каждом изменении документации или продуктового кода поднимай версию на одну десятую." — every documentation or product-code change on `main` of both repositories raises the version by one decimal step in all carriers (AGENTS.md section 4). The seven Gemini keys are `GEMINI_API_KEY` and `GEMINI_API_KEY_4` through `_9`. Per-pulse limits: 98 requests / 84,000 tokens. The controlled test-evolution attempt ceiling is 250 (owner, 2026-12-12: "все твои рекомендации я принимаю и утверждаю"). Standing owner authorization (quoted): "я разрешаю тебе делать новые попытки и расходовать лимиты если это в интересах развития проекта". Attempts run on pushes to `main` and in job chains; they stay in the isolated test lane. Global `evolution_enabled=false`; production evolution remains disabled and every safeguard is unchanged.
 
 ## 🚨 CRITICAL EXECUTION PROTOCOL: ATOMIC PACKAGE COMPLETION
 
@@ -73,10 +73,10 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 | C1 | WF-01 | Why measurement was cancelled on `819739b`. | done (4.9.0; observed on `9b93aac`: sleep `48765395505`, measurement `48765395575` success, push route skipped the attempt `48765395803`, chained attempt …
 | C2 | WF-02 | Node 20 deprecation warning for `actions/setup-python` and `actions/upload-artifact`; repin by exact SHA after review. | done (4.11.0; attempt run `48767457755` and Aether CI `48767344106` on `5ac50df` show no Node …
 | C3 | WF-03 | Digest failed without `GH_REPO` (`48752016430`); fixed 4.12.0. GitHub skipped schedules since; 4.52 also runs it after attempts. | done (4.52; `48922575352`, issue 63) |
-| C9 | WF-04 | 4.47: the job runs up to 3 more attempts after the first (`scripts/aether-chain-attempts.sh`; no push or dispatch): budget < 147, stops if nothing was recorded or 3 in a row lack `test_validated`. A `workflow_run` on itself is rejected by GitHub. | done (4.48; run `48916359812` ran attempts 97-100) |
-| AD-1 | audit2 §2.6 | Self-Model snapshot: read-only, deterministic file built from metrics, `outcome_forecast.calibration`, the attempt archive and budgets (no LLM, shadow, tested). | planned (next) |
+| C9 | WF-04 | 4.47: the job runs up to 3 more attempts after the first (`scripts/aether-chain-attempts.sh`; no push or dispatch): budget < 250, stops if nothing was recorded or 3 in a row lack `test_validated`. GitHub rejects a self `workflow_run`. | done (4.48; run `48916359812` ran attempts 97-100) |
+| AD-1 | audit2 §2.6 | Self-Model snapshot: read-only deterministic file from metrics, calibration, attempt archive, budgets (no LLM, shadow, tested). | planned (next) |
 | AD-2 | audit2 §2.2 | Goal lifecycle (proposed, approved, active, done, dropped; review date) in `goals.py`; Research Goals stay proposals. | planned (after G5-G7 acceptance) |
-| AD-3 | audit2 §8 | Experiments A/B/C (autonomous discovery, learning progress, long run) become G7 soak criteria; nothing new is built for them. | planned (G7) |
+| AD-3 | audit2 §8 | Experiments A/B/C (discovery, learning progress, long run) become G7 soak criteria; nothing new is built. | planned (G7) |
 
 ### Wave D — owner decisions
 | ID | Decision | State |
@@ -84,7 +84,7 @@ Take rows top to bottom. A row may start when its dependencies are `done` or `pe
 | T2-03-D1 | Gate redesign, variant C with the numbers in A1 | done (2026-12-11) |
 | CG-10 | Stronger `deep_model` (configuration change in `settings.yaml`) | not feasible: keys give access only to `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` (4.18.0; 4.17.0 reverted) |
 | P6-15 | D-1…D-6 at their registered gates; D-5 uses the cost sample from A5; D-6 live activation is separate and explicit | open |
-| CEILING | Raise the 147-attempt ceiling when about 120 are used | open |
+| CEILING | Raise the 147-attempt ceiling when about 120 are used | done (4.55: 250) |
 
 ### Wave E — blocked on owner evidence (parked, text unchanged in Package 6)
 P6-01…P6-09 (G3/G4/G5/G6/G7 signed scenarios, owner-only signing), P6-11 and P6-12…P6-23 (TRACE T1–T8 empirical work), P6-47…P6-50 (debt reconciliation and final launch dossier).
@@ -100,7 +100,7 @@ Why: wall-time E4 has a 4–8% noise floor on GitHub runners while edits give 1�
 | EV-08 | `experiment.steer_by_attribution`: the sandbox counts exact operations per source file for the baseline (`details.ops_attribution`) and the test lane keeps only pairs whose target itself produces them (≥ 20 and ≥ 10%). Finding: M-04 spends 3772 of 3811 operations in `core-util.ts` (not editable), M-06 only 10; the one editable hot spot is M-05 `analysis-source.ts` (197 of 198), admitted once 4.38 added a third evidence item. 4.39: a completed attribution with no editable hot spot drops the exact-count pairs (wall-time pairs stay; none left means no model call, reason `no_exact_ops_headroom`). | done (4.36, 4.39); admitted after the 19:13 UTC index, used in attempt 90 |
 | EV-09 | `mutation_operators.py`: deterministic candidates (`reuse_listed_size`, `read_file_direct` for `analysis-source.ts`) join the B3 pre-screen before model alternatives and pass every gate. Emulated sandbox: 404 → 212 operations, 7/7 wins, digest unchanged; on GitHub attempt 90 chose `read_file_direct` (0.475, 7/7). 4.43: candidates are canonically formatted before the pre-screen. No `benchmark-*.ts` operator: attribution shows no exact operations there (M-03 is wall time, floor 4-8% against 1-2% edits). | done (4.36, 4.43; GitHub-confirmed 4.42) |
 | EV-10 | JEPA / LeWorldModel (arXiv 2603.19312, 2026): about 15M parameters, one GPU, plans up to 48x faster than DINO-WM; it does not claim to beat 72B LLMs (the research note overstates this). It predicts action consequences, writes no code and needs PyTorch, a GPU and trajectory data. Verdict: not a generator; the idea lives on as the B5 outcome predictor without new dependencies. | done (4.32, note) |
-| EV-11 | Attempt archive keeps `features`; `outcome_predictor.walk_forward` scores the predictor on past attempts (`outcome_forecast.calibration`). Enable selection only when `better_than_base` is true over at least 20 scored attempts and the owner agrees. | scorer done (4.36); attempt 108 (`48918633534`): 20 scored, `better_than_base` true (Brier 0.139 vs 0.674); selection off until owner agrees |
+| EV-11 | Attempt archive keeps `features`; `outcome_predictor.walk_forward` scores the predictor on past attempts (calibration). Enable selection only when `better_than_base` is true over at least 20 scored attempts and the owner agrees. | scorer done (4.36); attempt 108 (`48918633534`): 20 scored, `better_than_base` true (Brier 0.139 vs 0.674); selection off until owner agrees |
 
 ### Superseded
 - P5-01…P5-52: identical to P6-01…P6-52, see the mapping in Package 5.
@@ -280,7 +280,7 @@ Why: wall-time E4 has a 4–8% noise floor on GitHub runners while edits give 1�
 **Owner actions to unblock Package 6:**
 - Run the owner-only Aether Sleep/signing workflows on the final SHA and provide the nine G7 recovery artifacts, seven G3 scenarios, eight G5 scenarios, distinct Critic runs and Ed25519 verification records.
 - Trigger Capabilities with `os: all`, Nightly Full Verification with `matrix: all`, Aether Sleep `workflow_dispatch`, and applicable G3/G4 gates; provide the resulting run IDs and artifacts.
-- Controlled-evolution trials are authorized (standing, 2026-12-11) up to the 147 ceiling. Decide CG-10, the ceiling and D-4/D-5/D-6 only at their registered gates (Execution order, Wave D).
+- Controlled-evolution trials are authorized (standing, 2026-12-11) up to the ceiling (250). Decide CG-10, D-4 and D-6 only at their registered gates (Execution order, Wave D).
 - Supply lawful, licensed/operator-owned platform corpora and platform-lab access for Windows, Linux, macOS and Android; do not upload proprietary binaries or secrets.
 - Provide the external provider/toolchain observations and maintainer dispositions for the open compatibility, profiling, preservation, security and debt-register rows.
 - Review and sign the final security/recovery dossier; full-scale evolution remains disabled and G5 remains shadow unless a separate explicit authorization is recorded.
@@ -322,7 +322,7 @@ Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05�
 
 ### Condensed history (4.22)
 
-Attempts 1–52 (the bounded 7/14/21-attempt tranches, Gemini key carousel wiring, formatting and sandbox diagnostics, and the T2-03 reachability reproduction) are summarized by `archive/NEXT_pre_4.22_arch.md`. Outcome carried forward: no candidate has passed all gates; the 147 ceiling and the two-stage T2-03 gate (4.6.0) govern further attempts.
+Attempts 1–52 (the bounded 7/14/21-attempt tranches, Gemini key carousel wiring, formatting and sandbox diagnostics, and the T2-03 reachability reproduction) are summarized by `archive/NEXT_pre_4.22_arch.md`. Outcome carried forward: no candidate has passed all gates; the ceiling and the two-stage T2-03 gate (4.6.0) govern further attempts.
 
 ## Attempt log 54–64 (condensed; full text in `archive/NEXT_attempt_log_54-64_arch.md`)
 
