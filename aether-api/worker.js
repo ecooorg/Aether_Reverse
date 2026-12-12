@@ -14,6 +14,20 @@ async function seal(value,secret){
  const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(value)));
  return b64url(new Uint8Array([...iv,...new Uint8Array(encrypted)]));
 }
+// GitHub rejects a workflow_dispatch payload above 65535 characters, so the conversation context is fitted to the
+// real sealed size (UTF-8 bytes plus IV and tag, Base64 expanded) instead of a fixed message count.
+const MAX_SEALED_CHARS=60000;
+function fitContext(text,items,limit=MAX_SEALED_CHARS){
+ const encoder=new TextEncoder(),size=context=>Math.ceil((encoder.encode(JSON.stringify({message:text,conversation_context:context})).length+28)*4/3);
+ const context=items.slice(-10).map(item=>({role:item.role,content:String(item.content??"")}));
+ while(context.length&&size(context)>limit){
+  if(context.length>1){context.shift();continue}
+  const keep=Math.floor(context[0].content.length*0.8);
+  if(keep<1){context.length=0;break}
+  context[0]={...context[0],content:context[0].content.slice(0,keep)};
+ }
+ return context;
+}
 async function unseal(value,secret){
  try{
   const bytes=fromB64url(value),iv=bytes.slice(0,12),data=bytes.slice(12),key=await cryptoKey(secret);
@@ -141,7 +155,7 @@ export default {
    if(count>=10)return json({error:"rate_limited"},429,headers);
    await env.AETHER_CHAT.put(rateKey,String(count+1),{expirationTtl:120});
    const id=crypto.randomUUID(),list=await messages(env,current.login);
-   const conversation_context=list.slice(-10).map(item=>({role:item.role,content:item.content}));
+   const conversation_context=fitContext(text,list);
    list.push({id,role:"user",content:text,created_at:new Date().toISOString(),status:"queued"});
    await saveMessages(env,current.login,list);
    const dispatched=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW+"/dispatches",{

@@ -1,3 +1,9 @@
+## 4.50 — Audit fixes: chat context size, stale versions in documents
+
+- BUG-01 (owner audit, confirmed): `aether-api/worker.js` sent the last ten messages, and ten replies of 12000 characters exceed GitHub's 65535-character `workflow_dispatch` payload once sealed (UTF-8, AES-GCM, Base64), so the message would be marked failed. `fitContext` now drops the oldest messages (and cuts a single oversized one) until the estimated sealed size is at most 60000 characters. Tests: new `test_conversation_context_is_fitted_to_the_github_dispatch_limit` runs the function in Node; the expectation in `test_private_messages_are_encrypted_before_workflow_dispatch` changed from the literal `list.slice(-10)` call to `fitContext(text,list)` because the code changed.
+- DOC-01/02 (confirmed): NEXT.md named 4.6 as current and `docs/ARCHITECTURE.md` named 3.1.71; both now point to `package.json`, ROADMAP and NEXT.md instead of repeating a number. DOC-03: `docs/INDEX.md` lists five status words; new test `test_documents_do_not_state_a_stale_product_version_as_current` checks NEXT.md, ARCHITECTURE.md, README.md and ROADMAP.md against `package.json`. Not done: a line-by-line status review of CAPABILITIES.md and AETHER_ARCHITECTURE.md.
+- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
+
 ## 4.49 — Record the chain on GitHub: attempts 97-100, first baseline cache hits
 
 - Documentation only. After `8b183c4` one push run (`48916359812`) ran attempts 97, 98, 99 and 100 in one job (about 7 minutes apart, evidence committed after each, no push needed); the chain and its guards work. Attempts 97-99 were `test_validated` on `analysis-source.ts`; attempt 100 was `rolled_back` (every pre-screen candidate failed the wall-time sign test; the ops effect was only 0.238 for the three candidates that time).
@@ -145,6 +151,6 @@
 
 ## Older releases
 
-Releases before 4.28 were removed from this file (before 4.0 in 4.19, 4.0-4.27 in 4.23-4.49). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.28 were removed from this file (before 4.0 in 4.19, 4.0-4.27 in 4.23-4.50). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.

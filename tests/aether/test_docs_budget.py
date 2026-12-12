@@ -92,3 +92,19 @@ def test_every_archive_file_carries_the_arch_suffix_and_the_freeze_rule_is_docum
     for relative in ("AGENTS.md", "docs/INDEX.md"):
         text = (ROOT / relative).read_text(encoding="utf-8")
         assert "never edited or deleted" in text and "_arch" in text, relative
+
+
+def test_documents_do_not_state_a_stale_product_version_as_current():
+    """DOC-01/02: NEXT.md, ARCHITECTURE.md and README.md must not call an old version the current one."""
+    import json
+    import re
+    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    short = ".".join(version.split(".")[:2])
+    marker = re.compile(r"current release|semver carriers|what exists today|project status|state as of", re.IGNORECASE)
+    for relative in ("NEXT.md", "docs/ARCHITECTURE.md", "README.md", "docs/ROADMAP.md"):
+        for number, line in enumerate((ROOT / relative).read_text(encoding="utf-8").splitlines(), 1):
+            hit = marker.search(line)
+            if not hit:
+                continue
+            for found in re.findall(r"(?<![\w.])(\d+\.\d+(?:\.\d+)?)(?![\w.]*\d)", line[hit.start():hit.end() + 80]):
+                assert found in (version, short), f"{relative}:{number} names version {found}, package.json has {version}"
