@@ -13,7 +13,7 @@ Read this first. It names the one authoritative document per topic, so nothing i
 
 ## Status words
 
-**working** (seen in CI or a run) · **implemented, not accepted** · **planned** · **experimental** (test lane, shadow) · **blocked** (fails closed). Words live only in ROADMAP and NEXT.md.
+**working** (seen in CI/run) · **implemented, not accepted** · **planned** · **experimental** (test lane) · **blocked** (fails closed). Words: ROADMAP, NEXT.md only.
 
 ## Map
 
@@ -21,13 +21,14 @@ Read this first. It names the one authoritative document per topic, so nothing i
 |---|---|---|
 | Rules for assistants | `AGENTS.md` | rules |
 | What to do next, task ids, evidence | `NEXT.md` | queue (append-only) |
-| Current status, patch history A–Q, debts | `docs/ROADMAP.md` | status + history |
+| Status, patches A–Q, debts | `docs/ROADMAP.md` | status + history |
 | What changed in each version | `CHANGELOG.md` | ledger |
 | Project overview | `README.md` | overview |
-| Reverse design, implemented vs planned | `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/MCP.md` (generated from runtime tools) | reference |
-| Reverse security and benchmarks | `docs/SECURITY.md`, `docs/BENCHMARKS.md`, `docs/TRACE.md` | reference |
+| Reverse design, implemented vs planned | `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/MCP.md` (generated) | reference |
+| Reverse security, benchmarks | `docs/SECURITY.md`, `docs/BENCHMARKS.md`, `docs/TRACE.md` | reference |
 | Audit findings (newest first) | `docs/AUDIT.md` | ledger |
-| GitHub delivery, CI and verification | `docs/GITHUB.md` | reference |
+| Evolution launch plan | `docs/EVOLUTION_LAUNCH_PLAN.md` | plan |
+| GitHub delivery, CI, verification | `docs/GITHUB.md` | reference |
 | Aether architecture, operations, chat | `docs/AETHER_ARCHITECTURE.md`, `docs/AETHER_OPERATIONS.md`, `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`, `aether/AETHER.md`, `aether-api/README.md` | reference |
 | Aether evolution pipeline and gates | `docs/AETHER_EVOLUTION.md` | reference |
 | Aether motivation and goals | `docs/AETHER_MOTIVATION.md` | specification |

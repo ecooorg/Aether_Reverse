@@ -1,3 +1,7 @@
+## 4.61 — Evolution launch plan
+
+- Documentation only. New `docs/EVOLUTION_LAUNCH_PLAN.md` (done items with evidence, remaining tasks A1-D5, the explicit D-6 step), Wave H statuses refreshed, the stale ceiling 250 corrected to 300 in `NEXT.md` and `docs/AETHER_EVOLUTION.md`. No code or setting changed.
+
 ## 4.60 — Owner report format rule
 
 - Documentation only. `AGENTS.md` section 13 records the owner rule of 2026-12-12: replies are extremely short; if all stage tasks were done without remarks, only that is said. No code or setting changed.
@@ -142,12 +146,7 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 - Tests: `test_mutation_operators.py`, more cases in `test_outcome_predictor.py`; fixture `tests/aether/fixtures/analysis-source-baseline.ts.txt`. No test changed.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.35 — Record attempt 83 (exact operation counts observed on GitHub)
 
-- Documentation only. Attempt 83 (`48824236235`, base `502885e`, 4.34.0) was `test_validated`; the exact operation count worked in the real sandbox (7 pairs, noise floor 0, effect 0.0) and the behaviour-changing candidate ranked last. No E4 evidence yet. Details in NEXT.md.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-
-Releases before 4.35 were removed from this file (before 4.0 in 4.19, 4.0-4.34 in 4.23-4.60). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.36 were removed from this file (before 4.0 in 4.19, 4.0-4.35 in 4.23-4.61). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.

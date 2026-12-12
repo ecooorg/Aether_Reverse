@@ -30,6 +30,7 @@ LIMITS = {
     "docs/AUDIT.md": 43000,
     "docs/BENCHMARKS.md": 5000,
     "docs/CAPABILITIES.md": 35000,
+    "docs/EVOLUTION_LAUNCH_PLAN.md": 7000,
     "docs/EXECUTION_STATE.md": 4000,
     "docs/GITHUB.md": 10000,
     "docs/INDEX.md": 4000,
