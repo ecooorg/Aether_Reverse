@@ -17,6 +17,10 @@ defaults:
   run:
     shell: bash
 
+concurrency:
+  group: mutation
+  cancel-in-progress: false
+
 jobs:
   mutation:
     name: Stryker mutation baseline
