@@ -1,3 +1,7 @@
+## 4.69 — Workflow logs kept without a time limit (branch workflow-logs)
+
+- Owner request 2026-12-13, quoted: "нам необходимо хранить логи в репозитории без ограничения срока. необходимо создать в каждом репо папку и в ней вложенные папки по каждому workflows". New `archive_workflow_logs.yml` (hourly, manual; `contents: write`, `actions: read`; protected `.github/workflows/` edited for this documented task) runs `.github/scripts/archive_workflow_logs.py` from `main`: each completed run attempt's full log goes to branch `workflow-logs` as `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, with a daily index and a cursor. A separate branch keeps `main` small and triggers nothing. First pass backfills 90 days; at most 200 downloads per pass. Same mechanism in Evolution_Lab and Cognitive_Lab. Tests `tests/aether/test_archive_workflow_logs.py`; `docs/GITHUB.md` section added. No safeguard changed.
+
 ## 4.68 — Launch plan: E6 compares the efe planner too
 
 - Owner request 2026-12-13: Cognitive_Lab 0.24 kept the useful parts of the ACAW prototype (expected-free-energy planner `efe`, recorded alternatives per action) and removed `acaw_core/`. Launch-plan item E6 now compares `utility`, `efe` and `largest_first`. Docs only.
@@ -155,17 +159,6 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 - This is a narrowing of the offered choices only; every gate is unchanged. A push under `aether/core` also starts the sleep index, which now sees `tests/analysis-source.test.ts`.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
 
-## 4.38 — Dedicated tests for the source inventory analyzer
-
-- New `tests/analysis-source.test.ts` (6 tests on real temporary trees): counts, excluded and hidden directories, comment-aware import extraction and ranking, manifest handling, the size limit, evidence and limitations. `analysis-source.ts` had one consumer test (`research-cycle.test.ts`) and therefore only two graph evidence items; the admission forecast rejected it (robustness 0.834 < 0.90) although it is the only editable M-05 hot spot. The new test is genuine coverage (a second `tested_by` relation) and also pins the behaviour that EV-09 operators must preserve. No gate, threshold or allowlist changed; whether the target is admitted is decided by the unchanged T2-03 computation after the next sleep index.
-- Attempt 86 (`48830783746`, base `64b9706`, 4.37.0, M-04) was `test_validated` (10th); all pre-screen candidates were rejected by E4, steering fell back, no E4 yet. Details in NEXT.md; the attempt log 72-85 moved to `archive/NEXT_attempt_log_72-85_arch.md`.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-## 4.37 — Record attempt 85 (attribution observed on GitHub)
-
-- Documentation only. Attempt 85 (`48829164031`, base `a8b1ee2`, 4.36.0) was `test_validated`; the operation attribution ran in the real sandbox and the walk-forward calibration scored 3 attempts (not better than base yet). Steering fell back because `analysis-source.ts` is not admitted. Details in NEXT.md.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-Releases before 4.37 were removed from this file (before 4.0 in 4.19, 4.0-4.36 in 4.23-4.66). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
+Releases before 4.39 were removed from this file (before 4.0 in 4.19, 4.0-4.38 in 4.23-4.69). Use `git log -- CHANGELOG.md` to read them. Do not re-add them.
 
 Full text of every release up to 4.18, including those before 4.0, is in `archive/CHANGELOG_to_4.18_arch.md`.
