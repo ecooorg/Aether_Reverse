@@ -1,3 +1,7 @@
+## 4.76 — Everything translated to English
+
+- Owner request 2026-12-13 (fewer tokens, one language). Russian text left in the repository is now English: the Owner Console and readiness page (`aether-ui/`, page title `Aether — Chat`, `lang="en"`), the replies of `aether/main.py` to owner commands, the digest issue and the pulse replies in the workflows (the digest issue title is now `AETHER — six-hourly status digest`), the owner quotes in AGENTS.md, NEXT.md, CHANGELOG.md and `docs/AETHER_TRACE_DECISIONS.md` (translated, meaning unchanged), and the tests that checked those texts. Kept on purpose: the Russian trigger words of the web-search skill, written as `\u` escapes (the owner writes to Aether in Russian), and Russian test inputs for them. `archive/` is frozen by owner rule and was not touched. Unchanged: behaviour, `evolution_enabled=false`, D-6.
+
 ## 4.75 — Owner region and language rules recorded
 
 - Owner request 2026-12-13. `AGENTS.md` sections 3 and 13 now state that the owner is in Zurich, Switzerland (times are given to the owner in Zurich time, stored timestamps stay UTC) and that applications, UI, documentation and all repository files are English while chat is Russian or English. The exception for Russian stage documents is withdrawn. Unchanged: product code, `evolution_enabled=false`, D-6.
@@ -25,7 +29,7 @@
 
 ## 4.69 — Workflow logs kept without a time limit (branch workflow-logs)
 
-- Owner request 2026-12-13, quoted: "нам необходимо хранить логи в репозитории без ограничения срока. необходимо создать в каждом репо папку и в ней вложенные папки по каждому workflows". New `archive_workflow_logs.yml` (hourly, manual; `contents: write`, `actions: read`; protected `.github/workflows/` edited for this documented task) runs `.github/scripts/archive_workflow_logs.py` from `main`: each completed run attempt's full log goes to branch `workflow-logs` as `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, with a daily index and a cursor. A separate branch keeps `main` small and triggers nothing. First pass backfills 90 days; at most 200 downloads per pass. Same mechanism in Evolution_Lab and Cognitive_Lab. Tests `tests/aether/test_archive_workflow_logs.py`; `docs/GITHUB.md` section added. No safeguard changed.
+- Owner request 2026-12-13, quoted: "we need to keep the logs in the repository without a time limit. A folder must be created in each repo, with nested folders for each workflow". New `archive_workflow_logs.yml` (hourly, manual; `contents: write`, `actions: read`; protected `.github/workflows/` edited for this documented task) runs `.github/scripts/archive_workflow_logs.py` from `main`: each completed run attempt's full log goes to branch `workflow-logs` as `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, with a daily index and a cursor. A separate branch keeps `main` small and triggers nothing. First pass backfills 90 days; at most 200 downloads per pass. Same mechanism in Evolution_Lab and Cognitive_Lab. Tests `tests/aether/test_archive_workflow_logs.py`; `docs/GITHUB.md` section added. No safeguard changed.
 
 ## 4.68 — Launch plan: E6 compares the efe planner too
 
@@ -46,8 +50,8 @@
 
 ## 4.64 — Analysis on request; audit 5 items in the launch plan
 
-- Owner rule of 2026-12-12, quoted: "Испытания должны проходить автономно, а ты должен анализировать результаты только после моего запроса. тратить лимиты на очень частый анализ - непродуктивно." `AGENTS.md` 14.5 rewritten: runs work unattended; the assistant records run ids, does not poll, analyses on request, and looks once at required checks after its own push; 14.2 and 14.3 step 9 adjusted.
-- `docs/EVOLUTION_LAUNCH_PLAN.md`: audit 5 accepted items (owner "Да. внеси 1-5"): A3/A4 status (lab 4.75), the D2 ruleset blocker for `aether-test-evolution/*`, block E (VGG done; research.py failure analysis, EKP v0, ACE self-generated families after A4). Documentation only; `evolution_enabled=false`.
+- Owner rule of 2026-12-12, quoted: "Trials must run autonomously, and you must analyse the results only after my request. Spending limits on very frequent analysis is unproductive." `AGENTS.md` 14.5 rewritten: runs work unattended; the assistant records run ids, does not poll, analyses on request, and looks once at required checks after its own push; 14.2 and 14.3 step 9 adjusted.
+- `docs/EVOLUTION_LAUNCH_PLAN.md`: audit 5 accepted items (owner "Yes. Apply 1-5"): A3/A4 status (lab 4.75), the D2 ruleset blocker for `aether-test-evolution/*`, block E (VGG done; research.py failure analysis, EKP v0, ACE self-generated families after A4). Documentation only; `evolution_enabled=false`.
 
 ## 4.63 — Launch plan: ACE B1-B4 and lab A1 progress
 
@@ -67,7 +71,7 @@
 
 ## 4.59 — Owner decision of 2026-12-12: attempt ceiling 300
 
-- Owner command, quoted: "подними потолок до 300". The test-evolution attempt ceiling is 300 (was 250): workflow guard (`attempts < 300`, remaining budget text), `MAX_ATTEMPTS`, `scripts/aether-chain-attempts.sh`, and the tests that pin those values (`test_workflow_safety.py`, `test_self_model.py`: expected ceiling and remaining count). `aether/state/test_evolution_trial.json` still says 250 until the next attempt writes it; it was not edited by hand.
+- Owner command, quoted: "raise the ceiling to 300". The test-evolution attempt ceiling is 300 (was 250): workflow guard (`attempts < 300`, remaining budget text), `MAX_ATTEMPTS`, `scripts/aether-chain-attempts.sh`, and the tests that pin those values (`test_workflow_safety.py`, `test_self_model.py`: expected ceiling and remaining count). `aether/state/test_evolution_trial.json` still says 250 until the next attempt writes it; it was not edited by hand.
 - Unchanged: `evolution_enabled=false`, allowlist, protected paths, Critic threshold, sandbox limits, rollback, D-5 100 runs per week, self-triggered attempts. Used at this point: 132 of 300.
 
 ## 4.58 — EV-11: predictor selection in the test lane (owner decision 2026-12-12)
@@ -88,7 +92,7 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 
 ## 4.55 — Owner decisions of 2026-12-12: ceiling 250, D-5 budget
 
-- Owner command 2026-12-12, quoted: "все твои рекомендации я принимаю и утверждаю, примени их прямо сейчас". Production changes from it: the attempt ceiling is 250 (workflow guard, `MAX_ATTEMPTS`, chain script, tests; was 147); D-5 `verification_runs_per_week` is 100 (`verification_cost.py`; the two test assertions that expected `None` now expect 100). `evolution_enabled=false`, allowlist, `max_changed_files`, protected paths, Critic threshold, sandbox, remote checks and rollback are unchanged. Production publication still fails closed.
+- Owner command 2026-12-12, quoted: "I accept and approve all your recommendations, apply them right now". Production changes from it: the attempt ceiling is 250 (workflow guard, `MAX_ATTEMPTS`, chain script, tests; was 147); D-5 `verification_runs_per_week` is 100 (`verification_cost.py`; the two test assertions that expected `None` now expect 100). `evolution_enabled=false`, allowlist, `max_changed_files`, protected paths, Critic threshold, sandbox, remote checks and rollback are unchanged. Production publication still fails closed.
 - Decisions recorded in `docs/AETHER_TRACE_DECISIONS.md` (D-1, D-5) and `docs/EXECUTION_STATE.md`; D-6 stays off until 5 accepted lab candidates with E4 evidence and no regression in 48 hours.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`.
 

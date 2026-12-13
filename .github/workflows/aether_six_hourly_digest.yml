@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          title="AETHER — шестичасовая сводка состояния"
+          title="AETHER — six-hourly status digest"
           updated="$(gh issue list --state open --search "$title in:title" --json updatedAt --jq '.[0].updatedAt // empty')"
           if [ -n "$updated" ] && [ $(( $(date +%s) - $(date -d "$updated" +%s) )) -lt 18000 ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -72,26 +72,26 @@ jobs:
 
           now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
           report = [
-              "# AETHER — сводка состояния",
+              "# AETHER — status digest",
               "",
-              f"Сформировано: **{now}**",
-              f"Запуск: {os.environ['GH_RUN_URL']}",
+              f"Generated: **{now}**",
+              f"Run: {os.environ['GH_RUN_URL']}",
               "",
-              "> Отчёт читает только публичный репозиторий ecooorg/Aether_Reverse. Приватные репозитории не запрашиваются.",
+              "> The report reads only the public repository ecooorg/Aether_Reverse. Private repositories are not queried.",
               "",
-              "## Последние коммиты",
+              "## Latest commits",
               "",
           ]
           try:
               meta = api(f"repos/{repo}")
-              report.append(f"Ветка по умолчанию: `{meta.get('default_branch', 'unknown')}`")
+              report.append(f"Default branch: `{meta.get('default_branch', 'unknown')}`")
               for commit in api(f"repos/{repo}/commits?per_page=6"):
                   message = commit["commit"]["message"].splitlines()[0].replace("|", "\\|")
                   report.append(f"- [{commit['sha'][:10]}]({commit['html_url']}) — {message}")
           except Exception as exc:
-              report.append(f"⚠️ Не удалось получить коммиты: `{type(exc).__name__}`")
+              report.append(f"⚠️ Could not fetch the commits: `{type(exc).__name__}`")
 
-          report += ["", "## GitHub Actions — последние запуски", ""]
+          report += ["", "## GitHub Actions — latest runs", ""]
           try:
               runs = api(f"repos/{repo}/actions/runs?per_page=12")
               for run in runs.get("workflow_runs", [])[:12]:
@@ -104,11 +104,11 @@ jobs:
                   run for run in runs.get("workflow_runs", [])
                   if run.get("conclusion") in {"failure", "cancelled", "timed_out", "action_required"}
               ]
-              report += ["", f"Неуспешных среди последних 12: **{len(failures)}**."]
+              report += ["", f"Unsuccessful among the last 12: **{len(failures)}**."]
           except Exception as exc:
-              report.append(f"⚠️ Не удалось получить Actions: `{type(exc).__name__}`")
+              report.append(f"⚠️ Could not fetch Actions: `{type(exc).__name__}`")
 
-          report += ["", "## Дорожная карта", ""]
+          report += ["", "## Roadmap", ""]
           try:
               roadmap = api(f"repos/{repo}/contents/docs/ROADMAP.md")
               text = base64.b64decode(roadmap["content"]).decode("utf-8")
@@ -116,16 +116,16 @@ jobs:
               if status:
                   report.append(status)
               else:
-                  report.append("Строка версии в ROADMAP.md не найдена; статус не выводится.")
+                  report.append("The version line was not found in ROADMAP.md; no status is shown.")
               report.append("")
-              report.append("Источник статуса: [docs/ROADMAP.md](https://github.com/ecooorg/Aether_Reverse/blob/main/docs/ROADMAP.md).")
+              report.append("Status source: [docs/ROADMAP.md](https://github.com/ecooorg/Aether_Reverse/blob/main/docs/ROADMAP.md).")
           except Exception as exc:
-              report.append(f"⚠️ Не удалось прочитать ROADMAP.md: `{type(exc).__name__}`")
+              report.append(f"⚠️ Could not read ROADMAP.md: `{type(exc).__name__}`")
 
           report += [
               "",
               "---",
-              "Автоматическая сводка по первичным данным GitHub. Ошибка API отмечается отдельно и не трактуется как отсутствие изменений.",
+              "Automatic digest from primary GitHub data. An API error is marked separately and is not treated as the absence of changes.",
               "",
           ]
           rendered = "\n".join(report)
@@ -138,7 +138,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          title="AETHER — шестичасовая сводка состояния"
+          title="AETHER — six-hourly status digest"
           number="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
           if [ -z "$number" ]; then
             gh issue create --title "$title" --body-file aether-status-digest.md

@@ -99,7 +99,7 @@ jobs:
           echo "::notice::Worker deployed at $url"
           echo "::notice::Ensure repository Variables AETHER_API_URL and AETHER_CHAT_URL point to this Worker origin."
           html=$(curl --fail --silent --show-error "$url/")
-          printf '%s' "$html" | grep -F '<title>Aether — Чат</title'
+          printf '%s' "$html" | grep -F '<title>Aether — Chat</title'
           config=$(curl --fail --silent --show-error "$url/config.js")
           printf '%s' "$config" | grep -F 'window.AETHER_API_URL = location.origin;'
           api_status=$(curl --silent --show-error -o /tmp/aether-api-me.json -w '%{http_code}' -H "Origin: $url" "$url/api/messages")

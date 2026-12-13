@@ -30,12 +30,12 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **4.75.0** (2026-12-13). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. Autonomous source evolution is disabled (`evolution_enabled=false`) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs up to 250 attempts (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
+State as of **4.76.0** (2026-12-13). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. Autonomous source evolution is disabled (`evolution_enabled=false`) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs up to 250 attempts (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
 
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **4.75.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
+| What is the product version? | **4.76.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed (latest run 48490179256); seven signed scenario iterations remain. pinned-runner G4 run 48518198484 passed all eight metric calibrations and same-code controls at unchanged `max_cv=0.10`. Details: NEXT.md. |
 | G5-06/07 | Implementation delivered; iteration acceptance open | Exact-SHA sleep acceptance 48490837769 completed G5 evidence and read-only comparisons; owner reference remains null, eight independent shadow scenario iterations still gate activation; mode stays shadow |
@@ -475,28 +475,12 @@ One line per release, oldest first. Details are in the patch records above and t
 
 | Version | Patch / content | Record |
 |---|---|---|
-| 4.0.0 | Decimal release baseline; canonical repository split; sevenfold Gemini/evolution budgets | …|
-| 4.1.0 | Candidate-generation hardening (search/replace edits, bounded repair, early applicability check); …|
-| 4.2.0 | Fix state-size test for the evolution sandbox, which omits `aether/memory` and `aether/state` by …|
-| 4.3.0 | Fix six-hourly status digest publishing (`gh` had no repository context) | Exact-SHA Actions …|
-| 4.4.0 | Mark production-workflow-text tests as not applicable in the isolated lab …|
-| 4.5.0 | Record the T2-03 finding: the S3 PSI limit is unreachable with E0–E3 evidence (documentation …|
-| 4.6.0 | Two-stage T2-03 gate (admission PSI 0.30, publication PSI 0.15 with E4), per-attempt phase …|
-| 4.61.0 | Evolution launch plan (docs) | Exact-SHA Actions verification pending |
-| 4.62.0 | Launch-plan answers (docs) | Exact-SHA Actions verification pending |
-| 4.63.0 | ACE B1-B4, lab A1 (docs) | Exact-SHA Actions verification pending |
-| 4.64.0 | Analysis on request, audit 5 (docs) | Exact-SHA Actions verification pending |
-| 4.65.0 | 48-hour data run (docs) | Exact-SHA Actions verification pending |
-| 4.66.0 | Owner concerns E5-E9 (docs) | Exact-SHA Actions verification pending |
-| 4.67.0 | Block F plan, change form, lab hypotheses | Exact-SHA Actions verification pending |
-| 4.68.0 | Launch plan: E6 includes the efe planner | Exact-SHA Actions verification pending |
-| 4.69.0 | Workflow logs archived to branch workflow-logs without a time limit | Exact-SHA Actions verification pending |
-| 4.70.0 | Workflow hygiene: concurrency groups and a pages timeout | Exact-SHA Actions verification pending |
 | 4.71.0 | Documentation: version of the documentation map checked by a test; versions of the two repositories explained | Exact-SHA Actions verification pending |
 | 4.72.0 | `scripts/archive_overflow.py` moves the oldest CHANGELOG entries and ROADMAP rows to archive/ | Exact-SHA Actions verification pending |
 | 4.73.0 | Hourly health check of the tools with an e-mail alert (issue that mentions the owner) | Exact-SHA Actions verification pending |
 | 4.74.0 | Health check does not judge itself by its own last run | Exact-SHA Actions verification pending |
 | 4.75.0 | Documentation: owner region (Zurich) and language rules | Exact-SHA Actions verification pending |
+| 4.76.0 | Documentation and user-facing text translated to English | Exact-SHA Actions verification pending |
 | 4.60.0 | Owner report format rule (docs) | Exact-SHA Actions verification pending |
 | 4.59.0 | Attempt ceiling 300 | check pending |
 | 4.58.0 | EV-11 predictor selection, test lane | check pending |
