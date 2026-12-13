@@ -1,3 +1,7 @@
+## 4.72 — Documentation size limits are kept by a script
+
+- Owner request 2026-12-13. Limits of CHANGELOG.md and docs/ROADMAP.md stay; `python scripts/archive_overflow.py` moves the oldest CHANGELOG entries unchanged to a new `archive/CHANGELOG_<old>_to_<new>_arch.md` and the oldest ROADMAP rows to `archive/ROADMAP_STATUS_HISTORY_arch.md` (newest 5 of each stay, about 1500 bytes of headroom). Nothing is deleted. The budget test names the script. Tests: `tests/aether/test_archive_overflow.py`. Unchanged: product code, `evolution_enabled=false`, D-6.
+
 ## 4.71 — Documentation map version checked; two version lines explained
 
 - Audit finding (2026-12-13): `docs/INDEX.md` still said it was reviewed against 4.18.0. It now says 4.71.0 and `tests/aether/test_docs_budget.py::test_review_versions_match_package_version` fails when `AGENTS.md` or `docs/INDEX.md` names a different version than `package.json`. README now states that this repository and Evolution_Lab keep separate version lines. Unchanged: product code, `evolution_enabled=false`, D-6.
