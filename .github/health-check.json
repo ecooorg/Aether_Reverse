@@ -1,0 +1,14 @@
+{
+  "repo": "ecooorg/Aether_Reverse",
+  "owner_mention": "ecooorg",
+  "window_hours": 26,
+  "liveness": [
+    {"workflow": "Aether controlled test evolution", "max_age_min": 720},
+    {"workflow": "Aether six-hourly status digest", "max_age_min": 480}
+  ],
+  "branches": [
+    {"branch": "workflow-logs", "max_age_min": 150, "self_heal": "archive_workflow_logs.yml"}
+  ],
+  "peers": ["ecooorg/Evolution_Lab", "ecooorg/Cognitive_Lab"],
+  "peer_max_age_min": 240
+}
