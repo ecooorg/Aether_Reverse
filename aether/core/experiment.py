@@ -183,6 +183,42 @@ def predictor_selection_mode(settings):
     return "test_lane" if grounding.get("predictor_selection") == "test_lane" else "off"
 
 
+FUTILE_TARGET_RUN = 8
+
+
+def drop_futile_targets(pairs, history, run=FUTILE_TARGET_RUN):
+    """Audit 2026-12-13: 75 of 81 validated attempts hit one target whose E4 was rejected every time (effect about 0).
+
+    A target whose last ``run`` archived attempts were all E4-rejected is offered only when no other admitted target
+    remains. Pure; the caller keeps the original pairs when nothing is left. Not a gate and not a loosening: it only
+    moves attempts to targets that have not failed the same way."""
+    recent = {}
+    for item in history or []:
+        features = item.get("features") if isinstance(item, dict) else None
+        if isinstance(features, dict) and isinstance(features.get("target"), str):
+            recent.setdefault(features["target"], []).append(features.get("e4"))
+    futile = {target for target, outcomes in recent.items() if len(outcomes) >= run and all(o == "rejected" for o in outcomes[-run:])}
+    kept = {metric_id: [t for t in targets if t not in futile] for metric_id, targets in (pairs or {}).items()}
+    kept = {metric_id: targets for metric_id, targets in kept.items() if targets}
+    return (kept, sorted(futile)) if kept else (dict(pairs or {}), [])
+
+
+def _apply_futility_cooldown(prefilter):
+    """Apply :func:`drop_futile_targets` to the test lane's offered pairs (never raises)."""
+    if prefilter is None or not prefilter.get("pairs"):
+        return None
+    try:
+        from aether.core.outcome_predictor import load_history
+
+        pairs, futile = drop_futile_targets(prefilter["pairs"], load_history())
+    except Exception as exc:
+        return {"applied": False, "reason": type(exc).__name__}
+    if futile:
+        prefilter["pairs"] = pairs
+    prefilter["futility_cooldown"] = {"applied": bool(futile), "targets": futile, "run": FUTILE_TARGET_RUN}
+    return prefilter["futility_cooldown"]
+
+
 def _apply_predictor_selection(prefilter, settings):
     """Narrow the test lane's offered pairs to the predictor's best ones when the calibration gate holds."""
     if prefilter is None or not prefilter.get("pairs") or predictor_selection_mode(settings) != "test_lane":
@@ -260,6 +296,7 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
     if prefilter is not None:
         if prefilter["pairs"]:
             attribution_summary = _steer_prefilter(prefilter)
+        _apply_futility_cooldown(prefilter)
         _apply_predictor_selection(prefilter, settings)
         if not prefilter["pairs"]:
             return {
