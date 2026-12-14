@@ -1,3 +1,7 @@
+## 4.84 — Lab submission chain never forks
+
+- `aether_lab_submit.yml` dispatches its next run only when no other run of it is queued or waiting, so a manual start or the cron backstop cannot create a second hourly chain.
+
 ## 4.83 — Aether_Lab adapter: cost and self-forecast
 
 - Aether_Lab 0.7.0 compares architectures on what they spend and scores their forecasts of their own success (self-model probe). Each submission from `scripts/lab_submit.py` now carries the Gemini requests and tokens it used (read from the per-pulse counters of `aether.llm.gemini_client`), the seconds spent, and Reverse's forecast that the lab accepts it (Laplace rate of its own judged candidates on that task).
