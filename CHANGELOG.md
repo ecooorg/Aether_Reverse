@@ -1,3 +1,8 @@
+## 4.82 — Aether_Lab adapter: solve tasks
+
+- Aether_Lab 0.6.0 added correctness tasks (`kind: solve`: max subarray, increasing run, LIS, bracket matching, run-length encoding, coin change). `scripts/lab_submit.py` now asks for a correct implementation from the task's rules and examples instead of a faster version of a baseline; speed tasks are unchanged.
+- Unchanged: evolution pipeline, acceptance rules, `evolution_enabled=false`, D-6.
+
 ## 4.81 — Aether_Lab adapter (shared proving ground, lab phase L3)
 
 - Owner decision 2026-12-14: Aether_Reverse and Aether_Genesis are compared in one neutral lab, `ecooorg/Aether_Lab`.

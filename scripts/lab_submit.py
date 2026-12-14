@@ -53,15 +53,22 @@ def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: rando
 
 def build_prompt(task_id: str, task: dict[str, Any], records: list[dict[str, Any]], known: list[str]) -> str:
     methods = ", ".join(f"{o}.{a}" for o, a in task["methods"]) or "none"
-    parts = [
-        "You are Aether, a self-improving software system. Improve one function for a shared proving ground.",
-        f"Task: {task['description']} Write exactly one Python function {task['function']}(values) with exactly the same "
-        f"results as the baseline but faster. Allowed identifiers: {', '.join(task['names'])}. Allowed calls: "
-        f"{', '.join(task['calls'])} and the methods {methods}. Allowed syntax: {task['syntax']}. No imports, no "
-        "helpers, no other names, no comprehensions, no lambda, no arithmetic, no comparisons other than `not in`. "
-        "Return only the Python source.",
-        "Baseline:\n" + task["baseline"],
-    ]
+    if task.get("kind") == "solve":  # correctness task: rules and examples instead of a baseline to speed up
+        examples = "; ".join(f"{e['input']} -> {e['output']}" for e in task.get("examples", [])[:3])
+        parts = ["You are Aether, a self-improving software system. Solve one problem for a shared proving ground.",
+                 f"Task: {task['description']} Write exactly one Python function {task['function']}(values) that is "
+                 f"correct on every input. {task['rules']} Examples: {examples}. Return only the Python source.",
+                 "Signature:\n" + task["baseline"]]
+    else:
+        parts = [
+            "You are Aether, a self-improving software system. Improve one function for a shared proving ground.",
+            f"Task: {task['description']} Write exactly one Python function {task['function']}(values) with exactly the same "
+            f"results as the baseline but faster. Allowed identifiers: {', '.join(task['names'])}. Allowed calls: "
+            f"{', '.join(task['calls'])} and the methods {methods}. Allowed syntax: {task['syntax']}. No imports, no "
+            "helpers, no other names, no comprehensions, no lambda, no arithmetic, no comparisons other than `not in`. "
+            "Return only the Python source.",
+            "Baseline:\n" + task["baseline"],
+        ]
     feedback = own_records(records, task_id)[-FEEDBACK_RECORDS:]
     if feedback:
         lines = [f"- {r['verdict']}{' (new)' if r['novel'] else ''}: {'; '.join(r['reasons'][:2]) or 'no reasons'}"

@@ -61,3 +61,11 @@ def test_run_writes_valid_submissions_and_skips_known_solutions(tmp_path):
 
 def test_nothing_is_written_before_the_lab_publishes_its_tasks(tmp_path):
     assert lab.run(tmp_path, "c" * 40, 2, lambda p: "", datetime.now(UTC), fetcher=lambda name: None) == []
+
+
+def test_solve_tasks_are_described_by_rules_and_examples():
+    task = {"kind": "solve", "description": "Largest slice sum.", "function": "max_subarray_sum", "output": "int",
+            "baseline": "def max_subarray_sum(values):\n    return 0\n", "names": [], "calls": ["len"], "methods": [],
+            "syntax": "rules", "rules": "No imports.", "examples": [{"input": [1, -2, 3], "output": 3}]}
+    prompt = lab.build_prompt("max_subarray_sum", task, [], [])
+    assert "correct on every input" in prompt and "[1, -2, 3] -> 3" in prompt and "faster" not in prompt
