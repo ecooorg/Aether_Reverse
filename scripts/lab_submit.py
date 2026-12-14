@@ -15,6 +15,7 @@ import ast
 import hashlib
 import json
 import random
+import time
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -89,8 +90,15 @@ def clean(text: str) -> str:
     return text + "\n"
 
 
+def forecast(records: list[dict[str, Any]], task_id: str) -> float:
+    """Reverse's own acceptance forecast for the lab's self-model probe: Laplace rate of its judged records here."""
+    judged = [r for r in own_records(records, task_id) if r["verdict"] in ("accepted", "rejected")]
+    return round((1 + sum(r["verdict"] == "accepted" for r in judged)) / (2 + len(judged)), 4)
+
+
 def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str], now: datetime,
-        fetcher: Callable[[str], bytes | None] = fetch) -> list[dict[str, Any]]:
+        fetcher: Callable[[str], bytes | None] = fetch,
+        usage: Callable[[], tuple[int, int]] = lambda: (0, 0)) -> list[dict[str, Any]]:
     raw_tasks = fetcher("tasks.json")
     if raw_tasks is None:
         print("lab tasks.json not published yet")
@@ -108,7 +116,12 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
             break
         accepted = sorted({r["candidate"]["sha256"] for r in records if r["task"]["id"] == task_id and r["verdict"] == "accepted"})
         known = [s.decode() for s in (fetcher(f"candidates/{task_id}/{d}.py") for d in accepted[:4]) if s]
+        calls_before, tokens_before = usage()
+        started = time.monotonic()
         source = clean(generate(build_prompt(task_id, tasks[task_id], records, known)))
+        calls_after, tokens_after = usage()
+        cost = {"requests": calls_after - calls_before, "tokens": tokens_after - tokens_before,
+                "seconds": round(time.monotonic() - started, 2)}
         try:
             ast.parse(source)
         except SyntaxError:
@@ -119,8 +132,9 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
             print(f"{task_id}: known solution; not submitted")
             continue
         document = {"schema": "lab-submission@1", "project": PROJECT, "project_sha": project_sha, "task": task_id,
-                    "source": source, "generator": {"kind": "model", "name": "aether-reverse-feedback",
-                                                    "feedback_records": len(own_records(records, task_id)[-FEEDBACK_RECORDS:])}}
+                    "source": source, "prediction": {"p_accept": forecast(records, task_id)},
+                    "generator": {"kind": "model", "name": "aether-reverse-feedback", "cost": cost,
+                                  "feedback_records": len(own_records(records, task_id)[-FEEDBACK_RECORDS:])}}
         name = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{index:02d}-{digest[:12]}.json"
         (out / name).write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
         written.append(document)
@@ -135,9 +149,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--project-sha", required=True)
     parser.add_argument("--count", type=int, default=3)
     args = parser.parse_args(argv)
-    from aether.llm.gemini_client import generate
+    from aether.llm import gemini_client
 
-    written = run(args.out, args.project_sha, max(1, min(args.count, 6)), generate, datetime.now(UTC))
+    def usage() -> tuple[int, int]:
+        return int(gemini_client._CALLS_THIS_PULSE), int(gemini_client._TOKENS_THIS_PULSE)
+
+    written = run(args.out, args.project_sha, max(1, min(args.count, 6)), gemini_client.generate, datetime.now(UTC),
+                  usage=usage)
     print(f"{len(written)} submissions written")
     return 0
 

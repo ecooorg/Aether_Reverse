@@ -69,3 +69,13 @@ def test_solve_tasks_are_described_by_rules_and_examples():
             "syntax": "rules", "rules": "No imports.", "examples": [{"input": [1, -2, 3], "output": 3}]}
     prompt = lab.build_prompt("max_subarray_sum", task, [], [])
     assert "correct on every input" in prompt and "[1, -2, 3] -> 3" in prompt and "faster" not in prompt
+
+
+def test_submissions_carry_cost_and_a_forecast(tmp_path):
+    files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": b""}
+    counter = iter([(0, 0), (1, 120), (1, 120), (2, 260)])
+    written = lab.run(tmp_path, "c" * 40, 2, lambda prompt: "def count_distinct(values):\n    return 1\n",
+                      datetime(2026, 12, 14, tzinfo=UTC), fetcher=files.get, usage=lambda: next(counter))
+    assert written and written[0]["generator"]["cost"]["tokens"] == 120 and written[0]["prediction"] == {"p_accept": 0.5}
+    records = [record("count_distinct", "accepted"), record("count_distinct", "rejected"), record("count_distinct", "rejected")]
+    assert lab.forecast(records, "count_distinct") == 0.4
