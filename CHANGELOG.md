@@ -1,3 +1,9 @@
+## 4.90 — Sandbox enforces memory and CPU limits
+
+- Review 2026-12-14: `memoryMaxBytes` and `cpuQuotaPercent` of `src/execution-sandbox.ts` were declared but never applied. They are now enforced for the whole process tree with `prlimit` (data-segment ceiling; CPU budget = wall timeout x percent); when the host has no `prlimit`, `limitsEnforced` is false and a limitation says so. Invalid values are refused.
+- New `requireIsolation`: refuse to run when only the process-group fallback exists; results carry `isolationEnforced`.
+- The lab submission chain continues after a cron-started run too. Planned: move committed runtime state out of the public tree after the experiment period.
+
 ## 4.89 — Lab adapter actually runs
 
 - `aether_lab_submit.yml` ran `python scripts/lab_submit.py` without the repository on the import path, so `import aether` failed and `|| echo` hid it: no candidate ever reached Aether_Lab. The step now sets `PYTHONPATH` to the workspace and no longer hides a failure.

@@ -12,7 +12,9 @@ import { operatingMode } from './benchmark-gate.js';
 export interface SandboxLimits {
     /** Wall-clock timeout for the whole tree (ms). Default 15_000. */
     timeoutMs?: number;
+    /** Data-segment ceiling (RLIMIT_DATA) for the whole tree, applied with prlimit when the host has it. */
     memoryMaxBytes?: number;
+    /** CPU share of the wall timeout, applied as an RLIMIT_CPU budget of timeout x percent with prlimit. */
     cpuQuotaPercent?: number;
 }
 export interface SandboxRequest {
@@ -28,6 +30,8 @@ export interface SandboxRequest {
     /** Operator must pass true; doubles as MCP confirm. */
     confirm: boolean;
     env?: Record<string, string>;
+    /** Refuse to run unless bwrap or unshare is available (no process-group fallback). */
+    requireIsolation?: boolean;
 }
 export interface SandboxMechanism {
     id: 'bwrap' | 'unshare' | 'process-group' | 'none';
@@ -50,6 +54,10 @@ export interface SandboxRunResult {
     limitations: string[];
     /** True when the process tree was killed due to timeout. */
     timedOut: boolean;
+    /** True only for bwrap or unshare; process-group and none do not isolate. Callers must check it. */
+    isolationEnforced?: boolean;
+    /** False when memory or CPU limits were requested but could not be applied on this host. */
+    limitsEnforced?: boolean;
 }
 async function which(bin: string): Promise<string | null> {
     const pathEnv = process.env.PATH ?? '';
@@ -174,6 +182,21 @@ function buildCommand(mechanism: SandboxMechanism, scratch: string, command: str
     }
     return { cmd: command, args };
 }
+/** Resource limits that prlimit can enforce for the whole process tree; empty when none were asked. */
+export function resourceLimitArgs(limits: SandboxLimits, timeoutMs: number): string[] {
+    const args: string[] = [];
+    if (limits.memoryMaxBytes !== undefined) {
+        if (!Number.isFinite(limits.memoryMaxBytes) || limits.memoryMaxBytes <= 0)
+            throw new Error('memoryMaxBytes must be a positive finite number');
+        args.push(`--data=${Math.floor(limits.memoryMaxBytes)}`);
+    }
+    if (limits.cpuQuotaPercent !== undefined) {
+        if (!Number.isFinite(limits.cpuQuotaPercent) || limits.cpuQuotaPercent <= 0 || limits.cpuQuotaPercent > 100)
+            throw new Error('cpuQuotaPercent must be in (0, 100]');
+        args.push(`--cpu=${Math.max(1, Math.ceil((timeoutMs / 1000) * (limits.cpuQuotaPercent / 100)))}`);
+    }
+    return args;
+}
 /**
  * Run a command inside the best available sandbox.
  * Always uses a unique scratch directory; kills the process group on timeout.
@@ -190,6 +213,15 @@ export async function runInSandbox(req: SandboxRequest): Promise<SandboxRunResul
         limitations.push('Filesystem is not fully jailed; only cwd is set to the scratch directory.');
     if (mechanism.id === 'process-group')
         limitations.push(mechanism.detail);
+    const isolationEnforced = mechanism.id === 'bwrap' || mechanism.id === 'unshare';
+    if (req.requireIsolation === true && !isolationEnforced) {
+        throw new Error(`Isolation was required but this host offers only ${mechanism.id}: ${mechanism.detail}`);
+    }
+    const limitArgs = resourceLimitArgs(limits, timeoutMs);
+    const prlimit = limitArgs.length ? await which('prlimit') : null;
+    const limitsEnforced = limitArgs.length === 0 || prlimit !== null;
+    if (!limitsEnforced)
+        limitations.push('memoryMaxBytes/cpuQuotaPercent were requested but prlimit is not available; they are not enforced.');
     const scratch = await mkdtemp(join(tmpdir(), 'reverse-sandbox-'));
     try {
         for (const seed of req.seedFiles ?? []) {
@@ -200,7 +232,9 @@ export async function runInSandbox(req: SandboxRequest): Promise<SandboxRunResul
             await mkdir(dirname(dest), { recursive: true });
             await writeFile(dest, seed.content);
         }
-        const built = buildCommand(mechanism, scratch, req.command, req.args ?? []);
+        const inner = buildCommand(mechanism, scratch, req.command, req.args ?? []);
+        // prlimit wraps the whole tree, so the limits are inherited by the sandbox and every child.
+        const built = prlimit ? { cmd: prlimit, args: [...limitArgs, '--', inner.cmd, ...inner.args] } : inner;
         const started = Date.now();
         const child = spawn(built.cmd, built.args, {
             cwd: scratch,
@@ -277,7 +311,9 @@ export async function runInSandbox(req: SandboxRequest): Promise<SandboxRunResul
             scratchDir: scratch,
             mechanism,
             limitations,
-            timedOut
+            timedOut,
+            isolationEnforced,
+            limitsEnforced
         };
     }
     finally {

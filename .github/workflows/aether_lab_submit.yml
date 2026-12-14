@@ -3,7 +3,7 @@ name: Aether Lab submissions
 # Hourly: Reverse proposes candidates for the shared Aether_Lab tasks with its own Gemini layer and the lab's
 # feedback on its earlier candidates, and commits them to the lab-submissions branch, which Aether_Lab pulls
 # read-only. Runs no candidate code, touches nothing on main, takes no part in evolution. Each run dispatches the
-# next one 60 minutes after its slot (schedules are unreliable here); the cron is a backstop.
+# next one 60 minutes after its slot, so the cadence is hourly; the 3-hourly cron only restarts a broken chain.
 
 on:
   workflow_dispatch:
@@ -82,7 +82,8 @@ jobs:
           done
           exit 1
       - name: Dispatch the next run
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+        # every run, also one started by the cron backstop, continues the hourly chain; the guard keeps it single
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           THIS_SLOT: ${{ inputs.not_before }}

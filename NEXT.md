@@ -303,6 +303,8 @@ Why: wall-time E4 has a 4–8% noise floor on GitHub runners while edits give 1�
 **Package 6 exit:** NOT MET. P6-51 and P6-52 are complete by repository audit; P6-24's code/test slice is implemented but blocked on manual Nightly dispatch and maintainer acceptance. The remaining 49 tasks are blocked by the specific evidence, authorization, platform-lab, licensed-corpus, independent Critic, owner-signing or maintainer-review dependencies recorded on each task. All 52 task IDs have been dispositioned; `TASKS_UNPROCESSED: 0`. Global `evolution_enabled=false` and G5 shadow remain unchanged.
 
 ## Append-only discoveries and verification iterations
+
+- 2026-12-14 (planned): move committed runtime state (`aether/memory`, `aether/state`) off the public tree after the experiments.
 New tasks discovered during execution are appended below with a stable ID, package, dependency, test/evidence contract and safety gate. Do not delete this section or silently discard unresolved items.
 
 ### Owner decision record — 2026-12-10

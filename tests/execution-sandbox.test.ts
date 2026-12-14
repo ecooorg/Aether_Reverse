@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { detectSandboxMechanism, runInSandbox } from '../dist/execution-sandbox.js';
+import { detectSandboxMechanism, resourceLimitArgs, runInSandbox } from '../dist/execution-sandbox.js';
 import { bootstrapExecutionEnvironments } from '../dist/execution-environment.js';
 import { createWineEnvironment } from '../dist/execution-environment.js';
 import { listExecutionEnvironments } from '../dist/execution-environment.js';
@@ -114,4 +114,44 @@ test.after(() => {
         delete process.env.REVERSE_MODE;
     else
         process.env.REVERSE_MODE = prevMode;
+});
+test('memory and CPU limits are enforced for the whole tree when prlimit exists, and reported otherwise', async () => {
+    process.env.REVERSE_MODE = 'CONTROLLED_EXECUTION';
+    assert.deepEqual(resourceLimitArgs({}, 15000), []);
+    assert.deepEqual(resourceLimitArgs({ memoryMaxBytes: 1024, cpuQuotaPercent: 50 }, 10000), ['--data=1024', '--cpu=5']);
+    assert.throws(() => resourceLimitArgs({ memoryMaxBytes: Number.POSITIVE_INFINITY }, 1000), /memoryMaxBytes/);
+    assert.throws(() => resourceLimitArgs({ cpuQuotaPercent: 0 }, 1000), /cpuQuotaPercent/);
+    const big = await runInSandbox({
+        command: process.execPath,
+        args: ['-e', 'const b = Buffer.alloc(600 * 1024 * 1024, 1); console.log("allocated", b.length)'],
+        limits: { timeoutMs: 20000, memoryMaxBytes: 300 * 1024 * 1024 },
+        confirm: true
+    });
+    if (big.limitsEnforced) {
+        assert.notEqual(big.exitCode, 0, 'a 600 MiB allocation must fail under a 300 MiB data limit');
+    }
+    else {
+        assert.ok(big.limitations.some(item => item.includes('prlimit is not available')));
+    }
+    const spin = await runInSandbox({
+        command: process.execPath,
+        args: ['-e', 'let x = 0; for (;;) { x++; }'],
+        limits: { timeoutMs: 8000, cpuQuotaPercent: 25 },
+        confirm: true
+    });
+    if (spin.limitsEnforced) {
+        assert.equal(spin.timedOut, false, 'the CPU budget (2 s) must stop the loop before the 8 s wall timeout');
+        assert.notEqual(spin.exitCode, 0);
+    }
+});
+test('requireIsolation refuses hosts that offer only a process group', async () => {
+    process.env.REVERSE_MODE = 'CONTROLLED_EXECUTION';
+    const mechanism = await detectSandboxMechanism();
+    const run = () => runInSandbox({ command: process.execPath, args: ['-e', '0'], requireIsolation: true, confirm: true });
+    if (mechanism.id === 'bwrap' || mechanism.id === 'unshare') {
+        assert.equal((await run()).isolationEnforced, true);
+    }
+    else {
+        await assert.rejects(run, /Isolation was required/);
+    }
 });
