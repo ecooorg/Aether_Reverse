@@ -51,3 +51,14 @@ State as of **3.1.12** (R&A strategic/documentation baseline **3.0** approved 20
 | 4.68.0 | Launch plan: E6 includes the efe planner | Exact-SHA Actions verification pending |
 | 4.69.0 | Workflow logs archived to branch workflow-logs without a time limit | Exact-SHA Actions verification pending |
 | 4.70.0 | Workflow hygiene: concurrency groups and a pages timeout | Exact-SHA Actions verification pending |
+| 4.71.0 | Documentation: version of the documentation map checked by a test; versions of the two repositories explained | Exact-SHA Actions verification pending |
+| 4.72.0 | `scripts/archive_overflow.py` moves the oldest CHANGELOG entries and ROADMAP rows to archive/ | Exact-SHA Actions verification pending |
+| 4.73.0 | Hourly health check of the tools with an e-mail alert (issue that mentions the owner) | Exact-SHA Actions verification pending |
+| 4.74.0 | Health check does not judge itself by its own last run | Exact-SHA Actions verification pending |
+| 4.75.0 | Documentation: owner region (Zurich) and language rules | Exact-SHA Actions verification pending |
+| 4.76.0 | Documentation and user-facing text translated to English | Exact-SHA Actions verification pending |
+| 4.77.0 | Test lane: futility cooldown for targets whose E4 was rejected eight times in a row; log archiver 500 per pass | Exact-SHA Actions verification pending |
+| 4.78.0 | Repository hygiene: Python bytecode no longer tracked and ignored | Exact-SHA Actions verification pending |
+| 4.79.0 | Repository hygiene: an uploaded archive file renamed to carry the `_arch` suffix so the baseline tests pass again | Exact-SHA Actions verification pending |
+| 4.80.0 | C5.0 stable-flow cycle: observation-only sampler and hourly tick workflow shared with Aether_Genesis | Exact-SHA Actions verification pending |
+| 4.81.0 | Aether_Lab adapter: Reverse submits candidates for the shared lab tasks (Gemini layer plus judge feedback) to its `lab-submissions` branch | Exact-SHA Actions verification pending |

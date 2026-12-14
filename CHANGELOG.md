@@ -1,3 +1,7 @@
+## 4.88 — Lab submission chain guard fixed
+
+- The one-chain guard in `aether_lab_submit.yml` (4.84) passed a jq filter with broken quoting, so the step failed and the next hourly run was never dispatched. The filter is now single-quoted with the run id spliced in.
+
 ## 4.87 — MIT license
 
 - Owner decision 2026-12-14: every ecooorg project repository uses the MIT license. The root `LICENSE` file is added; `package.json` already declared MIT. No code change.
