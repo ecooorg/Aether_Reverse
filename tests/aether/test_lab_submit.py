@@ -1,0 +1,63 @@
+"""Aether_Lab adapter of Aether_Reverse: task choice, feedback prompt and submission documents (no network)."""
+
+import importlib.util
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("lab_submit", ROOT / "scripts" / "lab_submit.py")
+lab = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(lab)
+
+TASKS = {"schema": "lab-tasks@1", "tasks": {
+    "count_distinct": {"description": "Number of distinct integers.", "function": "count_distinct", "output": "int",
+                       "baseline": "def count_distinct(values):\n    return 0\n", "names": ["values"], "calls": ["len"],
+                       "methods": [["result", "append"]], "syntax": "def"},
+    "unique_sorted": {"description": "Sorted unique.", "function": "unique_sorted", "output": "list",
+                      "baseline": "def unique_sorted(values):\n    return values\n", "names": ["values"], "calls": [],
+                      "methods": [], "syntax": "def"}}}
+KNOWN = "def unique_sorted(values):\n    return sorted(set(values))\n"
+
+
+def record(task, verdict, novel=False, project="aether_reverse", reasons=("r",), sha="0" * 64):
+    return {"project": {"id": project}, "task": {"id": task}, "verdict": verdict, "novel": novel,
+            "reasons": list(reasons), "candidate": {"sha256": sha}}
+
+
+def test_feedback_from_the_judge_is_in_the_prompt_and_only_reverse_records_count():
+    records = [record("count_distinct", "rejected", reasons=("mixed: median ratio 1.01 below required 1.10",)),
+               record("count_distinct", "rejected", project="lab", reasons=("not mine",))]
+    prompt = lab.build_prompt("count_distinct", TASKS["tasks"]["count_distinct"], records, [])
+    assert "median ratio 1.01" in prompt and "not mine" not in prompt
+
+
+def test_saturated_tasks_are_skipped_and_fewest_attempts_go_first():
+    import random
+
+    records = [record("unique_sorted", "rejected")] * lab.SATURATION
+    assert lab.choose_task(TASKS["tasks"], records, random.Random(1)) == "count_distinct"
+    records += [record("count_distinct", "rejected")] * lab.SATURATION
+    assert lab.choose_task(TASKS["tasks"], records, random.Random(1)) is None
+
+
+def test_run_writes_valid_submissions_and_skips_known_solutions(tmp_path):
+    import hashlib
+
+    digest = hashlib.sha256(KNOWN.encode()).hexdigest()
+    ledger = json.dumps(record("unique_sorted", "accepted", True, project="lab", sha=digest)) + "\n"
+    files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": ledger.encode(),
+             f"candidates/unique_sorted/{digest}.py": KNOWN.encode()}
+    answers = iter(["```python\n" + KNOWN + "```", "def count_distinct(values):\n    return len(set(values))\n",
+                    "not python ("])
+    written = lab.run(tmp_path, "c" * 40, 3, lambda prompt: next(answers), datetime(2026, 12, 14, tzinfo=UTC),
+                      fetcher=files.get)
+    assert all(d["source"] != KNOWN for d in written)
+    for path in tmp_path.glob("*.json"):
+        document = json.loads(path.read_text())
+        assert document["schema"] == "lab-submission@1" and document["project"] == "aether_reverse"
+        assert document["generator"]["kind"] == "model" and len(document["project_sha"]) == 40
+
+
+def test_nothing_is_written_before_the_lab_publishes_its_tasks(tmp_path):
+    assert lab.run(tmp_path, "c" * 40, 2, lambda p: "", datetime.now(UTC), fetcher=lambda name: None) == []

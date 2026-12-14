@@ -1,0 +1,91 @@
+name: Aether Lab submissions
+
+# Hourly: Reverse proposes candidates for the shared Aether_Lab tasks with its own Gemini layer and the lab's
+# feedback on its earlier candidates, and commits them to the lab-submissions branch, which Aether_Lab pulls
+# read-only. Runs no candidate code, touches nothing on main, takes no part in evolution. Each run dispatches the
+# next one 60 minutes after its slot (schedules are unreliable here); the cron is a backstop.
+
+on:
+  workflow_dispatch:
+    inputs:
+      not_before:
+        description: Do not start before this time (UTC ISO 8601); empty means now
+        required: false
+        default: ""
+  schedule:
+    - cron: "11 */3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-lab-submissions
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Wait for the slot
+        env:
+          NOT_BEFORE: ${{ inputs.not_before }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          from datetime import datetime, UTC
+          text = os.environ.get("NOT_BEFORE", "").strip()
+          if text:
+              target = datetime.fromisoformat(text.replace("Z", "+00:00"))
+              while (wait := (target - datetime.now(UTC)).total_seconds()) > 0:
+                  time.sleep(min(wait, 60))
+          PY
+      - run: pip install -r aether/requirements.lock
+      - name: Propose candidates for the lab
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+        run: python scripts/lab_submit.py --out out --project-sha "$GITHUB_SHA" --count 3 || echo "proposal failed"
+      - name: Commit to the lab-submissions branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls out/*.json >/dev/null 2>&1 || { echo "nothing to submit"; exit 0; }
+          git init -q branch && cd branch
+          git config user.name "aether-lab-adapter" && git config user.email "aether-lab-adapter@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3 4; do
+            if git fetch -q --depth 1 origin lab-submissions; then git reset -q --hard FETCH_HEAD; fi
+            mkdir -p submissions && cp ../out/*.json submissions/
+            git add submissions && git commit -qm "lab submissions ${GITHUB_RUN_ID}"
+            git push -q origin HEAD:refs/heads/lab-submissions && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: Dispatch the next run
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THIS_SLOT: ${{ inputs.not_before }}
+        run: |
+          base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+          next=$(date -u -d "$base + 60 minutes" +%Y-%m-%dT%H:%M:%SZ)
+          if [ "$(date -u -d "$next" +%s)" -lt "$(date -u +%s)" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
+          gh workflow run aether_lab_submit.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" || true
