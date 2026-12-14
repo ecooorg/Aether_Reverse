@@ -1,3 +1,8 @@
+## 4.78 — Python bytecode no longer tracked
+
+- Owner request 2026-12-14 (audit finding P2). Six compiled files (`aether/**/__pycache__/*.pyc`) were tracked and `.gitignore` did not exclude them. `.gitignore` now lists `__pycache__/` and `*.pyc`, and the files are removed from the index (not from history). No product code changed.
+- Unchanged: behaviour, limits, `evolution_enabled=false`, D-6.
+
 ## 4.77 — Audit corrections for the test lane
 
 - Owner command 2026-12-13 (24-hour control of the 48-hour trial). Finding: 75 of 81 validated test-lane attempts used `src/analysis-source.ts`, and every one had E4 rejected (effect 0.0002-0.05). New `drop_futile_targets` / `_apply_futility_cooldown` in `aether/core/experiment.py`: a target whose last eight archived attempts were all E4-rejected is not offered while another admitted target remains (the original pairs are kept when nothing else is left; test lane only, no gate changed, `prefilter.futility_cooldown` is recorded). Tests: `tests/aether/test_futility_cooldown.py`.
