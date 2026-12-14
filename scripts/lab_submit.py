@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Aether_Reverse adapter for the shared Aether_Lab proving ground (lab plan phase L3).
+"""Aether_Reverse adapter for the shared Aether_Lab proving ground (lab plan phases L3 and L6).
 
-Reverse's mechanism for lab tasks: its own Gemini layer (aether.llm.gemini_client, model cascade and per-pulse
-budgets) plus outcome feedback: the prompt carries the lab's verdicts on Reverse's earlier candidates for the same
-task, so the generator learns from the judge. Candidates are written as ``lab-submission@1`` files to the
+Reverse brings its own cognitive mechanisms to the lab (4.85):
+- goal choice with Reverse's outcome predictor (``aether.core.outcome_predictor.predict``: Beta-style shrinkage from task
+  to family to global), ranking open tasks by expected novelty plus an exploration bonus;
+- its self-model forecast: the predictor's ``p_validated`` is sent as the acceptance forecast;
+- generation with its own Gemini layer (model cascade, per-pulse budgets) and Reflexion-style lessons: the judge's
+  verdicts on Reverse's earlier candidates for the task are in the prompt;
+- an independent critic pass (the strong cascade) that checks the candidate against the rules and examples and may
+  return one corrected version before submission. Candidates are written as ``lab-submission@1`` files to the
 ``lab-submissions`` branch of this repository; the lab pulls them read-only. No secret leaves this repository and
 nothing here executes candidate code.
 """
@@ -14,6 +19,7 @@ import argparse
 import ast
 import hashlib
 import json
+import math
 import random
 import time
 import urllib.request
@@ -25,6 +31,7 @@ LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/lab-ledger/"
 PROJECT = "aether_reverse"
 FEEDBACK_RECORDS = 4
 SATURATION = 12
+EXPLORATION = 0.3
 
 
 def fetch(name: str) -> bytes | None:
@@ -40,16 +47,46 @@ def own_records(records: list[dict[str, Any]], task_id: str) -> list[dict[str, A
             and r["verdict"] in ("accepted", "rejected", "failed")]
 
 
+def family(task_id: str, task: dict[str, Any]) -> str:
+    """The predictor's middle level: generated ladder family, else the task kind."""
+    if "_l" in task_id and task_id.rsplit("_l", 1)[1].isdigit():
+        return task_id.rsplit("_l", 1)[0]
+    return str(task.get("kind", "speed"))
+
+
+def history(records: list[dict[str, Any]], tasks: dict[str, Any]) -> list[dict[str, Any]]:
+    """Reverse's judged lab records in the outcome predictor's attempt format (novel candidate = fitness 1)."""
+    rows = []
+    for r in records:
+        if r["project"]["id"] != PROJECT or r["verdict"] not in ("accepted", "rejected", "failed"):
+            continue
+        task_id = r["task"]["id"]
+        rows.append({"status": "test_validated" if r["verdict"] == "accepted" else "rolled_back",
+                     "features": {"target": family(task_id, tasks.get(task_id, {})), "metric_id": task_id,
+                                  "ops": None, "fitness": 1.0 if r["novel"] else 0.0}})
+    return rows
+
+
+def _predict(rows: list[dict[str, Any]], tasks: dict[str, Any], task_id: str) -> dict[str, Any]:
+    from aether.core.outcome_predictor import predict
+
+    return predict(rows, family(task_id, tasks.get(task_id, {})), task_id)
+
+
 def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Random) -> str | None:
-    """Fewest own attempts first; a task where Reverse's last SATURATION attempts found nothing new is skipped."""
-    open_tasks = []
+    """Highest expected novelty from Reverse's outcome predictor plus an exploration bonus; a task where Reverse's
+    last SATURATION attempts found nothing new is skipped."""
+    rows = history(records, tasks)
+    scored = []
     for task_id in sorted(tasks):
         mine = own_records(records, task_id)
         recent = mine[-SATURATION:]
         if len(recent) >= SATURATION and not any(r["novel"] for r in recent):
             continue
-        open_tasks.append((len(mine), rng.random(), task_id))
-    return min(open_tasks)[2] if open_tasks else None
+        expected = float(_predict(rows, tasks, task_id)["expected_fitness"])
+        bonus = EXPLORATION * math.sqrt(math.log(len(rows) + 2) / (len(mine) + 1))
+        scored.append((expected + bonus, rng.random(), task_id))
+    return max(scored)[2] if scored else None
 
 
 def build_prompt(task_id: str, task: dict[str, Any], records: list[dict[str, Any]], known: list[str]) -> str:
@@ -90,10 +127,24 @@ def clean(text: str) -> str:
     return text + "\n"
 
 
-def forecast(records: list[dict[str, Any]], task_id: str) -> float:
-    """Reverse's own acceptance forecast for the lab's self-model probe: Laplace rate of its judged records here."""
-    judged = [r for r in own_records(records, task_id) if r["verdict"] in ("accepted", "rejected")]
-    return round((1 + sum(r["verdict"] == "accepted" for r in judged)) / (2 + len(judged)), 4)
+def forecast(records: list[dict[str, Any]], task_id: str, tasks: dict[str, Any] | None = None) -> float:
+    """Reverse's self-model forecast for the lab: the outcome predictor's p_validated for this task."""
+    tasks = tasks or {}
+    return float(_predict(history(records, tasks), tasks, task_id)["p_validated"])
+
+
+def critique(source: str, task: dict[str, Any], generate: Callable[..., str]) -> tuple[str, bool]:
+    """Independent critic pass on the strong cascade: PASS keeps the candidate, a full function replaces it."""
+    examples = "; ".join(f"{e['input']} -> {e['output']}" for e in task.get("examples", [])[:3])
+    prompt = ("You are Aether's independent critic. Check this candidate strictly against the task, the rules and the "
+              f"examples. Task: {task['description']} Rules: {task.get('rules') or task.get('syntax')} "
+              f"Examples: {examples or 'none (must match the baseline exactly)'}\nCandidate:\n{source}\n"
+              "If it is correct and follows every rule, answer exactly PASS. Otherwise answer only the corrected complete "
+              "Python function.")
+    answer = generate(prompt, deep=True).strip()
+    if answer.upper().startswith("PASS") or "def " not in answer:
+        return source, False
+    return clean(answer), True
 
 
 def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str], now: datetime,
@@ -119,6 +170,7 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
         calls_before, tokens_before = usage()
         started = time.monotonic()
         source = clean(generate(build_prompt(task_id, tasks[task_id], records, known)))
+        source, revised = critique(source, tasks[task_id], generate)
         calls_after, tokens_after = usage()
         cost = {"requests": calls_after - calls_before, "tokens": tokens_after - tokens_before,
                 "seconds": round(time.monotonic() - started, 2)}
@@ -132,8 +184,9 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
             print(f"{task_id}: known solution; not submitted")
             continue
         document = {"schema": "lab-submission@1", "project": PROJECT, "project_sha": project_sha, "task": task_id,
-                    "source": source, "prediction": {"p_accept": forecast(records, task_id)},
-                    "generator": {"kind": "model", "name": "aether-reverse-feedback", "cost": cost,
+                    "source": source, "prediction": {"p_accept": forecast(records, task_id, tasks)},
+                    "generator": {"kind": "model", "name": "aether-reverse-cognitive", "cost": cost,
+                                  "critic_revised": revised,
                                   "feedback_records": len(own_records(records, task_id)[-FEEDBACK_RECORDS:])}}
         name = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{index:02d}-{digest[:12]}.json"
         (out / name).write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")

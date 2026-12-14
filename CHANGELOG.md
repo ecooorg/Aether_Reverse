@@ -1,3 +1,9 @@
+## 4.85 — Aether_Lab adapter uses Reverse's own mechanisms
+
+- Owner request 2026-12-14: the lab must compare the architectures, not thin adapters. `scripts/lab_submit.py` now chooses tasks with Reverse's outcome predictor (`aether.core.outcome_predictor.predict`, shrinkage from task to family to global, on Reverse's judged lab records) plus an exploration bonus, sends the predictor's `p_validated` as its self-model forecast, keeps the Reflexion-style judge lessons in the prompt and runs an independent critic pass on the strong cascade that may return one corrected candidate.
+- The next-run dispatch no longer fires when a run was cancelled.
+- Unchanged: evolution pipeline, acceptance rules, `evolution_enabled=false`, D-6.
+
 ## 4.84 — Lab submission chain never forks
 
 - `aether_lab_submit.yml` dispatches its next run only when no other run of it is queued or waiting, so a manual start or the cron backstop cannot create a second hourly chain.
@@ -167,20 +173,3 @@ Docs only. NEXT.md Wave H (H0-H6) records the owner-accepted plan: the lab is th
 - BUG-01 (owner audit, confirmed): `aether-api/worker.js` sent the last ten messages, and ten replies of 12000 characters exceed GitHub's 65535-character `workflow_dispatch` payload once sealed (UTF-8, AES-GCM, Base64), so the message would be marked failed. `fitContext` now drops the oldest messages (and cuts a single oversized one) until the estimated sealed size is at most 60000 characters. Tests: new `test_conversation_context_is_fitted_to_the_github_dispatch_limit` runs the function in Node; the expectation in `test_private_messages_are_encrypted_before_workflow_dispatch` changed from the literal `list.slice(-10)` call to `fitContext(text,list)` because the code changed.
 - DOC-01/02 (confirmed): NEXT.md named 4.6 as current and `docs/ARCHITECTURE.md` named 3.1.71; both now point to `package.json`, ROADMAP and NEXT.md instead of repeating a number. DOC-03: `docs/INDEX.md` lists five status words; new test `test_documents_do_not_state_a_stale_product_version_as_current` checks NEXT.md, ARCHITECTURE.md, README.md and ROADMAP.md against `package.json`. Not done: a line-by-line status review of CAPABILITIES.md and AETHER_ARCHITECTURE.md.
 - Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-## 4.49 — Record the chain on GitHub: attempts 97-100, first baseline cache hits
-
-- Documentation only. After `8b183c4` one push run (`48916359812`) ran attempts 97, 98, 99 and 100 in one job (about 7 minutes apart, evidence committed after each, no push needed); the chain and its guards work. Attempts 97-99 were `test_validated` on `analysis-source.ts`; attempt 100 was `rolled_back` (every pre-screen candidate failed the wall-time sign test; the ops effect was only 0.238 for the three candidates that time).
-- B2 confirmed on GitHub: `baseline_cache_hit=1` in attempts 98 (reuse 1) and 99 (reuse 2); attempt 100 re-validated (reuse limit 2) and wrote a new entry. Attempt 96 (scheduled run) also hit.
-- EV-11: `calibration.scored` is 14 of 20, `better_than_base` still false (Brier 0.198 vs 0.711, fitness MAE 0.135 vs 0.168; the flag waits for 20). C3/WF-03 still unverified: no scheduled digest ran since 09:13 UTC on Dec 11.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-## 4.48 — Attempts chain inside the job
-
-- Owner request 2026-12-12: the next attempt starts right after the previous one. 4.47 (`c8cccbc`) listed the workflow in its own `workflow_run`; GitHub rejected the file (push run `48915050517`, no jobs, so no attempt ran) and that design was removed. New design: the job step "Chain further attempts" runs `scripts/aether-chain-attempts.sh`, up to 3 more attempts in the same job (same lock, 90-minute timeout, no push, no dispatch). Before each it re-checks the 147 ceiling, stops if an attempt recorded nothing and stops after three attempts in a row without `test_validated`; evidence is committed after each. Extra attempts upload no per-attempt artifact (state is committed). Same tree, so the baseline cache (B2) can hit.
-- Tests: `test_workflow_safety.py` has a structural test for the step and script; the 4.47 route tests were removed with that design. Not verified yet: the chain on GitHub.
-- Not changed: gates, thresholds, allowlist, protected paths, sandbox limits, remote checks, rollback, `evolution_enabled=false`, the 147 ceiling.
-
-## 4.47 — Attempts chain without a push (failed design)
-
-- `workflow_run` on the workflow itself plus route tests; GitHub reported a workflow file issue and no attempt ran from `c8cccbc`. Superseded by 4.48.

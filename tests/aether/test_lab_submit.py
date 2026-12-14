@@ -50,9 +50,9 @@ def test_run_writes_valid_submissions_and_skips_known_solutions(tmp_path):
              f"candidates/unique_sorted/{digest}.py": KNOWN.encode()}
     answers = iter(["```python\n" + KNOWN + "```", "def count_distinct(values):\n    return len(set(values))\n",
                     "not python ("])
-    written = lab.run(tmp_path, "c" * 40, 3, lambda prompt: next(answers), datetime(2026, 12, 14, tzinfo=UTC),
-                      fetcher=files.get)
-    assert all(d["source"] != KNOWN for d in written)
+    written = lab.run(tmp_path, "c" * 40, 3, lambda prompt, deep=False: "PASS" if deep else next(answers),
+                      datetime(2026, 12, 14, tzinfo=UTC), fetcher=files.get)
+    assert not any(d["task"] == "unique_sorted" and d["source"] == KNOWN for d in written)
     for path in tmp_path.glob("*.json"):
         document = json.loads(path.read_text())
         assert document["schema"] == "lab-submission@1" and document["project"] == "aether_reverse"
@@ -60,7 +60,7 @@ def test_run_writes_valid_submissions_and_skips_known_solutions(tmp_path):
 
 
 def test_nothing_is_written_before_the_lab_publishes_its_tasks(tmp_path):
-    assert lab.run(tmp_path, "c" * 40, 2, lambda p: "", datetime.now(UTC), fetcher=lambda name: None) == []
+    assert lab.run(tmp_path, "c" * 40, 2, lambda p, deep=False: "", datetime.now(UTC), fetcher=lambda name: None) == []
 
 
 def test_solve_tasks_are_described_by_rules_and_examples():
@@ -74,8 +74,23 @@ def test_solve_tasks_are_described_by_rules_and_examples():
 def test_submissions_carry_cost_and_a_forecast(tmp_path):
     files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": b""}
     counter = iter([(0, 0), (1, 120), (1, 120), (2, 260)])
-    written = lab.run(tmp_path, "c" * 40, 2, lambda prompt: "def count_distinct(values):\n    return 1\n",
+    written = lab.run(tmp_path, "c" * 40, 2, lambda prompt, deep=False: "def count_distinct(values):\n    return 1\n",
                       datetime(2026, 12, 14, tzinfo=UTC), fetcher=files.get, usage=lambda: next(counter))
-    assert written and written[0]["generator"]["cost"]["tokens"] == 120 and written[0]["prediction"] == {"p_accept": 0.5}
-    records = [record("count_distinct", "accepted"), record("count_distinct", "rejected"), record("count_distinct", "rejected")]
-    assert lab.forecast(records, "count_distinct") == 0.4
+    assert written and written[0]["generator"]["cost"]["tokens"] == 120 and 0 < written[0]["prediction"]["p_accept"] < 1
+    records = [record("count_distinct", "accepted", True), record("count_distinct", "rejected"),
+               record("count_distinct", "rejected")]
+    assert lab.forecast(records, "count_distinct", TASKS["tasks"]) < lab.forecast([], "count_distinct", TASKS["tasks"])
+
+
+def test_the_outcome_predictor_steers_task_choice_toward_novelty():
+    import random
+
+    records = [record("count_distinct", "accepted", True)] * 3 + [record("unique_sorted", "rejected")] * 3
+    assert lab.choose_task(TASKS["tasks"], records, random.Random(1)) == "count_distinct"
+
+
+def test_the_critic_may_replace_a_candidate_once():
+    task = TASKS["tasks"]["count_distinct"]
+    fixed = "def count_distinct(values):\n    return len(set(values))\n"
+    assert lab.critique("x", task, lambda prompt, deep=False: "PASS") == ("x", False)
+    assert lab.critique("x", task, lambda prompt, deep=False: fixed) == (fixed, True)
