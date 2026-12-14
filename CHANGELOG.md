@@ -1,3 +1,7 @@
+## 4.87 — MIT license
+
+- Owner decision 2026-12-14: every ecooorg project repository uses the MIT license. The root `LICENSE` file is added; `package.json` already declared MIT. No code change.
+
 ## 4.86 — Memory database budget 16 MiB
 
 - Owner decision 2026-12-14: `aether/memory/memory.db` passed the 8 MiB early-warning budget through automated state commits, which turned `main` red. The budget in `tests/aether/test_state_size_budget.py` is raised to 16 MiB so no data has to be shortened during the experiment period; the 1.5 MiB graph budget is unchanged. Nightly compaction is unchanged.
