@@ -62,7 +62,9 @@ jobs:
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
-        run: python scripts/lab_submit.py --out out --project-sha "$GITHUB_SHA" --count 3 || echo "proposal failed"
+          PYTHONPATH: ${{ github.workspace }}
+        # a failure here is a real defect and must turn the run red (it was hidden by `|| echo` until 4.89)
+        run: python scripts/lab_submit.py --out out --project-sha "$GITHUB_SHA" --count 3
       - name: Commit to the lab-submissions branch
         env:
           GH_TOKEN: ${{ github.token }}

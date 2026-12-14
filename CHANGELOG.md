@@ -1,3 +1,7 @@
+## 4.89 — Lab adapter actually runs
+
+- `aether_lab_submit.yml` ran `python scripts/lab_submit.py` without the repository on the import path, so `import aether` failed and `|| echo` hid it: no candidate ever reached Aether_Lab. The step now sets `PYTHONPATH` to the workspace and no longer hides a failure.
+
 ## 4.88 — Lab submission chain guard fixed
 
 - The one-chain guard in `aether_lab_submit.yml` (4.84) passed a jq filter with broken quoting, so the step failed and the next hourly run was never dispatched. The filter is now single-quoted with the run id spliced in.
