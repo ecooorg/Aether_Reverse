@@ -16,6 +16,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def test_committed_state_stays_inside_early_warning_budget():
-    # Early warning before the 8 MiB database ceiling and the 2 MiB hard graph cap are reached.
-    assert DATABASE.stat().st_size <= 8 * MIB
+    # Early warning for the database (owner decision 2026-12-14: 16 MiB, no data is shortened during the experiment
+    # period) and before the 2 MiB hard graph cap is reached.
+    assert DATABASE.stat().st_size <= 16 * MIB
     assert GRAPH.stat().st_size <= int(1.5 * MIB)

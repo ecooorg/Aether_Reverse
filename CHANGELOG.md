@@ -1,3 +1,7 @@
+## 4.86 — Memory database budget 16 MiB
+
+- Owner decision 2026-12-14: `aether/memory/memory.db` passed the 8 MiB early-warning budget through automated state commits, which turned `main` red. The budget in `tests/aether/test_state_size_budget.py` is raised to 16 MiB so no data has to be shortened during the experiment period; the 1.5 MiB graph budget is unchanged. Nightly compaction is unchanged.
+
 ## 4.85 — Aether_Lab adapter uses Reverse's own mechanisms
 
 - Owner request 2026-12-14: the lab must compare the architectures, not thin adapters. `scripts/lab_submit.py` now chooses tasks with Reverse's outcome predictor (`aether.core.outcome_predictor.predict`, shrinkage from task to family to global, on Reverse's judged lab records) plus an exploration bonus, sends the predictor's `p_validated` as its self-model forecast, keeps the Reflexion-style judge lessons in the prompt and runs an independent critic pass on the strong cascade that may return one corrected candidate.
