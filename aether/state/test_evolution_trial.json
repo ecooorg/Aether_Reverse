@@ -1,5 +1,5 @@
 {
-  "attempt_count": 244,
+  "attempt_count": 245,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -2953,36 +2953,44 @@
       },
       "status": "test_validated",
       "workflow_run_id": "49376081051"
+    },
+    {
+      "attempt_count": 244,
+      "base_sha": "a766041bf00f9dab8dbace372ebbbb2116ce34ef",
+      "candidate_sha": null,
+      "features": null,
+      "status": "rolled_back",
+      "workflow_run_id": "49376081051"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "a766041bf00f9dab8dbace372ebbbb2116ce34ef",
+  "base_sha": "7dc42612e68b9c3982b4cb357a257e746b7f3fb3",
   "baseline_validation_cache": {
-    "key": "963449cfd6c108f731f99f2e9f78f9097c529924989183d87882b852caae242a",
+    "key": "303d69190269e9d0d77e87255cf5e532f2e45883dc98582b241cdbaaee733b84",
     "ok": true,
-    "recorded_at": "2026-12-14T19:47:14.713440+00:00",
-    "reuse_count": 1,
-    "seconds": 52.927867891999995,
+    "recorded_at": "2026-12-14T19:56:17.170980+00:00",
+    "reuse_count": 0,
+    "seconds": 52.582955959999936,
     "steps": {
       "build": {
         "ok": true,
-        "seconds": 0.509
+        "seconds": 0.511
       },
       "capability_check": {
         "ok": true,
-        "seconds": 22.493
+        "seconds": 22.359
       },
       "format_check": {
         "ok": true,
-        "seconds": 1.048
+        "seconds": 1.046
       },
       "node_tests": {
         "ok": true,
-        "seconds": 18.929
+        "seconds": 18.859
       },
       "python_tests": {
         "ok": true,
-        "seconds": 9.382
+        "seconds": 9.172
       }
     }
   },
@@ -2995,23 +3003,23 @@
   "max_attempts": 300,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_cache_hit": 1,
-    "baseline_profile_seconds": 2.013,
-    "baseline_validation_seconds": 0.003,
+    "baseline_cache_hit": 0,
+    "baseline_profile_seconds": 2.068,
+    "baseline_validation_seconds": 52.586,
     "candidate_application_seconds": 0.075,
     "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.339,
-    "candidate_generation_attempts": 3,
-    "candidate_generation_seconds": 14.495,
+    "candidate_formatting_seconds": 0.35,
+    "candidate_generation_attempts": 1,
+    "candidate_generation_seconds": 10.261,
     "candidate_preparation_seconds": 0.007,
-    "candidate_prescreen_seconds": 69.18,
-    "candidate_type_check_repairs": 1,
-    "candidate_validation_seconds": 52.523,
-    "e4_shadow_seconds": 22.291,
+    "candidate_prescreen_seconds": 68.664,
+    "candidate_type_check_repairs": 0,
+    "candidate_validation_seconds": 52.791,
+    "e4_shadow_seconds": 22.444,
     "independent_critic_seconds": 0.02,
-    "t2_03_gate_seconds": 0.015
+    "t2_03_gate_seconds": 0.016
   },
-  "recorded_at": "2026-12-14T19:53:45.312883+00:00",
+  "recorded_at": "2026-12-14T19:57:33.260319+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -3028,12 +3036,12 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.9892511574242223,
+          "confidence": 0.9892498070608167,
           "evidence_count": 3,
           "mode": "shadow",
-          "psi": 0.20269836478688463,
+          "psi": 0.2027062532138746,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9603905234916116
+          "robustness": 0.96038772727862
         },
         "chosen_target": "src/analysis-source.ts",
         "mode": "test_lane_prefilter",
@@ -3047,17 +3055,17 @@
           [
             "(node and dependencies)",
             "",
-            0.689
+            0.677
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.11
+            0.132
           ],
           [
             "(idle)",
             "",
-            0.067
+            0.058
           ],
           [
             "analyzeSource",
@@ -3067,22 +3075,22 @@
           [
             "(garbage collector)",
             "",
-            0.022
+            0.026
           ],
           [
             "(program)",
             "",
-            0.009
+            0.01
           ],
           [
-            "slice",
-            "node:buffer",
-            0.009
+            "compileForInternalLoader",
+            "node:internal/bootstrap/realm",
+            0.01
           ],
           [
             "(anonymous)",
             "",
-            0.005
+            0.007
           ]
         ]
       },
@@ -3090,40 +3098,40 @@
         "candidates": [
           {
             "correctness_unchanged": true,
-            "effect": 0.018186614195682464,
+            "effect": 0.10755454551951345,
             "index": 0,
-            "noise_floor": 0.023459772213405845,
+            "noise_floor": 0.031514924134746464,
             "operator": null,
-            "ops_effect": 0.0049504950495049506,
+            "ops_effect": 0.0,
             "ops_status": "rejected",
-            "reason": "failed:interleaved_paired_effect,exact_sign_test",
-            "sign_test_wins": 1,
-            "status": "rejected",
-            "style_ok": true
+            "reason": "all_e4_checks_passed",
+            "sign_test_wins": 7,
+            "status": "e4_produced",
+            "style_ok": false
           },
           {
             "correctness_unchanged": true,
-            "effect": 0.014504583246050473,
+            "effect": 0.0038991122685351825,
             "index": 1,
-            "noise_floor": 0.021795540714459702,
+            "noise_floor": 0.04748781308384445,
             "operator": "reuse_listed_size",
             "ops_effect": 0.2376237623762376,
             "ops_status": "e4_produced",
             "reason": "failed:interleaved_paired_effect,exact_sign_test",
-            "sign_test_wins": 3,
+            "sign_test_wins": 0,
             "status": "rejected",
             "style_ok": true
           },
           {
             "correctness_unchanged": true,
-            "effect": 0.02119322610359233,
+            "effect": 0.01884415816782953,
             "index": 2,
-            "noise_floor": 0.016176574789201353,
+            "noise_floor": 0.04722848452317065,
             "operator": "read_file_direct",
             "ops_effect": 0.4752475247524752,
             "ops_status": "e4_produced",
             "reason": "failed:interleaved_paired_effect,exact_sign_test",
-            "sign_test_wins": 4,
+            "sign_test_wins": 0,
             "status": "rejected",
             "style_ok": true
           }
@@ -3166,7 +3174,7 @@
         "chosen": {
           "basis": "pair",
           "expected_fitness": 0.8033,
-          "history_n": 243,
+          "history_n": 244,
           "metric_id": "M-05",
           "p_ops_e4": 0.9998,
           "p_validated": 0.8768,
@@ -3176,13 +3184,13 @@
         },
         "chosen_rank": 0,
         "evolution_authority": false,
-        "history_n": 243,
+        "history_n": 244,
         "mode": "shadow",
         "pair_count": 94,
         "top": {
           "basis": "pair",
           "expected_fitness": 0.8033,
-          "history_n": 243,
+          "history_n": 244,
           "metric_id": "M-05",
           "p_ops_e4": 0.9998,
           "p_validated": 0.8768,
@@ -3193,21 +3201,21 @@
         "would_change_choice": false
       },
       "phase_timings": {
-        "baseline_cache_hit": 1,
-        "baseline_profile_seconds": 2.013,
-        "baseline_validation_seconds": 0.003,
+        "baseline_cache_hit": 0,
+        "baseline_profile_seconds": 2.068,
+        "baseline_validation_seconds": 52.586,
         "candidate_application_seconds": 0.075,
         "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.339,
-        "candidate_generation_attempts": 3,
-        "candidate_generation_seconds": 14.495,
+        "candidate_formatting_seconds": 0.35,
+        "candidate_generation_attempts": 1,
+        "candidate_generation_seconds": 10.261,
         "candidate_preparation_seconds": 0.007,
-        "candidate_prescreen_seconds": 69.18,
-        "candidate_type_check_repairs": 1,
-        "candidate_validation_seconds": 52.523,
-        "e4_shadow_seconds": 22.291,
+        "candidate_prescreen_seconds": 68.664,
+        "candidate_type_check_repairs": 0,
+        "candidate_validation_seconds": 52.791,
+        "e4_shadow_seconds": 22.444,
         "independent_critic_seconds": 0.02,
-        "t2_03_gate_seconds": 0.015
+        "t2_03_gate_seconds": 0.016
       },
       "predictor_selection": {
         "applied": true,
