@@ -1,3 +1,7 @@
+## 4.94 — Lab adapter states the lab's task properties
+
+- Aether_Lab 0.11.0 publishes metamorphic `properties` per task in `tasks.json` (order-free, duplicate-free, reversal-symmetric) and rejects candidates that break them. `scripts/lab_submit.py` now states them in the generation prompt and to the critic, so Reverse's candidates for C5.1 are judged on rules it was told. Aether_Genesis uses the same published data as a pre-filter. Test added.
+
 ## 4.93 — C5 sampler kept identical to Aether_Genesis
 
 - `scripts/c5_flow.py` and its test are wrapped to Aether_Genesis's 100-column limit so the shared sampler stays byte-identical in both repositories. No behaviour change.

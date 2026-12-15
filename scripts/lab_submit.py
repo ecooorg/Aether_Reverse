@@ -89,13 +89,27 @@ def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: rando
     return max(scored)[2] if scored else None
 
 
+PROPERTY_TEXT = {
+    "permutation": "the result must not depend on the order of the values",
+    "duplication": "the result must be the same if every value appears twice (values + values)",
+    "reversal": "the result must be the same for the reversed list",
+}
+
+
+def properties_text(task: dict[str, Any]) -> str:
+    """The lab's declared metamorphic properties (tasks.json, lab 0.11.0); the lab rejects a candidate that breaks one."""
+    rules = [PROPERTY_TEXT[p] for p in task.get("properties") or [] if p in PROPERTY_TEXT]
+    return f" The judge also checks that {'; '.join(rules)}." if rules else ""
+
+
 def build_prompt(task_id: str, task: dict[str, Any], records: list[dict[str, Any]], known: list[str]) -> str:
     methods = ", ".join(f"{o}.{a}" for o, a in task["methods"]) or "none"
     if task.get("kind") == "solve":  # correctness task: rules and examples instead of a baseline to speed up
         examples = "; ".join(f"{e['input']} -> {e['output']}" for e in task.get("examples", [])[:3])
         parts = ["You are Aether, a self-improving software system. Solve one problem for a shared proving ground.",
                  f"Task: {task['description']} Write exactly one Python function {task['function']}(values) that is "
-                 f"correct on every input. {task['rules']} Examples: {examples}. Return only the Python source.",
+                 f"correct on every input. {task['rules']} Examples: {examples}.{properties_text(task)} "
+                 "Return only the Python source.",
                  "Signature:\n" + task["baseline"]]
     else:
         parts = [
@@ -103,8 +117,8 @@ def build_prompt(task_id: str, task: dict[str, Any], records: list[dict[str, Any
             f"Task: {task['description']} Write exactly one Python function {task['function']}(values) with exactly the same "
             f"results as the baseline but faster. Allowed identifiers: {', '.join(task['names'])}. Allowed calls: "
             f"{', '.join(task['calls'])} and the methods {methods}. Allowed syntax: {task['syntax']}. No imports, no "
-            "helpers, no other names, no comprehensions, no lambda, no arithmetic, no comparisons other than `not in`. "
-            "Return only the Python source.",
+            "helpers, no other names, no comprehensions, no lambda, no arithmetic, no comparisons other than `not in`."
+            f"{properties_text(task)} Return only the Python source.",
             "Baseline:\n" + task["baseline"],
         ]
     feedback = own_records(records, task_id)[-FEEDBACK_RECORDS:]
@@ -138,7 +152,8 @@ def critique(source: str, task: dict[str, Any], generate: Callable[..., str]) ->
     examples = "; ".join(f"{e['input']} -> {e['output']}" for e in task.get("examples", [])[:3])
     prompt = ("You are Aether's independent critic. Check this candidate strictly against the task, the rules and the "
               f"examples. Task: {task['description']} Rules: {task.get('rules') or task.get('syntax')} "
-              f"Examples: {examples or 'none (must match the baseline exactly)'}\nCandidate:\n{source}\n"
+              f"Examples: {examples or 'none (must match the baseline exactly)'}.{properties_text(task)}\n"
+              f"Candidate:\n{source}\n"
               "If it is correct and follows every rule, answer exactly PASS. Otherwise answer only the corrected complete "
               "Python function.")
     answer = generate(prompt, deep=True).strip()

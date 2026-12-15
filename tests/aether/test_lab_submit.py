@@ -94,3 +94,14 @@ def test_the_critic_may_replace_a_candidate_once():
     fixed = "def count_distinct(values):\n    return len(set(values))\n"
     assert lab.critique("x", task, lambda prompt, deep=False: "PASS") == ("x", False)
     assert lab.critique("x", task, lambda prompt, deep=False: fixed) == (fixed, True)
+
+
+def test_the_lab_properties_are_stated_in_the_prompt_and_to_the_critic():
+    task = {"kind": "solve", "description": "d", "function": "f", "rules": "r", "baseline": "def f(values):\n    return 0\n",
+            "examples": [{"input": [1], "output": 1}], "properties": ["permutation", "reversal"], "methods": []}
+    text = lab.build_prompt("f", task, [], [])
+    assert "order of the values" in text and "reversed list" in text
+    assert lab.properties_text({"properties": []}) == "" and lab.properties_text({}) == ""
+    seen = []
+    lab.critique("def f(values):\n    return 0\n", task, lambda prompt, deep=False: seen.append(prompt) or "PASS")
+    assert "order of the values" in seen[0]
