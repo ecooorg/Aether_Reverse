@@ -158,13 +158,19 @@ jobs:
               print("- Trend is not estimated until at least two valid snapshots are available.")
           import subprocess
           import os
-          artifact_query = subprocess.run(
-              ["gh", "api", "--paginate", "--jq",
-               ".artifacts[] | select(.expired == false) | .size_in_bytes",
-               f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?per_page=100"],
-              capture_output=True, text=True, timeout=20, check=False,
-          )
-          if artifact_query.returncode == 0:
+          # 2026-12-15: the paginated listing outgrew 20 s and its timeout crashed this step, so the
+          # invariant outputs below were never written and nightly acceptance failed. A slow listing is
+          # now reported as unavailable; the invariant outputs and acceptance checks are unchanged.
+          try:
+              artifact_query = subprocess.run(
+                  ["gh", "api", "--paginate", "--jq",
+                   ".artifacts[] | select(.expired == false) | .size_in_bytes",
+                   f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?per_page=100"],
+                  capture_output=True, text=True, timeout=120, check=False,
+              )
+          except subprocess.TimeoutExpired:
+              artifact_query = None
+          if artifact_query is not None and artifact_query.returncode == 0:
               sizes = [int(line) for line in artifact_query.stdout.splitlines() if line.strip().isdigit()]
               print(f"- GitHub Actions artifacts: {len(sizes)} active / {sum(sizes)} bytes")
           else:

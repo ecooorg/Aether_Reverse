@@ -73,12 +73,15 @@ def _predict(rows: list[dict[str, Any]], tasks: dict[str, Any], task_id: str) ->
     return predict(rows, family(task_id, tasks.get(task_id, {})), task_id)
 
 
-def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Random) -> str | None:
+def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Random,
+                skip: frozenset[str] = frozenset()) -> str | None:
     """Highest expected novelty from Reverse's outcome predictor plus an exploration bonus; a task where Reverse's
     last SATURATION attempts found nothing new is skipped."""
     rows = history(records, tasks)
     scored = []
     for task_id in sorted(tasks):
+        if task_id in skip:
+            continue
         mine = own_records(records, task_id)
         recent = mine[-SATURATION:]
         if len(recent) >= SATURATION and not any(r["novel"] for r in recent):
@@ -176,10 +179,11 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
     written = []
     out.mkdir(parents=True, exist_ok=True)
     written_digests: list[dict[str, str]] = []
+    lost: set[str] = set()  # tasks whose answer this run was known or broken: try other tasks
     for index in range(2 * count):  # a slot lost to a known or broken answer is retried on another task
         if len(written) >= count:
             break
-        task_id = choose_task(tasks, records, rng)
+        task_id = choose_task(tasks, records, rng, frozenset(lost))
         if task_id is None:
             print("every task is saturated for Reverse; idle")
             break
@@ -200,10 +204,12 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
         except SyntaxError:
             print(f"{task_id}: syntax error in the model answer; not submitted")
             records.append(skipped)
+            lost.add(task_id)
             continue
         if digest in accepted or digest in {d["sha"] for d in written_digests}:
             print(f"{task_id}: known solution; not submitted")
             records.append(skipped)
+            lost.add(task_id)
             continue
         document = {"schema": "lab-submission@1", "project": PROJECT, "project_sha": project_sha, "task": task_id,
                     "source": source, "prediction": {"p_accept": forecast(records, task_id, tasks)},

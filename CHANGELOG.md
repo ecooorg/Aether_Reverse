@@ -1,3 +1,8 @@
+## 4.97 — Lab adapter spreads over tasks; sleep summary survives a slow API
+
+- C5.1: the 22:57 lab run wrote 0 of 6 candidates. All 12 model answers were already accepted solutions for `repeated_in_order` and `dedupe_stable`, which the task choice kept picking. A task whose answer was known or broken is now excluded for the rest of the run. Test added.
+- Nightly sleep (22:51 UTC) failed acceptance: the paginated artifact-size listing in the G3 summary step took longer than 20 s, its timeout crashed the step and the invariant outputs were never written. The listing now has 120 s and a timeout is reported as "unavailable"; the invariant outputs and acceptance checks are unchanged.
+
 ## 4.96 — Lab adapter retries lost slots on another task
 
 - C5.1 runs wrote only 1–3 of 6 candidates: the model kept returning already accepted solutions for the same task, and a skipped answer left no trace, so the task choice picked the same task again. A known, duplicate or unparsable answer now counts as a pending attempt on its task (the choice moves on), and the run tries up to twice the requested count to fill its slots. Duplicates within one run are skipped. Tests added.

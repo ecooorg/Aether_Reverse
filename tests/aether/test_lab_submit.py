@@ -131,3 +131,10 @@ def test_slots_lost_to_known_or_broken_answers_are_retried_on_another_task(tmp_p
     written = lab.run(tmp_path, "c" * 40, 2, generate, datetime(2026, 12, 14, tzinfo=UTC), fetcher=files.get)
     assert len(written) == 2 and all(d["task"] == "count_distinct" for d in written)
     assert len(prompts) <= 4  # never more than two model answers per requested slot
+
+
+def test_a_task_that_gave_a_known_answer_is_not_chosen_again_in_the_same_run():
+    tasks = {"a": TASKS["tasks"]["count_distinct"], "b": TASKS["tasks"]["count_distinct"]}
+    rng = __import__("random").Random(1)
+    assert lab.choose_task(tasks, [], rng, frozenset({"a"})) == "b"
+    assert lab.choose_task(tasks, [], rng, frozenset({"a", "b"})) is None
