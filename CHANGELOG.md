@@ -1,3 +1,8 @@
+## 4.92 — C5 sampler counts guard-skipped runs as skipped
+
+- C5.0 finding: 30 of the 42 "successful" attempt-lane runs (`aether_test_evolution.yml`) did no work. The C5 sampler dispatched them with the workflow token, so the actor guard (`github.actor == 'ecooorg'`, unchanged) skipped the attempt job while the router job succeeded. Only 12 runs made attempts (11 started by owner pushes, 1 by the schedule), so the real flow covered 6 of 24 hours, not 24.
+- `scripts/c5_flow.py` (identical in Aether_Genesis, schema `c5-flow-sample@2`) now reads each successful run's jobs and counts a run whose work jobs were all skipped as skipped. Test added. The guard is not changed.
+
 ## 4.91 — Health check watches the lab chain
 
 - The hourly health check now alerts (issue mentioning the owner) when `Aether Lab submissions` has no successful run for 3 hours or `lab-submissions` gets no commit for 4 hours: on 2026-12-14 the chain failed silently twice. Its peer is now Aether_Lab instead of the two labs that freeze on 2026-12-15.
