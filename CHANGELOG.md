@@ -1,3 +1,7 @@
+## 4.93 — C5 sampler kept identical to Aether_Genesis
+
+- `scripts/c5_flow.py` and its test are wrapped to Aether_Genesis's 100-column limit so the shared sampler stays byte-identical in both repositories. No behaviour change.
+
 ## 4.92 — C5 sampler counts guard-skipped runs as skipped
 
 - C5.0 finding: 30 of the 42 "successful" attempt-lane runs (`aether_test_evolution.yml`) did no work. The C5 sampler dispatched them with the workflow token, so the actor guard (`github.actor == 'ecooorg'`, unchanged) skipped the attempt job while the router job succeeded. Only 12 runs made attempts (11 started by owner pushes, 1 by the schedule), so the real flow covered 6 of 24 hours, not 24.

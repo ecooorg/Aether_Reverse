@@ -173,14 +173,19 @@ def list_runs(repo: str, token: str, workflow: str, since: datetime) -> list[dic
     return runs
 
 
-def with_jobs(repo: str, token: str, runs: list[dict[str, Any]], start: datetime) -> list[dict[str, Any]]:
+def with_jobs(
+    repo: str, token: str, runs: list[dict[str, Any]], start: datetime
+) -> list[dict[str, Any]]:
     """Attach the job list to every successful run in the window (one API call each)."""
     out = []
     for run in runs:
         if run.get("conclusion") == "success" and parse_time(run["created_at"]) >= start:
-            data = json.loads(request(f"/repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100", token))
-            run = {**run, "_jobs": [{"name": j.get("name"), "conclusion": j.get("conclusion")}
-                                    for j in data.get("jobs", [])]}
+            path = f"/repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100"
+            jobs = json.loads(request(path, token)).get("jobs", [])
+            run = {
+                **run,
+                "_jobs": [{"name": j.get("name"), "conclusion": j.get("conclusion")} for j in jobs],
+            }
         out.append(run)
     return out
 

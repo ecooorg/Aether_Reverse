@@ -83,11 +83,12 @@ def test_a_run_whose_work_jobs_were_all_skipped_is_not_flow():
     start = c5.parse_time("2026-12-14T00:00:00Z")
     now = c5.parse_time("2026-12-14T03:00:00Z")
     base = {"status": "completed", "conclusion": "success", "event": "workflow_dispatch"}
+    route = {"name": "route", "conclusion": "success"}
     runs = [
         {**base, "id": 1, "created_at": "2026-12-14T00:10:00Z",
-         "_jobs": [{"name": "route", "conclusion": "success"}, {"name": "work", "conclusion": "skipped"}]},
+         "_jobs": [route, {"name": "work", "conclusion": "skipped"}]},
         {**base, "id": 2, "created_at": "2026-12-14T01:10:00Z",
-         "_jobs": [{"name": "route", "conclusion": "success"}, {"name": "work", "conclusion": "success"}]},
+         "_jobs": [route, {"name": "work", "conclusion": "success"}]},
         {**base, "id": 3, "created_at": "2026-12-14T02:10:00Z"},
     ]
     summary = c5.summarize_runs(runs, start, now)
