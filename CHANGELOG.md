@@ -1,3 +1,7 @@
+## 4.95 — Lab adapter submits 6 candidates per hour
+
+- With 3 candidates per hour Reverse could make at most 72 attempts in 24 hours, below the 100 judged attempts that Aether_Lab pre-registered for C5.1. `aether_lab_submit.yml` now passes `--count 6`, the script's existing ceiling and the lab's intake per session. Model calls per run rise accordingly (one generation and one critic pass per candidate); no limit or safeguard changed.
+
 ## 4.94 — Lab adapter states the lab's task properties
 
 - Aether_Lab 0.11.0 publishes metamorphic `properties` per task in `tasks.json` (order-free, duplicate-free, reversal-symmetric) and rejects candidates that break them. `scripts/lab_submit.py` now states them in the generation prompt and to the critic, so Reverse's candidates for C5.1 are judged on rules it was told. Aether_Genesis uses the same published data as a pre-filter. Test added.
