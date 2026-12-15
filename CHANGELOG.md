@@ -1,3 +1,7 @@
+## 4.96 — Lab adapter retries lost slots on another task
+
+- C5.1 runs wrote only 1–3 of 6 candidates: the model kept returning already accepted solutions for the same task, and a skipped answer left no trace, so the task choice picked the same task again. A known, duplicate or unparsable answer now counts as a pending attempt on its task (the choice moves on), and the run tries up to twice the requested count to fill its slots. Duplicates within one run are skipped. Tests added.
+
 ## 4.95 — Lab adapter submits 6 candidates per hour
 
 - With 3 candidates per hour Reverse could make at most 72 attempts in 24 hours, below the 100 judged attempts that Aether_Lab pre-registered for C5.1. `aether_lab_submit.yml` now passes `--count 6`, the script's existing ceiling and the lab's intake per session. Model calls per run rise accordingly (one generation and one critic pass per candidate); no limit or safeguard changed.

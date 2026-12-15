@@ -175,7 +175,10 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
     rng = random.Random(now.strftime("%Y%m%d%H"))
     written = []
     out.mkdir(parents=True, exist_ok=True)
-    for index in range(count):
+    written_digests: list[dict[str, str]] = []
+    for index in range(2 * count):  # a slot lost to a known or broken answer is retried on another task
+        if len(written) >= count:
+            break
         task_id = choose_task(tasks, records, rng)
         if task_id is None:
             print("every task is saturated for Reverse; idle")
@@ -189,14 +192,18 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
         calls_after, tokens_after = usage()
         cost = {"requests": calls_after - calls_before, "tokens": tokens_after - tokens_before,
                 "seconds": round(time.monotonic() - started, 2)}
+        digest = hashlib.sha256(source.encode()).hexdigest()
+        skipped = {"project": {"id": PROJECT}, "task": {"id": task_id}, "verdict": "pending", "novel": False,
+                   "reasons": [], "candidate": {"sha256": digest}}  # steers the next choice to another task
         try:
             ast.parse(source)
         except SyntaxError:
             print(f"{task_id}: syntax error in the model answer; not submitted")
+            records.append(skipped)
             continue
-        digest = hashlib.sha256(source.encode()).hexdigest()
-        if digest in accepted:
+        if digest in accepted or digest in {d["sha"] for d in written_digests}:
             print(f"{task_id}: known solution; not submitted")
+            records.append(skipped)
             continue
         document = {"schema": "lab-submission@1", "project": PROJECT, "project_sha": project_sha, "task": task_id,
                     "source": source, "prediction": {"p_accept": forecast(records, task_id, tasks)},
@@ -206,6 +213,7 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
         name = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{index:02d}-{digest[:12]}.json"
         (out / name).write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
         written.append(document)
+        written_digests.append({"sha": digest})
         records.append({"project": {"id": PROJECT}, "task": {"id": task_id}, "verdict": "pending", "novel": False,
                         "reasons": [], "candidate": {"sha256": digest}})  # spread this run over tasks
     return written

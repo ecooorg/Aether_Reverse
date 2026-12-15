@@ -48,8 +48,10 @@ def test_run_writes_valid_submissions_and_skips_known_solutions(tmp_path):
     ledger = json.dumps(record("unique_sorted", "accepted", True, project="lab", sha=digest)) + "\n"
     files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": ledger.encode(),
              f"candidates/unique_sorted/{digest}.py": KNOWN.encode()}
-    answers = iter(["```python\n" + KNOWN + "```", "def count_distinct(values):\n    return len(set(values))\n",
-                    "not python ("])
+    import itertools
+
+    answers = itertools.chain(["```python\n" + KNOWN + "```", "def count_distinct(values):\n    return len(set(values))\n",
+                               "not python ("], itertools.repeat("def count_distinct(values):\n    return len(set(values))\n"))
     written = lab.run(tmp_path, "c" * 40, 3, lambda prompt, deep=False: "PASS" if deep else next(answers),
                       datetime(2026, 12, 14, tzinfo=UTC), fetcher=files.get)
     assert not any(d["task"] == "unique_sorted" and d["source"] == KNOWN for d in written)
@@ -73,7 +75,9 @@ def test_solve_tasks_are_described_by_rules_and_examples():
 
 def test_submissions_carry_cost_and_a_forecast(tmp_path):
     files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": b""}
-    counter = iter([(0, 0), (1, 120), (1, 120), (2, 260)])
+    import itertools
+
+    counter = itertools.chain([(0, 0), (1, 120), (1, 120), (2, 260)], itertools.repeat((2, 260)))
     written = lab.run(tmp_path, "c" * 40, 2, lambda prompt, deep=False: "def count_distinct(values):\n    return 1\n",
                       datetime(2026, 12, 14, tzinfo=UTC), fetcher=files.get, usage=lambda: next(counter))
     assert written and written[0]["generator"]["cost"]["tokens"] == 120 and 0 < written[0]["prediction"]["p_accept"] < 1
@@ -105,3 +109,25 @@ def test_the_lab_properties_are_stated_in_the_prompt_and_to_the_critic():
     seen = []
     lab.critique("def f(values):\n    return 0\n", task, lambda prompt, deep=False: seen.append(prompt) or "PASS")
     assert "order of the values" in seen[0]
+
+
+def test_slots_lost_to_known_or_broken_answers_are_retried_on_another_task(tmp_path):
+    import hashlib
+
+    digest = hashlib.sha256(KNOWN.encode()).hexdigest()
+    ledger = json.dumps(record("unique_sorted", "accepted", True, project="lab", sha=digest)) + "\n"
+    files = {"tasks.json": json.dumps(TASKS).encode(), "evidence.jsonl": ledger.encode(),
+             f"candidates/unique_sorted/{digest}.py": KNOWN.encode()}
+    prompts = []
+
+    def generate(prompt, deep=False):
+        if deep:
+            return "PASS"
+        prompts.append(prompt)
+        if "unique_sorted" in prompt.split("Write exactly one Python function ")[1][:20]:
+            return KNOWN
+        return f"def count_distinct(values):\n    return len(set(values)) + {len(prompts)} * 0\n"
+
+    written = lab.run(tmp_path, "c" * 40, 2, generate, datetime(2026, 12, 14, tzinfo=UTC), fetcher=files.get)
+    assert len(written) == 2 and all(d["task"] == "count_distinct" for d in written)
+    assert len(prompts) <= 4  # never more than two model answers per requested slot
