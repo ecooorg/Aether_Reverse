@@ -2449,7 +2449,7 @@
       "type": "module",
       "name": "core-version.ts",
       "path": "src/core-version.ts",
-      "content_hash": "sha256:e5f01b552d3656675a07cf9ea7043f8c76113941918fb4fad604c90c784456d6",
+      "content_hash": "sha256:def7029c6933b794d91afdea34b7bcf41a757d6ce1e7345f129efd409bfee67e",
       "origin": "structural",
       "status": "active",
       "sti": 0.129825,
@@ -2458,11 +2458,11 @@
         "VERSION"
       ],
       "evidence_ids": [
-        "ev_1633426e22768033c087b557"
+        "ev_5b9456640edaf54acbdaf327"
       ],
-      "first_seen": "2026-12-15T22:51:44.134730Z",
-      "last_verified": "2026-12-15T22:51:44.134730Z",
-      "updated_at": "2026-12-15T22:51:44.134730Z"
+      "first_seen": "2026-12-16T14:07:02.504373Z",
+      "last_verified": "2026-12-16T14:07:02.504373Z",
+      "updated_at": "2026-12-16T14:07:02.504373Z"
     },
     {
       "id": "module:src/evidence-collect.ts",
@@ -10278,11 +10278,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_34ea725ab8862ca09b9297c0"
+        "ev_aaec68a334da472e492b1625"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-15T22:51:44.876528Z",
+      "updated_at": "2026-12-16T14:07:03.022321Z",
       "stale_since": null
     },
     {
@@ -10298,11 +10298,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_08235e62887c090912475ac5"
+        "ev_4a37fe6fdc9afdd62ac13b27"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-15T22:51:44.905941Z",
+      "updated_at": "2026-12-16T14:07:03.041628Z",
       "stale_since": null
     },
     {
@@ -10318,11 +10318,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_cab10567002b64899f484de2"
+        "ev_f0dd9ed787b44c56c1722c58"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-15T22:51:45.181446Z",
+      "updated_at": "2026-12-16T14:07:03.213209Z",
       "stale_since": null
     },
     {
@@ -18218,11 +18218,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_63ebb11ae15988cec9f27471"
+        "ev_28eb23ff6f875e5208bd972d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-15T22:51:44.439691Z",
+      "updated_at": "2026-12-16T14:07:02.737651Z",
       "stale_since": null
     },
     {
