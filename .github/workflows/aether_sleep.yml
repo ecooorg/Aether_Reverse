@@ -388,9 +388,24 @@ jobs:
           git add aether/state aether/memory
           if ! git diff --cached --quiet; then
             git commit -m "chore(aether): nightly memory consolidation"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                # memory.db is binary and test-evolution evidence commits also rewrite it (run 50020861707)
+                if [ "$(git diff --name-only --diff-filter=U)" = "aether/memory/memory.db" ]; then
+                  git checkout --ours aether/memory/memory.db
+                  git add aether/memory/memory.db
+                  echo "::warning::memory.db changed on main during sleep; kept the copy on main (attempt $attempt)"
+                  GIT_EDITOR=true git rebase --continue || { git rebase --abort; exit 1; }
+                else
+                  git rebase --abort
+                  exit 1
+                fi
+              fi
+              if git push origin HEAD:main; then exit 0; fi
+              echo "Concurrent main update (attempt $attempt/3); retrying."
+            done
+            exit 1
           fi
       - name: Publish morning report to the Aether Direct Channel when present
         if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'
