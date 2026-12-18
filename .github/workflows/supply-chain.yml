@@ -51,7 +51,12 @@ jobs:
           trap 'rc=$?; [ "$rc" = 0 ] || echo "$rc" > ci-logs/03-verify-npm-signatures.exit' EXIT
           {
           mkdir -p ci-logs
-          if npm audit signatures > ci-logs/03-npm-audit-signatures.log 2>&1; then rc=0; else rc=$?; fi
+          # EMISSINGSIGNATUREKEY means the registry key list was not fetched in time (transient); a bad or missing signature never retries
+          for attempt in 1 2 3; do
+            if npm audit signatures > ci-logs/03-npm-audit-signatures.log 2>&1; then rc=0; break; else rc=$?; fi
+            grep -q EMISSINGSIGNATUREKEY ci-logs/03-npm-audit-signatures.log || break
+            echo "attempt $attempt: transient EMISSINGSIGNATUREKEY, retrying" >&2; sleep $((attempt * 10))
+          done
           [ "$rc" = 0 ] || echo "$rc" > ci-logs/03-npm-audit-signatures.exit
           exit "$rc"
           } > ci-logs/03-verify-npm-signatures.log 2>&1

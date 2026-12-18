@@ -21,7 +21,10 @@ for attempt in 1 2 3; do
     exit 0
   fi
 
-  git cat-file -e "$EVOLUTION_SHA^{commit}"
+  if ! git cat-file -e "$EVOLUTION_SHA^{commit}" 2>/dev/null; then
+    echo "Refusing rollback: commit $EVOLUTION_SHA does not exist in this repository." >&2
+    exit 9
+  fi
   subject="$(git show -s --format=%s "$EVOLUTION_SHA")"
   case "$subject" in
     "evo(reverse):"*) ;;
@@ -53,7 +56,10 @@ for attempt in 1 2 3; do
     fi
   done <<< "$changed"
 
-  git merge-base --is-ancestor "$EVOLUTION_SHA" origin/main
+  if ! git merge-base --is-ancestor "$EVOLUTION_SHA" origin/main; then
+    echo "Refusing rollback: commit $EVOLUTION_SHA is not on main (nothing to revert there)." >&2
+    exit 10
+  fi
   git config user.name "github-actions[bot]"
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
   if ! git revert --no-edit "$EVOLUTION_SHA"; then

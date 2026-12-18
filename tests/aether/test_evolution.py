@@ -963,7 +963,7 @@ def test_sandbox_result_line_survives_the_output_caps_even_when_every_step_fails
         (lambda argv: ("capabilities" not in " ".join(argv), 50), False),
     ):
         kept = _run_sandbox_script_in_process(monkeypatch, outcome)
-        monkeypatch.setattr(evolution, "_run", lambda args, workspace, timeout, kept=kept: {
+        monkeypatch.setattr(evolution, "_run", lambda args, workspace, timeout, kept=kept, expected=expected: {
             "ok": expected, "seconds": 1.0, "stdout": kept, "stderr": ""})
         result = evolution._validate_sandbox_tree(tmp_path)
         assert set(result["steps"]) == set(evolution.SANDBOX_VALIDATION_STEPS)

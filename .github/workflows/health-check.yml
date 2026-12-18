@@ -1,10 +1,10 @@
 name: Health Check
 
-# Hourly check that the tools of the experiments work (not of the experiment results): scripts/health_check.py reads GitHub with the
+# Three-hourly check that the tools of the experiments work (not of the experiment results): scripts/health_check.py reads GitHub with the
 # workflow token, decides by .github/health-check.json and, if something is wrong, opens or updates ONE issue labelled `health` that
 # mentions the owner (GitHub e-mails the owner). The job is red when a check fails; a green run is a positive confirmation, with
 # every value in the job summary. It never changes code, only writes that issue and may start the log archive when it is stale.
-# GitHub rarely fires this cron, so the conductor of the loop also starts this workflow whenever the last run is older than 50 minutes
+# GitHub rarely fires this cron, so the ecooorg-scheduler Cloudflare worker dispatches it every 3 hours
 # (and the other repositories check that this one ran).
 
 on:
