@@ -28,7 +28,8 @@ async function inTemp(run: (dir: string) => Promise<void>) {
 }
 test('fileEvidence sha256 equals the digest of the file bytes for random contents across chunk boundaries', async () => {
     await inTemp(async dir => {
-        await fc.assert(fc.asyncProperty(fc.integer({ min: 0, max: 4 * 65536 + 3 }), fc.integer({ min: 0, max: 255 }), async (size, seed) => {
+        const sizes = fc.integer({ min: 0, max: 4 * 65536 + 3 }), seeds = fc.integer({ min: 0, max: 255 });
+        await fc.assert(fc.asyncProperty(sizes, seeds, async (size, seed) => {
             const data = Buffer.alloc(size);
             for (let i = 0; i < size; i += 1)
                 data[i] = (seed + i * 31) & 0xff;
