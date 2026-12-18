@@ -9,7 +9,15 @@ function kv(failing = false) {
   return {
     store,
     writes: 0,
-    async list({ prefix }) { if (failing) throw new Error('down'); return { keys: [...store.keys()].filter(k => k.startsWith(prefix)).sort().map(name => ({ name })), list_complete: true }; },
+    lists: [],
+    async list({ prefix, limit = 1000, cursor }) {
+      if (failing) throw new Error('down');
+      const all = [...store.keys()].filter(k => k.startsWith(prefix)).sort();
+      const start = cursor ? Number(cursor) : 0, page = all.slice(start, start + limit);
+      this.lists.push({ prefix, limit, returned: page.length });
+      const done = start + page.length >= all.length;
+      return { keys: page.map(name => ({ name })), list_complete: done, cursor: done ? undefined : String(start + page.length) };
+    },
     async get(key) { if (failing) throw new Error('down'); return store.has(key) ? store.get(key) : null; },
     async put(key, value) { this.writes++; store.set(key, value); },
   };
@@ -63,4 +71,47 @@ test('a result writes only the answered message and one deterministic reply; a d
   assert.equal(e.AETHER_CHAT.writes, 4, 'each result writes the message and its reply only, never the rest of the history');
   const again = await result(e, { message_id: id, reply: 'answer' });
   assert.equal((await again.json()).duplicate, true);
+});
+
+test('history reads only the newest 100 records with one bounded list call (remark B)', async () => {
+  const e = env();
+  const { webcrypto } = await import('node:crypto');
+  const key = await webcrypto.subtle.importKey('raw', await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(e.SESSION_ENCRYPTION_KEY)), { name: 'AES-GCM' }, false, ['encrypt']);
+  const seal = async value => {
+    const iv = webcrypto.getRandomValues(new Uint8Array(12));
+    const data = new Uint8Array(await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value))));
+    return Buffer.from([...iv, ...data]).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const base = Date.now() - 1_000_000;
+  for (let i = 0; i < 130; i += 1) {
+    const ms = base + i * 1000, id = 'r' + String(9999999999999 - ms).padStart(13, '0') + '-m' + i;
+    e.AETHER_CHAT.store.set('message:ecooorg:' + id, await seal({ id, role: 'user', content: 'm' + i, created_at: new Date(ms).toISOString(), status: 'completed' }));
+  }
+  const legacy = 't' + String(base - 5000).padStart(13, '0') + '-old';
+  e.AETHER_CHAT.store.set('message:ecooorg:' + legacy, await seal({ id: legacy, role: 'user', content: 'old', created_at: new Date(base - 5000).toISOString() }));
+  const cookie = 'aether_session=' + await seal({ login: 'ecooorg', exp: Date.now() + 60000 });
+  const res = await worker.fetch(new Request('https://chat.test/api/messages', { headers: { Cookie: cookie } }), e);
+  assert.equal(res.status, 200);
+  const { messages } = await res.json();
+  assert.equal(messages.length, 100);
+  assert.deepEqual([messages[0].content, messages[99].content], ['m30', 'm129'], 'the newest 100, oldest first');
+  assert.deepEqual(e.AETHER_CHAT.lists, [{ prefix: 'message:ecooorg:r', limit: 100, returned: 100 }], 'no full key enumeration');
+});
+
+test('while fewer than 100 new-style records exist, legacy ids are still read', async () => {
+  const e = env();
+  const { webcrypto } = await import('node:crypto');
+  const key = await webcrypto.subtle.importKey('raw', await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(e.SESSION_ENCRYPTION_KEY)), { name: 'AES-GCM' }, false, ['encrypt']);
+  const seal = async value => {
+    const iv = webcrypto.getRandomValues(new Uint8Array(12));
+    const data = new Uint8Array(await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value))));
+    return Buffer.from([...iv, ...data]).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const now = Date.now(), newId = 'r' + String(9999999999999 - now).padStart(13, '0') + '-n', oldId = 't' + String(now - 9000).padStart(13, '0') + '-o';
+  e.AETHER_CHAT.store.set('message:ecooorg:' + newId, await seal({ id: newId, role: 'user', content: 'new', created_at: new Date(now).toISOString() }));
+  e.AETHER_CHAT.store.set('message:ecooorg:' + oldId, await seal({ id: oldId, role: 'user', content: 'old', created_at: new Date(now - 9000).toISOString() }));
+  e.AETHER_CHAT.store.set('message:ecooorg:4f1c-uuid', await seal({ id: '4f1c-uuid', role: 'user', content: 'uuid', created_at: new Date(now - 20000).toISOString() }));
+  const cookie = 'aether_session=' + await seal({ login: 'ecooorg', exp: Date.now() + 60000 });
+  const res = await worker.fetch(new Request('https://chat.test/api/messages', { headers: { Cookie: cookie } }), e);
+  assert.deepEqual((await res.json()).messages.map(m => m.content), ['uuid', 'old', 'new']);
 });

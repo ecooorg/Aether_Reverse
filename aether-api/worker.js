@@ -75,36 +75,54 @@ async function githubUser(token){
  if(!response.ok)throw new Error("github_user_"+response.status);
  return response.json();
 }
-// Message ids start with "t" and a 13-digit millisecond time, so the KV list (lexicographic) is chronological and
-// only the newest MAX_HISTORY records are fetched. Older ids are UUIDs (they sort before every "t" id) and are read
-// until their 30-day TTL ends. A storage failure is an error, never an empty history; an unreadable single record
-// is skipped and logged by its id only (audit 2026-12-18, AR-02/AR-05).
-const MAX_HISTORY=100,MESSAGE_TTL=60*60*24*30;
-const messageId=(ms=Date.now(),suffix=crypto.randomUUID())=>"t"+String(ms).padStart(13,"0")+"-"+suffix;
+// Message ids start with "r" and 13 digits of (MAX_MS - creation ms), so the KV list (lexicographic) returns the
+// NEWEST records first and one bounded list call of MAX_HISTORY keys is the whole history read: no enumeration of all
+// keys (external audit 2026-12-18, remark B). Ids of earlier versions ("t" + ascending time, or UUIDs) are still read,
+// but only while fewer than MAX_HISTORY "r" records exist; their 30-day TTL ends that path. A storage failure is an
+// error, never an empty history; an unreadable single record is skipped and logged by its id only (AR-02/AR-05).
+const MAX_HISTORY=100,MESSAGE_TTL=60*60*24*30,MAX_MS=9999999999999;
+const messageId=(ms=Date.now(),suffix=crypto.randomUUID())=>"r"+String(MAX_MS-ms).padStart(13,"0")+"-"+suffix;
 class StorageError extends Error{}
-async function messages(env,login){
- const prefix="message:"+login+":",keys=[];
+async function listKeys(env,prefix,limit){
+ const keys=[];
  try{
   let cursor;
   do{
-   const page=await env.AETHER_CHAT.list({prefix,limit:1000,cursor});
+   const page=await env.AETHER_CHAT.list({prefix,limit:Math.min(1000,limit-keys.length),cursor});
    keys.push(...page.keys.map(item=>item.name));
-   cursor=page.list_complete?undefined:page.cursor;
+   cursor=page.list_complete||keys.length>=limit?undefined:page.cursor;
   }while(cursor);
  }catch{throw new StorageError("kv_list_failed")}
- const timed=keys.filter(key=>key.slice(prefix.length).startsWith("t")).sort();
- const wanted=[...keys.filter(key=>!key.slice(prefix.length).startsWith("t")),...timed.slice(-MAX_HISTORY)];
+ return keys;
+}
+async function readRecords(env,keys,prefix){
  let encrypted;
- try{encrypted=await Promise.all(wanted.map(key=>env.AETHER_CHAT.get(key)))}
+ try{encrypted=await Promise.all(keys.map(key=>env.AETHER_CHAT.get(key)))}
  catch{throw new StorageError("kv_read_failed")}
  const items=[];
  for(const [index,value] of encrypted.entries()){
   if(value===null)continue; // expired between list and get
   const item=await unseal(value,env.SESSION_ENCRYPTION_KEY);
   if(item&&typeof item.created_at==="string")items.push(item);
-  else console.error(JSON.stringify({event:"chat_record_unreadable",id:wanted[index].slice(prefix.length)}));
+  else console.error(JSON.stringify({event:"chat_record_unreadable",id:keys[index].slice(prefix.length)}));
  }
+ return items;
+}
+async function messages(env,login){
+ const prefix="message:"+login+":";
+ let keys=await listKeys(env,prefix+"r",MAX_HISTORY);
+ if(keys.length<MAX_HISTORY){
+  // transition only: records written before ids were reversed ("t" + ascending time, or UUIDs)
+  const legacy=(await listKeys(env,prefix,Number.MAX_SAFE_INTEGER)).filter(key=>!key.slice(prefix.length).startsWith("r"));
+  const timed=legacy.filter(key=>key.slice(prefix.length).startsWith("t")).sort();
+  keys=[...keys,...legacy.filter(key=>!key.slice(prefix.length).startsWith("t")),...timed.slice(-(MAX_HISTORY-keys.length))];
+ }
+ const items=await readRecords(env,keys,prefix);
  return items.sort((a,b)=>a.created_at.localeCompare(b.created_at)).slice(-MAX_HISTORY);
+}
+async function message(env,login,id){
+ const prefix="message:"+login+":";
+ return (await readRecords(env,[prefix+id],prefix))[0]||null;
 }
 // Writes only the records passed in. Rewriting the whole history on every send let a stale copy overwrite a status
 // another request had just set, and cost up to 100 KV writes per message (AR-03).
@@ -168,15 +186,18 @@ async function route(request,env){
    let body;
    try{body=await boundedJson(request,20000)}catch(error){return json({error:error?.message==="payload_too_large"?"payload_too_large":"invalid_payload"},error?.message==="payload_too_large"?413:400)}
    if(typeof body.message_id!=="string"||typeof body.reply!=="string"||body.reply.length>12000)return json({error:"invalid_payload"},400);
-   const list=await messages(env,OWNER);
-   const target=list.find(item=>item.id===body.message_id&&item.role==="user");
-   if(!target)return json({error:"message_not_found"},404);
-   if(list.some(item=>item.role==="assistant"&&item.reply_to===body.message_id))return json({ok:true,duplicate:true});
-   if(target.status!=="queued")return json({error:"message_not_pending"},409);
-   target.status=body.status==="failed"?"failed":"completed";
+   // direct reads by key (remark B): the answered message and its deterministic reply, no history listing
+   if(!/^[A-Za-z0-9-]{1,120}$/.test(body.message_id))return json({error:"message_not_found"},404);
+   const target=await message(env,OWNER,body.message_id);
+   if(!target||target.id!==body.message_id||target.role!=="user")return json({error:"message_not_found"},404);
    // one deterministic reply key per message: a concurrent duplicate result writes the same record, not a second reply
    const replyAt=Math.max(Date.parse(target.created_at)||0,0)+1;
-   const reply={id:messageId(replyAt,"reply-"+body.message_id),role:"assistant",content:body.reply,created_at:new Date().toISOString(),reply_to:body.message_id};
+   const replyId=messageId(replyAt,"reply-"+body.message_id);
+   const existing=await message(env,OWNER,replyId);
+   if(existing&&existing.role==="assistant"&&existing.reply_to===body.message_id)return json({ok:true,duplicate:true});
+   if(target.status!=="queued")return json({error:"message_not_pending"},409);
+   target.status=body.status==="failed"?"failed":"completed";
+   const reply={id:replyId,role:"assistant",content:body.reply,created_at:new Date().toISOString(),reply_to:body.message_id};
    await saveMessages(env,OWNER,[target,reply]);
    return json({ok:true});
   }
