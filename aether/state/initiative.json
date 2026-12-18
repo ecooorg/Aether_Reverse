@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-18T16:46:00.237142+00:00",
+  "at": "2026-12-18T17:23:01.425125+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "candidates": 12,
@@ -79,14 +79,6 @@
     "mode": "live",
     "ranked": [
       {
-        "id": "lab:lis_gap_l3",
-        "score": 0.79
-      },
-      {
-        "id": "lab:subarrays_to_l1",
-        "score": 0.79
-      },
-      {
         "id": "lab:subarrays_to_l2",
         "score": 0.79
       },
@@ -95,14 +87,22 @@
         "score": 0.79
       },
       {
+        "id": "lab:subarrays_to_l1",
+        "score": 0.778569
+      },
+      {
         "id": "lab:subarrays_to_l0",
-        "score": 0.760972
+        "score": 0.776166
+      },
+      {
+        "id": "lab:dedupe_stable",
+        "score": 0.754
       }
     ],
     "rejected_reasons": [],
     "score": 0.79,
     "selection": "motivation@1",
-    "winner": "lab:lis_gap_l3"
+    "winner": "lab:subarrays_to_l2"
   },
   "mode": "live",
   "selection": "motivation@1"
