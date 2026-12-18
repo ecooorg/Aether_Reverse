@@ -1,5 +1,5 @@
 {
-  "attempt_count": 303,
+  "attempt_count": 304,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -3828,10 +3828,18 @@
       },
       "status": "test_validated",
       "workflow_run_id": "50301901656"
+    },
+    {
+      "attempt_count": 303,
+      "base_sha": "54fec2609c39527da911b6bbd5abc1f74c5320c0",
+      "candidate_sha": null,
+      "features": null,
+      "status": "rolled_back",
+      "workflow_run_id": "50301901656"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "54fec2609c39527da911b6bbd5abc1f74c5320c0",
+  "base_sha": "f9650ce70886346b3889d9e4e966fa38a0cdb5b2",
   "baseline_validation_cache": {
     "key": "3115271ffc083e65c5ca2e4ec6011963e89396646bb20d948fa5b8be9aaad77a",
     "ok": true,
@@ -3870,9 +3878,9 @@
     "advanced": false,
     "prepared": {
       "accepted": 1,
-      "base": "54fec2609c39527da911b6bbd5abc1f74c5320c0",
+      "base": "f9650ce70886346b3889d9e4e966fa38a0cdb5b2",
       "commits": 1,
-      "main": "1486fc4a5853c5da3dd1c0b84c25015f8aa2ee7a",
+      "main": "0dff529b6e0f4ba339592001e8cd0023faf8a91a",
       "status": "ready"
     },
     "reason": "not_test_validated"
@@ -3881,9 +3889,9 @@
   "max_attempts": 600,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_profile_seconds": 1.421
+    "baseline_profile_seconds": 1.474
   },
-  "recorded_at": "2026-12-18T13:22:52.012844+00:00",
+  "recorded_at": "2026-12-18T13:23:19.928636+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -3900,12 +3908,12 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.9866414665459111,
+          "confidence": 0.9866411739458943,
           "evidence_count": 3,
           "mode": "shadow",
-          "psi": 0.21666754707961178,
+          "psi": 0.2166689864441098,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9552845384387456
+          "robustness": 0.9552839962791645
         },
         "chosen_target": "src/analysis-source.ts",
         "mode": "test_lane_prefilter",
@@ -3919,27 +3927,32 @@
           [
             "(node and dependencies)",
             "",
-            0.665
+            0.68
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.134
+            0.135
           ],
           [
             "(idle)",
             "",
-            0.063
+            0.056
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.038
+            0.04
           ],
           [
             "(garbage collector)",
             "",
-            0.017
+            0.025
+          ],
+          [
+            "(anonymous)",
+            "",
+            0.01
           ],
           [
             "(program)",
@@ -3947,13 +3960,8 @@
             0.008
           ],
           [
-            "(anonymous)",
-            "",
-            0.008
-          ],
-          [
-            "compileForInternalLoader",
-            "node:internal/bootstrap/realm",
+            "slice",
+            "node:buffer",
             0.008
           ]
         ]
@@ -4018,7 +4026,7 @@
           "basis": "pair",
           "expected_fitness": 0.8031,
           "exploration_bonus": 0.0186,
-          "history_n": 302,
+          "history_n": 303,
           "metric_id": "M-05",
           "p_ops_e4": 0.9943,
           "p_validated": 0.9,
@@ -4029,14 +4037,14 @@
         },
         "chosen_rank": 0,
         "evolution_authority": false,
-        "history_n": 302,
+        "history_n": 303,
         "mode": "shadow",
         "pair_count": 116,
         "top": {
           "basis": "pair",
           "expected_fitness": 0.8031,
           "exploration_bonus": 0.0186,
-          "history_n": 302,
+          "history_n": 303,
           "metric_id": "M-05",
           "p_ops_e4": 0.9943,
           "p_validated": 0.9,
@@ -4048,7 +4056,7 @@
         "would_change_choice": false
       },
       "phase_timings": {
-        "baseline_profile_seconds": 1.421
+        "baseline_profile_seconds": 1.474
       },
       "reason": "Candidate generation failed after 3 attempt(s): search_not_found, search_not_found, search_not_found",
       "rollback": "isolated worktree discarded; main was not modified"
