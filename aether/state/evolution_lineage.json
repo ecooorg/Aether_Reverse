@@ -1,0 +1,19 @@
+{
+  "accepted": [
+    {
+      "accepted_at": "2026-12-18T13:16:13.807790+00:00",
+      "attempt": 301,
+      "commit": "1b858d8c5ada466447303a683e8d743cbb37449f",
+      "intervention": "Optimize file reading and hashing chunk size to reduce redundant IO overhead during source inventory analysis.",
+      "kind": "ops",
+      "metric_id": "M-05",
+      "ops_effect": 0.4752475247524752,
+      "target": "src/analysis-source.ts",
+      "wall_effect": -0.05024057570812941
+    }
+  ],
+  "branch": "aether-evolution-lineage",
+  "head": "1b858d8c5ada466447303a683e8d743cbb37449f",
+  "resets": [],
+  "schema": "aether-evolution-lineage@1"
+}
