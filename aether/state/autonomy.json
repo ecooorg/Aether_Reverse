@@ -1,0 +1,20 @@
+{
+  "activated_at": "2026-12-18T20:46:04.240236+00:00",
+  "basis": "owner chat 2026-12-18: A2 switches on automatically when ELG-6 and the rollback drill are green",
+  "elg6": {
+    "checks": {
+      "candidates": true,
+      "iterations_on_distinct_shas": true,
+      "no_gate_bypass": true,
+      "one_candidate_passes_all_gates": true
+    },
+    "evolution_authority": false,
+    "passed": true
+  },
+  "level": "A2",
+  "notification": {
+    "detail": "{\"message\":\"Resource not accessible by integration\",\"documentation_url\":\"https://docs.github.com/rest/issues/issues#create-an-issue\",\"status\":\"403\"}",
+    "sent": false
+  },
+  "published": []
+}
