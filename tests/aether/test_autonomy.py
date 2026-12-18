@@ -1,0 +1,50 @@
+"""A2 autonomy rules (owner decisions 2026-12-18): event-driven activation, full-verification promotion, pace."""
+from datetime import datetime, timedelta, timezone
+
+from aether.core import autonomy
+
+
+def test_activation_needs_elg6_and_a_green_drill_and_no_date():
+    passed = {"shadow_a1": {"elg6": {"passed": True}}}
+    assert autonomy.activation_ready(passed, True) is True
+    assert autonomy.activation_ready(passed, False) is False
+    assert autonomy.activation_ready({"shadow_a1": {"elg6": {"passed": False}}}, True) is False
+    assert autonomy.activation_ready({}, True) is False
+
+
+def test_maybe_activate_records_a2_once_and_reports(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(autonomy, "notify", lambda title, body, repo=None: sent.append(title) or {"sent": True})
+    path = tmp_path / "autonomy.json"
+    trial = {"shadow_a1": {"elg6": {"passed": True}}}
+    assert autonomy.maybe_activate({"shadow_a1": {"elg6": {"passed": False}}}, path, drill=True)["changed"] is False
+    assert autonomy.maybe_activate(trial, path, drill=True) == {"level": "A2", "changed": True}
+    assert autonomy.maybe_activate(trial, path, drill=True) == {"level": "A2", "changed": False}
+    assert sent == ["Aether autonomy A2 is now active"]
+    assert autonomy.load(path)["level"] == "A2"
+
+
+def test_pace_budget_counts_the_last_seven_days_only():
+    now = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    data = {"published": [{"at": (now - timedelta(days=1)).isoformat(), "outcome": "kept"},
+                          {"at": (now - timedelta(days=8)).isoformat(), "outcome": "kept"},
+                          {"at": (now - timedelta(hours=1)).isoformat(), "outcome": "push_failed"}]}
+    assert autonomy.budget_left(data, now) == 1
+    data["published"].append({"at": now.isoformat(), "outcome": "rolled_back"})
+    assert autonomy.budget_left(data, now) == 0
+
+
+def test_only_fully_verified_candidates_are_eligible():
+    good = {"status": "test_validated", "commit": "a" * 40, "details": {
+        "shadow_publication": {"publication_gate_passed": True}, "remote_checks": {"ok": True}}}
+    assert autonomy.eligible(good) is True
+    for broken in ({**good, "status": "test_rolled_back"},
+                   {**good, "details": {**good["details"], "remote_checks": {"ok": False}}},
+                   {**good, "details": {**good["details"], "shadow_publication": {"publication_gate_passed": False}}},
+                   {**good, "commit": None}, None):
+        assert autonomy.eligible(broken) is False
+
+
+def test_a1_never_publishes(tmp_path):
+    assert autonomy.maybe_publish({"status": "test_validated"}, {}, path=tmp_path / "none.json") == {
+        "published": False, "reason": "level_A1"}

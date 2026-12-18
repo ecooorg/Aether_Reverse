@@ -7,13 +7,13 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from aether.core import evolution_lineage, shadow_a1
+from aether.core import autonomy, evolution_lineage, shadow_a1
 from aether.core.experiment import propose_hypothesis
 from aether.core.outcome_predictor import attempt_features
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "aether" / "state" / "test_evolution_trial.json"
-MAX_ATTEMPTS = 600  # owner 2026-12-18: raised from 300 for the cumulative lineage; raise again when it pays
+MAX_ATTEMPTS = 3000  # owner 2026-12-18: continuous chain paced by quotas; this is only a safety ceiling
 GOAL = (
     "Run one controlled test-evolution cycle. Select a single low-risk, falsifiable "
     "improvement in an explicitly allowlisted Reverse analysis, benchmark, or provider "
@@ -72,6 +72,10 @@ def main() -> int:
             "candidate_sha": previous.get("candidate_sha"),
             "features": attempt_features(previous),
         })
+    try:
+        autonomy_before = autonomy.before_attempt(ROOT)
+    except Exception as exc:  # an autonomy failure never blocks the shadow lane
+        autonomy_before = {"error": type(exc).__name__}
     lineage_prepared = evolution_lineage.prepare(ROOT)
     base_sha = evolution_lineage.base_sha(ROOT)
     try:
@@ -97,6 +101,14 @@ def main() -> int:
     except Exception as exc:  # the attempt record must survive a lineage failure
         lineage = {"prepared": lineage_prepared, "advanced": False, "reason": "lineage_error:" + type(exc).__name__}
     complete = attempts >= MAX_ATTEMPTS
+    tally = shadow_a1.update(previous.get("shadow_a1"), result if isinstance(result, dict) else {})
+    autonomy_record = {"before": autonomy_before}
+    try:
+        autonomy_record["activation"] = autonomy.maybe_activate({"shadow_a1": tally})
+        from aether.config_loader import load_settings
+        autonomy_record["promotion"] = autonomy.maybe_publish(result, load_settings(), ROOT)
+    except Exception as exc:  # recorded; the attempt record must survive
+        autonomy_record["error"] = type(exc).__name__ + ":" + str(exc)[:300]
     record = {
         "schema": "aether-test-evolution-trial@1",
         "status": status,
@@ -119,7 +131,8 @@ def main() -> int:
         "branch_cleanup": details.get("test_branch_cleanup"),
         "mainline_modified_by_candidate": mainline_contains_candidate,
         "lineage": lineage,
-        "shadow_a1": shadow_a1.update(previous.get("shadow_a1"), result if isinstance(result, dict) else {}),
+        "shadow_a1": tally,
+        "autonomy": autonomy_record,
         "result": result,
         "recorded_at": datetime.now(timezone.utc).isoformat(),
     }

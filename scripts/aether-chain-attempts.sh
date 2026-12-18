@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs up to CHAIN_MAX further controlled test-evolution attempts in the same job, right after the previous one.
-# Every attempt re-checks the 600 ceiling, stops when an attempt did not record itself (the counter did not grow) and
-# stops after three attempts in a row without test_validated. A rolled-back attempt exits 1 by design and does not stop it. Evidence is committed after each attempt exactly as in the workflow step.
+# Every attempt re-checks the 3000 safety ceiling, stops when an attempt did not record itself (the counter did not grow) and stops on a quota error
+# (test_validated is no longer required to continue). A rolled-back attempt exits 1 by design and does not stop it. Evidence is committed after each attempt exactly as in the workflow step.
 set -uo pipefail
 max="${CHAIN_MAX:-3}"
 state=aether/state/test_evolution_trial.json
@@ -13,11 +13,13 @@ try:
     state = json.load(open("aether/state/test_evolution_trial.json"))
 except (OSError, ValueError):
     print("stop:state_unreadable"); raise SystemExit
-if int(state.get("attempt_count") or 0) >= 600:
+if int(state.get("attempt_count") or 0) >= 3000:
     print("stop:budget_exhausted"); raise SystemExit
-recent = [item.get("status") for item in (state.get("attempt_history") or [])[-2:]] + [state.get("status")]
-if len(recent) == 3 and "test_validated" not in recent:
-    print("stop:three_attempts_without_validation"); raise SystemExit
+# 2026-12-18 (owner): continuous chain, the pace is set by quotas only. A quota or rate-limit error stops the
+# chain; the 15-minute schedule is only a backstop that resumes it.
+text = json.dumps(state.get("result") or {}).lower()
+if any(marker in text for marker in ("resource_exhausted", "quota", " 429", "rate limit", "rate_limit")):
+    print("stop:quota"); raise SystemExit
 print("go")
 PY
 }

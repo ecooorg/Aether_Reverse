@@ -94,7 +94,7 @@ jobs:
     needs: route
     if: >-
       needs.route.outputs.run == 'true' &&
-      github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && github.actor == 'ecooorg' &&
+      github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && (github.actor == 'ecooorg' || (github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]')) &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
     concurrency:
       group: aether-cognitive-lock
@@ -120,8 +120,8 @@ jobs:
           except (OSError, ValueError):
               state = {}
           attempts = int(state.get("attempt_count", 0))
-          run_trial = attempts < 600
-          print(f"Prior attempts: {attempts}; remaining budget: {max(0, 600 - attempts)}; run: {run_trial}")
+          run_trial = attempts < 3000
+          print(f"Prior attempts: {attempts}; remaining budget: {max(0, 3000 - attempts)}; run: {run_trial}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("run_trial=" + ("true" if run_trial else "false") + "\n")
           PY
@@ -264,6 +264,18 @@ jobs:
           MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
           MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
         run: bash scripts/aether-chain-attempts.sh
+
+      - name: Continue the chain immediately (pace set by quotas; the schedule is only a backstop)
+        if: always() && steps.guard.outputs.run_trial == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          verdict="$(bash -c 'source <(sed -n "/^decide()/,/^}/p" scripts/aether-chain-attempts.sh); decide')"
+          if [ "$verdict" = "go" ]; then
+            gh workflow run aether_test_evolution.yml --ref main && echo "Next attempt dispatched."
+          else
+            echo "Chain paused ($verdict); the schedule resumes it."
+          fi
 
       - name: Publish trial outcome
         if: always()
