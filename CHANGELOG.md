@@ -1,3 +1,7 @@
+## 4.99 — Owner rules: direct-to-main and Actions-minutes economy
+
+- `AGENTS.md` begins with the owner's rule that assistants change `main` directly (no pull requests, branches or extra confirmations) and carries the binding Actions-minutes economy rules of 2026-12-18. `aether_ci.yml` cancels runs superseded by a newer push on the same ref. No test or gate changed.
+
 ## 4.98 — Nightly sleep no longer fails on a memory.db rebase conflict
 
 - Nightly sleep run 50020861707 (2026-12-17 09:28 UTC) failed at "Persist Aether state": controlled test-evolution evidence commits changed binary `aether/memory/memory.db` on `main` while sleep ran, so `git rebase` stopped on a conflict and the nightly acceptance failed with it. The persist step now retries up to three times; on a `memory.db` conflict it keeps the copy on `main` (only that night's consolidation rewrite is dropped, the next night redoes it), logs a warning, and still pushes the state files. Any other conflict still fails the step.
