@@ -1,3 +1,7 @@
+## 4.101 — Grounding probe passes the controlled-execution path gate again
+
+- `aether_grounding_probe.yml` failed since 2026-12-08 with "Expected file is outside REVERSE_CWD_ROOT": the stricter path gate also confines the expected-output file and the fixture directory, which live beside `mini-project`. The probe now sets `REVERSE_CWD_ROOT` to the fixtures directory (still read-only, network-less Docker).
+
 ## 4.100 — Chains no longer idle for their slot
 
 - `aether_lab_submit.yml` accepts `trigger=external` (started hourly by the Cloudflare worker `ecooorg-scheduler`) and stops its own self-chain while an external run exists, so no job sleeps for a slot; pip is cached; health-check and workflow-log archive run every 3 hours (health thresholds adjusted).

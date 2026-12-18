@@ -81,7 +81,7 @@ jobs:
             --workdir /workspace --user 1000:1000 \
             --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
             --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
-            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures \
             node:22-bookworm-slim node /workspace/dist/cli-main.js benchmark \
             --command node --arg /workspace/.grounding-probe/fixtures/bench.js \
             --cwd /workspace/.grounding-probe/fixtures/mini-project --timeout 5000 --repeat 3 --json \
@@ -94,7 +94,7 @@ jobs:
             --workdir /workspace --user 1000:1000 \
             --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
             --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
-            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures \
             node:22-bookworm-slim node /workspace/dist/cli-main.js benchmark \
             --command node --arg /workspace/.grounding-probe/fixtures/bench.js \
             --cwd /workspace/.grounding-probe/fixtures/mini-project --timeout 5000 --repeat 3 --json \
@@ -107,7 +107,7 @@ jobs:
             --workdir /workspace --user 1000:1000 \
             --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
             --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
-            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures \
             node:22-bookworm-slim node /workspace/dist/cli-main.js validate \
             --command node --arg /workspace/.grounding-probe/fixtures/bench.js \
             --cwd /workspace/.grounding-probe/fixtures/mini-project \
@@ -121,7 +121,7 @@ jobs:
             --workdir /workspace --user 1000:1000 \
             --env HOME=/tmp --env TMPDIR=/tmp --env REVERSE_HOME=/tmp/reverse-home \
             --env REVERSE_MODE=CONTROLLED_EXECUTION --env REVERSE_COMMAND_ALLOWLIST=node \
-            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures/mini-project \
+            --env REVERSE_CWD_ROOT=/workspace/.grounding-probe/fixtures \
             node:22-bookworm-slim node /workspace/dist/cli-main.js fixtures \
             /workspace/.grounding-probe/fixtures/validation --json \
             > .grounding-probe/out/10-fixtures.json
