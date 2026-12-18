@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 22
       - name: Install Wrangler
-        run: npm install --global wrangler@4
+        run: npm install --global wrangler@4.68.0  # exact version: a redeploy uses the same CLI (audit 2026-12-18, AR-06)
       - name: Find or create private chat KV namespace
         id: kv
         env:
@@ -87,8 +87,15 @@ jobs:
           binding = "AETHER_CHAT"
           id = "$AETHER_CHAT_KV_ID"
 
+          # owner messages: 10 per minute, atomic per Cloudflare location (replaces the KV counter)
+          [[ratelimits]]
+          name = "SEND_LIMITER"
+          namespace_id = "8732194601"
+          simple = { limit = 10, period = 60 }
+
           [vars]
           GITHUB_APP_CLIENT_ID = "$GITHUB_APP_CLIENT_ID"
+          GIT_SHA = "$GITHUB_SHA"
           EOF
           wrangler deploy --config wrangler.toml | tee /tmp/wrangler-deploy.log
           printf '%s' "$GITHUB_APP_CLIENT_SECRET" | wrangler secret put GITHUB_APP_CLIENT_SECRET --config wrangler.toml

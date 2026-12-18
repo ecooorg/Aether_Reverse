@@ -50,10 +50,21 @@ function constantTimeEqual(left,right){
  for(let i=0;i<Math.max(a.length,b.length);i++)diff|=(a[i%a.length]||0)^(b[i%b.length]||0);
  return diff===0;
 }
+// Reads at most maxBytes as the body streams in and cancels past the limit; Content-Length is only an early hint.
 async function boundedJson(request,maxBytes=16384){
- const raw=await request.text();
- if(new TextEncoder().encode(raw).length>maxBytes)throw new Error("payload_too_large");
- return JSON.parse(raw);
+ const declared=request.headers.get("Content-Length");
+ if(declared&&/^\d+$/.test(declared)&&Number(declared)>maxBytes)throw new Error("payload_too_large");
+ const reader=request.body?.getReader(),chunks=[];let total=0;
+ if(reader)for(;;){
+  const {done,value}=await reader.read();
+  if(done)break;
+  total+=value.byteLength;
+  if(total>maxBytes){await reader.cancel();throw new Error("payload_too_large")}
+  chunks.push(value);
+ }
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+ return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
 }
 async function session(request,env){
  const raw=cookie(request,COOKIE);
@@ -64,26 +75,57 @@ async function githubUser(token){
  if(!response.ok)throw new Error("github_user_"+response.status);
  return response.json();
 }
+// Message ids start with "t" and a 13-digit millisecond time, so the KV list (lexicographic) is chronological and
+// only the newest MAX_HISTORY records are fetched. Older ids are UUIDs (they sort before every "t" id) and are read
+// until their 30-day TTL ends. A storage failure is an error, never an empty history; an unreadable single record
+// is skipped and logged by its id only (audit 2026-12-18, AR-02/AR-05).
+const MAX_HISTORY=100,MESSAGE_TTL=60*60*24*30;
+const messageId=(ms=Date.now(),suffix=crypto.randomUUID())=>"t"+String(ms).padStart(13,"0")+"-"+suffix;
+class StorageError extends Error{}
 async function messages(env,login){
+ const prefix="message:"+login+":",keys=[];
  try{
-  const prefix="message:"+login+":",keys=[];
   let cursor;
   do{
    const page=await env.AETHER_CHAT.list({prefix,limit:1000,cursor});
    keys.push(...page.keys.map(item=>item.name));
    cursor=page.list_complete?undefined:page.cursor;
   }while(cursor);
-  const encrypted=await Promise.all(keys.map(key=>env.AETHER_CHAT.get(key)));
-  const items=await Promise.all(encrypted.filter(Boolean).map(value=>unseal(value,env.SESSION_ENCRYPTION_KEY)));
-  return items.filter(Boolean).sort((a,b)=>a.created_at.localeCompare(b.created_at)).slice(-100);
- }catch{return []}
+ }catch{throw new StorageError("kv_list_failed")}
+ const timed=keys.filter(key=>key.slice(prefix.length).startsWith("t")).sort();
+ const wanted=[...keys.filter(key=>!key.slice(prefix.length).startsWith("t")),...timed.slice(-MAX_HISTORY)];
+ let encrypted;
+ try{encrypted=await Promise.all(wanted.map(key=>env.AETHER_CHAT.get(key)))}
+ catch{throw new StorageError("kv_read_failed")}
+ const items=[];
+ for(const [index,value] of encrypted.entries()){
+  if(value===null)continue; // expired between list and get
+  const item=await unseal(value,env.SESSION_ENCRYPTION_KEY);
+  if(item&&typeof item.created_at==="string")items.push(item);
+  else console.error(JSON.stringify({event:"chat_record_unreadable",id:wanted[index].slice(prefix.length)}));
+ }
+ return items.sort((a,b)=>a.created_at.localeCompare(b.created_at)).slice(-MAX_HISTORY);
 }
+// Writes only the records passed in. Rewriting the whole history on every send let a stale copy overwrite a status
+// another request had just set, and cost up to 100 KV writes per message (AR-03).
 async function saveMessages(env,login,items){
- await Promise.all(items.map(async item=>env.AETHER_CHAT.put("message:"+login+":"+item.id,await seal(item,env.SESSION_ENCRYPTION_KEY),{expirationTtl:60*60*24*30})));
+ try{
+  await Promise.all(items.map(async item=>env.AETHER_CHAT.put("message:"+login+":"+item.id,await seal(item,env.SESSION_ENCRYPTION_KEY),{expirationTtl:MESSAGE_TTL})));
+ }catch{throw new StorageError("kv_write_failed")}
 }
 export default {
  async fetch(request,env){
+  try{return await route(request,env)}
+  catch(error){
+   if(!(error instanceof StorageError))throw error;
+   console.error(JSON.stringify({event:"chat_storage_error",code:error.message}));
+   return json({error:"storage_unavailable"},503,cors(request,env));
+  }
+ }
+};
+async function route(request,env){
   const url=new URL(request.url),headers=cors(request,env);
+  if(url.pathname==="/health"&&request.method==="GET")return json({ok:true,service:"aether-chat-api",commit:env.GIT_SHA||null});
   if(request.method==="OPTIONS"){
    if(!headers["Access-Control-Allow-Origin"])return new Response(null,{status:403});
    return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Max-Age":"600"}});
@@ -124,7 +166,7 @@ export default {
   if(url.pathname==="/api/result"&&request.method==="POST"){
    if(!env.AETHER_WORKFLOW_SECRET||!constantTimeEqual(request.headers.get("Authorization")||"","Bearer "+env.AETHER_WORKFLOW_SECRET))return json({error:"unauthorized"},401);
    let body;
-   try{body=await boundedJson(request,20000)}catch{return json({error:"invalid_payload"},400)}
+   try{body=await boundedJson(request,20000)}catch(error){return json({error:error?.message==="payload_too_large"?"payload_too_large":"invalid_payload"},error?.message==="payload_too_large"?413:400)}
    if(typeof body.message_id!=="string"||typeof body.reply!=="string"||body.reply.length>12000)return json({error:"invalid_payload"},400);
    const list=await messages(env,OWNER);
    const target=list.find(item=>item.id===body.message_id&&item.role==="user");
@@ -132,8 +174,10 @@ export default {
    if(list.some(item=>item.role==="assistant"&&item.reply_to===body.message_id))return json({ok:true,duplicate:true});
    if(target.status!=="queued")return json({error:"message_not_pending"},409);
    target.status=body.status==="failed"?"failed":"completed";
-   list.push({id:crypto.randomUUID(),role:"assistant",content:body.reply,created_at:new Date().toISOString(),reply_to:body.message_id});
-   await saveMessages(env,OWNER,list);
+   // one deterministic reply key per message: a concurrent duplicate result writes the same record, not a second reply
+   const replyAt=Math.max(Date.parse(target.created_at)||0,0)+1;
+   const reply={id:messageId(replyAt,"reply-"+body.message_id),role:"assistant",content:body.reply,created_at:new Date().toISOString(),reply_to:body.message_id};
+   await saveMessages(env,OWNER,[target,reply]);
    return json({ok:true});
   }
   if(url.pathname==="/config.js"&&request.method==="GET")return new Response("window.AETHER_API_URL = location.origin;\n",{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
@@ -147,23 +191,22 @@ export default {
   if(url.pathname==="/api/messages"&&request.method==="GET")return json({messages:await messages(env,current.login)},200,headers);
   if(url.pathname==="/api/send"&&request.method==="POST"){
    let body;
-   try{body=await boundedJson(request,24000)}catch{return json({error:"invalid_payload"},400)}
+   try{body=await boundedJson(request,24000)}catch(error){return json({error:error?.message==="payload_too_large"?"payload_too_large":"invalid_payload"},error?.message==="payload_too_large"?413:400,headers)}
    const text=String(body.message||"").trim();
    if(!text||text.length>6000)return json({error:"message_must_be_1_to_6000_chars"},400,headers);
-   const minute=Math.floor(Date.now()/60000),rateKey="rate:"+current.login+":"+minute;
-   const count=Number(await env.AETHER_CHAT.get(rateKey)||"0");
-   if(count>=10)return json({error:"rate_limited"},429,headers);
-   await env.AETHER_CHAT.put(rateKey,String(count+1),{expirationTtl:120});
-   const id=crypto.randomUUID(),list=await messages(env,current.login);
+   // Cloudflare rate limiting binding (atomic per location); the former KV get/put counter could be raced (AR-04)
+   if(!env.SEND_LIMITER)return json({error:"rate_limiter_unavailable"},503,headers);
+   if(!(await env.SEND_LIMITER.limit({key:"send:"+current.login}))?.success)return json({error:"rate_limited"},429,headers);
+   const id=messageId(),list=await messages(env,current.login);
    const conversation_context=fitContext(text,list);
-   list.push({id,role:"user",content:text,created_at:new Date().toISOString(),status:"queued"});
-   await saveMessages(env,current.login,list);
+   const message={id,role:"user",content:text,created_at:new Date().toISOString(),status:"queued"};
+   await saveMessages(env,current.login,[message]);
    const dispatched=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW+"/dispatches",{
     method:"POST",headers:{Authorization:"Bearer "+current.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json","User-Agent":"Aether-Chat"},
     body:JSON.stringify({ref:"main",inputs:{encrypted_payload:await seal({message:text,conversation_context},env.SESSION_ENCRYPTION_KEY),message_id:id}})
    });
    if(!dispatched.ok){
-    list[list.length-1].status="failed";await saveMessages(env,current.login,list);
+    message.status="failed";await saveMessages(env,current.login,[message]);
     return json({error:"workflow_dispatch_failed",status:dispatched.status},502,headers);
    }
    return json({ok:true,message_id:id},202,headers);
@@ -171,5 +214,4 @@ export default {
   if(url.pathname==="/config.js"&&request.method==="GET")return new Response("window.AETHER_API_URL = location.origin;\n",{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store"}});
   if(env.ASSETS)return env.ASSETS.fetch(request);
   return json({error:"not_found"},404,headers);
- }
-};
+}

@@ -1,3 +1,11 @@
+## 4.104 — Chat API audit fixes: bounded bodies, real storage errors, per-record writes, atomic send limit
+
+- `aether-api/worker.js`: request bodies are read as a stream and cancelled past the limit (AR-01, 413 instead of reading everything); a KV list/read/write failure answers 503 `storage_unavailable` instead of an empty history, and an unreadable record is skipped and logged by id (AR-02).
+- Only the records that change are written: a send writes its own message, a result writes the answered message and one reply with a deterministic key. The whole history used to be rewritten, so a stale copy could overwrite a status set by a concurrent request and one message cost up to 100 KV writes (AR-03); concurrent duplicate results now share one reply.
+- Message ids start with a millisecond time (`t…`), so only the newest 100 records are fetched; older UUID ids are read until their TTL ends (AR-05).
+- `/api/send` uses the Cloudflare rate-limiting binding `SEND_LIMITER` instead of a KV get/put counter (AR-04); `/health` reports the deployed commit (`GIT_SHA`); the deploy workflow pins `wrangler@4.68.0` (AR-06).
+- Behaviour tests: `tests/aether-chat-api.test.mjs` (part of `npm test`).
+
 ## 4.103 — External scheduler starts recognised by who started them
 
 - `aether_lab_submit.yml`: 4.100 marked scheduler starts with a custom run name, but the health checks match runs by name, so "Aether Lab submissions" could look stale. The run name is the workflow name again; an external start is a `workflow_dispatch` that `github-actions[bot]` did not trigger.
