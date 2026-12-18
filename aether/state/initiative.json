@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-18T19:07:39.780422+00:00",
+  "at": "2026-12-18T19:15:52.877209+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "candidates": 12,
@@ -91,12 +91,12 @@
         "score": 0.754
       },
       {
-        "id": "lab:subarrays_to_l1",
-        "score": 0.750528
-      },
-      {
         "id": "lab:pairs_summing_l0",
         "score": 0.7337
+      },
+      {
+        "id": "lab:pairs_summing_l2",
+        "score": 0.732711
       }
     ],
     "rejected_reasons": [],
