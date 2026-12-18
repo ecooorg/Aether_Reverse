@@ -1,3 +1,7 @@
+## 4.103 — External scheduler starts recognised by who started them
+
+- `aether_lab_submit.yml`: 4.100 marked scheduler starts with a custom run name, but the health checks match runs by name, so "Aether Lab submissions" could look stale. The run name is the workflow name again; an external start is a `workflow_dispatch` that `github-actions[bot]` did not trigger.
+
 ## 4.102 — Audit fixes: lab submissions run the commit they name, transient npm signature retry, explicit rollback refusals
 
 - `aether_lab_submit.yml` checks out `github.sha` instead of `main`, so the code that proposes is the commit reported as `project_sha` (a push between dispatch and job start used to mix them).
