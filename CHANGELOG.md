@@ -1,3 +1,7 @@
+## 4.100 — Chains no longer idle for their slot
+
+- `aether_lab_submit.yml` accepts `trigger=external` (started hourly by the Cloudflare worker `ecooorg-scheduler`) and stops its own self-chain while an external run exists, so no job sleeps for a slot; pip is cached; health-check and workflow-log archive run every 3 hours (health thresholds adjusted).
+
 ## 4.99 — Owner rules: direct-to-main and Actions-minutes economy
 
 - `AGENTS.md` begins with the owner's rule that assistants change `main` directly (no pull requests, branches or extra confirmations) and carries the binding Actions-minutes economy rules of 2026-12-18. `aether_ci.yml` cancels runs superseded by a newer push on the same ref. No test or gate changed.
