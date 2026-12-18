@@ -493,7 +493,8 @@ One line per release, oldest first. Details are in the patch records above and t
 | 4.97.0 | Lab adapter avoids tasks that gave known answers; sleep summary survives a slow artifact listing | Exact-SHA Actions verification pending |
 | 4.98.0 | Nightly sleep survives a memory.db conflict with concurrent test-evolution evidence commits | Exact-SHA Actions verification pending |
 | 4.99.0 | Owner rules in AGENTS.md: direct-to-main and Actions-minutes economy; CI cancels superseded runs | Exact-SHA Actions verification pending |
-| 4.101.0 | Chains stop idling for their slot (external scheduler), 3-hourly health and log archive | Exact-SHA Actions verification pending |
+| 4.100.0 | Chains stop idling for their slot (external scheduler), 3-hourly health and log archive | Exact-SHA Actions verification pending |
+| 4.101.0 | Grounding probe passes the controlled-execution path gate | Exact-SHA Actions verification pending |
 | 4.60.0 | Owner report format rule (docs) | Exact-SHA Actions verification pending |
 | 4.59.0 | Attempt ceiling 300 | check pending |
 | 4.58.0 | EV-11 predictor selection, test lane | check pending |
