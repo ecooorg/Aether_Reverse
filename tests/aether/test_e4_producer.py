@@ -120,8 +120,9 @@ def test_crashing_measurement_is_recorded_not_dropped():
     assert summarize(observations)["reason"] == "metric_missing_or_non_positive"
 
 
-def test_producer_is_shadow_only_and_not_wired_into_publication():
+def test_producer_feeds_publication_only_through_the_fail_closed_decision():
     evolution = (ROOT / "aether/core/evolution.py").read_text(encoding="utf-8")
     assert "e4_producer" not in evolution
-    assert "evaluate_publication_gate(None,None)" in evolution
+    assert "evaluate_publication_gate(None,None)" not in evolution  # 4.108: measured evidence, not a stub
+    assert "publication_decision_from_e4(e4_shadow)" in evolution
     assert e4_producer.MODE == "shadow"

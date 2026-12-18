@@ -98,10 +98,13 @@ def test_publication_gate_fails_closed(evidence, measurements, reason):
 
 def test_production_commit_is_preceded_by_the_publication_gate_and_test_lane_is_not():
     source = (ROOT / "aether/core/evolution.py").read_text(encoding="utf-8")
-    gate_at = source.index("evaluate_publication_gate(None,None)")
+    # 4.108: the live lane is gated by the decision measured in this session (shadow lane records the same one)
+    decided_at = source.index("shadow_publication=publication_decision_from_e4(e4_shadow)")
+    gate_at = source.index("publication_gate=shadow_publication")
     commit_at = source.index("commit_sha=commit_evolution(")
     test_publish_at = source.index("publish_test_candidate(worktree")
-    assert test_publish_at < gate_at < commit_at
+    assert decided_at < test_publish_at < gate_at < commit_at
+    assert 'if publication_gate.get("publication_gate_passed") is not True:' in source[gate_at:commit_at]
     assert "if test_mode:" in source[test_publish_at - 120:test_publish_at]
 
 

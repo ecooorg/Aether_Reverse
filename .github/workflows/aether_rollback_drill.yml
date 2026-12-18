@@ -1,0 +1,83 @@
+name: Aether rollback drill
+
+# ELG-4 drill (4.108, owner decision 2026-12-18 "first a shadow run, then A2"): seed a failing evo(reverse) commit
+# on a disposable aether-drill/<32 hex> branch cut from main, prove the local required checks catch it, revert it
+# with the exact production rollback script, verify the branch tree equals main's tree again, delete the branch.
+# main is never written. Weekly and on dispatch.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aether-rollback-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Seed a failing evolution commit on a disposable branch
+        id: seed
+        run: |
+          set -euo pipefail
+          base="$(git rev-parse HEAD)"
+          branch="aether-drill/$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b drill-work
+          # seeded regression in an allowlisted file: sha256 returns a wrong digest
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/core-util.ts"); t = p.read_text()
+          old = "createHash('sha256').update(data).digest('hex');"
+          assert old in t, "seed anchor missing"
+          p.write_text(t.replace(old, "createHash('sha256').update(data).digest('hex').split('').reverse().join('');", 1))
+          PY
+          git commit -qam "evo(reverse): rollback drill seeded regression (never merged)"
+          seed="$(git rev-parse HEAD)"
+          git push -q origin "HEAD:refs/heads/$branch"
+          echo "base=$base" >> "$GITHUB_OUTPUT"; echo "seed=$seed" >> "$GITHUB_OUTPUT"; echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - name: The required checks must reject the seeded commit
+        run: |
+          npm ci --no-audit --no-fund
+          if npm test > drill-tests.log 2>&1; then echo "Seeded regression was NOT caught"; exit 1; fi
+          grep -E "^# (pass|fail)" drill-tests.log || true
+          echo "Seeded regression caught by npm test."
+      - name: Revert with the production rollback script on the drill branch
+        env:
+          EVOLUTION_SHA: ${{ steps.seed.outputs.seed }}
+          AETHER_ROLLBACK_BRANCH: ${{ steps.seed.outputs.branch }}
+        run: bash scripts/aether-rollback-evolution.sh
+      - name: Verify the drill branch is back to main's tree
+        env:
+          BRANCH: ${{ steps.seed.outputs.branch }}
+          BASE: ${{ steps.seed.outputs.base }}
+          SEED: ${{ steps.seed.outputs.seed }}
+        run: |
+          git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+          test "$(git rev-parse "origin/$BRANCH^{tree}")" = "$(git rev-parse "$BASE^{tree}")"
+          git log -1 --format=%B "origin/$BRANCH" | grep -Fq "This reverts commit $SEED."
+          test "$(git ls-remote origin refs/heads/main | awk '{print $1}')" != "$SEED"
+          echo "### Rollback drill passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "seed $SEED reverted on $BRANCH; tree equals main $BASE; main untouched" >> "$GITHUB_STEP_SUMMARY"
+      - name: Delete the drill branch
+        if: always() && steps.seed.outputs.branch != ''
+        env:
+          BRANCH: ${{ steps.seed.outputs.branch }}
+        run: |
+          git push -q origin --delete "$BRANCH" || true
+          test -z "$(git ls-remote origin "refs/heads/$BRANCH")"

@@ -95,14 +95,12 @@ def test_sandbox_script_output_fits_the_marker_budget():
     assert len(line) < 2000
 
 
-def test_evolution_runs_e4_only_in_the_test_lane_and_never_gates_on_it():
+def test_evolution_measures_e4_in_both_lanes_and_reads_it_only_through_the_publication_decision():
     source = (ROOT / "aether/core/evolution.py").read_text(encoding="utf-8")
-    call = source.index("e4_shadow=measure_candidate_e4(")
-    branch = source.rindex("if test_mode:", 0, call)
-    assert source.index("else:", branch) > call
+    source.index("e4_shadow=measure_candidate_e4(")
     for read in ("if e4_shadow", "e4_shadow[", "e4_shadow.get", "e4_shadow and", "not e4_shadow"):
-        assert read not in source  # recorded only, never read by a decision
-    assert "evaluate_publication_gate(None,None)" in source  # production still fails closed
+        assert read not in source  # no ad-hoc reads
+    assert source.count("publication_decision_from_e4(e4_shadow)") == 1
 
 
 def test_behaviour_change_and_unmeasurable_metrics_yield_no_e4(tmp_path):

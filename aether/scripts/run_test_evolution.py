@@ -7,7 +7,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from aether.core import evolution_lineage
+from aether.core import evolution_lineage, shadow_a1
 from aether.core.experiment import propose_hypothesis
 from aether.core.outcome_predictor import attempt_features
 
@@ -119,6 +119,7 @@ def main() -> int:
         "branch_cleanup": details.get("test_branch_cleanup"),
         "mainline_modified_by_candidate": mainline_contains_candidate,
         "lineage": lineage,
+        "shadow_a1": shadow_a1.update(previous.get("shadow_a1"), result if isinstance(result, dict) else {}),
         "result": result,
         "recorded_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -134,7 +135,7 @@ def main() -> int:
         "status", "attempt_count", "max_attempts", "complete", "base_sha",
         "workflow_run_id", "candidate_sha", "target", "test_branch",
         "mainline_modified_by_candidate", "lineage",
-    )}, ensure_ascii=False))
+    )} | {"elg6": record["shadow_a1"].get("elg6")}, ensure_ascii=False))
     return 0 if status == "test_validated" else 1
 
 

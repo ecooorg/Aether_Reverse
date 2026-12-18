@@ -17,7 +17,7 @@ from aether.core.git_sync import (EvolutionPublishedError,commit_evolution,delet
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate
 from aether.core.candidate_generation import CandidateGenerationError, generate_candidate_patch
-from aether.core.publication_gate import evaluate_publication_gate
+from aether.core.publication_gate import evaluate_publication_gate, publication_decision_from_e4
 from aether.storage.db import connect,reflect
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -897,9 +897,10 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
         if candidate_seconds>max(30.0,baseline_seconds*2.0):
             raise RuntimeError("Candidate validation runtime regressed by more than 2x")
         e4_shadow=None
-        if test_mode:
-            # B1 (4.24): measure baseline versus candidate with the E4 producer, shadow only; never changes
-            # the outcome of this attempt and is not read by any gate.
+        if True:
+            # B1 (4.24) measures baseline versus candidate with the E4 producer. Since 4.108 the same measurement
+            # feeds publication_decision_from_e4: recorded as a shadow decision in the test lane, and the
+            # fail-closed gate of the live lane (which before 4.108 always rejected for lack of evidence).
             phase_started=time.monotonic()
             try:
                 from aether.core.e4_sandbox import measure_candidate_e4
@@ -909,14 +910,14 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
             except Exception as exc:
                 e4_shadow={"mode":"shadow","status":"unavailable","reason":type(exc).__name__}
             phase_timings["e4_shadow_seconds"]=round(time.monotonic()-phase_started,3)
+        shadow_publication=publication_decision_from_e4(e4_shadow)
         if test_mode:
             test_branch="aether-test-evolution/"+uuid.uuid4().hex
             test_publication=publish_test_candidate(worktree,preview_commit_sha,head,test_branch,main_sha=main_head)
             commit_sha=preview_commit_sha
         else:
-            # Publication to main needs post-execution E4 evidence (T2-03-D1). No producer exists yet
-            # (NEXT.md CG-09), so this fails closed; the isolated test lane above is not affected.
-            publication_gate=evaluate_publication_gate(None,None)
+            # Publication to main needs post-execution E4 evidence (T2-03-D1), measured above in this session.
+            publication_gate=shadow_publication
             if publication_gate.get("publication_gate_passed") is not True:
                 raise RuntimeError("Publication gate rejected candidate: "+str(publication_gate.get("reason")))
             try:
@@ -945,6 +946,7 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
                  "last_completed_phase":_last_completed_phase(phase_timings),
                  "remote_checks":remote_checks,"test_evolution":test_mode,
                  "test_branch":test_branch,"test_publication":test_publication,"e4_shadow":e4_shadow,
+                 "shadow_publication":shadow_publication,
                  "candidate_prescreen":prescreen,"baseline_profile":baseline_profile,
                  "global_evolution_enabled":bool(security.get("evolution_enabled",False))}
         if test_mode:

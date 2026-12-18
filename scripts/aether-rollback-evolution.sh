@@ -6,16 +6,23 @@ source "$SCRIPT_DIR/aether-evolution-path-policy.sh"
 SETTINGS_FILE="${AETHER_POLICY_SETTINGS:-$PWD/aether/config/settings.yaml}"
 
 : "${EVOLUTION_SHA:?EVOLUTION_SHA is required}"
+# 4.108: the rollback drill (aether_rollback_drill.yml) runs this exact script against a disposable
+# aether-drill/<32 hex> branch; every other caller reverts on main.
+BRANCH="${AETHER_ROLLBACK_BRANCH:-main}"
+if [ "$BRANCH" != "main" ] && [[ ! "$BRANCH" =~ ^aether-drill/[0-9a-f]{32}$ ]]; then
+  echo "Invalid rollback branch" >&2
+  exit 2
+fi
 if [[ ! "$EVOLUTION_SHA" =~ ^[0-9a-f]{40}$ ]]; then
   echo "Invalid evolution commit SHA" >&2
   exit 2
 fi
 
 for attempt in 1 2 3; do
-  git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-  git checkout -B main origin/main
+  git fetch --no-tags origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+  git checkout -B "$BRANCH" "origin/$BRANCH"
 
-  existing_revert="$(git log --fixed-strings --grep="This reverts commit $EVOLUTION_SHA." --format=%H origin/main)"
+  existing_revert="$(git log --fixed-strings --grep="This reverts commit $EVOLUTION_SHA." --format=%H "origin/$BRANCH")"
   if [ -n "$existing_revert" ]; then
     echo "Evolution commit is already reverted."
     exit 0
@@ -56,34 +63,34 @@ for attempt in 1 2 3; do
     fi
   done <<< "$changed"
 
-  if ! git merge-base --is-ancestor "$EVOLUTION_SHA" origin/main; then
-    echo "Refusing rollback: commit $EVOLUTION_SHA is not on main (nothing to revert there)." >&2
+  if ! git merge-base --is-ancestor "$EVOLUTION_SHA" "origin/$BRANCH"; then
+    echo "Refusing rollback: commit $EVOLUTION_SHA is not on $BRANCH (nothing to revert there)." >&2
     exit 10
   fi
   git config user.name "github-actions[bot]"
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
   if ! git revert --no-edit "$EVOLUTION_SHA"; then
     git revert --abort || true
-    echo "Rollback conflict; refusing to rewrite or force-push main." >&2
+    echo "Rollback conflict; refusing to rewrite or force-push $BRANCH." >&2
     exit 7
   fi
 
-  if git push origin HEAD:refs/heads/main; then
+  if git push origin "HEAD:refs/heads/$BRANCH"; then
     rollback_sha="$(git rev-parse HEAD)"
     if ! git show -s --format=%B "$rollback_sha" | grep -Fq "This reverts commit $EVOLUTION_SHA."; then
       echo "Local revert commit does not contain the expected rollback marker." >&2
       exit 8
     fi
-    git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-    if git merge-base --is-ancestor "$rollback_sha" origin/main; then
-      echo "Remote rollback verified on origin/main."
+    git fetch --no-tags origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+    if git merge-base --is-ancestor "$rollback_sha" "origin/$BRANCH"; then
+      echo "Remote rollback verified on origin/$BRANCH."
       exit 0
     fi
-    echo "Push returned success but the exact revert commit is not an ancestor of origin/main." >&2
+    echo "Push returned success but the exact revert commit is not an ancestor of origin/$BRANCH." >&2
     exit 8
   fi
 
-  echo "main moved during rollback attempt $attempt; retrying against latest origin/main." >&2
+  echo "$BRANCH moved during rollback attempt $attempt; retrying against latest origin/$BRANCH." >&2
   git revert --abort || true
   sleep "$attempt"
 done

@@ -89,3 +89,26 @@ def evaluate_publication_gate(evidence_items, measurements):
         "candidate_execution_authorized": False,
         "evolution_authority": False,
     }
+
+
+def publication_decision_from_e4(e4_result):
+    """Publication decision from one sandbox E4 measurement (4.108; closes the CG-09 gap of the live path).
+
+    The same function decides the shadow lane (recorded, never acted on) and, once the owner enables live
+    evolution, the live lane. It tries the exact operation count first (deterministic, no timing noise) and then
+    wall time; each summary must pass ``evaluate_publication_gate`` on its own evidence and measurements. Any
+    missing or malformed input fails closed.
+    """
+    if not isinstance(e4_result, dict) or e4_result.get("status") == "unavailable":
+        return {**_rejected("e4_measurement_unavailable"), "basis": None, "tried": {}}
+    tried = {}
+    candidates = [("ops", e4_result.get("ops") or {}), ("wall", e4_result)]
+    for basis, summary in candidates:
+        if not isinstance(summary, dict):
+            tried[basis] = "summary_invalid"
+            continue
+        decision = evaluate_publication_gate(summary.get("evidence"), summary.get("measurements"))
+        tried[basis] = decision.get("reason")
+        if decision.get("publication_gate_passed") is True:
+            return {**decision, "basis": basis, "tried": tried}
+    return {**_rejected("no_e4_basis_passed"), "basis": None, "tried": tried}
