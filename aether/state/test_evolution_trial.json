@@ -1,5 +1,5 @@
 {
-  "attempt_count": 308,
+  "attempt_count": 309,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -3877,22 +3877,30 @@
       "features": null,
       "status": "rolled_back",
       "workflow_run_id": "50304619124"
+    },
+    {
+      "attempt_count": 308,
+      "base_sha": "80db5e3c9a9aa69b9d5ba7556e042518b2511ab8",
+      "candidate_sha": null,
+      "features": null,
+      "status": "proposal_only",
+      "workflow_run_id": "50304619124"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "80db5e3c9a9aa69b9d5ba7556e042518b2511ab8",
+  "base_sha": "668bd66257a91e4feca620508df830c0d41db21a",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
   "global_evolution_enabled": false,
-  "last_completed_phase": null,
+  "last_completed_phase": "baseline_validation",
   "lineage": {
     "advanced": false,
     "prepared": {
       "accepted": 1,
-      "base": "80db5e3c9a9aa69b9d5ba7556e042518b2511ab8",
+      "base": "668bd66257a91e4feca620508df830c0d41db21a",
       "commits": 1,
-      "main": "5f02a16353c9dc3bc24d66d9f413ad9417543a95",
+      "main": "17455385019fb905deb9562ddf462063cadf5a79",
       "status": "ready"
     },
     "reason": "not_test_validated"
@@ -3900,120 +3908,315 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 600,
   "owner_authorized": true,
-  "phase_timings": null,
-  "recorded_at": "2026-12-18T13:37:11.262597+00:00",
+  "phase_timings": {
+    "baseline_cache_hit": 0,
+    "baseline_profile_seconds": 1.477,
+    "baseline_validation_seconds": 51.367,
+    "candidate_application_seconds": 0.064,
+    "candidate_formatting_changed": false,
+    "candidate_formatting_seconds": 0.338,
+    "candidate_generation_attempts": 1,
+    "candidate_generation_seconds": 3.258,
+    "candidate_prescreen_seconds": 63.491,
+    "candidate_type_check_repairs": 0
+  },
+  "recorded_at": "2026-12-18T13:40:36.131965+00:00",
   "remote_checks": null,
   "result": {
-    "critic": {
-      "approval_score": 0.6000000000000001,
-      "approved": false,
-      "matched_prior_failures": 2,
-      "path_check": "allowlisted",
-      "simulation": "Static counterfactual risk scan only; no files changed."
-    },
-    "critic_mode": "shadow",
-    "critic_v2_shadow": {
-      "approval_score": 0.8,
-      "approved": false,
-      "baseline": null,
-      "components": {
-        "fresh_baseline": 0.0,
-        "graph_safety": 1.0,
-        "path_safety": 1.0,
-        "prior_outcomes": 1.0
+    "details": {
+      "admission_forecast": {
+        "admitted_count": 7,
+        "admitted_targets": [
+          "src/analysis-binary.ts",
+          "src/analysis-dependencies.ts",
+          "src/analysis-source.ts",
+          "src/benchmark-engine.ts",
+          "src/benchmark-resources.ts",
+          "src/benchmark-validation.ts",
+          "src/providers-detect-tools.ts"
+        ],
+        "chosen": {
+          "admitted": true,
+          "confidence": 0.9866331288184838,
+          "evidence_count": 3,
+          "mode": "shadow",
+          "psi": 0.21670855231253272,
+          "reason": "shadow_gate_passed",
+          "robustness": 0.9552690918588111
+        },
+        "chosen_target": "src/analysis-source.ts",
+        "mode": "test_lane_prefilter",
+        "target_count": 27
       },
-      "critic_version": "critic@2",
-      "evidence_refs": [
-        "ev_03a2f4371ccb545f8874149a",
-        "ev_8654517d7deab37432baf5ed",
-        "ev_d62fa43aa357cc6c47ea0392"
-      ],
-      "graph": {
-        "dependent_modules": 0,
-        "graph_risk": 0.0,
-        "node_present": true,
-        "open_contradictions": 0,
-        "regressed_by_count": 0,
-        "tested_by_strength": 1.0
+      "baseline_profile": {
+        "by_caller": [
+          [
+            "extractImports",
+            "analysis-source.js",
+            0.641
+          ],
+          [
+            "blankCommentsOnly",
+            "analysis-source.js",
+            0.127
+          ],
+          [
+            "analyzeSource",
+            "analysis-source.js",
+            0.056
+          ],
+          [
+            "(anonymous)",
+            "analysis-source.js",
+            0.01
+          ],
+          [
+            "result",
+            "core-types.js",
+            0.002
+          ],
+          [
+            "fileEvidence",
+            "core-util.js",
+            0.002
+          ]
+        ],
+        "hot_lines": [
+          [
+            "analysis-source.js",
+            92,
+            "return out.join('');",
+            0.073
+          ],
+          [
+            "analysis-source.js",
+            89,
+            "out.push(c);",
+            0.021
+          ],
+          [
+            "analysis-source.js",
+            174,
+            "const cleaned = blankCommentsOnly(t, x);",
+            0.019
+          ],
+          [
+            "analysis-source.js",
+            21,
+            "const c2 = src[i + 1];",
+            0.008
+          ],
+          [
+            "analysis-source.js",
+            76,
+            "out.push(src[i]);",
+            0.004
+          ]
+        ],
+        "metric_id": "M-05",
+        "mode": "shadow",
+        "status": "completed",
+        "top": [
+          [
+            "(node and dependencies)",
+            "",
+            0.649
+          ],
+          [
+            "blankCommentsOnly",
+            "analysis-source.js",
+            0.127
+          ],
+          [
+            "(idle)",
+            "",
+            0.094
+          ],
+          [
+            "analyzeSource",
+            "analysis-source.js",
+            0.027
+          ],
+          [
+            "(garbage collector)",
+            "",
+            0.013
+          ],
+          [
+            "open",
+            "node:internal/fs/promises",
+            0.01
+          ],
+          [
+            "(program)",
+            "",
+            0.008
+          ],
+          [
+            "(anonymous)",
+            "",
+            0.008
+          ]
+        ]
       },
-      "matching_prior_failures": [],
-      "metric_id": "M-05",
-      "minimum_score": 0.7,
-      "reason": "no_baseline",
-      "trace_gate": {
-        "actionable": false,
-        "evidence_count": 3,
-        "evolution_authority": false,
-        "gate": "stake",
-        "leave_one_out": [
+      "candidate_prescreen": {
+        "candidates": [
           {
-            "excluded_evidence_id": "ev_03a2f4371ccb545f8874149a",
-            "nominal_delta": 0.044729544951816025,
-            "undetermined_without_source": false
+            "correctness_unchanged": true,
+            "effect": -0.01252136647283498,
+            "index": 0,
+            "noise_floor": 0.10106890372734476,
+            "operator": null,
+            "ops_effect": 0.0,
+            "ops_status": "rejected",
+            "reason": "failed:interleaved_paired_effect,exact_sign_test",
+            "sign_test_wins": 0,
+            "status": "rejected",
+            "style_ok": true
           },
           {
-            "excluded_evidence_id": "ev_8654517d7deab37432baf5ed",
-            "nominal_delta": 0.0420879940635136,
-            "undetermined_without_source": false
+            "correctness_unchanged": true,
+            "effect": 0.012017747728713264,
+            "index": 1,
+            "noise_floor": 0.06804231949604263,
+            "operator": null,
+            "ops_effect": 0.0,
+            "ops_status": "rejected",
+            "reason": "failed:interleaved_paired_effect,exact_sign_test",
+            "sign_test_wins": 0,
+            "status": "rejected",
+            "style_ok": true
           },
           {
-            "excluded_evidence_id": "ev_d62fa43aa357cc6c47ea0392",
-            "nominal_delta": 0.04208800432212012,
-            "undetermined_without_source": false
+            "correctness_unchanged": true,
+            "effect": 0.020614050125141437,
+            "index": 2,
+            "noise_floor": 0.05878585278969583,
+            "operator": null,
+            "ops_effect": 0.0,
+            "ops_status": "rejected",
+            "reason": "failed:interleaved_paired_effect,exact_sign_test",
+            "sign_test_wins": 1,
+            "status": "rejected",
+            "style_ok": true
           }
         ],
-        "reason": "stake_or_leave_one_out_gate",
-        "robustness": 0.955270455048184,
-        "runtime_blocking": false,
-        "stakes": "S2",
-        "status": "shadow",
-        "uncertainty": {
-          "confidence_hi": 0.9866338647478266,
-          "confidence_lo": 0.7699289309347738,
-          "di": {
-            "hi": 0.7781351723172274,
-            "lo": 0.10236165944412695
+        "chosen": 2,
+        "chosen_operator": null,
+        "evolution_authority": false,
+        "generated": 3,
+        "mode": "test_lane"
+      },
+      "initiative": {
+        "applied": true,
+        "candidates": 1,
+        "components": {
+          "actionability": 1.0,
+          "evidence_quality": 1.0,
+          "goal_relevance": 1.0,
+          "information_gain": 0.03269532665137061,
+          "knowledge_gap": 0.5,
+          "novelty": 0.07412493166611012,
+          "prediction_error": 0.9938650306748467,
+          "resource_cost": 0.3,
+          "risk": 0.1
+        },
+        "eligible": 1,
+        "mode": "live",
+        "ranked": [
+          {
+            "id": "evo:M-05:src/analysis-source.ts",
+            "score": 0.679894
+          }
+        ],
+        "rejected_reasons": [],
+        "score": 0.679894,
+        "selection": "motivation@1",
+        "winner": "evo:M-05:src/analysis-source.ts"
+      },
+      "last_completed_phase": "baseline_validation",
+      "ops_attribution": {
+        "exact_ops_dropped": false,
+        "status": "completed",
+        "steered": true,
+        "top_files": {
+          "M-04": {
+            "(node)": 1,
+            "src/analysis-binary.ts": 5,
+            "src/core-util.ts": 3808
           },
-          "evidence_count": 3,
-          "evolution_authority": false,
-          "family": {
-            "conservative": 0.9215887948383856,
-            "correlated": 0.7699289309347738,
-            "logit-pool": 0.9707442431908155,
-            "no-model": 0.9866338647478266,
-            "nominal": 0.9866338647476248
+          "M-05": {
+            "src/analysis-source.ts": 197,
+            "src/core-util.ts": 1
           },
-          "mode": "shadow",
-          "psi": 0.21670493381305278,
-          "runtime_blocking": false,
-          "undetermined": false
+          "M-06": {
+            "src/analysis-dependencies.ts": 10
+          }
         }
       },
-      "trace_gate_runtime_blocking": false,
-      "trace_mode": "shadow"
+      "outcome_forecast": {
+        "calibration": {
+          "better_than_base": true,
+          "brier_base": 0.3256,
+          "brier_model": 0.1029,
+          "fitness_mae_base": 0.0665,
+          "fitness_mae_model": 0.0426,
+          "scored": 187
+        },
+        "chosen": {
+          "basis": "pair",
+          "expected_fitness": 0.8008,
+          "exploration_bonus": 0.0185,
+          "history_n": 308,
+          "metric_id": "M-05",
+          "p_ops_e4": 0.9888,
+          "p_validated": 0.9005,
+          "pair_n": 181,
+          "score": 0.8193,
+          "target": "src/analysis-source.ts",
+          "target_n": 181
+        },
+        "chosen_rank": 0,
+        "evolution_authority": false,
+        "history_n": 308,
+        "mode": "shadow",
+        "pair_count": 96,
+        "top": {
+          "basis": "pair",
+          "expected_fitness": 0.8008,
+          "exploration_bonus": 0.0185,
+          "history_n": 308,
+          "metric_id": "M-05",
+          "p_ops_e4": 0.9888,
+          "p_validated": 0.9005,
+          "pair_n": 181,
+          "score": 0.8193,
+          "target": "src/analysis-source.ts",
+          "target_n": 181
+        },
+        "would_change_choice": false
+      },
+      "phase_timings": {
+        "baseline_cache_hit": 0,
+        "baseline_profile_seconds": 1.477,
+        "baseline_validation_seconds": 51.367,
+        "candidate_application_seconds": 0.064,
+        "candidate_formatting_changed": false,
+        "candidate_formatting_seconds": 0.338,
+        "candidate_generation_attempts": 1,
+        "candidate_generation_seconds": 3.258,
+        "candidate_prescreen_seconds": 63.491,
+        "candidate_type_check_repairs": 0
+      },
+      "reason": "Sandbox baseline validation failed; refusing candidate: {\"capability_check\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 103 - Source \\u2014 no source or test line exceeds 140 characters, and the gate can fail\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 20.923, \"tail\": \" a zero score without a local engine\\n  ---\\n  duration_ms: 0.668147\\n  type: 'test'\\n  ...\\n1..192\\n# tests 192\\n# suites 0\\n# pass 191\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 20896.698632\\n\"}, \"format_check\": {\"exit_code\": 1, \"failure_summary\": [\"format drift: tests/core-util-property.test.ts, tests/core-util.test.ts\"], \"ok\": false, \"seconds\": 0.989, \"tail\": \"mRlZmluZWQpCiAgICAgICAgICAgIGRlbGV0ZSBwcm9jZXNzLmVudi5SRVZFUlNFX0VYRUNfVElNRU9VVF9NUzsKICAgICAgICBlbHNlCiAgICAgICAgICAgIHByb2Nlc3MuZW52LlJFVkVSU0VfRVhFQ19USU1FT1VUX01TID0gcHJldmlvdXM7CiAgICB9Cn0pOwo=\\n\"}}",
+      "rollback": "isolated worktree discarded; main was not modified"
     },
-    "evolution_enabled": false,
-    "hypothesis": {
-      "expected_effect": "Decrease the mean time and total file-system/hashing operations of analyzeSource execution.",
-      "intervention": "Optimize file reading and hashing buffers to process 64 KiB blocks, reducing deterministic operation counts.",
-      "metric_id": "M-05",
-      "min_effect": 0.05,
-      "risk_factors": [
-        "type_check_failed",
-        "search_not_found",
-        "origin_moved"
-      ],
-      "stop_rule": "Roll back candidate immediately if any byte-identical check fails or if median speedup is below the noise floor across the 7 interleaved evaluation pairs.",
-      "target_component": "src/analysis-source.ts"
-    },
-    "note": "No source file was changed. Critic v2 remains shadow-only until G6 automated acceptance; controlled test evolution may use the legacy prefilter only inside the disposable-ref sandbox and must pass the independent T2 Critic and exact-SHA remote checks.",
-    "status": "proposal_only",
-    "test_evolution_enabled": true
+    "status": "rolled_back"
   },
   "schema": "aether-test-evolution-trial@1",
-  "status": "proposal_only",
+  "status": "rolled_back",
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "50304619124"
+  "workflow_run_id": "50305806245"
 }
