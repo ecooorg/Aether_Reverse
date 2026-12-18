@@ -1,5 +1,5 @@
 {
-  "attempt_count": 338,
+  "attempt_count": 339,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -4243,10 +4243,18 @@
       "features": null,
       "status": "rolled_back",
       "workflow_run_id": "50357460132"
+    },
+    {
+      "attempt_count": 338,
+      "base_sha": "412219216d9498f750c455874aaf280c38595a3c",
+      "candidate_sha": null,
+      "features": null,
+      "status": "rolled_back",
+      "workflow_run_id": "50360242182"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "412219216d9498f750c455874aaf280c38595a3c",
+  "base_sha": "d44ef7fe8762299ab238e3ff56d24da2ad13b921",
   "baseline_validation_cache": {
     "key": "3a95aca91c0e3f68d7d44f7d34e98157e9cfcc6b248e86235e88b06e9f06156f",
     "ok": true,
@@ -4285,9 +4293,9 @@
     "advanced": false,
     "prepared": {
       "accepted": 1,
-      "base": "412219216d9498f750c455874aaf280c38595a3c",
+      "base": "d44ef7fe8762299ab238e3ff56d24da2ad13b921",
       "commits": 1,
-      "main": "c2f9816863ed4d2058a819e81f96a1bd8927e31a",
+      "main": "bd8568f69540fcd642e47aa1a28cbcf5c10a3179",
       "status": "ready"
     },
     "reason": "not_test_validated"
@@ -4296,9 +4304,9 @@
   "max_attempts": 600,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_profile_seconds": 2.058
+    "baseline_profile_seconds": 1.659
   },
-  "recorded_at": "2026-12-18T18:27:12.717982+00:00",
+  "recorded_at": "2026-12-18T18:42:02.583440+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -4315,12 +4323,12 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.9864821473909667,
+          "confidence": 0.9864743971227177,
           "evidence_count": 3,
           "mode": "shadow",
-          "psi": 0.21744755677917904,
+          "psi": 0.21748531263161708,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9549902460505371
+          "robustness": 0.9549759761303347
         },
         "chosen_target": "src/analysis-source.ts",
         "mode": "test_lane_prefilter",
@@ -4331,27 +4339,27 @@
           [
             "extractImports",
             "analysis-source.js",
-            0.655
+            0.603
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.134
+            0.147
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.06
+            0.057
           ],
           [
             "(anonymous)",
             "analysis-source.js",
-            0.014
+            0.016
           ],
           [
-            "now",
+            "fileEvidence",
             "core-util.js",
-            0.002
+            0.003
           ]
         ],
         "hot_lines": [
@@ -4359,31 +4367,31 @@
             "analysis-source.js",
             92,
             "return out.join('');",
-            0.071
+            0.076
           ],
           [
             "analysis-source.js",
             174,
             "const cleaned = blankCommentsOnly(t, x);",
-            0.023
+            0.027
           ],
           [
             "analysis-source.js",
             89,
             "out.push(c);",
-            0.023
+            0.019
           ],
           [
             "analysis-source.js",
-            21,
-            "const c2 = src[i + 1];",
+            54,
+            "if (c === '\"' || c === \"'\" || c === '`') {",
             0.014
           ],
           [
             "analysis-source.js",
-            20,
-            "const c = src[i];",
-            0.007
+            22,
+            "if (!isPy && c === '/' && c2 === '/') {",
+            0.011
           ]
         ],
         "metric_id": "M-05",
@@ -4393,41 +4401,41 @@
           [
             "(node and dependencies)",
             "",
-            0.684
+            0.63
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.134
+            0.147
           ],
           [
             "(idle)",
             "",
-            0.065
+            0.084
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.032
+            0.033
           ],
           [
             "(garbage collector)",
             "",
-            0.018
-          ],
-          [
-            "readFileHandle",
-            "node:internal/fs/promises",
-            0.009
+            0.033
           ],
           [
             "(anonymous)",
             "",
-            0.007
+            0.014
           ],
           [
-            "open",
+            "readFileHandle",
             "node:internal/fs/promises",
+            0.008
+          ],
+          [
+            "(program)",
+            "",
             0.005
           ]
         ]
@@ -4492,7 +4500,7 @@
           "basis": "pair",
           "expected_fitness": 0.7653,
           "exploration_bonus": 0.0179,
-          "history_n": 337,
+          "history_n": 338,
           "metric_id": "M-05",
           "p_ops_e4": 0.9179,
           "p_validated": 0.8564,
@@ -4503,14 +4511,14 @@
         },
         "chosen_rank": 0,
         "evolution_authority": false,
-        "history_n": 337,
+        "history_n": 338,
         "mode": "shadow",
         "pair_count": 96,
         "top": {
           "basis": "pair",
           "expected_fitness": 0.7653,
           "exploration_bonus": 0.0179,
-          "history_n": 337,
+          "history_n": 338,
           "metric_id": "M-05",
           "p_ops_e4": 0.9179,
           "p_validated": 0.8564,
@@ -4522,22 +4530,18 @@
         "would_change_choice": false
       },
       "phase_timings": {
-        "baseline_profile_seconds": 2.058
+        "baseline_profile_seconds": 1.659
       },
-      "reason": "Candidate generation failed after 3 attempt(s): type_check_failed, no_change, type_check_failed",
+      "reason": "Candidate generation failed after 3 attempt(s): type_check_failed, no_change, search_not_found",
       "rollback": "isolated worktree discarded; main was not modified",
       "type_check": {
         "categories": [
           "type_check_failed",
           "no_change",
-          "type_check_failed"
+          "search_not_found"
         ],
         "diagnostics": [
-          "src/analysis-source.ts(20,15): TS2451: Cannot redeclare block-scoped variable 'c'.",
-          "src/analysis-source.ts(20,23): TS2339: Property 'indexAt' does not exist on type 'string'.",
-          "src/analysis-source.ts(21,15): TS2451: Cannot redeclare block-scoped variable 'c'.",
-          "src/analysis-source.ts(26,21): TS2339: Property 'push' does not exist on type 'string'.",
-          "src/analysis-source.ts(34,21): TS2339: Property 'push' does not exist on type 'string'."
+          "src/analysis-source.ts(164,36): TS7030: Not all code paths return a value."
         ]
       }
     },
@@ -4574,5 +4578,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "50360242182"
+  "workflow_run_id": "50362995922"
 }
