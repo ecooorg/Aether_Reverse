@@ -27,7 +27,7 @@ async function inTemp(run: (dir: string) => Promise<void>) {
     }
 }
 test('fileEvidence sha256 equals the digest of the file bytes for random contents across chunk boundaries', async () => {
-    await inTemp(async dir => {
+    await inTemp(async (dir) => {
         const sizes = fc.integer({ min: 0, max: 4 * 65536 + 3 }), seeds = fc.integer({ min: 0, max: 255 });
         await fc.assert(fc.asyncProperty(sizes, seeds, async (size, seed) => {
             const data = Buffer.alloc(size);
@@ -43,8 +43,8 @@ test('fileEvidence sha256 equals the digest of the file bytes for random content
     });
 });
 test('atomicWriteJson then readJson round-trips any JSON value', async () => {
-    await inTemp(async dir => {
-        await fc.assert(fc.asyncProperty(fc.jsonValue(), async value => {
+    await inTemp(async (dir) => {
+        await fc.assert(fc.asyncProperty(fc.jsonValue(), async (value) => {
             const file = path.join(dir, 'value.json');
             await atomicWriteJson(file, value);
             assert.deepEqual(await readJson(file), JSON.parse(JSON.stringify(value)));

@@ -27,10 +27,10 @@ test('sha256 hashes strings and buffers identically to node:crypto', () => {
     assert.equal(sha256(Buffer.from('abc')), sha256('abc'));
 });
 test('storeDir follows REVERSE_HOME', async () => {
-    await withHome(async dir => { assert.equal(storeDir(), path.join(dir, 'home')); });
+    await withHome(async (dir) => { assert.equal(storeDir(), path.join(dir, 'home')); });
 });
 test('atomicWriteJson writes pretty JSON with a trailing newline and leaves no temporary file', async () => {
-    await withHome(async dir => {
+    await withHome(async (dir) => {
         const file = path.join(dir, 'nested', 'value.json');
         await atomicWriteJson(file, { b: 1, a: [1, 2] });
         assert.equal(await readFile(file, 'utf8'), JSON.stringify({ b: 1, a: [1, 2] }, null, 2) + '\n');
@@ -40,7 +40,7 @@ test('atomicWriteJson writes pretty JSON with a trailing newline and leaves no t
     });
 });
 test('saveJson stores by id under the store kind and readJson reads it back', async () => {
-    await withHome(async dir => {
+    await withHome(async (dir) => {
         const file = await saveJson('things', { id: 'fixed-id', value: 3 });
         assert.equal(file, path.join(dir, 'home', 'things', 'fixed-id.json'));
         assert.deepEqual(await readJson(file), { id: 'fixed-id', value: 3 });
@@ -49,7 +49,7 @@ test('saveJson stores by id under the store kind and readJson reads it back', as
     });
 });
 test('fileEvidence hashes a file (empty, small and multi-chunk) and stores the reference', async () => {
-    await withHome(async dir => {
+    await withHome(async (dir) => {
         for (const size of [0, 5, 3 * 65536 + 17]) {
             const file = path.join(dir, `f-${size}.bin`);
             const data = Buffer.alloc(size, 7);
@@ -66,7 +66,7 @@ test('fileEvidence hashes a file (empty, small and multi-chunk) and stores the r
     });
 });
 test('fileEvidence on a directory has no hash', async () => {
-    await withHome(async dir => {
+    await withHome(async (dir) => {
         const sub = path.join(dir, 'sub');
         await mkdir(sub);
         const ref = await fileEvidence(sub);
@@ -75,7 +75,7 @@ test('fileEvidence on a directory has no hash', async () => {
     });
 });
 test('fileEvidence rejects a missing path', async () => {
-    await withHome(async dir => { await assert.rejects(fileEvidence(path.join(dir, 'missing'))); });
+    await withHome(async (dir) => { await assert.rejects(fileEvidence(path.join(dir, 'missing'))); });
 });
 test('execTimeoutMs honours REVERSE_EXEC_TIMEOUT_MS within 1..120000', () => {
     const previous = process.env.REVERSE_EXEC_TIMEOUT_MS;
