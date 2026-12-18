@@ -1,5 +1,5 @@
 {
-  "attempt_count": 309,
+  "attempt_count": 310,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -3885,22 +3885,30 @@
       "features": null,
       "status": "proposal_only",
       "workflow_run_id": "50304619124"
+    },
+    {
+      "attempt_count": 309,
+      "base_sha": "668bd66257a91e4feca620508df830c0d41db21a",
+      "candidate_sha": null,
+      "features": null,
+      "status": "rolled_back",
+      "workflow_run_id": "50305806245"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "668bd66257a91e4feca620508df830c0d41db21a",
+  "base_sha": "7cbb75eb4d91a959766d15d824cff76bbc448858",
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
   "global_evolution_enabled": false,
-  "last_completed_phase": "baseline_validation",
+  "last_completed_phase": "candidate_formatting",
   "lineage": {
     "advanced": false,
     "prepared": {
       "accepted": 1,
-      "base": "668bd66257a91e4feca620508df830c0d41db21a",
+      "base": "7cbb75eb4d91a959766d15d824cff76bbc448858",
       "commits": 1,
-      "main": "17455385019fb905deb9562ddf462063cadf5a79",
+      "main": "432e1d945bcde45c0e1417a816dcd6952766e7c8",
       "status": "ready"
     },
     "reason": "not_test_validated"
@@ -3909,18 +3917,16 @@
   "max_attempts": 600,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_cache_hit": 0,
-    "baseline_profile_seconds": 1.477,
-    "baseline_validation_seconds": 51.367,
-    "candidate_application_seconds": 0.064,
-    "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.338,
+    "baseline_profile_seconds": 2.194,
+    "candidate_application_seconds": 0.091,
+    "candidate_formatting_changed": true,
+    "candidate_formatting_seconds": 0.448,
     "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 3.258,
-    "candidate_prescreen_seconds": 63.491,
+    "candidate_generation_seconds": 3.682,
+    "candidate_prescreen_seconds": 89.433,
     "candidate_type_check_repairs": 0
   },
-  "recorded_at": "2026-12-18T13:40:36.131965+00:00",
+  "recorded_at": "2026-12-18T13:43:41.382807+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -3937,12 +3943,12 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.9866331288184838,
+          "confidence": 0.9866313085304905,
           "evidence_count": 3,
           "mode": "shadow",
-          "psi": 0.21670855231253272,
+          "psi": 0.21671750182350025,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9552690918588111
+          "robustness": 0.9552657202371508
         },
         "chosen_target": "src/analysis-source.ts",
         "mode": "test_lane_prefilter",
@@ -3953,32 +3959,27 @@
           [
             "extractImports",
             "analysis-source.js",
-            0.641
+            0.646
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.127
+            0.129
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.056
+            0.066
           ],
           [
             "(anonymous)",
             "analysis-source.js",
-            0.01
-          ],
-          [
-            "result",
-            "core-types.js",
-            0.002
+            0.022
           ],
           [
             "fileEvidence",
             "core-util.js",
-            0.002
+            0.001
           ]
         ],
         "hot_lines": [
@@ -3986,31 +3987,31 @@
             "analysis-source.js",
             92,
             "return out.join('');",
-            0.073
+            0.06
           ],
           [
             "analysis-source.js",
             89,
             "out.push(c);",
-            0.021
+            0.029
           ],
           [
             "analysis-source.js",
             174,
             "const cleaned = blankCommentsOnly(t, x);",
-            0.019
+            0.02
           ],
           [
             "analysis-source.js",
-            21,
-            "const c2 = src[i + 1];",
-            0.008
+            173,
+            "lines += t.split(/\\r?\\n/).length;",
+            0.01
           ],
           [
             "analysis-source.js",
-            76,
+            59,
             "out.push(src[i]);",
-            0.004
+            0.01
           ]
         ],
         "metric_id": "M-05",
@@ -4020,42 +4021,42 @@
           [
             "(node and dependencies)",
             "",
-            0.649
+            0.671
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.127
+            0.129
           ],
           [
             "(idle)",
             "",
-            0.094
+            0.05
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.027
+            0.034
           ],
           [
             "(garbage collector)",
             "",
-            0.013
-          ],
-          [
-            "open",
-            "node:internal/fs/promises",
-            0.01
+            0.023
           ],
           [
             "(program)",
             "",
-            0.008
+            0.014
+          ],
+          [
+            "readFileHandle",
+            "node:internal/fs/promises",
+            0.01
           ],
           [
             "(anonymous)",
             "",
-            0.008
+            0.007
           ]
         ]
       },
@@ -4063,9 +4064,9 @@
         "candidates": [
           {
             "correctness_unchanged": true,
-            "effect": -0.01252136647283498,
+            "effect": -0.010200186108658872,
             "index": 0,
-            "noise_floor": 0.10106890372734476,
+            "noise_floor": 0.03147849349496446,
             "operator": null,
             "ops_effect": 0.0,
             "ops_status": "rejected",
@@ -4076,9 +4077,9 @@
           },
           {
             "correctness_unchanged": true,
-            "effect": 0.012017747728713264,
+            "effect": 0.0016761569643726434,
             "index": 1,
-            "noise_floor": 0.06804231949604263,
+            "noise_floor": 0.024346236622541883,
             "operator": null,
             "ops_effect": 0.0,
             "ops_status": "rejected",
@@ -4089,9 +4090,9 @@
           },
           {
             "correctness_unchanged": true,
-            "effect": 0.020614050125141437,
+            "effect": -0.0011262978823253786,
             "index": 2,
-            "noise_floor": 0.05878585278969583,
+            "noise_floor": 0.026517101015299794,
             "operator": null,
             "ops_effect": 0.0,
             "ops_status": "rejected",
@@ -4101,7 +4102,7 @@
             "style_ok": true
           }
         ],
-        "chosen": 2,
+        "chosen": 1,
         "chosen_operator": null,
         "evolution_authority": false,
         "generated": 3,
@@ -4134,7 +4135,7 @@
         "selection": "motivation@1",
         "winner": "evo:M-05:src/analysis-source.ts"
       },
-      "last_completed_phase": "baseline_validation",
+      "last_completed_phase": "candidate_formatting",
       "ops_attribution": {
         "exact_ops_dropped": false,
         "status": "completed",
@@ -4167,7 +4168,7 @@
           "basis": "pair",
           "expected_fitness": 0.8008,
           "exploration_bonus": 0.0185,
-          "history_n": 308,
+          "history_n": 309,
           "metric_id": "M-05",
           "p_ops_e4": 0.9888,
           "p_validated": 0.9005,
@@ -4178,14 +4179,14 @@
         },
         "chosen_rank": 0,
         "evolution_authority": false,
-        "history_n": 308,
+        "history_n": 309,
         "mode": "shadow",
         "pair_count": 96,
         "top": {
           "basis": "pair",
           "expected_fitness": 0.8008,
           "exploration_bonus": 0.0185,
-          "history_n": 308,
+          "history_n": 309,
           "metric_id": "M-05",
           "p_ops_e4": 0.9888,
           "p_validated": 0.9005,
@@ -4197,18 +4198,16 @@
         "would_change_choice": false
       },
       "phase_timings": {
-        "baseline_cache_hit": 0,
-        "baseline_profile_seconds": 1.477,
-        "baseline_validation_seconds": 51.367,
-        "candidate_application_seconds": 0.064,
-        "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.338,
+        "baseline_profile_seconds": 2.194,
+        "candidate_application_seconds": 0.091,
+        "candidate_formatting_changed": true,
+        "candidate_formatting_seconds": 0.448,
         "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 3.258,
-        "candidate_prescreen_seconds": 63.491,
+        "candidate_generation_seconds": 3.682,
+        "candidate_prescreen_seconds": 89.433,
         "candidate_type_check_repairs": 0
       },
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"capability_check\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 103 - Source \\u2014 no source or test line exceeds 140 characters, and the gate can fail\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 20.923, \"tail\": \" a zero score without a local engine\\n  ---\\n  duration_ms: 0.668147\\n  type: 'test'\\n  ...\\n1..192\\n# tests 192\\n# suites 0\\n# pass 191\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 20896.698632\\n\"}, \"format_check\": {\"exit_code\": 1, \"failure_summary\": [\"format drift: tests/core-util-property.test.ts, tests/core-util.test.ts\"], \"ok\": false, \"seconds\": 0.989, \"tail\": \"mRlZmluZWQpCiAgICAgICAgICAgIGRlbGV0ZSBwcm9jZXNzLmVudi5SRVZFUlNFX0VYRUNfVElNRU9VVF9NUzsKICAgICAgICBlbHNlCiAgICAgICAgICAgIHByb2Nlc3MuZW52LlJFVkVSU0VfRVhFQ19USU1FT1VUX01TID0gcHJldmlvdXM7CiAgICB9Cn0pOwo=\\n\"}}",
+      "reason": "Candidate has no effective change after canonical formatting: []",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -4218,5 +4217,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "50305806245"
+  "workflow_run_id": "50307132619"
 }
