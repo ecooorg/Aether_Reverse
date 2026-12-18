@@ -39,6 +39,7 @@ def attempt_features(record):
         "ops": ops.get("status"), "ops_effect": ops_m.get("effect"),
         "e4": shadow.get("status"), "e4_effect": wall.get("effect"),
         "fitness": candidate_fitness(details)["score"],
+        "lineage": bool((record.get("lineage") or {}).get("advanced")) if isinstance(record.get("lineage"), dict) else False,
     }
 
 
@@ -84,13 +85,23 @@ def predict(history, target, metric_id):
     return result
 
 
+EXPLORATION = 0.25
+
+
 def rank_pairs(history, pairs):
-    """Pairs (``{metric: [targets]}``) ordered by expected fitness, exact-ops E4 odds, validation odds, name."""
+    """Pairs (``{metric: [targets]}``) ordered by expected fitness plus an exploration bonus, then name.
+
+    4.105: fitness alone kept choosing the best-known pair, so one target took 177 of 183 attempts while every
+    other target stayed unmeasured. The bonus ``EXPLORATION / sqrt(1 + target_n)`` gives a rarely tried target a
+    fair chance; with growing history it fades and fitness decides again. Ties: exact-ops odds, validation odds."""
     scored = []
     for metric_id, targets in sorted((pairs or {}).items()):
         for target in sorted(targets):
-            scored.append({"metric_id": metric_id, "target": target, **predict(history, target, metric_id)})
-    scored.sort(key=lambda row: (-row["expected_fitness"], -row["p_ops_e4"], -row["p_validated"],
+            row = {"metric_id": metric_id, "target": target, **predict(history, target, metric_id)}
+            row["exploration_bonus"] = round(EXPLORATION / (1.0 + row["target_n"]) ** 0.5, 4)
+            row["score"] = round(row["expected_fitness"] + row["exploration_bonus"], 4)
+            scored.append(row)
+    scored.sort(key=lambda row: (-row["score"], -row["p_ops_e4"], -row["p_validated"],
                                  row["metric_id"], row["target"]))
     return scored
 

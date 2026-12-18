@@ -76,7 +76,7 @@ def admission_prefilter_mode(settings):
 # EV-03 (4.26): metrics the B1 sandbox can measure per run, and the source files whose code each one exercises.
 E4_METRIC_SCOPE = {
     "M-03": ("src/benchmark-",),
-    "M-04": ("src/analysis-binary",),
+    "M-04": ("src/analysis-binary", "src/core-util"),  # 4.105: M-04 operations are spent in core-util.ts hashing
     "M-05": ("src/analysis-source",),
     "M-06": ("src/analysis-dependencies",),
 }
@@ -129,9 +129,8 @@ def steer_by_attribution(pairs, attribution):
 
 
 def _attribute_baseline():
-    """Sandbox attribution of the unchanged HEAD (never raises)."""
+    """Sandbox attribution of the unchanged baseline (the lineage head, else HEAD); never raises."""
     import shutil
-    import subprocess
     import tempfile
     from pathlib import Path
 
@@ -140,8 +139,9 @@ def _attribute_baseline():
 
     temp = Path(tempfile.mkdtemp(prefix="aether-attribution-"))
     try:
-        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=evolution.ROOT, capture_output=True, text=True,
-                              timeout=15, check=True).stdout.strip()
+        from aether.core.evolution_lineage import base_sha
+
+        head = base_sha(evolution.ROOT)  # the lineage head when one is prepared: headroom left after accepted changes
         evolution._archive_head(head, temp / "base")
         return attribute_ops(temp / "base", temp, evolution._run)
     except Exception as exc:
@@ -189,15 +189,17 @@ FUTILE_TARGET_RUN = 8
 def drop_futile_targets(pairs, history, run=FUTILE_TARGET_RUN):
     """Audit 2026-12-13: 75 of 81 validated attempts hit one target whose E4 was rejected every time (effect about 0).
 
-    A target whose last ``run`` archived attempts were all E4-rejected is offered only when no other admitted target
-    remains. Pure; the caller keeps the original pairs when nothing is left. Not a gate and not a loosening: it only
-    moves attempts to targets that have not failed the same way."""
+    A target whose last ``run`` archived attempts produced no lineage acceptance (``features.lineage`` true) is
+    offered only when no other admitted target remains. Until 4.105 the test was "wall-time E4 rejected", which never
+    fired in time: 177 of 183 attempts stayed on src/analysis-source.ts. Pure; the caller keeps the original pairs
+    when nothing is left. Not a gate and not a loosening: it only moves attempts to targets that have not failed the
+    same way."""
     recent = {}
     for item in history or []:
         features = item.get("features") if isinstance(item, dict) else None
         if isinstance(features, dict) and isinstance(features.get("target"), str):
-            recent.setdefault(features["target"], []).append(features.get("e4"))
-    futile = {target for target, outcomes in recent.items() if len(outcomes) >= run and all(o == "rejected" for o in outcomes[-run:])}
+            recent.setdefault(features["target"], []).append(bool(features.get("lineage")))
+    futile = {target for target, outcomes in recent.items() if len(outcomes) >= run and not any(outcomes[-run:])}
     kept = {metric_id: [t for t in targets if t not in futile] for metric_id, targets in (pairs or {}).items()}
     kept = {metric_id: targets for metric_id, targets in kept.items() if targets}
     return (kept, sorted(futile)) if kept else (dict(pairs or {}), [])
@@ -217,6 +219,33 @@ def _apply_futility_cooldown(prefilter):
         prefilter["pairs"] = pairs
     prefilter["futility_cooldown"] = {"applied": bool(futile), "targets": futile, "run": FUTILE_TARGET_RUN}
     return prefilter["futility_cooldown"]
+
+
+def _apply_initiative(prefilter):
+    """4.105 live initiative: motivation@1 with the owner goals picks one admitted pair (never raises)."""
+    if prefilter is None or not prefilter.get("pairs"):
+        return None
+    try:
+        from datetime import datetime, timezone
+
+        from aether.core import initiative
+        from aether.core.outcome_predictor import load_history
+
+        now = datetime.now(timezone.utc)
+        initiative.ensure_owner_goals()
+        signals = initiative.evolution_target_signals(
+            load_history(), prefilter["pairs"], now, relevance=initiative.goal_relevance("owner-evolution-lineage"))
+        report = initiative.choose(signals, now=now)
+    except Exception as exc:
+        report = {"mode": "live", "winner": None, "reason": type(exc).__name__}
+    winner = report.get("winner")
+    if isinstance(winner, str) and winner.startswith("evo:"):
+        _, metric_id, target = winner.split(":", 2)
+        if target in prefilter["pairs"].get(metric_id, []):
+            prefilter["pairs"] = {metric_id: [target]}
+            report["applied"] = True
+    prefilter["initiative"] = report
+    return report
 
 
 def _apply_predictor_selection(prefilter, settings):
@@ -297,7 +326,8 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
         if prefilter["pairs"]:
             attribution_summary = _steer_prefilter(prefilter)
         _apply_futility_cooldown(prefilter)
-        _apply_predictor_selection(prefilter, settings)
+        if not (_apply_initiative(prefilter) or {}).get("applied"):
+            _apply_predictor_selection(prefilter, settings)
         if not prefilter["pairs"]:
             return {
                 "status": "proposal_only",
@@ -455,6 +485,8 @@ def propose_hypothesis(goal, dry_run=False, reset_budget=True):
                     details["outcome_forecast"] = outcome_forecast
                     if prefilter is not None and prefilter.get("predictor_selection"):
                         details["predictor_selection"] = prefilter["predictor_selection"]
+                    if prefilter is not None and prefilter.get("initiative"):
+                        details["initiative"] = prefilter["initiative"]
                     details["ops_attribution"] = attribution_summary
                 else:
                     result["admission_forecast"] = admission_forecast

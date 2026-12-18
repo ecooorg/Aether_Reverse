@@ -7,12 +7,13 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from aether.core import evolution_lineage
 from aether.core.experiment import propose_hypothesis
 from aether.core.outcome_predictor import attempt_features
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "aether" / "state" / "test_evolution_trial.json"
-MAX_ATTEMPTS = 300
+MAX_ATTEMPTS = 600  # owner 2026-12-18: raised from 300 for the cumulative lineage; raise again when it pays
 GOAL = (
     "Run one controlled test-evolution cycle. Select a single low-risk, falsifiable "
     "improvement in an explicitly allowlisted Reverse analysis, benchmark, or provider "
@@ -71,7 +72,8 @@ def main() -> int:
             "candidate_sha": previous.get("candidate_sha"),
             "features": attempt_features(previous),
         })
-    base_sha = _sha()
+    lineage_prepared = evolution_lineage.prepare(ROOT)
+    base_sha = evolution_lineage.base_sha(ROOT)
     try:
         result = propose_hypothesis(GOAL, reset_budget=True)
     except Exception as exc:  # the durable record must survive a failed model or tool call
@@ -90,7 +92,11 @@ def main() -> int:
                 else "candidate_is_ancestor_of_main"
             ),
         }
-    complete = status == "test_validated" or attempts >= MAX_ATTEMPTS
+    try:
+        lineage = {"prepared": lineage_prepared, **evolution_lineage.record(result, attempts, ROOT)}
+    except Exception as exc:  # the attempt record must survive a lineage failure
+        lineage = {"prepared": lineage_prepared, "advanced": False, "reason": "lineage_error:" + type(exc).__name__}
+    complete = attempts >= MAX_ATTEMPTS
     record = {
         "schema": "aether-test-evolution-trial@1",
         "status": status,
@@ -112,6 +118,7 @@ def main() -> int:
         "remote_checks": details.get("remote_checks"),
         "branch_cleanup": details.get("test_branch_cleanup"),
         "mainline_modified_by_candidate": mainline_contains_candidate,
+        "lineage": lineage,
         "result": result,
         "recorded_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -126,7 +133,7 @@ def main() -> int:
     print(json.dumps({key: record[key] for key in (
         "status", "attempt_count", "max_attempts", "complete", "base_sha",
         "workflow_run_id", "candidate_sha", "target", "test_branch",
-        "mainline_modified_by_candidate",
+        "mainline_modified_by_candidate", "lineage",
     )}, ensure_ascii=False))
     return 0 if status == "test_validated" else 1
 

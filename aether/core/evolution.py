@@ -677,7 +677,14 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
     evidence_ids = trace_binding.get("evidence_ids")
     if not isinstance(prediction_id, str) or not isinstance(evidence_ids, list) or not evidence_ids:
         return {"status":"rejected_t2_03","reason":"preregistration_binding_invalid"}
-    head=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
+    main_head=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
+    # Cumulative test lane (evolution_lineage): the baseline is the lineage head, i.e. main plus every accepted
+    # candidate so far. Production evolution always uses main itself.
+    if test_mode:
+        from aether.core.evolution_lineage import base_sha as lineage_base_sha
+        head=lineage_base_sha(ROOT)
+    else:
+        head=main_head
     try:
         from aether.core.evidence import evidence_for_edge
         from aether.core.trace_preregistration import (
@@ -725,7 +732,13 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
     except Exception:
         return {"status":"rejected_t2_03","reason":"preregistration_binding_invalid"}
 
-    source_text=source.read_text(encoding="utf-8")
+    if head==main_head:
+        source_text=source.read_text(encoding="utf-8")
+    else:
+        shown=subprocess.run(["git","show",head+":"+target],cwd=ROOT,capture_output=True,text=True,timeout=30,check=False)
+        if shown.returncode!=0:
+            return {"status":"rejected_target","reason":"Target is missing from the lineage baseline"}
+        source_text=shown.stdout
     temp_root=None
     worktree=None
     worktree_added=False
@@ -898,7 +911,7 @@ def run_evolution(hypothesis,critic_result,test_mode=False):
             phase_timings["e4_shadow_seconds"]=round(time.monotonic()-phase_started,3)
         if test_mode:
             test_branch="aether-test-evolution/"+uuid.uuid4().hex
-            test_publication=publish_test_candidate(worktree,preview_commit_sha,head,test_branch)
+            test_publication=publish_test_candidate(worktree,preview_commit_sha,head,test_branch,main_sha=main_head)
             commit_sha=preview_commit_sha
         else:
             # Publication to main needs post-execution E4 evidence (T2-03-D1). No producer exists yet

@@ -185,8 +185,10 @@ def _dispatch_rollback(commit_sha,repo,token,timeout_seconds=240):
 
 
 
-def publish_test_candidate(worktree,commit_sha,expected_sha,branch):
-    """Publish a reviewed candidate only to a disposable test ref, never to main."""
+def publish_test_candidate(worktree,commit_sha,expected_sha,branch,main_sha=None):
+    """Publish a reviewed candidate only to a disposable test ref, never to main.
+
+    ``expected_sha`` is the candidate's parent: main itself, or the evolution lineage head built on ``main_sha``."""
     import re
     if not isinstance(branch,str) or re.fullmatch(r"(?:aether-test-evolution/[0-9a-f]{32}|aether-acceptance-[0-9a-f]{40})",branch) is None:
         raise RuntimeError("Invalid isolated test-evolution ref")
@@ -194,12 +196,15 @@ def publish_test_candidate(worktree,commit_sha,expected_sha,branch):
     if remote.returncode!=0:
         raise RuntimeError("Unable to read origin/main before test candidate publication")
     remote_sha=remote.stdout.split()[0] if remote.stdout.split() else ""
-    if remote_sha!=expected_sha:
+    pinned_main=main_sha or expected_sha
+    if remote_sha!=pinned_main:
         raise RuntimeError("origin/main moved; refusing stale test candidate")
+    if pinned_main!=expected_sha and _run(["merge-base","--is-ancestor",pinned_main,expected_sha],cwd=worktree).returncode!=0:
+        raise RuntimeError("Lineage base is not built on the pinned main SHA")
     parent=_run(["rev-parse",commit_sha+"^"],cwd=worktree)
     subject=_run(["show","-s","--format=%s",commit_sha],cwd=worktree)
     if parent.returncode!=0 or parent.stdout.strip()!=expected_sha:
-        raise RuntimeError("Test candidate is not a direct child of the pinned main SHA")
+        raise RuntimeError("Test candidate is not a direct child of its pinned base SHA")
     if subject.returncode!=0 or not subject.stdout.strip().startswith("evo(reverse):"):
         raise RuntimeError("Test candidate commit subject is not an Aether evolution commit")
     push=_run(["push","origin",f"{commit_sha}:refs/heads/{branch}"],cwd=worktree,timeout=90)

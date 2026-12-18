@@ -2,7 +2,7 @@ import json
 import time
 import os
 from pathlib import Path
-from aether.core.attention import generate_codelets, generate_shadow_codelets, shadow_codelet_report, select_codelet_winners
+from aether.core.attention import compete, generate_codelets, generate_shadow_codelets, shadow_codelet_report, select_codelet_winners
 from aether.core.homeostasis import derive_drives, compare_drive_estimates
 from aether.core.homeostasis import update_drives
 from aether.core.memory import load_core_memory,apply_memory_actions,archival_memory_search
@@ -188,6 +188,22 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
             )
         )
     )
+    # 4.105 live initiative: in an idle pulse, motivation@1 with the owner goals names the current focus and it
+    # competes for the global workspace like any other codelet (an owner message always keeps priority).
+    initiative_report=None
+    if not owner_message and not private_message:
+        from aether.storage.schemas import Signal
+        from aether.core import initiative
+        initiative_report=initiative.snapshot()
+        focus=initiative_report.get("focus")
+        if focus:
+            components=focus.get("components") or {}
+            winners=compete(list(winners)+[Signal(source="InitiativeCodelet",content="Pursue "+focus["id"],
+                                                  urgency=float(focus["score"]),novelty=float(components.get("novelty",.5)),
+                                                  drive_alignment=float(components.get("goal_relevance",.5)))],
+                            settings["runtime"]["global_workspace_capacity"])
+        if not dry_run:
+            initiative.write_snapshot(initiative_report)
     updated=update_drives(drives,idle=not bool(stimulus),tests_passed=reverse.get("status")=="completed")
     codelet_shadow["drive_comparison"] = compare_drive_estimates(updated, drive_shadow)
     terms={word.casefold().strip(".,!?;:()[]{}") for word in stimulus.split() if len(word)>2}
@@ -198,7 +214,8 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
     result={"status":"dry_run" if dry_run else "completed","core_memory":core_memory,
             "global_workspace":[x.model_dump() for x in winners[:settings["runtime"]["global_workspace_capacity"]]],
             "knowledge_context":graph_context,"archival_memory_hits":len(archival_context),
-            "reverse":reverse,"homeostasis":updated,"g5_codelet_shadow":codelet_shadow,"g5_drive_shadow":drive_shadow}
+            "reverse":reverse,"homeostasis":updated,"g5_codelet_shadow":codelet_shadow,"g5_drive_shadow":drive_shadow,
+            "initiative":initiative_report}
     if owner_message and stimulus:
         research=web_search(stimulus[:500])
         result["web_research_status"]=research.get("status","skipped")
@@ -264,6 +281,8 @@ def pulse(stimulus="",owner_message=False,dry_run=False,conversation_context="",
         else:
             remember("G5 codelet shadow: " + json.dumps(codelet_shadow, sort_keys=True), "g5_codelet_shadow")
             remember(stimulus or "idle pulse","pulse")
+            if initiative_report and initiative_report.get("focus"):
+                remember("Initiative focus: " + json.dumps(initiative_report["focus"], sort_keys=True), "initiative")
             if owner_message and stimulus:
                 remember(stimulus,"owner_issue")
                 if result.get("owner_response"):

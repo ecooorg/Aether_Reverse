@@ -73,23 +73,49 @@ def _predict(rows: list[dict[str, Any]], tasks: dict[str, Any], task_id: str) ->
     return predict(rows, family(task_id, tasks.get(task_id, {})), task_id)
 
 
-def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Random,
-                skip: frozenset[str] = frozenset()) -> str | None:
-    """Highest expected novelty from Reverse's outcome predictor plus an exploration bonus; a task where Reverse's
-    last SATURATION attempts found nothing new is skipped."""
-    rows = history(records, tasks)
-    scored = []
+LAST_CHOICE: dict[str, Any] = {}
+
+
+def _open_tasks(tasks: dict[str, Any], records: list[dict[str, Any]], skip: frozenset[str]) -> dict[str, Any]:
+    """Offered tasks minus skipped ones and those where Reverse's last SATURATION attempts found nothing new."""
+    kept = {}
     for task_id in sorted(tasks):
         if task_id in skip:
             continue
-        mine = own_records(records, task_id)
-        recent = mine[-SATURATION:]
+        recent = own_records(records, task_id)[-SATURATION:]
         if len(recent) >= SATURATION and not any(r["novel"] for r in recent):
             continue
+        kept[task_id] = tasks[task_id]
+    return kept
+
+
+def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Random,
+                skip: frozenset[str] = frozenset()) -> str | None:
+    """4.105 live initiative: motivation@1 (aether/core/initiative.py) with the owner goal "lab novelty" picks the
+    task. Until 4.104 the outcome predictor plus an exploration bonus did; that path remains the fallback when no
+    signal is eligible. The report of the last choice is kept in ``LAST_CHOICE`` for the submission."""
+    from aether.core import initiative
+
+    open_tasks = _open_tasks(tasks, records, skip)
+    LAST_CHOICE.clear()
+    if not open_tasks:
+        return None
+    now = datetime.now(UTC)
+    report = initiative.choose(initiative.lab_task_signals(
+        open_tasks, records, PROJECT, now, relevance=initiative.goal_relevance("owner-lab-novelty")), now=now)
+    winner = report.get("winner")
+    if isinstance(winner, str) and winner.startswith("lab:") and winner[4:] in open_tasks:
+        LAST_CHOICE.update(report)
+        return winner[4:]
+    rows = history(records, tasks)
+    scored = []
+    for task_id in open_tasks:
+        mine = own_records(records, task_id)
         expected = float(_predict(rows, tasks, task_id)["expected_fitness"])
         bonus = EXPLORATION * math.sqrt(math.log(len(rows) + 2) / (len(mine) + 1))
         scored.append((expected + bonus, rng.random(), task_id))
-    return max(scored)[2] if scored else None
+    LAST_CHOICE.update({"mode": "fallback", "selection": "outcome_predictor", "reasons": report.get("rejected_reasons")})
+    return max(scored)[2]
 
 
 PROPERTY_TEXT = {
@@ -184,6 +210,7 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
         if len(written) >= count:
             break
         task_id = choose_task(tasks, records, rng, frozenset(lost))
+        choice = dict(LAST_CHOICE)
         if task_id is None:
             print("every task is saturated for Reverse; idle")
             break
@@ -215,6 +242,7 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
                     "source": source, "prediction": {"p_accept": forecast(records, task_id, tasks)},
                     "generator": {"kind": "model", "name": "aether-reverse-cognitive", "cost": cost,
                                   "critic_revised": revised,
+                                  "selection": {key: choice.get(key) for key in ("mode", "selection", "score")},
                                   "feedback_records": len(own_records(records, task_id)[-FEEDBACK_RECORDS:])}}
         name = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{index:02d}-{digest[:12]}.json"
         (out / name).write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")

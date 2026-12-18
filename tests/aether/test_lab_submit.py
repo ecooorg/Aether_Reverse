@@ -86,11 +86,15 @@ def test_submissions_carry_cost_and_a_forecast(tmp_path):
     assert lab.forecast(records, "count_distinct", TASKS["tasks"]) < lab.forecast([], "count_distinct", TASKS["tasks"])
 
 
-def test_the_outcome_predictor_steers_task_choice_toward_novelty():
+def test_live_motivation_steers_task_choice_toward_the_larger_knowledge_gap():
     import random
 
-    records = [record("count_distinct", "accepted", True)] * 3 + [record("unique_sorted", "rejected")] * 3
-    assert lab.choose_task(TASKS["tasks"], records, random.Random(1)) == "count_distinct"
+    # 4.105: motivation@1 (owner goal "lab novelty") replaces the outcome predictor: an unsolved task has the larger
+    # knowledge gap, and the choice and its score travel with the submission
+    records = [record("count_distinct", "accepted", True)] * 3 + [record("unique_sorted", "rejected")] * 2
+    assert lab.choose_task(TASKS["tasks"], records, random.Random(1)) == "unique_sorted"
+    assert lab.LAST_CHOICE["selection"] == "motivation@1" and lab.LAST_CHOICE["mode"] == "live"
+    assert 0.0 < lab.LAST_CHOICE["score"] <= 1.0
 
 
 def test_the_critic_may_replace_a_candidate_once():

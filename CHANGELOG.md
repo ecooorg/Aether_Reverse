@@ -1,3 +1,7 @@
+## 4.105 — Retained evolution lineage, wider targets, live initiative
+
+Test-lane self-improvement now accumulates: a candidate that passes test validation and improves the E4 ops count (or wall time beyond noise) is kept on the branch aether-evolution-lineage, and every next attempt starts from that lineage replayed on main (aether/core/evolution_lineage.py); a conflict or a failing baseline resets the lineage to main. Target choice moves away from src/analysis-source.ts: src/core-util.ts (where M-04 spends its ops) is allowlisted and in the M-04 metric scope, futility now means 8 attempts without a lineage acceptance, and the outcome predictor adds an exploration bonus for rarely tried targets. Test-attempt ceiling raised from 300 to 600 (owner decision 2026-12-18). Motivation and goals join the live loop (aether/core/initiative.py): motivation@1 with two owner goals picks the evolution pair, the lab task (scripts/lab_submit.py) and, in each idle pulse, an InitiativeCodelet focus that competes in the global workspace and is recorded in aether/state/initiative.json. Production evolution (D-6) stays the Owner's decision.
+
 ## 4.104 — Chat API audit fixes: bounded bodies, real storage errors, per-record writes, atomic send limit
 
 - `aether-api/worker.js`: request bodies are read as a stream and cancelled past the limit (AR-01, 413 instead of reading everything); a KV list/read/write failure answers 503 `storage_unavailable` instead of an empty history, and an unreadable record is skipped and logged by id (AR-02).
@@ -184,29 +188,3 @@
 ## 4.65 — Launch plan: 48-hour data run
 
 - Documentation only. `docs/EVOLUTION_LAUNCH_PLAN.md` block E: 48-hour unattended data run started 2026-12-12 (lab 4.77-4.79: budget 300/day, ledger 1500, cron every 30 minutes; ACE 0.19: generated curriculum, conductor chain, 48 runs/day). No production change; `evolution_enabled=false`.
-
-## 4.64 — Analysis on request; audit 5 items in the launch plan
-
-- Owner rule of 2026-12-12, quoted: "Trials must run autonomously, and you must analyse the results only after my request. Spending limits on very frequent analysis is unproductive." `AGENTS.md` 14.5 rewritten: runs work unattended; the assistant records run ids, does not poll, analyses on request, and looks once at required checks after its own push; 14.2 and 14.3 step 9 adjusted.
-- `docs/EVOLUTION_LAUNCH_PLAN.md`: audit 5 accepted items (owner "Yes. Apply 1-5"): A3/A4 status (lab 4.75), the D2 ruleset blocker for `aether-test-evolution/*`, block E (VGG done; research.py failure analysis, EKP v0, ACE self-generated families after A4). Documentation only; `evolution_enabled=false`.
-
-## 4.63 — Launch plan: ACE B1-B4 and lab A1 progress
-
-- Documentation only. `docs/EVOLUTION_LAUNCH_PLAN.md` and `NEXT.md` (H4, H5) record ACE 0.13-0.17 (B1 ladder runs, B2 drill and its finalizer finding, B3 reuse note, B4 Brier 0.0961 against 0.1332 on 42 attempts, shadow only) and lab 4.69-4.72 (proposal drafting reaches the verifier; no PR yet). The ROADMAP version index rows 4.7-4.21 are merged into one row (docs size budget). No code or setting changed; `evolution_enabled=false`.
-
-## 4.62 — Owner answers for the launch plan
-
-- Documentation only. Owner answers of 2026-12-12 recorded in `docs/AETHER_TRACE_DECISIONS.md` and `docs/EVOLUTION_LAUNCH_PLAN.md`: A5 yes, assistant merges lab proposal PRs after a green verifier, lab cadence 6 entries and budget 192 (lab 4.68), C3 closed without reordering. C2 recorded from the attempt archive: exact-count E4 first at attempt 90 (`48855923817`), 36 attempts with it by attempt 136; wall-time E4 rejected in all 42 scored attempts. No code or setting changed; `evolution_enabled=false`.
-
-## 4.61 — Evolution launch plan
-
-- Documentation only. New `docs/EVOLUTION_LAUNCH_PLAN.md` (done items with evidence, remaining tasks A1-D5, the explicit D-6 step), Wave H statuses refreshed, the stale ceiling 250 corrected to 300 in `NEXT.md` and `docs/AETHER_EVOLUTION.md`. No code or setting changed.
-
-## 4.60 — Owner report format rule
-
-- Documentation only. `AGENTS.md` section 13 records the owner rule of 2026-12-12: replies are extremely short; if all stage tasks were done without remarks, only that is said. No code or setting changed.
-
-## 4.59 — Owner decision of 2026-12-12: attempt ceiling 300
-
-- Owner command, quoted: "raise the ceiling to 300". The test-evolution attempt ceiling is 300 (was 250): workflow guard (`attempts < 300`, remaining budget text), `MAX_ATTEMPTS`, `scripts/aether-chain-attempts.sh`, and the tests that pin those values (`test_workflow_safety.py`, `test_self_model.py`: expected ceiling and remaining count). `aether/state/test_evolution_trial.json` still says 250 until the next attempt writes it; it was not edited by hand.
-- Unchanged: `evolution_enabled=false`, allowlist, protected paths, Critic threshold, sandbox limits, rollback, D-5 100 runs per week, self-triggered attempts. Used at this point: 132 of 300.
