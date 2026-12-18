@@ -48,3 +48,11 @@ def test_only_fully_verified_candidates_are_eligible():
 def test_a1_never_publishes(tmp_path):
     assert autonomy.maybe_publish({"status": "test_validated"}, {}, path=tmp_path / "none.json") == {
         "published": False, "reason": "level_A1"}
+
+
+def test_a_failed_activation_report_is_retried(tmp_path, monkeypatch):
+    path = tmp_path / "autonomy.json"
+    autonomy.save({"level": "A2", "activated_at": "x", "notification": {"sent": False}}, path)
+    monkeypatch.setattr(autonomy, "notify", lambda title, body, repo=None: {"sent": True})
+    assert autonomy.maybe_activate({}, path, drill=False) == {"level": "A2", "changed": False}
+    assert autonomy.load(path)["notification"] == {"sent": True}

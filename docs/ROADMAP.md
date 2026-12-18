@@ -30,12 +30,12 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **4.109.0** (2026-12-14). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. Autonomous source evolution is disabled (`evolution_enabled=false`) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs up to 250 attempts (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
+State as of **4.110.0** (2026-12-14). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. Autonomous source evolution is disabled (`evolution_enabled=false`) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs up to 250 attempts (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
 
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **4.109.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
+| What is the product version? | **4.110.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed (latest run 48490179256); seven signed scenario iterations remain. pinned-runner G4 run 48518198484 passed all eight metric calibrations and same-code controls at unchanged `max_cv=0.10`. Details: NEXT.md. |
 | G5-06/07 | Implementation delivered; iteration acceptance open | Exact-SHA sleep acceptance 48490837769 completed G5 evidence and read-only comparisons; owner reference remains null, eight independent shadow scenario iterations still gate activation; mode stays shadow |
@@ -475,20 +475,10 @@ One line per release, oldest first. Details are in the patch records above and t
 
 | Version | Patch / content | Record |
 |---|---|---|
-| 4.96.0 | Lab adapter retries slots lost to known answers on another task | Exact-SHA Actions verification pending |
-| 4.97.0 | Lab adapter avoids tasks that gave known answers; sleep summary survives a slow artifact listing | Exact-SHA Actions verification pending |
-| 4.98.0 | Nightly sleep survives a memory.db conflict with concurrent test-evolution evidence commits | Exact-SHA Actions verification pending |
-| 4.99.0 | Owner rules in AGENTS.md: direct-to-main and Actions-minutes economy; CI cancels superseded runs | Exact-SHA Actions verification pending |
-| 4.100.0 | Chains stop idling for their slot (external scheduler), 3-hourly health and log archive | Exact-SHA Actions verification pending |
-| 4.101.0 | Grounding probe passes the controlled-execution path gate | Exact-SHA Actions verification pending |
-| 4.102.0 | Lab submissions run the named commit; npm signature retry; rollback refusal messages; scheduler-driven pulse, attempts and health check | Exact-SHA Actions verification pending |
-| 4.103.0 | External starts recognised by actor; run name restored | Exact-SHA Actions verification pending |
-| 4.104.0 | Chat API: bounded bodies, storage errors, per-record writes, atomic send limit, health commit | Exact-SHA Actions verification pending |
-| 4.105.0 | | 4.105 | Retained evolution lineage, core-util target, 600-attempt ceiling, live initiative (motivation + goals in pulse, lab task and evolution pair) | done | | Exact-SHA Actions verification pending |
-| 4.106.0 | | 4.106 | Caller-attributed CPU profile and hot lines in edit prompts; direct and property tests admit core-util for M-04 | done | | Exact-SHA Actions verification pending |
 | 4.107.0 | | 4.107 | Chat history read with one bounded KV list (reversed-time ids), direct reads for results | done | | Exact-SHA Actions verification pending |
 | 4.108.0 | | 4.108 | A1 shadow run: live publication decision from measured E4 in both lanes, ELG-6 tally; rollback drill workflow | done | | Exact-SHA Actions verification pending |
 | 4.109.0 | | 4.109 | Event-driven A2 (ELG-6 + green drill), promotion of fully verified candidates with pace 2/week and rollback; continuous quota-paced test-evolution chain | done | | Exact-SHA Actions verification pending |
+| 4.110.0 | | 4.110 | A2 activation report retried with issues permission; chat test race fixed | done | | Exact-SHA Actions verification pending |
 | 4.60.0 | Owner report format rule (docs) | Exact-SHA Actions verification pending |
 | 4.59.0 | Attempt ceiling 300 | check pending |
 | 4.58.0 | EV-11 predictor selection, test lane | check pending |

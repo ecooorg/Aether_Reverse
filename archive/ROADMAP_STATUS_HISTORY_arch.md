@@ -76,3 +76,14 @@ State as of **3.1.12** (R&A strategic/documentation baseline **3.0** approved 20
 | 4.93.0 | C5 sampler line length aligned with Aether_Genesis | Exact-SHA Actions verification pending |
 | 4.94.0 | Lab adapter states the lab's task properties | Exact-SHA Actions verification pending |
 | 4.95.0 | Lab adapter submits 6 candidates per hour | Exact-SHA Actions verification pending |
+| 4.96.0 | Lab adapter retries slots lost to known answers on another task | Exact-SHA Actions verification pending |
+| 4.97.0 | Lab adapter avoids tasks that gave known answers; sleep summary survives a slow artifact listing | Exact-SHA Actions verification pending |
+| 4.98.0 | Nightly sleep survives a memory.db conflict with concurrent test-evolution evidence commits | Exact-SHA Actions verification pending |
+| 4.99.0 | Owner rules in AGENTS.md: direct-to-main and Actions-minutes economy; CI cancels superseded runs | Exact-SHA Actions verification pending |
+| 4.100.0 | Chains stop idling for their slot (external scheduler), 3-hourly health and log archive | Exact-SHA Actions verification pending |
+| 4.101.0 | Grounding probe passes the controlled-execution path gate | Exact-SHA Actions verification pending |
+| 4.102.0 | Lab submissions run the named commit; npm signature retry; rollback refusal messages; scheduler-driven pulse, attempts and health check | Exact-SHA Actions verification pending |
+| 4.103.0 | External starts recognised by actor; run name restored | Exact-SHA Actions verification pending |
+| 4.104.0 | Chat API: bounded bodies, storage errors, per-record writes, atomic send limit, health commit | Exact-SHA Actions verification pending |
+| 4.105.0 | | 4.105 | Retained evolution lineage, core-util target, 600-attempt ceiling, live initiative (motivation + goals in pulse, lab task and evolution pair) | done | | Exact-SHA Actions verification pending |
+| 4.106.0 | | 4.106 | Caller-attributed CPU profile and hot lines in edit prompts; direct and property tests admit core-util for M-04 | done | | Exact-SHA Actions verification pending |

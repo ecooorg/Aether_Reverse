@@ -20,6 +20,7 @@ on:
 permissions:
   actions: write
   contents: write
+  issues: write  # 4.110: autonomy reports A2 activation and unverified rollbacks to the owner
 
 jobs:
   route:

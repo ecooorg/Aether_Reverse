@@ -68,7 +68,9 @@ test('a result writes only the answered message and one deterministic reply; a d
   assert.deepEqual([a.status, b.status], [200, 200]);
   const replies = [...e.AETHER_CHAT.store.keys()].filter(k => k.includes('-reply-' + id));
   assert.equal(replies.length, 1, 'concurrent duplicate results share one reply key');
-  assert.equal(e.AETHER_CHAT.writes, 4, 'each result writes the message and its reply only, never the rest of the history');
+  // 4.110: with direct reads (4.107) the second concurrent result may already see the reply and write nothing,
+  // so 2 or 4 writes are both correct; never more than the message and its reply per result.
+  assert.ok([2, 4].includes(e.AETHER_CHAT.writes), 'each result writes the message and its reply only, never the rest of the history');
   const again = await result(e, { message_id: id, reply: 'answer' });
   assert.equal((await again.json()).duplicate, true);
 });

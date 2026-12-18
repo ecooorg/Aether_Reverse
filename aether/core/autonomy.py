@@ -98,6 +98,13 @@ def notify(title, body, repo=None):
 def maybe_activate(trial, path=STATE, drill=None):
     data = load(path)
     if level(data) == "A2":
+        if not (data.get("notification") or {}).get("sent"):  # 4.110: a failed report is retried
+            data["notification"] = notify(
+                "Aether autonomy A2 is now active",
+                f"A2 switched on automatically at {data.get('activated_at')} (ELG-6 passed, rollback drill green; "
+                "owner decision 2026-12-18). Fully verified candidates are promoted to main: one file, at most "
+                f"{PACE_PER_WEEK} per week, required checks on main with automatic rollback.")
+            save(data, path)
         return {"level": "A2", "changed": False}
     drill_ok = drill_green() if drill is None else drill
     if not activation_ready(trial, drill_ok):
