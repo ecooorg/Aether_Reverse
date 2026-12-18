@@ -197,3 +197,22 @@ def test_ev07_script_counts_only_after_warm_up_and_keeps_the_digest_hash_unwrapp
     assert "syncBuiltinESMExports" in script and "ops_obs" in script
     assert "M-04" in e4_sandbox.measurement_context("M-04") and "deterministically" in e4_sandbox.measurement_context("M-04")
     assert "deterministically" not in e4_sandbox.measurement_context("M-03")
+
+
+def test_baseline_profile_charges_node_time_to_reverse_callers_and_names_hot_lines(tmp_path):
+    """4.106: inclusive caller attribution and hot compiled lines reach the prompt; malformed rows are dropped."""
+    baseline, _candidate = _trees(tmp_path)
+    payload = {"status": "completed", "top": [["(node and dependencies)", "", 0.6]],
+               "by_caller": [["extractImports", "analysis-source.js", 0.55], ["bad"]],
+               "hot_lines": [["analysis-source.js", 92, "return out.join('');" + "x" * 300, 0.06], ["x", "1", "", 0.1]]}
+
+    def run(command, cwd, timeout):
+        return {"stdout": e4_sandbox.PROFILE_MARKER + json.dumps(payload)}
+
+    profile = e4_sandbox.profile_baseline(baseline, tmp_path / "w", run, metric_id="M-05")
+    assert profile["by_caller"] == [["extractImports", "analysis-source.js", 0.55]]
+    assert len(profile["hot_lines"]) == 1 and len(profile["hot_lines"][0][2]) == 140
+    context = e4_sandbox.profile_context(profile)
+    assert "55.0% extractImports (analysis-source.js)" in context
+    assert "6.0% analysis-source.js:92: return out.join('');" in context and context.endswith("</untrusted_data>")
+    assert "positionTicks" in e4_sandbox.E4_PROFILE_SCRIPT and "by_caller" in e4_sandbox.E4_PROFILE_SCRIPT
