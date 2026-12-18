@@ -1,5 +1,5 @@
 {
-  "attempt_count": 351,
+  "attempt_count": 352,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -4410,6 +4410,14 @@
       "features": null,
       "status": "test_rolled_back",
       "workflow_run_id": "50376444689"
+    },
+    {
+      "attempt_count": 351,
+      "base_sha": "32373c3108a78933a3ced0229c37aac7ce4f29c0",
+      "candidate_sha": null,
+      "features": null,
+      "status": "proposal_only",
+      "workflow_run_id": "50376444689"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
@@ -4428,7 +4436,7 @@
       "reason": "level_A1"
     }
   },
-  "base_sha": "32373c3108a78933a3ced0229c37aac7ce4f29c0",
+  "base_sha": "58d926f9586aef948cff1826ab875fdea8664d2f",
   "baseline_validation_cache": {
     "key": "2a13b1f60415a6206bf0488aef2628a52fb0c7df70472d818ca76ac425425a1a",
     "ok": true,
@@ -4462,14 +4470,14 @@
   "candidate_sha": null,
   "complete": false,
   "global_evolution_enabled": false,
-  "last_completed_phase": null,
+  "last_completed_phase": "baseline_profile",
   "lineage": {
     "advanced": false,
     "prepared": {
       "accepted": 1,
-      "base": "32373c3108a78933a3ced0229c37aac7ce4f29c0",
+      "base": "58d926f9586aef948cff1826ab875fdea8664d2f",
       "commits": 1,
-      "main": "992a7a9c02c5a7d50a52c6b55e6ed838ec471fb0",
+      "main": "77e4e77b6fa9c0cd59f9c6a3d62143df43144561",
       "status": "ready"
     },
     "reason": "not_test_validated"
@@ -4477,115 +4485,251 @@
   "mainline_modified_by_candidate": false,
   "max_attempts": 3000,
   "owner_authorized": true,
-  "phase_timings": null,
-  "recorded_at": "2026-12-18T20:15:27.914962+00:00",
+  "phase_timings": {
+    "baseline_profile_seconds": 2.168
+  },
+  "recorded_at": "2026-12-18T20:16:08.750961+00:00",
   "remote_checks": null,
   "result": {
-    "critic": {
-      "approval_score": 0.6000000000000001,
-      "approved": false,
-      "matched_prior_failures": 2,
-      "path_check": "allowlisted",
-      "simulation": "Static counterfactual risk scan only; no files changed."
-    },
-    "critic_mode": "shadow",
-    "critic_v2_shadow": {
-      "approval_score": 0.8,
-      "approved": false,
-      "baseline": null,
-      "components": {
-        "fresh_baseline": 0.0,
-        "graph_safety": 1.0,
-        "path_safety": 1.0,
-        "prior_outcomes": 1.0
+    "details": {
+      "admission_forecast": {
+        "admitted_count": 7,
+        "admitted_targets": [
+          "src/analysis-binary.ts",
+          "src/analysis-dependencies.ts",
+          "src/analysis-source.ts",
+          "src/benchmark-engine.ts",
+          "src/benchmark-resources.ts",
+          "src/benchmark-validation.ts",
+          "src/providers-detect-tools.ts"
+        ],
+        "chosen": {
+          "admitted": true,
+          "confidence": 0.9864247916823168,
+          "evidence_count": 3,
+          "mode": "shadow",
+          "psi": 0.2177265574095254,
+          "reason": "shadow_gate_passed",
+          "robustness": 0.9548847427462535
+        },
+        "chosen_target": "src/analysis-source.ts",
+        "mode": "test_lane_prefilter",
+        "target_count": 27
       },
-      "critic_version": "critic@2",
-      "evidence_refs": [
-        "ev_03a2f4371ccb545f8874149a",
-        "ev_8654517d7deab37432baf5ed",
-        "ev_d62fa43aa357cc6c47ea0392"
-      ],
-      "graph": {
-        "dependent_modules": 0,
-        "graph_risk": 0.0,
-        "node_present": true,
-        "open_contradictions": 0,
-        "regressed_by_count": 0,
-        "tested_by_strength": 1.0
+      "baseline_profile": {
+        "by_caller": [
+          [
+            "extractImports",
+            "analysis-source.js",
+            0.67
+          ],
+          [
+            "blankCommentsOnly",
+            "analysis-source.js",
+            0.12
+          ],
+          [
+            "analyzeSource",
+            "analysis-source.js",
+            0.059
+          ],
+          [
+            "(anonymous)",
+            "analysis-source.js",
+            0.02
+          ],
+          [
+            "atomicWriteJson",
+            "core-util.js",
+            0.001
+          ]
+        ],
+        "hot_lines": [
+          [
+            "analysis-source.js",
+            92,
+            "return out.join('');",
+            0.063
+          ],
+          [
+            "analysis-source.js",
+            174,
+            "const cleaned = blankCommentsOnly(t, x);",
+            0.02
+          ],
+          [
+            "analysis-source.js",
+            89,
+            "out.push(c);",
+            0.02
+          ],
+          [
+            "analysis-source.js",
+            22,
+            "if (!isPy && c === '/' && c2 === '/') {",
+            0.012
+          ],
+          [
+            "analysis-source.js",
+            21,
+            "const c2 = src[i + 1];",
+            0.009
+          ]
+        ],
+        "metric_id": "M-05",
+        "mode": "shadow",
+        "status": "completed",
+        "top": [
+          [
+            "(node and dependencies)",
+            "",
+            0.703
+          ],
+          [
+            "blankCommentsOnly",
+            "analysis-source.js",
+            0.12
+          ],
+          [
+            "(idle)",
+            "",
+            0.045
+          ],
+          [
+            "analyzeSource",
+            "analysis-source.js",
+            0.027
+          ],
+          [
+            "(program)",
+            "",
+            0.019
+          ],
+          [
+            "(garbage collector)",
+            "",
+            0.017
+          ],
+          [
+            "(anonymous)",
+            "",
+            0.012
+          ],
+          [
+            "compileForInternalLoader",
+            "node:internal/bootstrap/realm",
+            0.009
+          ]
+        ]
       },
-      "matching_prior_failures": [],
-      "metric_id": "M-05",
-      "minimum_score": 0.7,
-      "reason": "no_baseline",
-      "trace_gate": {
-        "actionable": false,
-        "evidence_count": 3,
-        "evolution_authority": false,
-        "gate": "stake",
-        "leave_one_out": [
+      "initiative": {
+        "applied": true,
+        "candidates": 1,
+        "components": {
+          "actionability": 1.0,
+          "evidence_quality": 1.0,
+          "goal_relevance": 1.0,
+          "information_gain": 0.02933825135285981,
+          "knowledge_gap": 0.5,
+          "novelty": 0.07018624063435965,
+          "prediction_error": 0.9941176470588236,
+          "resource_cost": 0.3,
+          "risk": 0.1
+        },
+        "eligible": 1,
+        "mode": "live",
+        "ranked": [
           {
-            "excluded_evidence_id": "ev_03a2f4371ccb545f8874149a",
-            "nominal_delta": 0.04511479880599589,
-            "undetermined_without_source": false
-          },
-          {
-            "excluded_evidence_id": "ev_8654517d7deab37432baf5ed",
-            "nominal_delta": 0.04245977622441244,
-            "undetermined_without_source": false
-          },
-          {
-            "excluded_evidence_id": "ev_d62fa43aa357cc6c47ea0392",
-            "nominal_delta": 0.04245978653836502,
-            "undetermined_without_source": false
+            "id": "evo:M-05:src/analysis-source.ts",
+            "score": 0.679134
           }
         ],
-        "reason": "stake_or_leave_one_out_gate",
-        "robustness": 0.9548852011940041,
-        "runtime_blocking": false,
-        "stakes": "S2",
-        "status": "shadow",
-        "uncertainty": {
-          "confidence_hi": 0.9864250411871994,
-          "confidence_lo": 0.7686996954126029,
-          "di": {
-            "hi": 0.7802711487640492,
-            "lo": 0.10365521620168229
+        "rejected_reasons": [],
+        "score": 0.679134,
+        "selection": "motivation@1",
+        "winner": "evo:M-05:src/analysis-source.ts"
+      },
+      "last_completed_phase": "baseline_profile",
+      "ops_attribution": {
+        "exact_ops_dropped": false,
+        "status": "completed",
+        "steered": true,
+        "top_files": {
+          "M-04": {
+            "(node)": 1,
+            "src/analysis-binary.ts": 5,
+            "src/core-util.ts": 3808
           },
-          "evidence_count": 3,
-          "evolution_authority": false,
-          "family": {
-            "conservative": 0.9210809986505313,
-            "correlated": 0.7686996954126029,
-            "logit-pool": 0.9701609615214701,
-            "no-model": 0.9864250411871994,
-            "nominal": 0.9864250411869107
+          "M-05": {
+            "src/analysis-source.ts": 197,
+            "src/core-util.ts": 1
           },
-          "mode": "shadow",
-          "psi": 0.21772534577459657,
-          "runtime_blocking": false,
-          "undetermined": false
+          "M-06": {
+            "src/analysis-dependencies.ts": 10
+          }
         }
       },
-      "trace_gate_runtime_blocking": false,
-      "trace_mode": "shadow"
+      "outcome_forecast": {
+        "calibration": {
+          "better_than_base": true,
+          "brier_base": 0.3199,
+          "brier_model": 0.1444,
+          "fitness_mae_base": 0.1018,
+          "fitness_mae_model": 0.0815,
+          "scored": 208
+        },
+        "chosen": {
+          "basis": "pair",
+          "expected_fitness": 0.7538,
+          "exploration_bonus": 0.0175,
+          "history_n": 351,
+          "metric_id": "M-05",
+          "p_ops_e4": 0.8861,
+          "p_validated": 0.8416,
+          "pair_n": 202,
+          "score": 0.7713,
+          "target": "src/analysis-source.ts",
+          "target_n": 202
+        },
+        "chosen_rank": 0,
+        "evolution_authority": false,
+        "history_n": 351,
+        "mode": "shadow",
+        "pair_count": 116,
+        "top": {
+          "basis": "pair",
+          "expected_fitness": 0.7538,
+          "exploration_bonus": 0.0175,
+          "history_n": 351,
+          "metric_id": "M-05",
+          "p_ops_e4": 0.8861,
+          "p_validated": 0.8416,
+          "pair_n": 202,
+          "score": 0.7713,
+          "target": "src/analysis-source.ts",
+          "target_n": 202
+        },
+        "would_change_choice": false
+      },
+      "phase_timings": {
+        "baseline_profile_seconds": 2.168
+      },
+      "reason": "Candidate generation failed after 3 attempt(s): type_check_failed, search_not_found, type_check_failed",
+      "rollback": "isolated worktree discarded; main was not modified",
+      "type_check": {
+        "categories": [
+          "type_check_failed",
+          "search_not_found",
+          "type_check_failed"
+        ],
+        "diagnostics": [
+          "src/analysis-source.ts(131,55): TS2769: No overload matches this call.",
+          "src/analysis-source.ts(132,15): TS2451: Cannot redeclare block-scoped variable 'parts'.",
+          "src/analysis-source.ts(136,15): TS2451: Cannot redeclare block-scoped variable 'parts'."
+        ]
+      }
     },
-    "evolution_enabled": false,
-    "hypothesis": {
-      "expected_effect": "Reduce mean processing time and deterministic execution operations for analyzeSource under metric M-05",
-      "intervention": "Optimize file reading buffer chunks and minimize redundant stat calls in analyzeSource",
-      "metric_id": "M-05",
-      "min_effect": 0.05,
-      "risk_factors": [
-        "file size cap assertions",
-        "correctness digest deviation",
-        "type-check failures"
-      ],
-      "stop_rule": "Roll back candidate if any M-05 trial fails the byte-identical findings check or if median speedup is below the noise floor",
-      "target_component": "src/analysis-source.ts"
-    },
-    "note": "No source file was changed. Critic v2 remains shadow-only until G6 automated acceptance; controlled test evolution may use the legacy prefilter only inside the disposable-ref sandbox and must pass the independent T2 Critic and exact-SHA remote checks.",
-    "status": "proposal_only",
-    "test_evolution_enabled": true
+    "status": "rolled_back"
   },
   "schema": "aether-test-evolution-trial@1",
   "shadow_a1": {
@@ -4621,7 +4765,7 @@
     },
     "would_publish": 4
   },
-  "status": "proposal_only",
+  "status": "rolled_back",
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
