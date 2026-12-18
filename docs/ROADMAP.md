@@ -475,20 +475,6 @@ One line per release, oldest first. Details are in the patch records above and t
 
 | Version | Patch / content | Record |
 |---|---|---|
-| 4.82.0 | Aether_Lab adapter handles the lab's `solve` tasks (rules and examples) | Exact-SHA Actions verification pending |
-| 4.83.0 | Aether_Lab adapter reports model cost and its own acceptance forecast | Exact-SHA Actions verification pending |
-| 4.84.0 | Aether_Lab submission chain never forks | Exact-SHA Actions verification pending |
-| 4.85.0 | Aether_Lab adapter uses Reverse's outcome predictor, its forecast and an independent critic pass | Exact-SHA Actions verification pending |
-| 4.86.0 | Memory database early-warning budget raised to 16 MiB (owner decision) | Exact-SHA Actions verification pending |
-| 4.87.0 | MIT license file (owner decision) | Exact-SHA Actions verification pending |
-| 4.88.0 | Aether_Lab submission chain: working jq guard | Exact-SHA Actions verification pending |
-| 4.89.0 | Aether_Lab adapter runs with the repository on the import path; failures are visible | Exact-SHA Actions verification pending |
-| 4.90.0 | Execution sandbox enforces memory and CPU limits (prlimit), optional requireIsolation | Exact-SHA Actions verification pending |
-| 4.91.0 | Health check watches the Aether_Lab submission chain; peer is Aether_Lab | Exact-SHA Actions verification pending |
-| 4.92.0 | C5 sampler counts guard-skipped runs as skipped | Exact-SHA Actions verification pending |
-| 4.93.0 | C5 sampler line length aligned with Aether_Genesis | Exact-SHA Actions verification pending |
-| 4.94.0 | Lab adapter states the lab's task properties | Exact-SHA Actions verification pending |
-| 4.95.0 | Lab adapter submits 6 candidates per hour | Exact-SHA Actions verification pending |
 | 4.96.0 | Lab adapter retries slots lost to known answers on another task | Exact-SHA Actions verification pending |
 | 4.97.0 | Lab adapter avoids tasks that gave known answers; sleep summary survives a slow artifact listing | Exact-SHA Actions verification pending |
 | 4.98.0 | Nightly sleep survives a memory.db conflict with concurrent test-evolution evidence commits | Exact-SHA Actions verification pending |
