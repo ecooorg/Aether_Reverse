@@ -1,3 +1,7 @@
+## 4.98 — Nightly sleep no longer fails on a memory.db rebase conflict
+
+- Nightly sleep run 50020861707 (2026-12-17 09:28 UTC) failed at "Persist Aether state": controlled test-evolution evidence commits changed binary `aether/memory/memory.db` on `main` while sleep ran, so `git rebase` stopped on a conflict and the nightly acceptance failed with it. The persist step now retries up to three times; on a `memory.db` conflict it keeps the copy on `main` (only that night's consolidation rewrite is dropped, the next night redoes it), logs a warning, and still pushes the state files. Any other conflict still fails the step.
+
 ## 4.97 — Lab adapter spreads over tasks; sleep summary survives a slow API
 
 - C5.1: the 22:57 lab run wrote 0 of 6 candidates. All 12 model answers were already accepted solutions for `repeated_in_order` and `dedupe_stable`, which the task choice kept picking. A task whose answer was known or broken is now excluded for the rest of the run. Test added.
