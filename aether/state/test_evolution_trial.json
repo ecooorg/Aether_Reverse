@@ -1,5 +1,5 @@
 {
-  "attempt_count": 369,
+  "attempt_count": 370,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -4662,6 +4662,23 @@
       },
       "status": "test_validated",
       "workflow_run_id": "50391616909"
+    },
+    {
+      "attempt_count": 369,
+      "base_sha": "1bff0dde7e83d16a411764e65bb3e886785eb26c",
+      "candidate_sha": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
+      "features": {
+        "e4": "rejected",
+        "e4_effect": 0.007407155334739964,
+        "fitness": 0.4,
+        "lineage": false,
+        "metric_id": "M-05",
+        "ops": "rejected",
+        "ops_effect": 0.0,
+        "target": "src/analysis-source.ts"
+      },
+      "status": "test_validated",
+      "workflow_run_id": "50391616909"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
@@ -4679,110 +4696,115 @@
       "reason": "not_fully_verified"
     }
   },
-  "base_sha": "1bff0dde7e83d16a411764e65bb3e886785eb26c",
+  "base_sha": "0122c9bff95215c80e34eeda4fefcfcda8537651",
   "baseline_validation_cache": {
     "key": "57e7d70d109c2fc59b8d51353944ca64aa50de84d9d50debf4141635e8cc7fff",
     "ok": true,
-    "recorded_at": "2026-12-18T21:37:51.560370+00:00",
-    "reuse_count": 2,
-    "seconds": 49.32207624399996,
+    "recorded_at": "2026-12-18T21:55:07.845421+00:00",
+    "reuse_count": 0,
+    "seconds": 55.38613524500002,
     "steps": {
       "build": {
         "ok": true,
-        "seconds": 0.41
+        "seconds": 0.513
       },
       "capability_check": {
         "ok": true,
-        "seconds": 20.2
+        "seconds": 22.214
       },
       "format_check": {
         "ok": true,
-        "seconds": 0.834
+        "seconds": 1.048
       },
       "node_tests": {
         "ok": true,
-        "seconds": 19.935
+        "seconds": 21.396
       },
       "python_tests": {
         "ok": true,
-        "seconds": 7.47
+        "seconds": 9.684
       }
     }
   },
   "branch_cleanup": {
-    "branch": "aether-test-evolution/3db83d303b5a439da82b056456c916b1",
-    "delete_exit_code": 0,
+    "branch": "aether-test-evolution/93383cd36bdf43dd940b61519aa7ce13",
+    "delete_exit_code": 1,
     "verified": true
   },
-  "candidate_sha": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
+  "candidate_sha": "5416f751e43d66dd9e711d5c330a52027ece279b",
   "complete": false,
   "global_evolution_enabled": false,
   "last_completed_phase": "remote_required_checks",
   "lineage": {
     "advanced": false,
-    "metric_id": "M-05",
-    "ops_effect": 0.0,
     "prepared": {
       "accepted": 1,
-      "base": "1bff0dde7e83d16a411764e65bb3e886785eb26c",
+      "base": "0122c9bff95215c80e34eeda4fefcfcda8537651",
       "commits": 1,
-      "main": "1a51ab16145abc15e3b3789d130afd7ed7803231",
+      "main": "2a4dfe87d261ebb26f6235090fe2de521504eaff",
       "status": "ready"
     },
-    "reason": "no_exact_ops_e4",
-    "wall_e4": false,
-    "wall_effect": 0.007407155334739964,
-    "wall_noise_floor": 0.02360856269113155
+    "reason": "not_test_validated"
   },
   "mainline_modified_by_candidate": false,
   "max_attempts": 3000,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_cache_hit": 1,
-    "baseline_profile_seconds": 1.533,
-    "baseline_validation_seconds": 0.006,
-    "candidate_application_seconds": 0.066,
-    "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.277,
-    "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 1.277,
-    "candidate_preparation_seconds": 0.007,
-    "candidate_prescreen_seconds": 36.316,
+    "baseline_cache_hit": 0,
+    "baseline_profile_seconds": 2.063,
+    "baseline_validation_seconds": 55.392,
+    "candidate_application_seconds": 0.082,
+    "candidate_formatting_changed": true,
+    "candidate_formatting_seconds": 0.345,
+    "candidate_generation_attempts": 2,
+    "candidate_generation_seconds": 7.353,
+    "candidate_preparation_seconds": 0.008,
+    "candidate_prescreen_seconds": 74.532,
     "candidate_type_check_repairs": 0,
-    "candidate_validation_seconds": 49.362,
-    "e4_shadow_seconds": 14.978,
-    "full_verification_cycle_seconds": 252.194,
-    "full_verification_cycle_wall_minutes": 4.2032,
-    "independent_critic_seconds": 0.018,
-    "remote_required_checks_seconds": 146.489,
-    "t2_03_gate_seconds": 0.013
+    "candidate_validation_seconds": 55.283,
+    "e4_shadow_seconds": 21.224,
+    "full_verification_cycle_seconds": 361.109,
+    "full_verification_cycle_wall_minutes": 6.0185,
+    "independent_critic_seconds": 0.025,
+    "remote_required_checks_seconds": 142.665,
+    "t2_03_gate_seconds": 0.017
   },
-  "recorded_at": "2026-12-18T21:50:42.139780+00:00",
+  "recorded_at": "2026-12-18T21:58:50.223132+00:00",
   "remote_checks": {
     "checks": {
       "aether_ci.yml": {
         "conclusion": "success",
-        "run_id": 50395311647
+        "run_id": 50396640370
       },
       "capabilities.yml": {
-        "conclusion": "success",
-        "run_id": 50395314768
+        "conclusion": "failure",
+        "run_id": 50396643281
       },
       "structure.yml": {
         "conclusion": "success",
-        "run_id": 50395318399
+        "run_id": 50396645833
       },
       "supply-chain.yml": {
         "conclusion": "success",
-        "run_id": 50395321283
+        "run_id": 50396648913
       }
     },
-    "commit": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
-    "ok": true,
-    "ref": "aether-test-evolution/3db83d303b5a439da82b056456c916b1"
+    "failures": {
+      "capabilities.yml": {
+        "conclusion": "failure",
+        "run_id": 50396643281
+      }
+    },
+    "ok": false,
+    "reason": "One or more remote required checks failed",
+    "rollback": {
+      "branch": "aether-test-evolution/93383cd36bdf43dd940b61519aa7ce13",
+      "delete_exit_code": 0,
+      "verified": true
+    }
   },
   "result": {
-    "commit": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
+    "commit": "5416f751e43d66dd9e711d5c330a52027ece279b",
     "details": {
       "admission_forecast": {
         "admitted_count": 7,
@@ -4797,12 +4819,12 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.9863770221532602,
+          "confidence": 0.9863736764646812,
           "evidence_count": 3,
           "mode": "shadow",
-          "psi": 0.21795820489009488,
+          "psi": 0.21797440456070738,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9547970504291929
+          "robustness": 0.9547909146503424
         },
         "chosen_target": "src/analysis-source.ts",
         "mode": "test_lane_prefilter",
@@ -4813,32 +4835,32 @@
           [
             "extractImports",
             "analysis-source.js",
-            0.651
+            0.673
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.128
+            0.126
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.049
+            0.062
           ],
           [
             "(anonymous)",
             "analysis-source.js",
-            0.005
+            0.021
           ],
           [
-            "result",
-            "core-types.js",
-            0.003
-          ],
-          [
-            "saveJson",
+            "fileEvidence",
             "core-util.js",
-            0.003
+            0.002
+          ],
+          [
+            "atomicWriteJson",
+            "core-util.js",
+            0.002
           ]
         ],
         "hot_lines": [
@@ -4846,30 +4868,30 @@
             "analysis-source.js",
             92,
             "return out.join('');",
-            0.06
-          ],
-          [
-            "analysis-source.js",
-            89,
-            "out.push(c);",
-            0.033
+            0.066
           ],
           [
             "analysis-source.js",
             174,
             "const cleaned = blankCommentsOnly(t, x);",
-            0.022
+            0.028
+          ],
+          [
+            "analysis-source.js",
+            89,
+            "out.push(c);",
+            0.024
           ],
           [
             "analysis-source.js",
             22,
             "if (!isPy && c === '/' && c2 === '/') {",
-            0.008
+            0.016
           ],
           [
             "analysis-source.js",
-            148,
-            "if (!SOURCE.test(name))",
+            20,
+            "const c = src[i];",
             0.005
           ]
         ],
@@ -4880,106 +4902,156 @@
           [
             "(node and dependencies)",
             "",
-            0.67
+            0.689
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.128
+            0.126
           ],
           [
             "(idle)",
             "",
-            0.09
+            0.047
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.027
+            0.035
           ],
           [
             "(garbage collector)",
             "",
-            0.014
+            0.024
           ],
           [
             "(program)",
             "",
-            0.011
+            0.009
           ],
           [
             "(anonymous)",
             "",
-            0.008
+            0.009
           ],
           [
             "compileForInternalLoader",
             "node:internal/bootstrap/realm",
-            0.008
+            0.005
           ]
         ]
       },
-      "baseline_seconds": 49.32207624399996,
+      "baseline_seconds": 55.38613524500002,
       "candidate_prescreen": {
         "candidates": [
           {
             "correctness_unchanged": true,
-            "effect": 0.0024582596411607148,
+            "effect": 0.06701949047375728,
             "index": 0,
-            "noise_floor": 0.16514798652406906,
+            "noise_floor": 0.020965033944083403,
             "operator": null,
             "ops_effect": 0.0,
             "ops_status": "rejected",
-            "reason": "failed:interleaved_paired_effect,exact_sign_test",
-            "sign_test_wins": 0,
-            "status": "rejected",
+            "reason": "all_e4_checks_passed",
+            "sign_test_wins": 7,
+            "status": "e4_produced",
             "style_ok": true
           },
           {
             "correctness_unchanged": true,
-            "effect": 0.0017393522652164992,
+            "effect": 0.13594539503904457,
             "index": 1,
-            "noise_floor": 0.14069656220109156,
+            "noise_floor": 0.01868356913136913,
             "operator": null,
             "ops_effect": 0.0,
             "ops_status": "rejected",
-            "reason": "failed:interleaved_paired_effect,exact_sign_test",
-            "sign_test_wins": 0,
-            "status": "rejected",
+            "reason": "all_e4_checks_passed",
+            "sign_test_wins": 7,
+            "status": "e4_produced",
+            "style_ok": true
+          },
+          {
+            "correctness_unchanged": true,
+            "effect": 0.06129153641310639,
+            "index": 2,
+            "noise_floor": 0.015732152997189917,
+            "operator": null,
+            "ops_effect": 0.0,
+            "ops_status": "rejected",
+            "reason": "all_e4_checks_passed",
+            "sign_test_wins": 7,
+            "status": "e4_produced",
             "style_ok": true
           }
         ],
-        "chosen": 0,
+        "chosen": 1,
         "chosen_operator": null,
         "evolution_authority": false,
-        "generated": 2,
+        "generated": 3,
         "mode": "test_lane"
       },
-      "candidate_seconds": 49.36212506999982,
-      "commit": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
+      "candidate_seconds": 55.28249239999997,
+      "commit": "5416f751e43d66dd9e711d5c330a52027ece279b",
       "e4_shadow": {
         "checks": {
-          "exact_sign_test": false,
-          "interleaved_paired_effect": false,
+          "exact_sign_test": true,
+          "interleaved_paired_effect": true,
           "same_code_control": true
         },
-        "evidence": [],
+        "evidence": [
+          {
+            "class": "E4",
+            "coverage": 1.0,
+            "created_at": "2026-12-18T21:56:24.424080+00:00",
+            "id": "e4-interleaved_paired_effect-df91d8ff5bb0",
+            "input_hash": "sha256:df91d8ff5bb088f6e9d439a0b084b8374d134e54ae27d002779c2d940de5f3ac",
+            "method": "interleaved_paired_effect",
+            "metric": "analyze_source_call_ms",
+            "mode": "shadow",
+            "quality": 1.0,
+            "trace_origin": "ANCHORED"
+          },
+          {
+            "class": "E4",
+            "coverage": 1.0,
+            "created_at": "2026-12-18T21:56:24.424080+00:00",
+            "id": "e4-exact_sign_test-df91d8ff5bb0",
+            "input_hash": "sha256:df91d8ff5bb088f6e9d439a0b084b8374d134e54ae27d002779c2d940de5f3ac",
+            "method": "exact_sign_test",
+            "metric": "analyze_source_call_ms",
+            "mode": "shadow",
+            "quality": 1.0,
+            "trace_origin": "ANCHORED"
+          },
+          {
+            "class": "E4",
+            "coverage": 1.0,
+            "created_at": "2026-12-18T21:56:24.424080+00:00",
+            "id": "e4-same_code_control-df91d8ff5bb0",
+            "input_hash": "sha256:df91d8ff5bb088f6e9d439a0b084b8374d134e54ae27d002779c2d940de5f3ac",
+            "method": "same_code_control",
+            "metric": "analyze_source_call_ms",
+            "mode": "shadow",
+            "quality": 1.0,
+            "trace_origin": "ANCHORED"
+          }
+        ],
         "evolution_authority": false,
-        "input_hash": "sha256:b6314f15f8bec193f870ceb2e2cd534b1bffa8c5f836ce239d6a8def2417e82f",
+        "input_hash": "sha256:df91d8ff5bb088f6e9d439a0b084b8374d134e54ae27d002779c2d940de5f3ac",
         "measurements": {
           "candidate_tests_ok": true,
-          "control_bias": 0.006119372764291626,
-          "control_sign_test_p_value": 1.0,
+          "control_bias": -0.011105837683910675,
+          "control_sign_test_p_value": 0.453125,
           "correctness_unchanged": true,
           "direction": "lower_is_better",
-          "effect": 0.007407155334739964,
+          "effect": 0.13514739560849623,
           "interleaved_runs": 7,
           "metric": "analyze_source_call_ms",
           "min_effect": 0.05,
-          "noise_floor": 0.02360856269113155,
+          "noise_floor": 0.05264390186796217,
           "same_code_control_ok": true,
-          "sign_test_p_value": 0.9375,
-          "sign_test_wins": 2
+          "sign_test_p_value": 0.0078125,
+          "sign_test_wins": 7
         },
         "metric": "analyze_source_call_ms",
         "metric_id": "M-05",
@@ -5012,15 +5084,15 @@
           "status": "rejected"
         },
         "pairs": 7,
-        "reason": "failed:interleaved_paired_effect,exact_sign_test",
-        "sandbox_seconds": 14.534,
-        "status": "rejected"
+        "reason": "all_e4_checks_passed",
+        "sandbox_seconds": 20.993,
+        "status": "e4_produced"
       },
       "gates": "T2-03 + independent Critic + sandbox baseline/candidate build/npm/pytest",
       "global_evolution_enabled": false,
       "independent_critic": {
         "candidate_execution_authorized": false,
-        "candidate_sha": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
+        "candidate_sha": "5416f751e43d66dd9e711d5c330a52027ece279b",
         "correctness_metric_ids": [
           "M-07",
           "M-08"
@@ -5028,7 +5100,7 @@
         "evidence_count": 3,
         "evolution_authority": false,
         "prediction_chain_verified": true,
-        "prediction_id": "pred_bc73e7b092ce4f27aebb0dfd17f90665",
+        "prediction_id": "pred_a0ece2d1f37d4049a7de60f4356cea09",
         "preregistration_is_ancestor": true,
         "reason": "independent_checks_passed",
         "registered_metric_ids": [
@@ -5036,23 +5108,23 @@
         ],
         "status": "validation_eligible",
         "uncertainty": {
-          "confidence_hi": 0.986376672564075,
-          "confidence_lo": 0.7684167748285494,
+          "confidence_hi": 0.9863724429381336,
+          "confidence_lo": 0.7683920665042696,
           "di": {
-            "hi": 0.7807610272920691,
-            "lo": 0.10395416269258526
+            "hi": 0.7808037790703887,
+            "lo": 0.10398029230921152
           },
           "evidence_count": 3,
           "evolution_authority": false,
           "family": {
-            "conservative": 0.920963814877158,
-            "correlated": 0.7684167748285494,
-            "logit-pool": 0.9700254230981584,
-            "no-model": 0.986376672564075,
-            "nominal": 0.9863766725638766
+            "conservative": 0.9209535753541233,
+            "correlated": 0.7683920665042696,
+            "logit-pool": 0.9700135630735376,
+            "no-model": 0.9863724429381336,
+            "nominal": 0.9863724429378621
           },
           "mode": "shadow",
-          "psi": 0.2179598977355256,
+          "psi": 0.21798037643386403,
           "runtime_blocking": false,
           "undetermined": false
         },
@@ -5065,10 +5137,10 @@
           "actionability": 1.0,
           "evidence_quality": 1.0,
           "goal_relevance": 1.0,
-          "information_gain": 0.02771227690643591,
+          "information_gain": 0.027584876543209874,
           "knowledge_gap": 0.5,
-          "novelty": 0.06819943394704735,
-          "prediction_error": 0.9944444444444445,
+          "novelty": 0.06804138174397717,
+          "prediction_error": 0.994475138121547,
           "resource_cost": 0.3,
           "risk": 0.1
         },
@@ -5077,11 +5149,11 @@
         "ranked": [
           {
             "id": "evo:M-05:src/analysis-source.ts",
-            "score": 0.67878
+            "score": 0.678753
           }
         ],
         "rejected_reasons": [],
-        "score": 0.67878,
+        "score": 0.678753,
         "selection": "motivation@1",
         "winner": "evo:M-05:src/analysis-source.ts"
       },
@@ -5108,42 +5180,42 @@
       "outcome_forecast": {
         "calibration": {
           "better_than_base": true,
-          "brier_base": 0.3154,
-          "brier_model": 0.1441,
-          "fitness_mae_base": 0.113,
-          "fitness_mae_model": 0.0943,
-          "scored": 220
+          "brier_base": 0.315,
+          "brier_model": 0.1436,
+          "fitness_mae_base": 0.114,
+          "fitness_mae_model": 0.0954,
+          "scored": 221
         },
         "chosen": {
           "basis": "pair",
-          "expected_fitness": 0.7355,
+          "expected_fitness": 0.7339,
           "exploration_bonus": 0.017,
-          "history_n": 368,
+          "history_n": 369,
           "metric_id": "M-05",
-          "p_ops_e4": 0.8364,
-          "p_validated": 0.8411,
-          "pair_n": 214,
-          "score": 0.7525,
+          "p_ops_e4": 0.8325,
+          "p_validated": 0.8418,
+          "pair_n": 215,
+          "score": 0.7509,
           "target": "src/analysis-source.ts",
-          "target_n": 214
+          "target_n": 215
         },
         "chosen_rank": 0,
         "evolution_authority": false,
-        "history_n": 368,
+        "history_n": 369,
         "mode": "shadow",
-        "pair_count": 116,
+        "pair_count": 96,
         "top": {
           "basis": "pair",
-          "expected_fitness": 0.7355,
+          "expected_fitness": 0.7339,
           "exploration_bonus": 0.017,
-          "history_n": 368,
+          "history_n": 369,
           "metric_id": "M-05",
-          "p_ops_e4": 0.8364,
-          "p_validated": 0.8411,
-          "pair_n": 214,
-          "score": 0.7525,
+          "p_ops_e4": 0.8325,
+          "p_validated": 0.8418,
+          "pair_n": 215,
+          "score": 0.7509,
           "target": "src/analysis-source.ts",
-          "target_n": 214
+          "target_n": 215
         },
         "would_change_choice": false
       },
@@ -5151,36 +5223,50 @@
         "checks": {
           "aether_ci.yml": {
             "conclusion": "success",
-            "run_id": 50395311647
+            "run_id": 50396640370
           },
           "capabilities.yml": {
-            "conclusion": "success",
-            "run_id": 50395314768
+            "conclusion": "failure",
+            "run_id": 50396643281
           },
           "structure.yml": {
             "conclusion": "success",
-            "run_id": 50395318399
+            "run_id": 50396645833
           },
           "supply-chain.yml": {
             "conclusion": "success",
-            "run_id": 50395321283
+            "run_id": 50396648913
           }
         },
-        "commit": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
-        "ok": true,
-        "ref": "aether-test-evolution/3db83d303b5a439da82b056456c916b1"
+        "failures": {
+          "capabilities.yml": {
+            "conclusion": "failure",
+            "run_id": 50396643281
+          }
+        },
+        "ok": false,
+        "reason": "One or more remote required checks failed",
+        "rollback": {
+          "branch": "aether-test-evolution/93383cd36bdf43dd940b61519aa7ce13",
+          "delete_exit_code": 0,
+          "verified": true
+        }
       },
-      "safety_ledger_id": "evo_2237719f055e41af9ea4e480ce24ac69",
+      "safety_ledger_id": "evo_519e73ec4cde487ba09bf6b00a996940",
       "shadow_publication": {
-        "basis": null,
+        "basis": "wall",
         "candidate_execution_authorized": false,
+        "confidence": 0.9989999999990631,
+        "e4_count": 3,
         "evolution_authority": false,
-        "publication_gate_passed": false,
-        "reason": "no_e4_basis_passed",
-        "status": "rejected",
+        "psi": 0.09900000002838305,
+        "publication_gate_passed": true,
+        "reason": "all_publication_checks_passed",
+        "robustness": 0.9909999999933155,
+        "status": "publication_gate_passed",
         "tried": {
           "ops": "post_execution_evidence_missing",
-          "wall": "post_execution_evidence_missing"
+          "wall": "all_publication_checks_passed"
         }
       },
       "t2_03_gate": {
@@ -5195,7 +5281,7 @@
           "M-05"
         ],
         "prediction_chain_verified": true,
-        "prediction_id": "pred_bc73e7b092ce4f27aebb0dfd17f90665",
+        "prediction_id": "pred_a0ece2d1f37d4049a7de60f4356cea09",
         "preregistration_is_ancestor": true,
         "reason": "all_t2_03_checks_passed",
         "status": "candidate_gate_passed",
@@ -5207,84 +5293,84 @@
           "leave_one_out": [
             {
               "excluded_evidence_id": "ev_03a2f4371ccb545f8874149a",
-              "nominal_delta": 0.04520359043795985,
+              "nominal_delta": 0.04521134696034612,
               "undetermined_without_source": false
             },
             {
               "excluded_evidence_id": "ev_8654517d7deab37432baf5ed",
-              "nominal_delta": 0.04254546722393526,
+              "nominal_delta": 0.042552952962255586,
               "undetermined_without_source": false
             },
             {
               "excluded_evidence_id": "ev_d62fa43aa357cc6c47ea0392",
-              "nominal_delta": 0.04254547754990634,
+              "nominal_delta": 0.04255296329001079,
               "undetermined_without_source": false
             }
           ],
           "reason": "shadow_gate_passed",
-          "robustness": 0.9547964095620401,
+          "robustness": 0.9547886530396539,
           "runtime_blocking": false,
           "stakes": "S3",
           "status": "shadow",
           "uncertainty": {
-            "confidence_hi": 0.9863766727246795,
-            "confidence_lo": 0.768416775766821,
+            "confidence_hi": 0.9863724431570856,
+            "confidence_lo": 0.7683920677831276,
             "di": {
-              "hi": 0.7807610256685231,
-              "lo": 0.10395416170037244
+              "hi": 0.7808037768577621,
+              "lo": 0.10398029095662836
             },
             "evidence_count": 3,
             "evolution_authority": false,
             "family": {
-              "conservative": 0.92096381526599,
-              "correlated": 0.768416775766821,
-              "logit-pool": 0.9700254235484757,
-              "no-model": 0.9863766727246795,
-              "nominal": 0.9863766727244636
+              "conservative": 0.9209535758841535,
+              "correlated": 0.7683920677831276,
+              "logit-pool": 0.9700135636875192,
+              "no-model": 0.9863724431570856,
+              "nominal": 0.9863724431567582
             },
             "mode": "shadow",
-            "psi": 0.21795989695785856,
+            "psi": 0.21798037537395798,
             "runtime_blocking": false,
             "undetermined": false
           }
         }
       },
       "target": "src/analysis-source.ts",
-      "test_branch": "aether-test-evolution/3db83d303b5a439da82b056456c916b1",
+      "test_branch": "aether-test-evolution/93383cd36bdf43dd940b61519aa7ce13",
       "test_branch_cleanup": {
-        "branch": "aether-test-evolution/3db83d303b5a439da82b056456c916b1",
-        "delete_exit_code": 0,
+        "branch": "aether-test-evolution/93383cd36bdf43dd940b61519aa7ce13",
+        "delete_exit_code": 1,
         "verified": true
       },
       "test_evolution": true,
       "test_publication": {
-        "base_sha": "1bff0dde7e83d16a411764e65bb3e886785eb26c",
-        "branch": "aether-test-evolution/3db83d303b5a439da82b056456c916b1",
-        "commit": "7d23df71a956545365fcb13a4ce6a2e114bab87f",
+        "base_sha": "0122c9bff95215c80e34eeda4fefcfcda8537651",
+        "branch": "aether-test-evolution/93383cd36bdf43dd940b61519aa7ce13",
+        "commit": "5416f751e43d66dd9e711d5c330a52027ece279b",
         "verified": true
       },
       "verification_cycle": {
-        "baseline_cache_hit": 1,
-        "baseline_profile_seconds": 1.533,
-        "baseline_validation_seconds": 0.006,
-        "candidate_application_seconds": 0.066,
-        "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.277,
-        "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 1.277,
-        "candidate_preparation_seconds": 0.007,
-        "candidate_prescreen_seconds": 36.316,
+        "baseline_cache_hit": 0,
+        "baseline_profile_seconds": 2.063,
+        "baseline_validation_seconds": 55.392,
+        "candidate_application_seconds": 0.082,
+        "candidate_formatting_changed": true,
+        "candidate_formatting_seconds": 0.345,
+        "candidate_generation_attempts": 2,
+        "candidate_generation_seconds": 7.353,
+        "candidate_preparation_seconds": 0.008,
+        "candidate_prescreen_seconds": 74.532,
         "candidate_type_check_repairs": 0,
-        "candidate_validation_seconds": 49.362,
-        "e4_shadow_seconds": 14.978,
-        "full_verification_cycle_seconds": 252.194,
-        "full_verification_cycle_wall_minutes": 4.2032,
-        "independent_critic_seconds": 0.018,
-        "remote_required_checks_seconds": 146.489,
-        "t2_03_gate_seconds": 0.013
+        "candidate_validation_seconds": 55.283,
+        "e4_shadow_seconds": 21.224,
+        "full_verification_cycle_seconds": 361.109,
+        "full_verification_cycle_wall_minutes": 6.0185,
+        "independent_critic_seconds": 0.025,
+        "remote_required_checks_seconds": 142.665,
+        "t2_03_gate_seconds": 0.017
       }
     },
-    "status": "test_validated"
+    "status": "test_rolled_back"
   },
   "schema": "aether-test-evolution-trial@1",
   "shadow_a1": {
@@ -5313,9 +5399,10 @@
       "87633b3dcb00532c3d2b78da1ac53861bc4b2640",
       "9de26c1b0894f960b092e410af6de0f042c0d949",
       "7ab5dcd5ebac8a5b58b9550c36f1022f18b14745",
-      "7d23df71a956545365fcb13a4ce6a2e114bab87f"
+      "7d23df71a956545365fcb13a4ce6a2e114bab87f",
+      "5416f751e43d66dd9e711d5c330a52027ece279b"
     ],
-    "distinct_candidates": 24,
+    "distinct_candidates": 25,
     "elg6": {
       "checks": {
         "candidates": true,
@@ -5327,15 +5414,15 @@
       "passed": true
     },
     "gate_bypasses": 0,
-    "iterations": 24,
+    "iterations": 25,
     "rejections": {
       "no_e4_basis_passed": 18
     },
-    "would_publish": 6
+    "would_publish": 7
   },
-  "status": "test_validated",
+  "status": "test_rolled_back",
   "target": "src/analysis-source.ts",
-  "test_branch": "aether-test-evolution/3db83d303b5a439da82b056456c916b1",
+  "test_branch": "aether-test-evolution/93383cd36bdf43dd940b61519aa7ce13",
   "test_evolution_enabled": true,
-  "workflow_run_id": "50391616909"
+  "workflow_run_id": "50395723317"
 }
