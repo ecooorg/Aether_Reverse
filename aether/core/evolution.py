@@ -17,7 +17,7 @@ from aether.core.git_sync import (EvolutionPublishedError,commit_evolution,delet
 from aether.config_loader import load_settings
 from aether.llm.gemini_client import generate
 from aether.core.candidate_generation import CandidateGenerationError, generate_candidate_patch
-from aether.core.publication_gate import evaluate_publication_gate, publication_decision_from_e4
+from aether.core.publication_gate import publication_decision_from_e4
 from aether.storage.db import connect,reflect
 
 ROOT=Path(__file__).resolve().parents[2]
