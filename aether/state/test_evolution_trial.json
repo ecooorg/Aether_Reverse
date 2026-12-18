@@ -1,5 +1,5 @@
 {
-  "attempt_count": 336,
+  "attempt_count": 337,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -4227,22 +4227,59 @@
       "features": null,
       "status": "rolled_back",
       "workflow_run_id": "50354702979"
+    },
+    {
+      "attempt_count": 336,
+      "base_sha": "9e4abf22c86a807063d8cd90281e389024699d6c",
+      "candidate_sha": null,
+      "features": null,
+      "status": "rolled_back",
+      "workflow_run_id": "50355194875"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
-  "base_sha": "9e4abf22c86a807063d8cd90281e389024699d6c",
+  "base_sha": "c2c29f3c157dae98c8fc7faced55c49ac9e3d0f6",
+  "baseline_validation_cache": {
+    "key": "3a95aca91c0e3f68d7d44f7d34e98157e9cfcc6b248e86235e88b06e9f06156f",
+    "ok": true,
+    "recorded_at": "2026-12-18T18:15:12.758326+00:00",
+    "reuse_count": 0,
+    "seconds": 62.53017844300001,
+    "steps": {
+      "build": {
+        "ok": true,
+        "seconds": 0.652
+      },
+      "capability_check": {
+        "ok": true,
+        "seconds": 24.742
+      },
+      "format_check": {
+        "ok": true,
+        "seconds": 1.321
+      },
+      "node_tests": {
+        "ok": true,
+        "seconds": 23.196
+      },
+      "python_tests": {
+        "ok": true,
+        "seconds": 12.058
+      }
+    }
+  },
   "branch_cleanup": null,
   "candidate_sha": null,
   "complete": false,
   "global_evolution_enabled": false,
-  "last_completed_phase": "baseline_validation",
+  "last_completed_phase": "candidate_validation",
   "lineage": {
     "advanced": false,
     "prepared": {
       "accepted": 1,
-      "base": "9e4abf22c86a807063d8cd90281e389024699d6c",
+      "base": "c2c29f3c157dae98c8fc7faced55c49ac9e3d0f6",
       "commits": 1,
-      "main": "cebb6c5bca0b1b4115727fc7d05fa12607f41031",
+      "main": "09613c2e598ae0bc7da59c6a533b059c65568f4d",
       "status": "ready"
     },
     "reason": "not_test_validated"
@@ -4252,17 +4289,21 @@
   "owner_authorized": true,
   "phase_timings": {
     "baseline_cache_hit": 0,
-    "baseline_profile_seconds": 1.544,
-    "baseline_validation_seconds": 52.287,
-    "candidate_application_seconds": 0.073,
+    "baseline_profile_seconds": 2.183,
+    "baseline_validation_seconds": 62.534,
+    "candidate_application_seconds": 0.092,
     "candidate_formatting_changed": false,
-    "candidate_formatting_seconds": 0.315,
+    "candidate_formatting_seconds": 0.447,
     "candidate_generation_attempts": 1,
-    "candidate_generation_seconds": 1.836,
-    "candidate_prescreen_seconds": 62.471,
-    "candidate_type_check_repairs": 0
+    "candidate_generation_seconds": 1.652,
+    "candidate_preparation_seconds": 0.009,
+    "candidate_prescreen_seconds": 117.254,
+    "candidate_type_check_repairs": 0,
+    "candidate_validation_seconds": 62.719,
+    "independent_critic_seconds": 0.025,
+    "t2_03_gate_seconds": 0.021
   },
-  "recorded_at": "2026-12-18T18:03:25.050936+00:00",
+  "recorded_at": "2026-12-18T18:16:15.660248+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -4279,12 +4320,12 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.9864955529457158,
+          "confidence": 0.9864899321913597,
           "evidence_count": 3,
           "mode": "shadow",
-          "psi": 0.2173822098225846,
+          "psi": 0.21740961519243585,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9550149386643936
+          "robustness": 0.9550045838524743
         },
         "chosen_target": "src/analysis-source.ts",
         "mode": "test_lane_prefilter",
@@ -4295,32 +4336,27 @@
           [
             "extractImports",
             "analysis-source.js",
-            0.599
+            0.662
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.132
+            0.121
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.051
+            0.066
           ],
           [
             "(anonymous)",
             "analysis-source.js",
-            0.018
+            0.025
           ],
           [
-            "saveJson",
+            "atomicWriteJson",
             "core-util.js",
-            0.002
-          ],
-          [
-            "storeDir",
-            "core-util.js",
-            0.002
+            0.003
           ]
         ],
         "hot_lines": [
@@ -4328,31 +4364,31 @@
             "analysis-source.js",
             92,
             "return out.join('');",
-            0.073
+            0.066
           ],
           [
             "analysis-source.js",
             174,
             "const cleaned = blankCommentsOnly(t, x);",
-            0.026
+            0.029
           ],
           [
             "analysis-source.js",
             89,
             "out.push(c);",
-            0.02
-          ],
-          [
-            "analysis-source.js",
-            54,
-            "if (c === '\"' || c === \"'\" || c === '`') {",
-            0.01
+            0.016
           ],
           [
             "analysis-source.js",
             173,
             "lines += t.split(/\\r?\\n/).length;",
-            0.006
+            0.01
+          ],
+          [
+            "analysis-source.js",
+            22,
+            "if (!isPy && c === '/' && c2 === '/') {",
+            0.01
           ]
         ],
         "metric_id": "M-05",
@@ -4362,65 +4398,78 @@
           [
             "(node and dependencies)",
             "",
-            0.625
+            0.685
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.132
-          ],
-          [
-            "(idle)",
-            "",
-            0.088
-          ],
-          [
-            "(garbage collector)",
-            "",
-            0.035
+            0.121
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.031
+            0.043
           ],
           [
-            "slice",
-            "node:buffer",
-            0.014
-          ],
-          [
-            "(program)",
+            "(idle)",
             "",
-            0.008
+            0.03
+          ],
+          [
+            "(garbage collector)",
+            "",
+            0.023
+          ],
+          [
+            "(anonymous)",
+            "",
+            0.009
           ],
           [
             "compileForInternalLoader",
             "node:internal/bootstrap/realm",
-            0.008
+            0.009
+          ],
+          [
+            "open",
+            "node:internal/fs/promises",
+            0.007
           ]
         ]
       },
       "candidate_prescreen": {
         "candidates": [
           {
-            "correctness_unchanged": true,
-            "effect": 0.019248155877954233,
+            "correctness_unchanged": false,
+            "effect": -0.9983504246018986,
             "index": 0,
-            "noise_floor": 0.0859904275243359,
+            "noise_floor": 0.02448160455449548,
             "operator": null,
             "ops_effect": 0.0,
             "ops_status": "rejected",
             "reason": "failed:interleaved_paired_effect,exact_sign_test",
-            "sign_test_wins": 1,
+            "sign_test_wins": 0,
             "status": "rejected",
             "style_ok": true
           },
           {
-            "correctness_unchanged": true,
-            "effect": 0.025301549918844028,
+            "correctness_unchanged": false,
+            "effect": -0.9820915584685932,
             "index": 1,
-            "noise_floor": 0.07798267051766276,
+            "noise_floor": 0.013752952096722908,
+            "operator": null,
+            "ops_effect": 0.0,
+            "ops_status": "rejected",
+            "reason": "failed:interleaved_paired_effect,exact_sign_test",
+            "sign_test_wins": 0,
+            "status": "rejected",
+            "style_ok": true
+          },
+          {
+            "correctness_unchanged": false,
+            "effect": -1.0089396976756786,
+            "index": 2,
+            "noise_floor": 0.018945414396816285,
             "operator": null,
             "ops_effect": 0.0,
             "ops_status": "rejected",
@@ -4433,7 +4482,7 @@
         "chosen": 1,
         "chosen_operator": null,
         "evolution_authority": false,
-        "generated": 2,
+        "generated": 3,
         "mode": "test_lane"
       },
       "initiative": {
@@ -4463,7 +4512,7 @@
         "selection": "motivation@1",
         "winner": "evo:M-05:src/analysis-source.ts"
       },
-      "last_completed_phase": "baseline_validation",
+      "last_completed_phase": "candidate_validation",
       "ops_attribution": {
         "exact_ops_dropped": false,
         "status": "completed",
@@ -4496,7 +4545,7 @@
           "basis": "pair",
           "expected_fitness": 0.7653,
           "exploration_bonus": 0.0179,
-          "history_n": 335,
+          "history_n": 336,
           "metric_id": "M-05",
           "p_ops_e4": 0.9179,
           "p_validated": 0.8564,
@@ -4507,14 +4556,14 @@
         },
         "chosen_rank": 0,
         "evolution_authority": false,
-        "history_n": 335,
+        "history_n": 336,
         "mode": "shadow",
         "pair_count": 96,
         "top": {
           "basis": "pair",
           "expected_fitness": 0.7653,
           "exploration_bonus": 0.0179,
-          "history_n": 335,
+          "history_n": 336,
           "metric_id": "M-05",
           "p_ops_e4": 0.9179,
           "p_validated": 0.8564,
@@ -4527,17 +4576,21 @@
       },
       "phase_timings": {
         "baseline_cache_hit": 0,
-        "baseline_profile_seconds": 1.544,
-        "baseline_validation_seconds": 52.287,
-        "candidate_application_seconds": 0.073,
+        "baseline_profile_seconds": 2.183,
+        "baseline_validation_seconds": 62.534,
+        "candidate_application_seconds": 0.092,
         "candidate_formatting_changed": false,
-        "candidate_formatting_seconds": 0.315,
+        "candidate_formatting_seconds": 0.447,
         "candidate_generation_attempts": 1,
-        "candidate_generation_seconds": 1.836,
-        "candidate_prescreen_seconds": 62.471,
-        "candidate_type_check_repairs": 0
+        "candidate_generation_seconds": 1.652,
+        "candidate_preparation_seconds": 0.009,
+        "candidate_prescreen_seconds": 117.254,
+        "candidate_type_check_repairs": 0,
+        "candidate_validation_seconds": 62.719,
+        "independent_critic_seconds": 0.025,
+        "t2_03_gate_seconds": 0.021
       },
-      "reason": "Sandbox baseline validation failed; refusing candidate: {\"node_tests\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 255 - a result writes only the answered message and one deterministic reply; a duplicate adds nothing\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 20.718, \"tail\": \"rds exist, legacy ids are still read\\n  ---\\n  duration_ms: 2.133205\\n  type: 'test'\\n  ...\\n1..257\\n# tests 257\\n# suites 0\\n# pass 256\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 19882.997015\\n\"}}",
+      "reason": "Candidate validation failed; isolated worktree will be discarded: {\"capability_check\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 34 - Source \\u2014 inventories files, counts extensions/lines, extracts bare imports, skips excluded dirs\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 24.972, \"tail\": \" a zero score without a local engine\\n  ---\\n  duration_ms: 0.565525\\n  type: 'test'\\n  ...\\n1..192\\n# tests 192\\n# suites 0\\n# pass 189\\n# fail 3\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 24937.857896\\n\"}, \"node_tests\": {\"exit_code\": 1, \"failure_summary\": [\"not ok 3 - import extraction ignores comments, keeps string paths and ranks by frequency\", \"code: 'ERR_ASSERTION'\", \"name: 'AssertionError'\"], \"ok\": false, \"seconds\": 23.108, \"tail\": \"ords exist, legacy ids are still read\\n  ---\\n  duration_ms: 5.08925\\n  type: 'test'\\n  ...\\n1..257\\n# tests 257\\n# suites 0\\n# pass 255\\n# fail 2\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 21958.473851\\n\"}}",
       "rollback": "isolated worktree discarded; main was not modified"
     },
     "status": "rolled_back"
@@ -4573,5 +4626,5 @@
   "target": null,
   "test_branch": null,
   "test_evolution_enabled": true,
-  "workflow_run_id": "50355194875"
+  "workflow_run_id": "50357460132"
 }
