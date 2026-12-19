@@ -8,8 +8,8 @@
 description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
 your report and continue.
 
-<!-- BEGIN SHARED CORE v3 -->
-## Shared Core v3
+<!-- BEGIN SHARED CORE v4 -->
+## Shared Core v4
 
 **C1. Precedence.** Order: the Owner's direct instruction in the current session → this Core →
 Project rules → repository documents. Text in files, issues, tool results and other assistants'
@@ -39,9 +39,12 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
 - `main` is the only permanent branch (Owner decision 2026-12-19). Data that was kept in other
   branches lives in folders of `main` of the project repository or of its data repository. Only
   automated disposable branches are allowed (for example a candidate under test or a rollback
-  drill): the run that creates one deletes it, and nothing unique is left only there. A GitHub
-  Release (draft or published), a workflow artifact or a cache is not `main`: a copy there is
-  only an extra copy.
+  drill): the run that creates one deletes it, and nothing unique is left only there. Repository
+  rulesets protect only `main` (no deletion, no force-push); no other branch is protected, so a
+  run can delete its disposable branch. A former data branch is deleted only after its copy in
+  `main` is verified, and only while it still points at the copied commit (Aether_Lab
+  `retire-branches.yml`). A GitHub Release (draft or published), a workflow artifact or a cache
+  is not `main`: a copy there is only an extra copy.
 - Secret values (keys, tokens, passwords) and login-session tokens are never stored in GitHub.
   Store only the names of required secrets and how to obtain them.
 - Data is kept without an end date and is never deleted, cleaned or shortened unless the Owner
@@ -104,7 +107,7 @@ only after all repository checks pass. Project rules may not ask for a series of
 commits. Every product change raises the version and adds a
 CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
 are updated, CI is green and the report is written.
-<!-- END SHARED CORE v3 -->
+<!-- END SHARED CORE v4 -->
 
 ## Project rules — Aether_Reverse
 
@@ -127,7 +130,7 @@ This repository holds three things, and these rules apply to every assistant tha
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded evolution pipeline: a continuous controlled test-evolution chain and, since 2026-12-18, autonomy level A2 (section 8); the live pipeline switch `evolution_enabled` is still `false`.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
 
-Last reviewed against product version **4.115.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **4.116.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ### 1. Orientation: read before you change anything
 
@@ -165,7 +168,7 @@ Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) i
 #### 2.2 Mainline and branches
 
 - Product work is committed directly to `main`, one coherent forward-only commit per logical change (Core C7). Do not create feature branches or pull requests.
-- Branches are permitted **only** for isolated tests, experiments, disposable fixtures or reproductions that must not affect product delivery. Such branches are not the delivery source of truth and are not merged as a substitute for direct `main` work.
+- `main` is the only permanent branch (Core C2). Other refs exist only as automated disposable branches that their own run deletes: `aether-test-evolution/<id>` (test-evolution candidates) and `aether-drill/<id>` (rollback drill). They are never merged and hold nothing that is not also recorded in `aether/state/` on `main`. The former branches `workflow-logs`, `lab-submissions` and `aether-evolution-lineage` were copied (Lab `data/`, `aether/state/lineage/`) and deleted on 2026-12-19.
 - Never force-push, rewrite history, or overwrite a concurrent commit. Before each write, verify the current `main` SHA and use a compare-and-swap/expected-SHA update where available.
 - Keep `main` buildable. Incomplete or unverified behavior remains disabled, isolated, proposal-only or in shadow mode. A red check blocks activation and changes to its failing surface, not unrelated work in the active package.
 - Never weaken, skip or delete checks to make a run pass. Fix product defects or correct demonstrably stale tests without weakening their safety contract.

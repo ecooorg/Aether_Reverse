@@ -1,3 +1,7 @@
+## 4.116 — Shared Core v4
+
+Rulesets protect only `main`; the former branches `workflow-logs`, `lab-submissions` and `aether-evolution-lineage` were deleted on 2026-12-19 after their copies were verified (Aether_Lab `retire-branches.yml`). AGENTS.md section 2.2 names the only remaining refs: the disposable `aether-test-evolution/<id>` and `aether-drill/<id>` branches.
+
 ## 4.115 — main is the only permanent branch (Core C2)
 
 Owner decision 2026-12-19: no data branches. The evolution lineage moved from the branch `aether-evolution-lineage` to patch files in `aether/state/lineage/` on main (replayed with `git am --3way`; a reset moves them to `lineage/dropped/<time>/` instead of discarding them; the two accepted candidates were carried over). Lab submissions leave as the artifact `lab-submissions` of `aether_lab_submit.yml` (no push; the job is read-only), and Aether_Lab pulls them. Workflow logs are archived by Aether_Lab in `data/logs/Aether_Reverse/` (compact per Core C2); `archive_workflow_logs.yml`, its script and test were removed here, the branch `workflow-logs` moved there unchanged. The lab feedback is read from `data/lab-ledger/` on Lab main. Shared Core v3 in AGENTS.md.
