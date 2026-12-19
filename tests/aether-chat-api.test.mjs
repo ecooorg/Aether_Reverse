@@ -117,3 +117,33 @@ test('while fewer than 100 new-style records exist, legacy ids are still read', 
   const res = await worker.fetch(new Request('https://chat.test/api/messages', { headers: { Cookie: cookie } }), e);
   assert.deepEqual((await res.json()).messages.map(m => m.content), ['uuid', 'old', 'new']);
 });
+
+test('export returns every record decrypted only for the Aether_Lab data-archive OIDC token (2026-12-19)', async () => {
+  const e = env();
+  const { webcrypto } = await import('node:crypto');
+  const pair = await webcrypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+  const jwk = { ...(await webcrypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'k1' };
+  const b64 = value => Buffer.from(value).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const jwt = async claims => {
+    const head = b64(JSON.stringify({ alg: 'RS256', kid: 'k1' })), body = b64(JSON.stringify(claims));
+    const sig = new Uint8Array(await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(head + '.' + body)));
+    return head + '.' + body + '.' + b64(sig);
+  };
+  const good = { iss: 'https://token.actions.githubusercontent.com', aud: 'aether-chat-export', exp: Math.floor(Date.now() / 1000) + 300,
+    ref: 'refs/heads/main', job_workflow_ref: 'ecooorg/Aether_Lab/.github/workflows/data-archive.yml@refs/heads/main' };
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ keys: [jwk] }));
+  try {
+    const call = async token => worker.fetch(new Request('https://chat.test/api/export', token ? { headers: { Authorization: 'Bearer ' + token } } : {}), e);
+    assert.equal((await call(null)).status, 403);
+    assert.equal((await call(await jwt({ ...good, aud: 'other' }))).status, 403);
+    assert.equal((await call(await jwt({ ...good, job_workflow_ref: 'ecooorg/Evil/.github/workflows/x.yml@refs/heads/main' }))).status, 403);
+    const forged = (await jwt(good)).split('.'); forged[1] = b64(JSON.stringify({ ...good, exp: good.exp + 1 }));
+    assert.equal((await call(forged.join('.'))).status, 403);
+    const res = await call(await jwt(good));
+    assert.equal(res.status, 200);
+    assert.ok(Array.isArray((await res.json()).messages));
+  } finally {
+    globalThis.fetch = original;
+  }
+});

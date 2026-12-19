@@ -80,7 +80,9 @@ async function githubUser(token){
 // keys (external audit 2026-12-18, remark B). Ids of earlier versions ("t" + ascending time, or UUIDs) are still read,
 // but only while fewer than MAX_HISTORY "r" records exist; their 30-day TTL ends that path. A storage failure is an
 // error, never an empty history; an unreadable single record is skipped and logged by its id only (AR-02/AR-05).
-const MAX_HISTORY=100,MESSAGE_TTL=60*60*24*30,MAX_MS=9999999999999;
+// 2026-12-19 (owner): chat records no longer expire; KV is a working copy, the permanent record is the hourly
+// export into the private repository ecooorg/Aether-data (GET /api/export below).
+const MAX_HISTORY=100,MAX_MS=9999999999999;
 const messageId=(ms=Date.now(),suffix=crypto.randomUUID())=>"r"+String(MAX_MS-ms).padStart(13,"0")+"-"+suffix;
 class StorageError extends Error{}
 async function listKeys(env,prefix,limit){
@@ -128,7 +130,7 @@ async function message(env,login,id){
 // another request had just set, and cost up to 100 KV writes per message (AR-03).
 async function saveMessages(env,login,items){
  try{
-  await Promise.all(items.map(async item=>env.AETHER_CHAT.put("message:"+login+":"+item.id,await seal(item,env.SESSION_ENCRYPTION_KEY),{expirationTtl:MESSAGE_TTL})));
+  await Promise.all(items.map(async item=>env.AETHER_CHAT.put("message:"+login+":"+item.id,await seal(item,env.SESSION_ENCRYPTION_KEY))));
  }catch{throw new StorageError("kv_write_failed")}
 }
 export default {
@@ -141,9 +143,47 @@ export default {
   }
  }
 };
+// GET /api/export: every chat record, decrypted, for the permanent archive. Authorised only by a GitHub Actions
+// OIDC token minted for audience "aether-chat-export" by Aether_Lab's data-archive.yml on main (no shared secret).
+const OIDC_ISSUER="https://token.actions.githubusercontent.com",EXPORT_AUDIENCE="aether-chat-export";
+const EXPORT_WORKFLOW="ecooorg/Aether_Lab/.github/workflows/data-archive.yml@refs/heads/main";
+async function verifyExportToken(request,fetcher=fetch){
+ const token=(request.headers.get("Authorization")||"").replace(/^Bearer /,"");
+ const parts=token.split(".");
+ if(parts.length!==3)return false;
+ try{
+  const header=JSON.parse(new TextDecoder().decode(fromB64url(parts[0])));
+  const claims=JSON.parse(new TextDecoder().decode(fromB64url(parts[1])));
+  if(header.alg!=="RS256"||claims.iss!==OIDC_ISSUER||claims.aud!==EXPORT_AUDIENCE)return false;
+  if(!(claims.exp*1000>Date.now())||claims.job_workflow_ref!==EXPORT_WORKFLOW||claims.ref!=="refs/heads/main")return false;
+  const jwks=await (await fetcher(OIDC_ISSUER+"/.well-known/jwks")).json();
+  const jwk=(jwks.keys||[]).find(item=>item.kid===header.kid);
+  if(!jwk)return false;
+  const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+  return await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,fromB64url(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));
+ }catch{return false}
+}
+async function exportAll(env){
+ const keys=await listKeys(env,"message:",Number.MAX_SAFE_INTEGER);
+ const items=[];
+ for(let i=0;i<keys.length;i+=50){
+  const chunk=keys.slice(i,i+50);
+  const values=await Promise.all(chunk.map(key=>env.AETHER_CHAT.get(key)));
+  for(const [index,value] of values.entries()){
+   if(value===null)continue;
+   const item=await unseal(value,env.SESSION_ENCRYPTION_KEY);
+   items.push(item?{key:chunk[index],...item}:{key:chunk[index],unreadable:true});
+  }
+ }
+ return items.sort((a,b)=>String(a.created_at||"").localeCompare(String(b.created_at||"")));
+}
 async function route(request,env){
   const url=new URL(request.url),headers=cors(request,env);
   if(url.pathname==="/health"&&request.method==="GET")return json({ok:true,service:"aether-chat-api",commit:env.GIT_SHA||null});
+  if(url.pathname==="/api/export"&&request.method==="GET"){
+   if(!await verifyExportToken(request))return json({error:"forbidden"},403);
+   return json({exported_at:new Date().toISOString(),messages:await exportAll(env)});
+  }
   if(request.method==="OPTIONS"){
    if(!headers["Access-Control-Allow-Origin"])return new Response(null,{status:403});
    return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Max-Age":"600"}});
