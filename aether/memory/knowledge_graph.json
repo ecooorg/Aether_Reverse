@@ -2425,7 +2425,7 @@
       "content_hash": "sha256:f20d12c669e3c88d423b439db845e87d2b9e386ca20b4456fee3202133b24762",
       "origin": "structural",
       "status": "active",
-      "sti": 0.603509,
+      "sti": 0.624561,
       "indexer": "indexer@3",
       "exports": [
         "atomicWriteJson",
@@ -2449,7 +2449,7 @@
       "type": "module",
       "name": "core-version.ts",
       "path": "src/core-version.ts",
-      "content_hash": "sha256:f28359dc0281dcbd7f4229623554d0312a446c0849e5c567d94fd6574530714c",
+      "content_hash": "sha256:17bad30056e0a7608fcccd0280e091b77cd89ba876f23f61a1184a31df36babe",
       "origin": "structural",
       "status": "active",
       "sti": 0.129825,
@@ -2458,11 +2458,11 @@
         "VERSION"
       ],
       "evidence_ids": [
-        "ev_9772f22eaff8e346fbc2210f"
+        "ev_ebebaebe1baacdbf27766183"
       ],
-      "first_seen": "2026-12-18T09:19:56.081694Z",
-      "last_verified": "2026-12-18T09:19:56.081694Z",
-      "updated_at": "2026-12-18T09:19:56.081694Z"
+      "first_seen": "2026-12-19T09:08:48.230578Z",
+      "last_verified": "2026-12-19T09:08:48.230578Z",
+      "updated_at": "2026-12-19T09:08:48.230578Z"
     },
     {
       "id": "module:src/evidence-collect.ts",
@@ -4456,6 +4456,40 @@
       "first_seen": "2026-12-11T19:14:09.686068Z",
       "last_verified": "2026-12-11T19:14:09.686068Z",
       "updated_at": "2026-12-11T19:14:09.686068Z"
+    },
+    {
+      "id": "test:tests/core-util-property.test.ts",
+      "type": "test",
+      "name": "core-util-property.test.ts",
+      "path": "tests/core-util-property.test.ts",
+      "content_hash": "sha256:1784de078396c7794cd07c8be977b72870db853c98bc7e209d21e065f313089e",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.077193,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_44fa32946fa6fc2ef9f3e56a"
+      ],
+      "first_seen": "2026-12-19T09:08:48.770648Z",
+      "last_verified": "2026-12-19T09:08:48.770648Z",
+      "updated_at": "2026-12-19T09:08:48.770648Z"
+    },
+    {
+      "id": "test:tests/core-util.test.ts",
+      "type": "test",
+      "name": "core-util.test.ts",
+      "path": "tests/core-util.test.ts",
+      "content_hash": "sha256:56464ad231fb964dc458264b43eab1825ad6e99d955c35f65ed369735fa74756",
+      "origin": "structural",
+      "status": "active",
+      "sti": 0.077193,
+      "indexer": "indexer@3",
+      "evidence_ids": [
+        "ev_2666d096385cefee0637f47f"
+      ],
+      "first_seen": "2026-12-19T09:08:48.775989Z",
+      "last_verified": "2026-12-19T09:08:48.775989Z",
+      "updated_at": "2026-12-19T09:08:48.775989Z"
     },
     {
       "id": "test:tests/core.test.ts",
@@ -10267,6 +10301,46 @@
     },
     {
       "sources": [
+        "module:src/core-util.ts"
+      ],
+      "relation": "tested_by",
+      "targets": [
+        "test:tests/core-util-property.test.ts"
+      ],
+      "id": "edge_49bc532ddfef9f66f3aa0b62",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_a77e18c9cd3687b42b15260b"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-19T09:08:48.773560Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
+        "module:src/core-util.ts"
+      ],
+      "relation": "tested_by",
+      "targets": [
+        "test:tests/core-util.test.ts"
+      ],
+      "id": "edge_fc0ca1bb8d972105bbca8bcc",
+      "strength": 1.0,
+      "confidence": 0.8,
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev_99c8927ac0f232c322e2ee26"
+      ],
+      "origin": "structural",
+      "status": "active",
+      "updated_at": "2026-12-19T09:08:48.778844Z",
+      "stale_since": null
+    },
+    {
+      "sources": [
         "module:src/core-version.ts"
       ],
       "relation": "exercised_by",
@@ -10278,11 +10352,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_e14992be03f1fe6af1f154d4"
+        "ev_a209c08e91418e01679cf431"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-18T09:19:56.702073Z",
+      "updated_at": "2026-12-19T09:08:48.992686Z",
       "stale_since": null
     },
     {
@@ -10298,11 +10372,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_6fc1a21971ea83464123aba9"
+        "ev_fd1dc86e6f2bfedc084fa6a2"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-18T09:19:56.725243Z",
+      "updated_at": "2026-12-19T09:08:49.021879Z",
       "stale_since": null
     },
     {
@@ -10318,11 +10392,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_57662c05deacec70b602786e"
+        "ev_be2716bb5a58f01c42e1ae10"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-18T09:19:56.932326Z",
+      "updated_at": "2026-12-19T09:08:49.289404Z",
       "stale_since": null
     },
     {
@@ -18218,11 +18292,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_f51d25c100192f37c8b767b6"
+        "ev_b96123296f1b1db558048f3d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-18T09:19:56.357682Z",
+      "updated_at": "2026-12-19T09:08:48.532739Z",
       "stale_since": null
     },
     {
