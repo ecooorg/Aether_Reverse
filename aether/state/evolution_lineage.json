@@ -10,10 +10,21 @@
       "ops_effect": 0.4752475247524752,
       "target": "src/analysis-source.ts",
       "wall_effect": -0.05024057570812941
+    },
+    {
+      "accepted_at": "2026-12-19T02:02:06.271644+00:00",
+      "attempt": 412,
+      "commit": "374004d8dfef50ee35391824deaac2d00a591027",
+      "intervention": "Introduce memoization for the file-reading metadata cache to minimize repetitive fs.stat and fs.readFileSync operations",
+      "kind": "wall_e4",
+      "metric_id": "M-05",
+      "ops_effect": 0.5141509433962265,
+      "target": "src/analysis-source.ts",
+      "wall_effect": 0.1038278889048784
     }
   ],
   "branch": "aether-evolution-lineage",
-  "head": "837d2c6b43a5c9624a8c8f14dcc9d7011eae8f49",
+  "head": "374004d8dfef50ee35391824deaac2d00a591027",
   "resets": [],
   "schema": "aether-evolution-lineage@1"
 }
