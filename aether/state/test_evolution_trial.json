@@ -1,5 +1,5 @@
 {
-  "attempt_count": 457,
+  "attempt_count": 458,
   "attempt_history": [
     {
       "attempt_count": 1,
@@ -6023,6 +6023,14 @@
       },
       "status": "test_validated",
       "workflow_run_id": "50451268570"
+    },
+    {
+      "attempt_count": 457,
+      "base_sha": "84bc986029d7793a9a8ef4b156a4e06d937c9410",
+      "candidate_sha": null,
+      "features": null,
+      "status": "rolled_back",
+      "workflow_run_id": "50451268570"
     }
   ],
   "authorization_basis": "owner-chat-confirmation-2026-12-11-standing-authorization-attempts-up-to-ceiling",
@@ -6040,7 +6048,7 @@
       "reason": "not_fully_verified"
     }
   },
-  "base_sha": "84bc986029d7793a9a8ef4b156a4e06d937c9410",
+  "base_sha": "ba9e975054d1b75137b8e5404e29487516b8cf9a",
   "baseline_validation_cache": {
     "key": "201ae0a28c0e04f0be49ca2d2d582ed601fcf311d4f6326c1e9cbd771efe0539",
     "ok": true,
@@ -6079,9 +6087,9 @@
     "advanced": false,
     "prepared": {
       "accepted": 2,
-      "base": "84bc986029d7793a9a8ef4b156a4e06d937c9410",
+      "base": "ba9e975054d1b75137b8e5404e29487516b8cf9a",
       "commits": 2,
-      "main": "d2315b5782c248ea3a08fd3bc84b3781adb6001a",
+      "main": "d3a03bc0cdd6f998b0482f75eb397066e014435d",
       "status": "ready"
     },
     "reason": "not_test_validated"
@@ -6090,9 +6098,9 @@
   "max_attempts": 3000,
   "owner_authorized": true,
   "phase_timings": {
-    "baseline_profile_seconds": 2.119
+    "baseline_profile_seconds": 2.248
   },
-  "recorded_at": "2026-12-19T06:07:16.647661+00:00",
+  "recorded_at": "2026-12-19T06:07:47.664220+00:00",
   "remote_checks": null,
   "result": {
     "details": {
@@ -6109,12 +6117,12 @@
         ],
         "chosen": {
           "admitted": true,
-          "confidence": 0.9861108091726813,
+          "confidence": 0.9861105412290752,
           "evidence_count": 3,
           "mode": "shadow",
-          "psi": 0.21923730303340416,
+          "psi": 0.21923858045978073,
           "reason": "shadow_gate_passed",
-          "robustness": 0.9543112741449364
+          "robustness": 0.954310787680509
         },
         "chosen_target": "src/analysis-source.ts",
         "mode": "test_lane_prefilter",
@@ -6125,25 +6133,25 @@
           [
             "extractImports",
             "analysis-source.js",
-            0.706
+            0.687
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.129
+            0.15
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.04
+            0.06
           ],
           [
             "(anonymous)",
             "analysis-source.js",
-            0.021
+            0.017
           ],
           [
-            "now",
+            "atomicWriteJson",
             "core-util.js",
             0.002
           ]
@@ -6153,31 +6161,31 @@
             "analysis-source.js",
             93,
             "return out.join('');",
-            0.062
-          ],
-          [
-            "analysis-source.js",
-            90,
-            "out.push(c);",
-            0.028
+            0.075
           ],
           [
             "analysis-source.js",
             179,
             "const cleaned = blankCommentsOnly(t, x);",
-            0.025
+            0.038
           ],
           [
             "analysis-source.js",
-            23,
-            "if (!isPy && c === '/' && c2 === '/') {",
-            0.009
+            90,
+            "out.push(c);",
+            0.021
           ],
           [
             "analysis-source.js",
             22,
             "const c2 = src[i + 1];",
-            0.008
+            0.015
+          ],
+          [
+            "analysis-source.js",
+            23,
+            "if (!isPy && c === '/' && c2 === '/') {",
+            0.013
           ]
         ],
         "metric_id": "M-05",
@@ -6187,41 +6195,41 @@
           [
             "(node and dependencies)",
             "",
-            0.718
+            0.7
           ],
           [
             "blankCommentsOnly",
             "analysis-source.js",
-            0.129
+            0.15
           ],
           [
             "analyzeSource",
             "analysis-source.js",
-            0.034
-          ],
-          [
-            "(garbage collector)",
-            "",
-            0.03
+            0.041
           ],
           [
             "(idle)",
             "",
-            0.028
+            0.024
+          ],
+          [
+            "(garbage collector)",
+            "",
+            0.021
           ],
           [
             "compileForInternalLoader",
             "node:internal/bootstrap/realm",
-            0.011
+            0.008
           ],
           [
-            "compileSourceTextModule",
-            "node:internal/modules/esm/utils",
-            0.004
+            "slice",
+            "node:buffer",
+            0.006
           ],
           [
-            "glob",
-            "node:internal/fs/promises",
+            "(anonymous)",
+            "",
             0.004
           ]
         ]
@@ -6286,7 +6294,7 @@
           "basis": "pair",
           "expected_fitness": 0.6629,
           "exploration_bonus": 0.0147,
-          "history_n": 456,
+          "history_n": 457,
           "metric_id": "M-05",
           "p_ops_e4": 0.6272,
           "p_validated": 0.8571,
@@ -6297,14 +6305,14 @@
         },
         "chosen_rank": 0,
         "evolution_authority": false,
-        "history_n": 456,
+        "history_n": 457,
         "mode": "shadow",
         "pair_count": 116,
         "top": {
           "basis": "pair",
           "expected_fitness": 0.6629,
           "exploration_bonus": 0.0147,
-          "history_n": 456,
+          "history_n": 457,
           "metric_id": "M-05",
           "p_ops_e4": 0.6272,
           "p_validated": 0.8571,
@@ -6316,22 +6324,22 @@
         "would_change_choice": false
       },
       "phase_timings": {
-        "baseline_profile_seconds": 2.119
+        "baseline_profile_seconds": 2.248
       },
-      "reason": "Candidate generation failed after 3 attempt(s): search_not_found, type_check_failed, search_not_found",
+      "reason": "Candidate generation failed after 3 attempt(s): search_not_found, search_not_found, type_check_failed",
       "rollback": "isolated worktree discarded; main was not modified",
       "type_check": {
         "categories": [
           "search_not_found",
-          "type_check_failed",
-          "search_not_found"
+          "search_not_found",
+          "type_check_failed"
         ],
         "diagnostics": [
-          "src/analysis-source.ts(1,26): TS6133: 'lstat' is declared but its value is never read.",
-          "src/analysis-source.ts(134,45): TS2339: Property 'relativepath' does not exist on type 'Dirent<string>'.",
-          "src/analysis-source.ts(134,67): TS2339: Property 'path' does not exist on type 'Dirent<string>'.",
-          "src/analysis-source.ts(141,24): TS7006: Parameter 'x' implicitly has an 'any' type.",
-          "src/analysis-source.ts(141,56): TS7006: Parameter 'x' implicitly has an 'any' type."
+          "src/analysis-source.ts(23,22): TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.",
+          "src/analysis-source.ts(23,35): TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.",
+          "src/analysis-source.ts(31,21): TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.",
+          "src/analysis-source.ts(39,22): TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.",
+          "src/analysis-source.ts(39,35): TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap."
         ]
       }
     },
