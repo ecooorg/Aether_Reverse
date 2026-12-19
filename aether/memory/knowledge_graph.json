@@ -2449,7 +2449,7 @@
       "type": "module",
       "name": "core-version.ts",
       "path": "src/core-version.ts",
-      "content_hash": "sha256:17bad30056e0a7608fcccd0280e091b77cd89ba876f23f61a1184a31df36babe",
+      "content_hash": "sha256:2e5d8c3be65f9c5b6fa7ef7eb1058c4e327bac5fbd625e32ebccaa4080688f2a",
       "origin": "structural",
       "status": "active",
       "sti": 0.129825,
@@ -2458,11 +2458,11 @@
         "VERSION"
       ],
       "evidence_ids": [
-        "ev_ebebaebe1baacdbf27766183"
+        "ev_94a1dfd3736a16c663fc7a67"
       ],
-      "first_seen": "2026-12-19T09:08:48.230578Z",
-      "last_verified": "2026-12-19T09:08:48.230578Z",
-      "updated_at": "2026-12-19T09:08:48.230578Z"
+      "first_seen": "2026-12-19T11:24:42.563426Z",
+      "last_verified": "2026-12-19T11:24:42.563426Z",
+      "updated_at": "2026-12-19T11:24:42.563426Z"
     },
     {
       "id": "module:src/evidence-collect.ts",
@@ -4470,9 +4470,9 @@
       "evidence_ids": [
         "ev_44fa32946fa6fc2ef9f3e56a"
       ],
-      "first_seen": "2026-12-19T09:08:48.770648Z",
-      "last_verified": "2026-12-19T09:08:48.770648Z",
-      "updated_at": "2026-12-19T09:08:48.770648Z"
+      "first_seen": "2026-12-19T11:24:42.976239Z",
+      "last_verified": "2026-12-19T11:24:42.976239Z",
+      "updated_at": "2026-12-19T11:24:42.976239Z"
     },
     {
       "id": "test:tests/core-util.test.ts",
@@ -4487,9 +4487,9 @@
       "evidence_ids": [
         "ev_2666d096385cefee0637f47f"
       ],
-      "first_seen": "2026-12-19T09:08:48.775989Z",
-      "last_verified": "2026-12-19T09:08:48.775989Z",
-      "updated_at": "2026-12-19T09:08:48.775989Z"
+      "first_seen": "2026-12-19T11:24:42.980940Z",
+      "last_verified": "2026-12-19T11:24:42.980940Z",
+      "updated_at": "2026-12-19T11:24:42.980940Z"
     },
     {
       "id": "test:tests/core.test.ts",
@@ -10316,7 +10316,7 @@
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-19T09:08:48.773560Z",
+      "updated_at": "2026-12-19T11:24:42.978847Z",
       "stale_since": null
     },
     {
@@ -10336,7 +10336,7 @@
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-19T09:08:48.778844Z",
+      "updated_at": "2026-12-19T11:24:42.983373Z",
       "stale_since": null
     },
     {
@@ -10352,11 +10352,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_a209c08e91418e01679cf431"
+        "ev_85676c98e92d06756bbe6bc9"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-19T09:08:48.992686Z",
+      "updated_at": "2026-12-19T11:24:43.150750Z",
       "stale_since": null
     },
     {
@@ -10372,11 +10372,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_fd1dc86e6f2bfedc084fa6a2"
+        "ev_15e99d315485a13fb20a031b"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-19T09:08:49.021879Z",
+      "updated_at": "2026-12-19T11:24:43.173493Z",
       "stale_since": null
     },
     {
@@ -10392,11 +10392,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_be2716bb5a58f01c42e1ae10"
+        "ev_2f1266c1904e8ca6ece9bc0d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-19T09:08:49.289404Z",
+      "updated_at": "2026-12-19T11:24:43.376342Z",
       "stale_since": null
     },
     {
@@ -18292,11 +18292,11 @@
       "confidence": 0.8,
       "evidence_count": 1,
       "evidence_ids": [
-        "ev_b96123296f1b1db558048f3d"
+        "ev_dd54046265be52f86a05919d"
       ],
       "origin": "structural",
       "status": "active",
-      "updated_at": "2026-12-19T09:08:48.532739Z",
+      "updated_at": "2026-12-19T11:24:42.798568Z",
       "stale_since": null
     },
     {
