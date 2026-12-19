@@ -27,6 +27,7 @@ LIMITS = {
     "docs/AETHER_TRACE_SCORECARD.md": 3000,
     "docs/AETHER_TRACE_SPEC.md": 24000,
     "docs/AETHER_UI.md": 3000,
+    "docs/AI_EXECUTION_POLICY.md": 12000,
     "docs/ARCHITECTURE.md": 34000,
     "docs/AUDIT.md": 43000,
     "docs/BENCHMARKS.md": 5000,

@@ -34,10 +34,10 @@ Read this first: one authoritative document per topic, so nothing is read twice 
 | Aether motivation, goals, cognitive development (block F) | `docs/AETHER_MOTIVATION.md`, `docs/AETHER_COGNITIVE_DEVELOPMENT.md` | specification, plan |
 | GROUND stage | `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/AETHER_GROUNDING_DECISIONS.md` | specification, plan, decisions |
 | TRACE stage | `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md`, `docs/AETHER_TRACE_DECISIONS.md`, `docs/AETHER_TRACE_SCORECARD.md` | specification, plan, decisions, baseline |
-| Iteration rule | `docs/ITERATION_READINESS.md`, `docs/PRODUCT_AND_ITERATION_PLAN.md` | pointers to `AGENTS.md` and `NEXT.md` |
-| Session checkpoint | `docs/EXECUTION_STATE.md` | checkpoint (see `AGENTS.md` 14.8; may be stale) |
+| Autonomous execution, iteration rule | `docs/AI_EXECUTION_POLICY.md`, `docs/ITERATION_READINESS.md`, `docs/PRODUCT_AND_ITERATION_PLAN.md` | policy |
+| Session checkpoint | `docs/EXECUTION_STATE.md` | checkpoint (may be stale) |
 | Investigation skill text | `archive/research/skill-investigation_arch.md` | archive |
 | Frozen originals of condensed documents | `archive/` | archive (do not read by default) |
 | Documentation map | `docs/INDEX.md` | this file |
 
-Last reviewed against product version **4.112.0**.
+Last reviewed against product version **4.113.0**.

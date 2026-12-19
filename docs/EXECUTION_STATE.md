@@ -1,6 +1,6 @@
 # Execution state
 
-Checkpoint for the current multi-step execution (AGENTS.md 14.8). Status lives in [ROADMAP.md](ROADMAP.md) and [NEXT.md](../NEXT.md); this file is a handoff aid, not proof.
+Checkpoint for the current multi-step execution (docs/AI_EXECUTION_POLICY.md 14.8). Status lives in [ROADMAP.md](ROADMAP.md) and [NEXT.md](../NEXT.md); this file is a handoff aid, not proof.
 
 **Status:** IN_PROGRESS
 **Objective:** autonomous Aether evolution: candidates that pass every gate in the isolated test lane and carry E4 evidence; `evolution_enabled=false` stays until the owner decides.

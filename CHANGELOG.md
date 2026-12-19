@@ -1,3 +1,7 @@
+## 4.113 — AGENTS.md: shared core plus project rules
+
+AGENTS.md now starts with Rule 0, a start-here paragraph and the Shared Core v1 used identically in all ecooorg repositories (precedence, data in GitHub, Actions minutes, safety, honesty, working with the owner, delivery), followed by the Aether_Reverse project rules, which keep all previous content. The long autonomous-execution policy (old section 14) and the iteration-based reporting rules moved unchanged to docs/AI_EXECUTION_POLICY.md; AGENTS.md keeps a summary and links. A hash check of the Core runs in tests/check-structure.mjs.
+
 ## 4.112 — Owner rule 1: data retention
 
 AGENTS.md now carries Owner rule 1 (2026-12-19): all project data that matters is kept permanently in a GitHub main (experiment and evolution data in Aether_Lab/data/, sensitive data in the private Aether-data); artifacts, branches, Cloudflare and browser storage are working copies mirrored hourly by Aether_Lab data-archive.yml. The version paragraph was tightened to stay inside the AGENTS.md size budget (its quoted owner rule is unchanged).

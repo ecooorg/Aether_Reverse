@@ -2,6 +2,7 @@
 // Repository integrity checks: nested paths are supported; imports must remain inside src/.
 import { readdirSync, readFileSync, existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const built = process.argv.includes('--built');
 const errors = [];
@@ -108,6 +109,11 @@ for (const phrase of requiredPolicy) {
   if (!agentsPolicy.includes(phrase)) {
     errors.push(`AGENTS.md is missing mandatory package rule: ${phrase}`);
   }
+}
+try {
+  execFileSync(process.execPath, ['.github/scripts/agents-core-check.mjs', 'AGENTS.md'], { stdio: 'pipe' });
+} catch (error) {
+  errors.push(`AGENTS.md Shared Core check failed: ${String(error.stderr || error.message).trim()}`);
 }
 const packageHeadings = [...nextPlan.matchAll(/^## Package [1-4] — /gm)];
 if (packageHeadings.length !== 4) {
