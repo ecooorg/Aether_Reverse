@@ -183,6 +183,23 @@ def _known_targets() -> dict[str, list[str]]:
     return {metric: targets for metric, targets in pairs.items() if targets}
 
 
+def _traced(scope: str, signals: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
+    """``choose`` plus the shadow trace hash (initiative_trace.py); the choice itself is unchanged."""
+    choice = choose(signals, now=now)
+    try:
+        from aether.core import initiative_trace
+
+        trace = initiative_trace.decision_trace(scope, signals, choice, now)
+        choice["trace_sha256"] = trace["signals_sha256"]
+        _TRACES[scope] = trace
+    except Exception:  # shadow only: never break the live choice
+        pass
+    return choice
+
+
+_TRACES: dict[str, dict[str, Any]] = {}
+
+
 def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
     """Pulse-time view: the owner goals, the current evolution focus and the current lab focus. Never raises."""
     import json
@@ -193,8 +210,9 @@ def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
     try:
         from aether.core.outcome_predictor import load_history
 
-        report["evolution"] = choose(evolution_target_signals(
-            load_history(), _known_targets(), now, relevance=goal_relevance("owner-evolution-lineage")), now=now)
+        evolution_signals = evolution_target_signals(
+            load_history(), _known_targets(), now, relevance=goal_relevance("owner-evolution-lineage"))
+        report["evolution"] = _traced("evolution", evolution_signals, now)
     except Exception as exc:
         report["evolution"] = {"winner": None, "reason": type(exc).__name__}
     try:
@@ -203,8 +221,8 @@ def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
             raise LookupError("lab ledger unavailable")
         tasks = json.loads(tasks_raw)["tasks"]
         records = [json.loads(line) for line in ledger_raw.decode().splitlines() if line.strip()]
-        report["lab"] = choose(lab_task_signals(
-            tasks, records, "aether_reverse", now, relevance=goal_relevance("owner-lab-novelty")), now=now)
+        report["lab"] = _traced("lab", lab_task_signals(
+            tasks, records, "aether_reverse", now, relevance=goal_relevance("owner-lab-novelty")), now)
     except Exception as exc:
         report["lab"] = {"winner": None, "reason": type(exc).__name__}
     focus = max((item for item in (report.get("evolution"), report.get("lab")) if item and item.get("winner")),
@@ -221,3 +239,12 @@ def write_snapshot(report: dict[str, Any]) -> None:
     path = Path(__file__).resolve().parents[2] / "aether" / "state" / STATE_NAME
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    try:  # shadow trace (owner decision 2026-12-19): last full traces plus one compact history row per pulse
+        from aether.core import initiative_trace
+
+        path.with_name("initiative_trace.json").write_text(
+            json.dumps(_TRACES, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        initiative_trace.append_history(
+            initiative_trace.history_row(report, initiative_trace.last_row(path.parent)), path.parent)
+    except Exception:
+        pass
