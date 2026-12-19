@@ -1,3 +1,7 @@
+## 4.117 — memory.db merge driver; nightly sleep no longer cancelled
+
+The nightly sleep failed since 2026-12-18 (run 50468082931: "expected three persisted observation IDs, found 0"): on a rebase conflict it kept main's memory.db whole, and the continuous test-evolution chain rewrites memory.db every few minutes, so the night's observations were always dropped. `scripts/merge_memory_db.py` is now a Git merge driver for `aether/memory/memory.db` (`.gitattributes`, registered in the sleep, test-evolution and measurement workflows): rows only one side added are inserted, rows only one side changed are taken, nothing is deleted; a schema difference stays a conflict. The sleep also leaves the shared `aether-cognitive-lock` group (`aether-sleep`), where every newer pending pulse cancelled the pending sleep.
+
 ## 4.116 — Shared Core v4
 
 Rulesets protect only `main`; the former branches `workflow-logs`, `lab-submissions` and `aether-evolution-lineage` were deleted on 2026-12-19 after their copies were verified (Aether_Lab `retire-branches.yml`). AGENTS.md section 2.2 names the only remaining refs: the disposable `aether-test-evolution/<id>` and `aether-drill/<id>` branches.

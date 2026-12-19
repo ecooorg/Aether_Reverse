@@ -217,6 +217,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.aether-sqlite.driver "python3 scripts/merge_memory_db.py %O %A %B"  # row-level merge of memory.db on rebase
           # The attempt counter and history (aether/state) are committed after every attempt.
           # memory.db (about 4 MB, rewritten whole) is committed only every 10th attempt or when
           # the remote checks passed; every run still uploads it as a 90-day artifact above.

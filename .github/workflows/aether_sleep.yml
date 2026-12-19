@@ -15,8 +15,11 @@ on:
     - cron: "0 3 * * *"
   workflow_dispatch:
 
+# Own group (4.117): in the shared aether-cognitive-lock every newer pending pulse cancelled the pending sleep
+# (five cancelled nights in a row). memory.db conflicts with concurrent writers are merged row by row
+# (scripts/merge_memory_db.py), so the lock is no longer needed to keep their rows.
 concurrency:
-  group: aether-cognitive-lock
+  group: aether-sleep
   cancel-in-progress: false
 
 permissions:
@@ -385,13 +388,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.aether-sqlite.driver "python3 scripts/merge_memory_db.py %O %A %B"  # row-level merge of memory.db on rebase
           git add aether/state aether/memory
           if ! git diff --cached --quiet; then
             git commit -m "chore(aether): nightly memory consolidation"
             for attempt in 1 2 3; do
               git fetch origin main
               if ! git rebase origin/main; then
-                # memory.db is binary and test-evolution evidence commits also rewrite it (run 50020861707)
+                # the merge driver above merges memory.db row by row; this fallback only runs if it failed (schema change)
                 if [ "$(git diff --name-only --diff-filter=U)" = "aether/memory/memory.db" ]; then
                   git checkout --ours aether/memory/memory.db
                   git add aether/memory/memory.db
@@ -596,6 +600,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.aether-sqlite.driver "python3 scripts/merge_memory_db.py %O %A %B"  # row-level merge of memory.db on rebase
           git add aether/state aether/memory
           if ! git diff --cached --quiet; then
             git commit -m "chore(aether): finalize G5 iteration evidence"
@@ -664,6 +669,7 @@ jobs:
           if [ "${{ steps.g5-activation.outputs.changed }}" = "true" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git config merge.aether-sqlite.driver "python3 scripts/merge_memory_db.py %O %A %B"  # row-level merge of memory.db on rebase
             git add aether/state/g5_codelet_activation.json
             git commit -m "chore(aether): persist guarded G5 mode transition"
             git fetch origin main
