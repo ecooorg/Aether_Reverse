@@ -21,9 +21,20 @@
       "ops_effect": 0.5141509433962265,
       "target": "src/analysis-source.ts",
       "wall_effect": 0.1038278889048784
+    },
+    {
+      "accepted_at": "2026-12-19T11:32:01.146750+00:00",
+      "attempt": 523,
+      "commit": "9f57ef83a8389d79e9ff58b5357e3acac0ee91e6",
+      "intervention": "Optimize binary analysis execution pathways by reducing redundant utility checks and streamlining core-util memory opera",
+      "kind": "wall_e4",
+      "metric_id": "M-04",
+      "ops_effect": 0.47933454639979206,
+      "target": "src/core-util.ts",
+      "wall_effect": 0.3015825708580454
     }
   ],
-  "head": "de6dbdb79399ba97beb2113727d783b4732e19e0",
+  "head": "9f57ef83a8389d79e9ff58b5357e3acac0ee91e6",
   "resets": [],
   "schema": "aether-evolution-lineage@1",
   "storage": "aether/state/lineage/*.patch"
