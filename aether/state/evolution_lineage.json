@@ -23,7 +23,7 @@
       "wall_effect": 0.1038278889048784
     }
   ],
-  "head": "d4d8ebffcd825a4183dca59da2aac64992f2c98e",
+  "head": "de6dbdb79399ba97beb2113727d783b4732e19e0",
   "resets": [],
   "schema": "aether-evolution-lineage@1",
   "storage": "aether/state/lineage/*.patch"
