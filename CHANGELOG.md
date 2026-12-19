@@ -1,3 +1,7 @@
+## 4.112 — Owner rule 1: data retention
+
+AGENTS.md now carries Owner rule 1 (2026-12-19): all project data that matters is kept permanently in a GitHub main (experiment and evolution data in Aether_Lab/data/, sensitive data in the private Aether-data); artifacts, branches, Cloudflare and browser storage are working copies mirrored hourly by Aether_Lab data-archive.yml. The version paragraph was tightened to stay inside the AGENTS.md size budget (its quoted owner rule is unchanged).
+
 ## 4.111 — Chat records kept permanently; OIDC-only export
 
 Owner decision 2026-12-19: no project data may live only in a cloud. Chat records in Cloudflare KV no longer expire (the 30-day TTL is gone) and a new GET /api/export returns every record decrypted, authorised only by a GitHub Actions OIDC token for audience aether-chat-export issued to ecooorg/Aether_Lab data-archive.yml on main (signature checked against GitHub's JWKS; no shared secret). Aether_Lab's data archive copies the export hourly into the private repository ecooorg/Aether-data.

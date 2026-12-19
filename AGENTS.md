@@ -2,6 +2,11 @@
 
 > **Owner rule 0 (binding, first rule of this file):** AI assistants make changes directly on `main`, without pull requests, new branches or additional confirmations from the Owner.
 
+> **Owner rule 1 (data retention, 2026-12-19):** all project data that matters is kept for ever in a GitHub `main`:
+> experiment/evolution data in `Aether_Lab/data/`, sensitive data (chat, secret copies) in private `Aether-data`.
+> Artifacts, branches, Cloudflare and browser storage are working copies, mirrored hourly by Lab `data-archive.yml`.
+> Never delete or let data expire; a restore of `main` must work.
+
 ## GitHub Actions minutes: binding economy rules for all AI assistants
 
 Owner rule of 2026-12-18 (2,000 free private minutes a month). Save resources without lowering quality: no test or gate is removed.
@@ -20,7 +25,7 @@ This repository holds three things, and these rules apply to every assistant tha
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded, currently disabled, autonomous evolution pipeline.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
 
-Last reviewed against product version **4.111.0**. Production repository: `ecooorg/Aether_Reverse`; experiments run in `ecooorg/Aether_Lab`. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **4.112.0**. Production repository: `ecooorg/Aether_Reverse`; experiments run in `ecooorg/Aether_Lab`. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ## 1. Orientation: read before you change anything
 
@@ -93,7 +98,7 @@ The owner works from GitHub's website on an Android tablet and has no local term
 
 ## 4. Version number
 
-The product uses decimal release numbering: public versions advance only as `4.0`, `4.1`, `4.2`, and so on. In npm/JSON carriers, represent each decimal release as a valid three-part SemVer value (`4.0.0`, `4.1.0`, `4.2.0`); never increment a third patch digit. Owner rule (2026-12-11, quoted): "raise the version in both repos to 4.1 and from now on raise the version by one tenth with every change of documentation or product code." Therefore every change to documentation or product code that lands on `main` of this repository and of Evolution_Lab bumps the decimal minor by one step (4.1 → 4.2 → …) in all carriers below, in the same change; this replaces the earlier rule that the version tracks only approved decimal releases. State-only commits written by workflows do not bump the version.
+Decimal release numbering: versions advance `4.0`, `4.1`, `4.2`, …; npm/JSON carriers use three-part SemVer (`4.2.0`), never a patch digit. Owner rule (2026-12-11, quoted): "raise the version in both repos to 4.1 and from now on raise the version by one tenth with every change of documentation or product code." So every documentation or product-code change on `main` bumps the minor by one step in all carriers below, in the same change. State-only workflow commits do not bump it.
 
 - Every decimal release that lands on `main` updates **all** of these in the same change: `package.json`, `package-lock.json` (root entries), `src/core-version.ts` (`VERSION`), `server.json` (`version` and nested package fields), `docs/ROADMAP.md` (`State as of **X.Y.Z**` and the status table) and any hardcoded version assertion or `State as of` regex in `tests/capabilities-suite.ts`.
 - Increment only the decimal MINOR component for the next release (`4.0.0` → `4.1.0`); keep the SemVer patch component at `.0`. When a stage phase closes, align to its target only if it follows the decimal release sequence; never move backwards.
@@ -239,7 +244,7 @@ eligible for an existing promotion gate. A new parallel subsystem is never the a
 
 ## 12. Naming
 
-The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`, environment variables `REVERSE_*`, local store `~/.reverse`, MCP server name `reverse`. The cognitive subsystem is **Aether** (Python package `aether`, state under `aether/`). Stage names are **GROUND** and **TRACE**; their identifiers are `G0–G7`, `T0–T8`, `GR-xx`, `TR-xx`. The R&A 3.0 label is a strategic/documentation baseline, not product semver; see `docs/AETHER_MOTIVATION.md`. Finding IDs `R-xx`, `F-xx`, `N-xx` belong to audits and are unrelated to stage IDs. Provenance labels in Aether code are `ANCHORED`, `DERIVED`, `SIMULATED` and `COUNTERFACTUAL`; they are a different axis from the evidence classes `E0–E4` and must not be confused with them.
+The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`, environment variables `REVERSE_*`, local store `~/.reverse`, MCP server name `reverse`. The cognitive subsystem is **Aether** (Python package `aether`, state under `aether/`). Stage names are **GROUND** and **TRACE**; their identifiers are `G0–G7`, `T0–T8`, `GR-xx`, `TR-xx`. The R&A 3.0 label is a strategic/documentation baseline, not product semver; see `docs/AETHER_MOTIVATION.md`. Audit finding IDs (`R-xx`, `F-xx`, `N-xx`) are not stage IDs. Provenance labels in Aether code are `ANCHORED`, `DERIVED`, `SIMULATED` and `COUNTERFACTUAL`; they are not the evidence classes `E0–E4`.
 
 ## 13. Working with the user
 
