@@ -329,6 +329,25 @@ def _route(monkeypatch, tmp_path, event, changed=None, before="a" * 40):
 
 
 @production_workflow_only
+def test_controlled_evolution_route_waits_while_a_sleep_is_queued(monkeypatch, tmp_path):
+    """4.117: a newer pending run in aether-cognitive-lock cancels the older one, so no attempt queues behind a sleep."""
+    def fake_run(argv, **kwargs):
+        assert argv[:2] == ["gh", "api"]
+        return subprocess.CompletedProcess(argv, 0, stdout="1" if "aether_sleep.yml/runs" in argv[2] else "[]", stderr="")
+
+    output = tmp_path / "out"
+    output.write_text("", encoding="utf-8")
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    for key, value in {"EVENT_NAME": "workflow_dispatch", "BEFORE": "", "AFTER": "b" * 40,
+                       "GITHUB_REPOSITORY": "ecooorg/Aether_Reverse", "GITHUB_OUTPUT": str(output)}.items():
+        monkeypatch.setenv(key, value)
+    exec(compile(_route_script(), "route", "exec"), {"__name__": "__main__"})
+    monkeypatch.undo()
+    assert output.read_text(encoding="utf-8").strip() == "run=false"
+
+
+@production_workflow_only
 def test_controlled_evolution_route_skips_pushes_that_already_queue_sleep(monkeypatch, tmp_path):
     """WF-01: such pushes chain the attempt after sleep instead of a third lock arrival."""
     assert _route(monkeypatch, tmp_path, "push", ["docs/ROADMAP.md", "package.json"]) == "run=true"
@@ -353,7 +372,7 @@ def test_controlled_evolution_takes_the_cognitive_lock_only_when_it_runs():
     assert "github.actor == 'ecooorg'" in job["if"]
     assert "github.event.workflow_run.event == 'push'" in job["if"]
     assert evolution[True]["workflow_run"]["workflows"] == ["Aether sleep"]
-    assert evolution["jobs"]["route"]["permissions"] == {"contents": "read"}
+    assert evolution["jobs"]["route"]["permissions"] == {"contents": "read", "actions": "read"}  # read-only
     assert "run_trial = attempts < 3000" in evolution_text
     measure_core = {path for path in _push_path_list(measure, "paths") if path.startswith(("aether/core", "tests/aether/**"))}
     assert measure_core <= set(_push_path_list(sleep, "paths"))

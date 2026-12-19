@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: read  # sees a waiting nightly sleep (4.117)
     outputs:
       run: ${{ steps.route.outputs.run }}
     steps:
@@ -86,6 +87,17 @@ jobs:
                   run, reason = False, "push_paths_unknown_sleep_may_hold_the_lock"
               elif any(matches(name, pattern) for name in names for pattern in patterns):
                   run, reason = False, "push_touches_sleep_paths_attempt_follows_sleep"
+          if run:  # 4.117: never queue behind a waiting nightly sleep (a newer pending run would cancel it)
+              try:
+                  waiting = subprocess.run(
+                      ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/aether_sleep.yml/runs?per_page=5",
+                       "--jq", '[.workflow_runs[] | select(.status == "queued" or .status == "pending" or .status == "waiting")] | length'],
+                      capture_output=True, text=True, check=False,
+                  ).stdout.strip()
+              except OSError:
+                  waiting = "0"
+              if waiting.isdigit() and int(waiting) > 0:
+                  run, reason = False, "sleep_waiting_for_the_lock_attempt_follows_sleep"
           print(f"route: run={run} reason={reason}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("run=" + ("true" if run else "false") + "\n")
