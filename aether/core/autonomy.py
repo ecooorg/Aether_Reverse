@@ -135,7 +135,7 @@ def before_attempt(root=ROOT, path=STATE):
     base = evolution_lineage.base_sha(root)
     if base != head and not src_equal(base, head, root):
         lineage = evolution_lineage.load_state()
-        evolution_lineage._reset(lineage, "a2_measure_against_main", root)
+        evolution_lineage._reset(lineage, "a2_measure_against_main", root, evolution_lineage.STATE)
         evolution_lineage.save_state(lineage)
         return {"level": "A2", "reset": True}
     return {"level": "A2", "reset": False}
@@ -203,7 +203,7 @@ def maybe_publish(result, settings, root=ROOT, path=STATE):
     save(data, path)
     from aether.core import evolution_lineage
     lineage = evolution_lineage.load_state()
-    evolution_lineage._reset(lineage, "published_to_main:" + new[:12], root)
+    evolution_lineage._reset(lineage, "published_to_main:" + new[:12], root, evolution_lineage.STATE)
     evolution_lineage.save_state(lineage)
     if entry["outcome"] == "rollback_unverified":
         notify("Aether A2: evolution commit needs attention",

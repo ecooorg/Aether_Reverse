@@ -63,6 +63,9 @@ def test_an_accepted_candidate_becomes_the_next_baseline_and_survives_a_moved_ma
     result["commit"] = candidate
     assert lineage.record(result, 1, work, state)["advanced"] is True
     assert lineage.base_sha(work) == candidate
+    # Core C2: the lineage is a patch file next to the state on main, never a branch
+    assert [p.name for p in lineage.patches(state)] == ["0001-" + candidate[:12] + ".patch"]
+    assert "lineage" not in _git(work, "ls-remote", "origin")
     # main moves on (an unrelated file); the lineage is replayed on top of it
     (work / "b.ts").write_text("b2\n")
     _git(work, "commit", "-qam", "unrelated")
@@ -90,6 +93,7 @@ def test_a_conflict_with_main_resets_the_lineage_and_records_why(tmp_path):
     assert lineage.base_sha(work) == _git(work, "rev-parse", "HEAD")
     data = lineage.load_state(state)
     assert data["accepted"] == [] and data["resets"][-1]["reason"].startswith("replay_conflict")
+    assert lineage.patches(state) == [] and list((tmp_path / "lineage" / "dropped").rglob("*.patch"))  # kept, not deleted
 
 
 def test_a_rejected_attempt_leaves_the_lineage_alone(tmp_path):

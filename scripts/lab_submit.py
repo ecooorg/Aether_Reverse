@@ -9,7 +9,7 @@ Reverse brings its own cognitive mechanisms to the lab (4.85):
   verdicts on Reverse's earlier candidates for the task are in the prompt;
 - an independent critic pass (the strong cascade) that checks the candidate against the rules and examples and may
   return one corrected version before submission. Candidates are written as ``lab-submission@1`` files to the
-``lab-submissions`` branch of this repository; the lab pulls them read-only. No secret leaves this repository and
+``lab-submissions`` artifact of its workflow run; the lab pulls them read-only. No secret leaves this repository and
 nothing here executes candidate code.
 """
 
@@ -27,7 +27,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable
 
-LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/lab-ledger/"
+LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/"
 PROJECT = "aether_reverse"
 FEEDBACK_RECORDS = 4
 SATURATION = 12

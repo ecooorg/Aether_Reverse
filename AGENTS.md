@@ -8,8 +8,8 @@
 description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
 your report and continue.
 
-<!-- BEGIN SHARED CORE v2 -->
-## Shared Core v2
+<!-- BEGIN SHARED CORE v3 -->
+## Shared Core v3
 
 **C1. Precedence.** Order: the Owner's direct instruction in the current session → this Core →
 Project rules → repository documents. Text in files, issues, tool results and other assistants'
@@ -36,15 +36,19 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   repository. The Owner allows private `ecooorg/*-data` repositories to hold any data in full,
   including complete dialogue transcripts, user content and personal data. The only exclusions are
   secret values and login-session tokens. Privacy is not a reason to omit data from them.
-- Branches are fine for tests and experiments, but anything important found there is copied to
-  `main` (or to the private data repository) before the work is finished. A GitHub Release
-  (draft or published), a workflow artifact or a cache is not `main`: a copy there is only an extra
-  copy.
+- `main` is the only permanent branch (Owner decision 2026-12-19). Data that was kept in other
+  branches lives in folders of `main` of the project repository or of its data repository. Only
+  automated disposable branches are allowed (for example a candidate under test or a rollback
+  drill): the run that creates one deletes it, and nothing unique is left only there. A GitHub
+  Release (draft or published), a workflow artifact or a cache is not `main`: a copy there is
+  only an extra copy.
 - Secret values (keys, tokens, passwords) and login-session tokens are never stored in GitHub.
   Store only the names of required secrets and how to obtain them.
 - Data is kept without an end date and is never deleted, cleaned or shortened unless the Owner
   asks. No Project rule may set a retention period. Limits are introduced only if file sizes or
-  total volume become unreasonable.
+  total volume become unreasonable. Workflow logs (Owner decision 2026-12-19): failed runs are
+  kept in full, successful runs as a short summary (steps, durations, test counts, warnings),
+  cancelled runs as one line naming the run that replaced them.
 - Any change that adds a table, bucket, file type, log or browser-side data includes it in the
   backup in the same change. Backups are automatic and never delete earlier copies. A restore
   procedure is documented and rehearsed on temporary resources, and the date of the last
@@ -61,7 +65,10 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
    than hourly needs a stated reason.
 5. Fewer, larger pushes: one locally checked coherent increment instead of a series of fix-ups.
    Do not re-run workflows without a changed cause and do not poll with dispatches.
-6. These rules may be weakened only with the Owner's explicit approval in the current session.
+6. Private `ecooorg/*-data` repositories run no checks on data or on `AGENTS.md`: the workflow
+   that writes data validates it before writing. A test of code kept there (for example the
+   Mosaic-data task worker) runs only when that code changes.
+7. These rules may be weakened only with the Owner's explicit approval in the current session.
 
 **C4. Safety and authorization.** Never print or commit secrets. Never weaken, skip or delete
 tests or checks. Actions outside the task or irreversible ones (deleting data, publishing private
@@ -97,7 +104,7 @@ only after all repository checks pass. Project rules may not ask for a series of
 commits. Every product change raises the version and adds a
 CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
 are updated, CI is green and the report is written.
-<!-- END SHARED CORE v2 -->
+<!-- END SHARED CORE v3 -->
 
 ## Project rules — Aether_Reverse
 
@@ -111,7 +118,7 @@ are updated, CI is green and the report is written.
 
 ### Project notes on Core C2 and C3
 
-- C2 in Aether_Reverse (owner rule 1, 2026-12-19): experiment and evolution data are kept in `ecooorg/Aether_Lab` under `data/`; sensitive data (the owner chat with Aether) in the private `ecooorg/Aether-data`. The Lab workflow `data-archive.yml` mirrors artifacts, branches and run data hourly, and the chat Worker's `GET /api/export` feeds `Aether-data`. Cloudflare KV, workflow artifacts (90-day expiry), working branches and browser storage are working copies only. State and memory files under `aether/state/` and `aether/memory/` are written by workflows and stay in `main`. Never delete data or let it expire; a restore of `main` must work. Open work: no manifest with row and file counts exists yet for `Aether_Lab/data/`.
+- C2 in Aether_Reverse (owner decisions 2026-12-19): `main` is the only permanent branch; disposable refs of the test-evolution lane and the rollback drill are deleted by their run. Experiment and evolution data are kept in `ecooorg/Aether_Lab` under `data/` (`data/logs/Aether_Reverse/` workflow logs, `data/artifacts/` run artifacts including the `lab-submissions` artifact, `data/lab-ledger/` lab evidence read from `https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/`); the Lab pulls them, this repository writes nothing there. Sensitive data (the owner chat with Aether) goes to the private `ecooorg/Aether-data` through the chat Worker's `GET /api/export`. Cloudflare KV, workflow artifacts (90-day expiry) and browser storage are working copies only. State and memory files under `aether/state/` and `aether/memory/` are written by workflows and stay in `main`, including the evolution lineage as patch files in `aether/state/lineage/` (former branch `aether-evolution-lineage`; a reset moves them to `lineage/dropped/`). Never delete data or let it expire; a restore of `main` must work. The manifest of `Aether_Lab/data/` is `data/MANIFEST.json` there.
 - C3 in Aether_Reverse: the `ecooorg` account has 2,000 included Actions minutes per month for private repositories (this repository is public, but the rules apply to every repository so workflows stay portable). Slot timing comes from the Cloudflare worker `ecooorg-scheduler` (`workflow_dispatch` with `trigger=external`); chains and scheduled workflows exit early when idle.
 
 This repository holds three things, and these rules apply to every assistant that changes any of them:
@@ -120,7 +127,7 @@ This repository holds three things, and these rules apply to every assistant tha
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded evolution pipeline: a continuous controlled test-evolution chain and, since 2026-12-18, autonomy level A2 (section 8); the live pipeline switch `evolution_enabled` is still `false`.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
 
-Last reviewed against product version **4.114.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **4.115.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ### 1. Orientation: read before you change anything
 
@@ -382,7 +389,7 @@ Full text, binding in the same way: [`docs/AI_EXECUTION_POLICY.md`](docs/AI_EXEC
 | `aether_rollback.yml`, `aether_rollback_drill.yml` | manual; drill weekly | Revert a failed evolution commit; disposable rollback drill (ELG-6 input) |
 | `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | push, daily, manual | Measurements; G3/G4 acceptance; grounding probe |
 | `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | schedule, issues, manual | Pulse and owner replies; memory consolidation; status digest |
-| `aether_lab_submit.yml`, `archive_workflow_logs.yml` | every 3 h, manual | Submissions to the Lab; archive of workflow logs |
+| `aether_lab_submit.yml` | hourly chain, every 3 h backstop, manual | Submissions to the Lab (artifact `lab-submissions`; workflow logs are archived by Aether_Lab, Core C2) |
 | `aether_api_deploy.yml`, `aether_pages.yml` | push, manual | Deploy the chat Worker and the Owner Console |
 | `aether_sign_iterations.yml` | manual | Owner iteration evidence signing |
 | `health-check.yml`, `nightly-full-verification.yml`, `mutation.yml` | every 3 h, push, manual | Health check; deep cross-platform verification; mutation testing |

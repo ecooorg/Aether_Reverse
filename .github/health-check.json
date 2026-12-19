@@ -16,17 +16,7 @@
       "max_age_min": 180
     }
   ],
-  "branches": [
-    {
-      "branch": "workflow-logs",
-      "max_age_min": 330,
-      "self_heal": "archive_workflow_logs.yml"
-    },
-    {
-      "branch": "lab-submissions",
-      "max_age_min": 240
-    }
-  ],
+  "branches": [],
   "peers": [
     "ecooorg/Aether_Lab"
   ],

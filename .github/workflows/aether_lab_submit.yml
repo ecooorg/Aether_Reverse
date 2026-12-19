@@ -1,7 +1,7 @@
 name: Aether Lab submissions
 
 # Hourly: Reverse proposes candidates for the shared Aether_Lab tasks with its own Gemini layer and the lab's
-# feedback on its earlier candidates, and commits them to the lab-submissions branch, which Aether_Lab pulls
+# feedback on its earlier candidates, and uploads them as the artifact lab-submissions, which Aether_Lab pulls
 # read-only. Runs no candidate code, touches nothing on main, takes no part in evolution. Each run dispatches the
 # next one 60 minutes after its slot, so the cadence is hourly; the 3-hourly cron only restarts a broken chain.
 
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
-      contents: write
+      contents: read  # nothing is pushed: submissions leave as an artifact (Core C2)
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -72,22 +72,13 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
         # a failure here is a real defect and must turn the run red (it was hidden by `|| echo` until 4.89)
         run: python scripts/lab_submit.py --out out --project-sha "$GITHUB_SHA" --count 6  # 6 per hour = the lab intake per session; 3 could never reach C5.1's 100 judged attempts
-      - name: Commit to the lab-submissions branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ls out/*.json >/dev/null 2>&1 || { echo "nothing to submit"; exit 0; }
-          git init -q branch && cd branch
-          git config user.name "aether-lab-adapter" && git config user.email "aether-lab-adapter@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          for attempt in 1 2 3 4; do
-            if git fetch -q --depth 1 origin lab-submissions; then git reset -q --hard FETCH_HEAD; fi
-            mkdir -p submissions && cp ../out/*.json submissions/
-            git add submissions && git commit -qm "lab submissions ${GITHUB_RUN_ID}"
-            git push -q origin HEAD:refs/heads/lab-submissions && exit 0
-            sleep $((attempt * 5))
-          done
-          exit 1
+      - name: Hand the submissions to the lab (artifact; the lab pulls it read-only, Core C2)
+        if: ${{ hashFiles('out/*.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lab-submissions
+          path: out/*.json
+          retention-days: 90
       - name: Dispatch the next run
         # every run, also one started by the cron backstop, continues the hourly chain; the guard keeps it single
         if: ${{ !cancelled() }}

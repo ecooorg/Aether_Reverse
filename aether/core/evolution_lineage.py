@@ -2,9 +2,12 @@
 
 Until 4.104 every attempt started again from ``main`` and nothing it found was kept: 177 of 183 measured attempts
 rediscovered the same 47.5 % exact-operation reduction in ``src/analysis-source.ts``. The lineage keeps each
-accepted candidate as one ``evo(reverse):`` commit on the branch ``aether-evolution-lineage``. Before an attempt the
-lineage is replayed on the current ``main`` and the attempt uses its head as the baseline, so the next candidate has
-to improve on everything accepted so far. ``main`` is never changed here; promoting the lineage is decision D-6.
+accepted candidate as one ``evo(reverse):`` commit, stored as a patch file in ``aether/state/lineage/`` on ``main``
+(Core C2, owner 2026-12-19: ``main`` is the only permanent branch; until 4.115 a branch ``aether-evolution-lineage``
+held them). Before an attempt the patches are replayed on the current ``main`` in a scratch worktree and the attempt
+uses the result as its baseline, so the next candidate has to improve on everything accepted so far. Source files on
+``main`` are never changed here; promoting the lineage is decision D-6 (A2). A reset moves the patches to
+``lineage/dropped/<time>/`` instead of deleting them.
 
 Acceptance (all of it, measured in the sandbox against the lineage baseline):
 * the attempt is ``test_validated`` (all sandbox and remote required checks passed on the exact candidate SHA);
@@ -23,7 +26,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BRANCH = "aether-evolution-lineage"
 LOCAL_REF = "refs/aether/lineage"
 STATE = ROOT / "aether" / "state" / "evolution_lineage.json"
 SUBJECT = "evo(reverse):"
@@ -41,7 +43,8 @@ def load_state(path=STATE):
     if not isinstance(data, dict):
         data = {}
     data.setdefault("schema", "aether-evolution-lineage@1")
-    data.setdefault("branch", BRANCH)
+    data.pop("branch", None)
+    data["storage"] = "aether/state/lineage/*.patch"
     data.setdefault("accepted", [])
     data.setdefault("resets", [])
     return data
@@ -87,34 +90,41 @@ def base_sha(root=ROOT):
     return head
 
 
-def _reset(data, reason, root=ROOT):
+def patch_dir(path=STATE):
+    return Path(path).parent / "lineage"
+
+
+def patches(path=STATE):
+    folder = patch_dir(path)
+    return sorted(folder.glob("*.patch")) if folder.is_dir() else []
+
+
+def _reset(data, reason, root=ROOT, path=STATE):
     _git(["update-ref", "-d", LOCAL_REF], cwd=root)
-    _git(["push", "--force", "origin", "HEAD:refs/heads/" + BRANCH], cwd=root)
+    stamp = datetime.now(timezone.utc)
+    files = patches(path)
+    if files:
+        dropped = patch_dir(path) / "dropped" / stamp.strftime("%Y%m%dT%H%M%SZ")
+        dropped.mkdir(parents=True, exist_ok=True)
+        for item in files:
+            item.rename(dropped / item.name)
     data["resets"] = (data.get("resets") or [])[-49:] + [{
-        "at": datetime.now(timezone.utc).isoformat(), "reason": reason,
+        "at": stamp.isoformat(), "reason": reason,
         "dropped": [item.get("target") for item in data.get("accepted", [])]}]
     data["accepted"] = []
     data["head"] = None
 
 
 def prepare(root=ROOT, path=STATE):
-    """Replay the remote lineage on the current ``HEAD`` (main) and point ``LOCAL_REF`` at it.
+    """Replay the lineage patches on the current ``HEAD`` (main) and point ``LOCAL_REF`` at the result.
 
     A replay conflict (``main`` changed an accepted file) drops the lineage; the next attempts start from ``main``
     again and the reset is recorded. Returns a summary dict; never raises."""
     data = load_state(path)
     try:
         head = _git(["rev-parse", "HEAD"], cwd=root).stdout.strip()
-        fetched = _git(["fetch", "--quiet", "origin", "refs/heads/" + BRANCH], cwd=root)
-        if fetched.returncode != 0:  # no lineage yet
-            _git(["update-ref", "-d", LOCAL_REF], cwd=root)
-            return {"status": "empty", "base": head, "accepted": len(data.get("accepted", []))}
-        remote = _git(["rev-parse", "FETCH_HEAD"], cwd=root).stdout.strip()
-        commits = [line for line in _git(["rev-list", "--reverse", "--no-merges", head + ".." + remote], cwd=root)
-                   .stdout.split() if line]
-        commits = [sha for sha in commits
-                   if _git(["show", "-s", "--format=%s", sha], cwd=root).stdout.startswith(SUBJECT)]
-        if not commits:
+        files = patches(path)
+        if not files:
             _git(["update-ref", "-d", LOCAL_REF], cwd=root)
             return {"status": "empty", "base": head, "accepted": len(data.get("accepted", []))}
         scratch = Path(tempfile.mkdtemp(prefix="aether-lineage-"))
@@ -123,13 +133,13 @@ def prepare(root=ROOT, path=STATE):
             shutil.rmtree(scratch, ignore_errors=True)
             return {"status": "unavailable", "base": head, "reason": "worktree"}
         try:
-            for sha in commits:
-                picked = _git(["-c", "user.name=github-actions[bot]",
-                               "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-                               "cherry-pick", "--allow-empty", sha], cwd=work)
-                if picked.returncode != 0:
-                    _git(["cherry-pick", "--abort"], cwd=work)
-                    _reset(data, "replay_conflict:" + sha[:12], root)
+            for item in files:
+                applied = _git(["-c", "user.name=github-actions[bot]",
+                                "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                                "am", "--3way", "--keep-non-patch", str(item.resolve())], cwd=work)
+                if applied.returncode != 0:
+                    _git(["am", "--abort"], cwd=work)
+                    _reset(data, "replay_conflict:" + item.name, root, path)
                     save_state(data, path)
                     return {"status": "reset", "base": head, "reason": "replay_conflict"}
             replayed = _git(["rev-parse", "HEAD"], cwd=work).stdout.strip()
@@ -137,11 +147,9 @@ def prepare(root=ROOT, path=STATE):
             _git(["worktree", "remove", "--force", str(work)], cwd=root)
             shutil.rmtree(scratch, ignore_errors=True)
         _git(["update-ref", LOCAL_REF, replayed], cwd=root)
-        if replayed != remote:
-            _git(["push", "--force", "origin", replayed + ":refs/heads/" + BRANCH], cwd=root)
         data["head"] = replayed
         save_state(data, path)
-        return {"status": "ready", "base": replayed, "main": head, "commits": len(commits),
+        return {"status": "ready", "base": replayed, "main": head, "commits": len(files),
                 "accepted": len(data.get("accepted", []))}
     except Exception as exc:  # the attempt then simply runs on main
         return {"status": "unavailable", "reason": type(exc).__name__}
@@ -155,15 +163,18 @@ def record(result, attempt, root=ROOT, path=STATE):
     lineage_active = base_sha(root) != _git(["rev-parse", "HEAD"], cwd=root).stdout.strip()
     if not accepted:
         if lineage_active and "Sandbox baseline validation failed" in reason:
-            _reset(data, "baseline_failed_on_lineage", root)
+            _reset(data, "baseline_failed_on_lineage", root, path)
             save_state(data, path)
             return {"advanced": False, "reset": True, **info}
         return {"advanced": False, **info}
     commit = str(result.get("commit") or "")
     details = result.get("details") if isinstance(result.get("details"), dict) else {}
-    pushed = _git(["push", "--force", "origin", commit + ":refs/heads/" + BRANCH], cwd=root)
-    if pushed.returncode != 0:
-        return {"advanced": False, "reason": "lineage_push_failed", **info}
+    patch = _git(["format-patch", "-1", "--stdout", commit], cwd=root)
+    if patch.returncode != 0 or not patch.stdout.strip():
+        return {"advanced": False, "reason": "lineage_patch_failed", **info}
+    folder = patch_dir(path)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{len(patches(path)) + 1:04d}-{commit[:12]}.patch").write_text(patch.stdout, encoding="utf-8")
     _git(["update-ref", LOCAL_REF, commit], cwd=root)
     data["accepted"] = (data.get("accepted") or []) + [{
         "attempt": attempt, "commit": commit, "target": details.get("target"),

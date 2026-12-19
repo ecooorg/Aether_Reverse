@@ -157,7 +157,7 @@ def choose(signals: list[dict[str, Any]], now: datetime | None = None) -> dict[s
             "candidates": len(signals), "eligible": len(ranked), "rejected_reasons": rejected}
 
 
-LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/lab-ledger/"
+LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/"
 STATE_NAME = "initiative.json"
 
 

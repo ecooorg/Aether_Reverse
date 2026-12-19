@@ -37,7 +37,7 @@ The owner does not need a local terminal. Do not ask for npm ci, npm test, shell
 
 ## Workflow log archive
 
-GitHub deletes run logs and artifacts after their retention period. `archive_workflow_logs.yml` (hourly cron, manual) runs `.github/scripts/archive_workflow_logs.py` from `main` and copies the full log of every completed run attempt to the branch `workflow-logs`: `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, plus `_index/<day>.tsv` and a `_state.json` cursor. Nothing there is deleted. The branch has no workflows, so its commits start nothing; at most 200 downloads per pass keep the token's API budget for other workflows. Read a log with `zcat` or Python `gzip`.
+GitHub deletes run logs and artifacts after their retention period. Since 4.115 (Core C2: `main` is the only permanent branch) `ecooorg/Aether_Lab` archives the logs of this repository: `archive_workflow_logs.yml` there writes them to `data/logs/Aether_Reverse/workflow-logs/<workflow>/<YYYY-MM-DD>/` on Lab `main` (failed runs in full, successful runs as a summary, cancelled and skipped runs as a header), and `data-archive.yml` there keeps every run artifact in `data/artifacts/`. The former branch `workflow-logs` of this repository was moved there unchanged.
 
 ## Diagnostics in the workflows
 
