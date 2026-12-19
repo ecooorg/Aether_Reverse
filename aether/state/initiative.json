@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-19T08:22:31.016526+00:00",
+  "at": "2026-12-19T09:50:52.432873+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "candidates": 12,
@@ -63,7 +63,7 @@
     "owner-lab-novelty"
   ],
   "lab": {
-    "candidates": 52,
+    "candidates": 53,
     "components": {
       "actionability": 1.0,
       "evidence_quality": 0.3,
@@ -75,9 +75,13 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "eligible": 52,
+    "eligible": 53,
     "mode": "live",
     "ranked": [
+      {
+        "id": "lab:balanced_mod_l2",
+        "score": 0.79
+      },
       {
         "id": "lab:distinct_windows_l1",
         "score": 0.79
@@ -93,16 +97,12 @@
       {
         "id": "lab:drops_by_l0",
         "score": 0.79
-      },
-      {
-        "id": "lab:drops_by_l1",
-        "score": 0.79
       }
     ],
     "rejected_reasons": [],
     "score": 0.79,
     "selection": "motivation@1",
-    "winner": "lab:distinct_windows_l1"
+    "winner": "lab:balanced_mod_l2"
   },
   "mode": "live",
   "selection": "motivation@1"
