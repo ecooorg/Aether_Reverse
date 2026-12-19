@@ -273,7 +273,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           verdict="$(bash -c 'source <(sed -n "/^decide()/,/^}/p" scripts/aether-chain-attempts.sh); decide')"
-          if [ "$verdict" = "go" ]; then
+          # Yield to a waiting nightly sleep: in the shared aether-cognitive-lock a newer pending run cancels the
+          # older one, so a dispatch now would cancel the sleep (five nights in a row until 4.117). The finished
+          # sleep restarts this chain through workflow_run.
+          waiting="$(gh run list --workflow aether_sleep.yml --limit 5 --json status \
+            --jq '[.[] | select(.status == "queued" or .status == "pending" or .status == "waiting")] | length' || echo 0)"
+          if [ "$verdict" = "go" ] && [ "${waiting:-0}" != "0" ]; then
+            echo "Nightly sleep is waiting for the lock; the chain resumes after it (workflow_run)."
+          elif [ "$verdict" = "go" ]; then
             gh workflow run aether_test_evolution.yml --ref main && echo "Next attempt dispatched."
           else
             echo "Chain paused ($verdict); the schedule resumes it."

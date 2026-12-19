@@ -485,7 +485,7 @@ One line per release, oldest first. Details are in the patch records above and t
 | 4.114.0 | | 4.114 | AGENTS.md: Shared Core v2; A2 and continuous test evolution documented; workflow table completed; size limit 100000 | done | | Exact-SHA Actions verification pending |
 | 4.115.0 | | 4.115 | Core C2: main is the only permanent branch; evolution lineage as patches in aether/state/lineage, Lab submissions as an artifact, workflow logs archived by Aether_Lab, Shared Core v3 | done | | Exact-SHA Actions verification pending |
 | 4.116.0 | | 4.116 | Shared Core v4 (rulesets protect only main); former branches workflow-logs, lab-submissions, aether-evolution-lineage deleted after verified copies | done | | Exact-SHA Actions verification pending |
-| 4.117.0 | | 4.117 | memory.db merge driver (row-level, both sides kept); sleep in its own concurrency group; fixes the nightly acceptance (0 observations) | done | | Exact-SHA Actions verification pending |
+| 4.117.0 | | 4.117 | memory.db merge driver (row-level, both sides kept); the test-evolution chain yields to a waiting sleep; fixes the nightly acceptance (0 observations) | done | | Exact-SHA Actions verification pending |
 | 4.60.0 | Owner report format rule (docs) | Exact-SHA Actions verification pending |
 | 4.59.0 | Attempt ceiling 300 | check pending |
 | 4.58.0 | EV-11 predictor selection, test lane | check pending |

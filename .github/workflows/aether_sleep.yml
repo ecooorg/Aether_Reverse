@@ -15,11 +15,8 @@ on:
     - cron: "0 3 * * *"
   workflow_dispatch:
 
-# Own group (4.117): in the shared aether-cognitive-lock every newer pending pulse cancelled the pending sleep
-# (five cancelled nights in a row). memory.db conflicts with concurrent writers are merged row by row
-# (scripts/merge_memory_db.py), so the lock is no longer needed to keep their rows.
 concurrency:
-  group: aether-sleep
+  group: aether-cognitive-lock
   cancel-in-progress: false
 
 permissions:
