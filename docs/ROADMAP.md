@@ -30,12 +30,12 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **4.113.0** (2026-12-14). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. Autonomous source evolution is disabled (`evolution_enabled=false`) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs up to 250 attempts (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
+State as of **4.114.0** (2026-12-19). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. The live evolution pipeline is disabled (`evolution_enabled=false`); autonomy level A2 has been active since 2026-12-18 (AGENTS.md section 8) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs continuously (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
 
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **4.113.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
+| What is the product version? | **4.114.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed (latest run 48490179256); seven signed scenario iterations remain. pinned-runner G4 run 48518198484 passed all eight metric calibrations and same-code controls at unchanged `max_cv=0.10`. Details: NEXT.md. |
 | G5-06/07 | Implementation delivered; iteration acceptance open | Exact-SHA sleep acceptance 48490837769 completed G5 evidence and read-only comparisons; owner reference remains null, eight independent shadow scenario iterations still gate activation; mode stays shadow |
@@ -44,7 +44,7 @@ State as of **4.113.0** (2026-12-14). Product patches A–P are complete; Q is p
 | TRACE T0 | In progress | T0-05 200-history probe measured (artifact 48351150085); T0-07 full candidate-cycle phase instrumentation/reporting added, but no real end-to-end candidate sample exists: the first 14-attempt tranche ended unavailable due Gemini HTTP 503. Details: NEXT.md. |
 | TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 immutable Safety Ledger + preregistration foundations implemented. Details: NEXT.md. |
 | TRACE T3–T8 | Not started | T4-04 read-only Git-history `/why` adapter delivered as preparation; attribution remains undetermined without registered benchmark observations. Preserve phase launch gates |
-| Evolution | Disabled | Keep `evolution_enabled=false`; no launch authorization |
+| Evolution | Live pipeline disabled; A2 active | Keep `evolution_enabled=false`; A2 and the test-evolution chain run as the owner decided (4.109) |
 | Audit v2 | Implementation delivered; exact-SHA remote checks passed | Audit 74 records exact-SHA run IDs; macOS full-matrix rerun remains pending |
 
 
@@ -482,6 +482,7 @@ One line per release, oldest first. Details are in the patch records above and t
 | 4.111.0 | | 4.111 | Chat records without expiry; OIDC-authorised export for the private data archive | done | | Exact-SHA Actions verification pending |
 | 4.112.0 | | 4.112 | Owner rule 1 (data retention) in AGENTS.md | done | | Exact-SHA Actions verification pending |
 | 4.113.0 | | 4.113 | AGENTS.md restructured: Shared Core v1 plus project rules; execution policy moved to docs/AI_EXECUTION_POLICY.md | done | | Exact-SHA Actions verification pending |
+| 4.114.0 | | 4.114 | AGENTS.md: Shared Core v2; A2 and continuous test evolution documented; workflow table completed; size limit 100000 | done | | Exact-SHA Actions verification pending |
 | 4.60.0 | Owner report format rule (docs) | Exact-SHA Actions verification pending |
 | 4.59.0 | Attempt ceiling 300 | check pending |
 | 4.58.0 | EV-11 predictor selection, test lane | check pending |

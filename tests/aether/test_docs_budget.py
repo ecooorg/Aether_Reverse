@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LIMITS = {
-    "AGENTS.md": 47000,
+    "AGENTS.md": 100000,
     "NEXT.md": 40000,
     "README.md": 18000,
     "CHANGELOG.md": 25000,

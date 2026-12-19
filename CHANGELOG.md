@@ -1,3 +1,7 @@
+## 4.114 — AGENTS.md: Shared Core v2 and current evolution state
+
+Shared Core v2 (precedence limit for security, data held in full in private data repositories, Releases are not main, no retention periods, one commit per logical change). Aether_Reverse project rules now describe autonomy level A2 (active since 2026-12-18) and the continuous test-evolution chain, no longer say experiments run only in the Lab, list every workflow, and say that overflow documents are archived, never deleted. The AGENTS.md size limit in test_docs_budget.py is 100000 bytes; keep the file small anyway.
+
 ## 4.113 — AGENTS.md: shared core plus project rules
 
 AGENTS.md now starts with Rule 0, a start-here paragraph and the Shared Core v1 used identically in all ecooorg repositories (precedence, data in GitHub, Actions minutes, safety, honesty, working with the owner, delivery), followed by the Aether_Reverse project rules, which keep all previous content. The long autonomous-execution policy (old section 14) and the iteration-based reporting rules moved unchanged to docs/AI_EXECUTION_POLICY.md; AGENTS.md keeps a summary and links. A hash check of the Core runs in tests/check-structure.mjs.
