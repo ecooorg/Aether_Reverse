@@ -30,12 +30,12 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **4.117.0** (2026-12-19). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. The live evolution pipeline is disabled (`evolution_enabled=false`); autonomy level A2 has been active since 2026-12-18 (AGENTS.md section 8) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs continuously (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
+State as of **4.118.0** (2026-12-19). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. The live evolution pipeline is disabled (`evolution_enabled=false`); autonomy level A2 has been active since 2026-12-18 (AGENTS.md section 8) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs continuously (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
 
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **4.117.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
+| What is the product version? | **4.118.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed (latest run 48490179256); seven signed scenario iterations remain. pinned-runner G4 run 48518198484 passed all eight metric calibrations and same-code controls at unchanged `max_cv=0.10`. Details: NEXT.md. |
 | G5-06/07 | Implementation delivered; iteration acceptance open | Exact-SHA sleep acceptance 48490837769 completed G5 evidence and read-only comparisons; owner reference remains null, eight independent shadow scenario iterations still gate activation; mode stays shadow |
@@ -475,17 +475,9 @@ One line per release, oldest first. Details are in the patch records above and t
 
 | Version | Patch / content | Record |
 |---|---|---|
-| 4.107.0 | | 4.107 | Chat history read with one bounded KV list (reversed-time ids), direct reads for results | done | | Exact-SHA Actions verification pending |
-| 4.108.0 | | 4.108 | A1 shadow run: live publication decision from measured E4 in both lanes, ELG-6 tally; rollback drill workflow | done | | Exact-SHA Actions verification pending |
-| 4.109.0 | | 4.109 | Event-driven A2 (ELG-6 + green drill), promotion of fully verified candidates with pace 2/week and rollback; continuous quota-paced test-evolution chain | done | | Exact-SHA Actions verification pending |
-| 4.110.0 | | 4.110 | A2 activation report retried with issues permission; chat test race fixed | done | | Exact-SHA Actions verification pending |
-| 4.111.0 | | 4.111 | Chat records without expiry; OIDC-authorised export for the private data archive | done | | Exact-SHA Actions verification pending |
-| 4.112.0 | | 4.112 | Owner rule 1 (data retention) in AGENTS.md | done | | Exact-SHA Actions verification pending |
-| 4.113.0 | | 4.113 | AGENTS.md restructured: Shared Core v1 plus project rules; execution policy moved to docs/AI_EXECUTION_POLICY.md | done | | Exact-SHA Actions verification pending |
-| 4.114.0 | | 4.114 | AGENTS.md: Shared Core v2; A2 and continuous test evolution documented; workflow table completed; size limit 100000 | done | | Exact-SHA Actions verification pending |
-| 4.115.0 | | 4.115 | Core C2: main is the only permanent branch; evolution lineage as patches in aether/state/lineage, Lab submissions as an artifact, workflow logs archived by Aether_Lab, Shared Core v3 | done | | Exact-SHA Actions verification pending |
 | 4.116.0 | | 4.116 | Shared Core v4 (rulesets protect only main); former branches workflow-logs, lab-submissions, aether-evolution-lineage deleted after verified copies | done | | Exact-SHA Actions verification pending |
 | 4.117.0 | | 4.117 | memory.db merge driver (row-level, both sides kept); the test-evolution chain yields to a waiting sleep; fixes the nightly acceptance (0 observations) | done | | Exact-SHA Actions verification pending |
+| 4.118.0 | | 4.118 | Shared Core v5: the Aether_Lab run data is bounded to 100 MB (daily slices); other repositories unchanged | done | | Exact-SHA Actions verification pending |
 | 4.60.0 | Owner report format rule (docs) | Exact-SHA Actions verification pending |
 | 4.59.0 | Attempt ceiling 300 | check pending |
 | 4.58.0 | EV-11 predictor selection, test lane | check pending |

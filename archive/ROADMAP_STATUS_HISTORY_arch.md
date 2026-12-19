@@ -87,3 +87,12 @@ State as of **3.1.12** (R&A strategic/documentation baseline **3.0** approved 20
 | 4.104.0 | Chat API: bounded bodies, storage errors, per-record writes, atomic send limit, health commit | Exact-SHA Actions verification pending |
 | 4.105.0 | | 4.105 | Retained evolution lineage, core-util target, 600-attempt ceiling, live initiative (motivation + goals in pulse, lab task and evolution pair) | done | | Exact-SHA Actions verification pending |
 | 4.106.0 | | 4.106 | Caller-attributed CPU profile and hot lines in edit prompts; direct and property tests admit core-util for M-04 | done | | Exact-SHA Actions verification pending |
+| 4.107.0 | | 4.107 | Chat history read with one bounded KV list (reversed-time ids), direct reads for results | done | | Exact-SHA Actions verification pending |
+| 4.108.0 | | 4.108 | A1 shadow run: live publication decision from measured E4 in both lanes, ELG-6 tally; rollback drill workflow | done | | Exact-SHA Actions verification pending |
+| 4.109.0 | | 4.109 | Event-driven A2 (ELG-6 + green drill), promotion of fully verified candidates with pace 2/week and rollback; continuous quota-paced test-evolution chain | done | | Exact-SHA Actions verification pending |
+| 4.110.0 | | 4.110 | A2 activation report retried with issues permission; chat test race fixed | done | | Exact-SHA Actions verification pending |
+| 4.111.0 | | 4.111 | Chat records without expiry; OIDC-authorised export for the private data archive | done | | Exact-SHA Actions verification pending |
+| 4.112.0 | | 4.112 | Owner rule 1 (data retention) in AGENTS.md | done | | Exact-SHA Actions verification pending |
+| 4.113.0 | | 4.113 | AGENTS.md restructured: Shared Core v1 plus project rules; execution policy moved to docs/AI_EXECUTION_POLICY.md | done | | Exact-SHA Actions verification pending |
+| 4.114.0 | | 4.114 | AGENTS.md: Shared Core v2; A2 and continuous test evolution documented; workflow table completed; size limit 100000 | done | | Exact-SHA Actions verification pending |
+| 4.115.0 | | 4.115 | Core C2: main is the only permanent branch; evolution lineage as patches in aether/state/lineage, Lab submissions as an artifact, workflow logs archived by Aether_Lab, Shared Core v3 | done | | Exact-SHA Actions verification pending |

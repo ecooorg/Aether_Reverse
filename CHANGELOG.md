@@ -1,3 +1,7 @@
+## 4.118 — Shared Core v5
+
+Owner decision 2026-12-19: the run data in Aether_Lab (including the copies of this repository's artifacts and logs) is bounded to 100 MB as daily slices (Core C2 exception). AGENTS.md carries Core v5; this repository keeps its own state in full.
+
 ## 4.117 — memory.db merge driver; nightly sleep no longer cancelled
 
 The nightly sleep failed since 2026-12-18 (run 50468082931: "expected three persisted observation IDs, found 0"): on a rebase conflict it kept main's memory.db whole, and the continuous test-evolution chain rewrites memory.db every few minutes, so the night's observations were always dropped. `scripts/merge_memory_db.py` is now a Git merge driver for `aether/memory/memory.db` (`.gitattributes`, registered in the sleep, test-evolution and measurement workflows): rows only one side added are inserted, rows only one side changed are taken, nothing is deleted; a schema difference stays a conflict. The sleep keeps the shared `aether-cognitive-lock` (it must not run beside an evolution attempt), but there a newer pending run cancels the older one, and the test-evolution chain kept cancelling the waiting sleep (five nights in a row); an attempt is no longer queued while a sleep run waits (route job, any trigger; the chain's own dispatch too), and the finished sleep restarts the chain (workflow_run).
