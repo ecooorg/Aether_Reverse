@@ -356,7 +356,7 @@ G3/G5/G7 iteration manifests are accepted only when their Ed25519 signatures ver
 The stdio server supports the modern stateless request envelope alongside legacy initialize-based revisions. Modern requests identify the protocol revision in `params._meta`; `server/discover` returns supported versions and the implemented tools/prompts/resources capabilities. Modern successful responses carry `resultType: complete` and the server identity metadata key. Cacheable list/read operations advertise the conservative `ttlMs: 0`, `cacheScope: private` policy. Legacy revisions remain available without changing their response shape. This is deliberately not represented as complete 2026 MCP conformance: Streamable HTTP, MRTR, Tasks, subscriptions, pagination and extension negotiation remain unimplemented.
 
 
-## Aether Control Center v1 — 4.130.0
+## Aether Control Center v1 — 4.131.0
 
 The owner-only Control Center is a read-only observability surface in the existing PWA. Its Worker API requires the owner OAuth session for snapshot reads and refresh requests; a separate webhook secret authenticates the collector. A bounded GitHub Actions workflow runs only on demand when the cached snapshot is older than 60 seconds.
 

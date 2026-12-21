@@ -1,3 +1,6 @@
+## 4.131 — Worker deployment verification
+Added explicit status diagnostics to the Worker smoke checks so the private diagnostics API and Control Center static asset are independently verified.
+
 ## 4.130 — Control Center hardening
 Corrected collector workflow secret interpolation, made rollback counts explicit, and added Reverse's latest attempt to the event timeline. The v1 dashboard remains read-only.
 
