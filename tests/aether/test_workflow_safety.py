@@ -289,4 +289,5 @@ def test_retired_controlled_self_evolution_workflow_stays_absent_and_disabled():
     assert not workflow.exists()
     settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
     assert settings["security"]["evolution_enabled"] is False
-    assert settings["runtime"]["test_evolution_enabled"] is False
+    # Absence is the retired default; no runtime path may opt this lane in.
+    assert settings["runtime"].get("test_evolution_enabled", False) is False
