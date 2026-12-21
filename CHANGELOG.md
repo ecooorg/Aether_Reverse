@@ -1,3 +1,9 @@
+## 4.123 — Documentation authority cleanup
+
+Archived superseded launch plans, dated implementation snapshots and historical Lab phase reports in private Aether-data. Removed obsolete plan redirects, refreshed the execution checkpoint and made the synchronized self-improvement specification set the sole normative architecture source. No runtime behavior or safety gate changed.
+
+**Verification:** exact-SHA checks pending.
+
 ## 4.122 — Documentation map size correction
 
 Docs only: condensed the navigation index to comply with its existing size budget. No runtime changes.

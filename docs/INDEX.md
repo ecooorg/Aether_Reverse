@@ -1,6 +1,6 @@
 # Documentation map
 
-Read AGENTS.md first. It defines instruction precedence, safety boundaries and workflow. This map is the navigation source; current status lives in ROADMAP.md and NEXT.md.
+Read AGENTS.md first. It defines instruction precedence, safety boundaries and workflow. This map is the navigation source; current status lives in ROADMAP.md and NEXT.md. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; historical launch plans and snapshots are archived in private Aether-data.
 
 ## Rules (enforced by tests/aether/test_docs_budget.py)
 
@@ -27,18 +27,18 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Reverse architecture and implemented/planned capabilities | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
 | Security, benchmarks and TRACE | docs/SECURITY.md, docs/BENCHMARKS.md, docs/TRACE.md |
 | Audit history | docs/AUDIT.md |
-| Evolution launch and strategic proposals | docs/EVOLUTION_LAUNCH_PLAN.md, docs/STRATEGIC_EVOLUTION_INJECTIONS.md |
+| Strategic proposal evidence (non-normative) | docs/STRATEGIC_EVOLUTION_INJECTIONS.md |
 | Delivery and verification | docs/GITHUB.md |
 | Aether architecture, operations and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_OPERATIONS.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether/AETHER.md, aether-api/README.md |
 | Aether evolution pipeline and gates | docs/AETHER_EVOLUTION.md |
 | Motivation and cognitive development | docs/AETHER_MOTIVATION.md, docs/AETHER_COGNITIVE_DEVELOPMENT.md |
 | GROUND specification, roadmap and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_ROADMAP.md, docs/AETHER_GROUNDING_DECISIONS.md |
 | TRACE specification, roadmap, decisions and scorecard | docs/AETHER_TRACE_SPEC.md, docs/AETHER_TRACE_ROADMAP.md, docs/AETHER_TRACE_DECISIONS.md, docs/AETHER_TRACE_SCORECARD.md |
-| Autonomous execution policy and readiness | docs/AI_EXECUTION_POLICY.md, docs/ITERATION_READINESS.md, docs/PRODUCT_AND_ITERATION_PLAN.md |
+| Autonomous execution policy and readiness | docs/AI_EXECUTION_POLICY.md, docs/ITERATION_READINESS.md, NEXT.md |
 | Self-improvement specifications and registry | docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md, docs/AI_MODEL_ORCHESTRATION.md, docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md, docs/SELF_IMPROVEMENT_LIFECYCLE.md, docs/CAPABILITY_EVALUATION.md, docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md, docs/DOCUMENTATION_COMPLIANCE.md, docs/SELF_IMPROVEMENT_REQUIREMENTS.json |
 | Self-improvement traceability and four-repository synchronization | docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md, docs/SELF_IMPROVEMENT_SYNC.md, docs/SELF_IMPROVEMENT_SYNC.json |
 | Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |
-| Session checkpoint (may be stale) | docs/EXECUTION_STATE.md |
+| Current session checkpoint (handoff only; status is in ROADMAP.md and NEXT.md) | docs/EXECUTION_STATE.md |
 | Investigation skill and frozen originals | archive/research/skill-investigation_arch.md, archive/ |
 
 Last reviewed against product version **4.122.0**.

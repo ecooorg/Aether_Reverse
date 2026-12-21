@@ -142,7 +142,7 @@ This repository holds three things, and these rules apply to every assistant tha
 
 The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
 
-Last reviewed against product version **4.122.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **4.123.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `NEXT.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ### 1. Orientation: read before you change anything
 

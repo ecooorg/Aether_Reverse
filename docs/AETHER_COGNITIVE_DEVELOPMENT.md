@@ -13,7 +13,9 @@ Self-Model, memory and the Knowledge Hypergraph). Block F improves these compone
 Every change uses the change form in `AGENTS.md` section 11.1, starts in shadow and is promoted only through the
 existing G5-G7 and TRACE gates.
 
-## Block F (starts after A4 in `docs/EVOLUTION_LAUNCH_PLAN.md`)
+## Block F (parked; activation remains gated)
+
+Any future sequencing and readiness must be checked against the current `NEXT.md`, ROADMAP.md and GROUND/TRACE gates. The archived launch plan is historical only.
 
 | ID | Extend | What | Baseline and acceptance | Gate |
 |---|---|---|---|---|
