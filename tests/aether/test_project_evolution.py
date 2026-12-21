@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
+import hashlib\nimport json\nfrom types import SimpleNamespace
 
 from aether.core import evolution
 
