@@ -25,7 +25,523 @@
       "Latest arena baseline validity needs diagnosis before most performance-oriented injections can be fairly evaluated.",
       "Exact deeper implementation/test context must be re-read by the receiving agent at execution time."
     ],
-    "execution_policy": "Proposal queue only; do not execute all 100 at once. Validate schema, provenance, overlap, baseline validity, dependencies and safety; prioritize bounded work through existing twin-only and independent Lab gates."
+    "execution_policy": "Proposal queue only; do not execute all 100 at once. Validate schema, provenance, overlap, baseline validity, dependencies and safety; prioritize bounded work through existing twin-only and independent Lab gates.",
+    "item_ids": [
+      "R-001",
+      "R-002",
+      "R-003",
+      "R-004",
+      "R-005",
+      "R-006",
+      "R-007",
+      "R-008",
+      "R-009",
+      "R-010",
+      "R-011",
+      "R-012",
+      "R-013",
+      "R-014",
+      "R-015",
+      "R-016",
+      "R-017",
+      "R-018",
+      "R-019",
+      "R-020",
+      "R-021",
+      "R-022",
+      "R-023",
+      "R-024",
+      "R-025",
+      "R-026",
+      "R-027",
+      "R-028",
+      "R-029",
+      "R-030",
+      "R-031",
+      "R-032",
+      "R-033",
+      "R-034",
+      "R-035",
+      "R-036",
+      "R-037",
+      "R-038",
+      "R-039",
+      "R-040",
+      "R-041",
+      "R-042",
+      "R-043",
+      "R-044",
+      "R-045",
+      "R-046",
+      "R-047",
+      "R-048",
+      "R-049",
+      "R-050",
+      "R-051",
+      "R-052",
+      "R-053",
+      "R-054",
+      "R-055",
+      "R-056",
+      "R-057",
+      "R-058",
+      "R-059",
+      "R-060",
+      "R-061",
+      "R-062",
+      "R-063",
+      "R-064",
+      "R-065",
+      "R-066",
+      "R-067",
+      "R-068",
+      "R-069",
+      "R-070",
+      "R-071",
+      "R-072",
+      "R-073",
+      "R-074",
+      "R-075",
+      "R-076",
+      "R-077",
+      "R-078",
+      "R-079",
+      "R-080",
+      "R-081",
+      "R-082",
+      "R-083",
+      "R-084",
+      "R-085",
+      "R-086",
+      "R-087",
+      "R-088",
+      "R-089",
+      "R-090",
+      "R-091",
+      "R-092",
+      "R-093",
+      "R-094",
+      "R-095",
+      "R-096",
+      "R-097",
+      "R-098",
+      "R-099",
+      "R-100"
+    ],
+    "dependency_graph": [
+      {
+        "id": "R-001",
+        "depends_on": []
+      },
+      {
+        "id": "R-002",
+        "depends_on": []
+      },
+      {
+        "id": "R-003",
+        "depends_on": []
+      },
+      {
+        "id": "R-004",
+        "depends_on": []
+      },
+      {
+        "id": "R-005",
+        "depends_on": []
+      },
+      {
+        "id": "R-006",
+        "depends_on": []
+      },
+      {
+        "id": "R-007",
+        "depends_on": []
+      },
+      {
+        "id": "R-008",
+        "depends_on": []
+      },
+      {
+        "id": "R-009",
+        "depends_on": []
+      },
+      {
+        "id": "R-010",
+        "depends_on": []
+      },
+      {
+        "id": "R-011",
+        "depends_on": []
+      },
+      {
+        "id": "R-012",
+        "depends_on": []
+      },
+      {
+        "id": "R-013",
+        "depends_on": []
+      },
+      {
+        "id": "R-014",
+        "depends_on": []
+      },
+      {
+        "id": "R-015",
+        "depends_on": []
+      },
+      {
+        "id": "R-016",
+        "depends_on": []
+      },
+      {
+        "id": "R-017",
+        "depends_on": []
+      },
+      {
+        "id": "R-018",
+        "depends_on": []
+      },
+      {
+        "id": "R-019",
+        "depends_on": []
+      },
+      {
+        "id": "R-020",
+        "depends_on": []
+      },
+      {
+        "id": "R-021",
+        "depends_on": []
+      },
+      {
+        "id": "R-022",
+        "depends_on": []
+      },
+      {
+        "id": "R-023",
+        "depends_on": []
+      },
+      {
+        "id": "R-024",
+        "depends_on": []
+      },
+      {
+        "id": "R-025",
+        "depends_on": []
+      },
+      {
+        "id": "R-026",
+        "depends_on": []
+      },
+      {
+        "id": "R-027",
+        "depends_on": []
+      },
+      {
+        "id": "R-028",
+        "depends_on": []
+      },
+      {
+        "id": "R-029",
+        "depends_on": []
+      },
+      {
+        "id": "R-030",
+        "depends_on": []
+      },
+      {
+        "id": "R-031",
+        "depends_on": []
+      },
+      {
+        "id": "R-032",
+        "depends_on": []
+      },
+      {
+        "id": "R-033",
+        "depends_on": []
+      },
+      {
+        "id": "R-034",
+        "depends_on": []
+      },
+      {
+        "id": "R-035",
+        "depends_on": []
+      },
+      {
+        "id": "R-036",
+        "depends_on": []
+      },
+      {
+        "id": "R-037",
+        "depends_on": []
+      },
+      {
+        "id": "R-038",
+        "depends_on": []
+      },
+      {
+        "id": "R-039",
+        "depends_on": []
+      },
+      {
+        "id": "R-040",
+        "depends_on": []
+      },
+      {
+        "id": "R-041",
+        "depends_on": []
+      },
+      {
+        "id": "R-042",
+        "depends_on": []
+      },
+      {
+        "id": "R-043",
+        "depends_on": []
+      },
+      {
+        "id": "R-044",
+        "depends_on": []
+      },
+      {
+        "id": "R-045",
+        "depends_on": []
+      },
+      {
+        "id": "R-046",
+        "depends_on": []
+      },
+      {
+        "id": "R-047",
+        "depends_on": []
+      },
+      {
+        "id": "R-048",
+        "depends_on": []
+      },
+      {
+        "id": "R-049",
+        "depends_on": []
+      },
+      {
+        "id": "R-050",
+        "depends_on": []
+      },
+      {
+        "id": "R-051",
+        "depends_on": []
+      },
+      {
+        "id": "R-052",
+        "depends_on": []
+      },
+      {
+        "id": "R-053",
+        "depends_on": []
+      },
+      {
+        "id": "R-054",
+        "depends_on": []
+      },
+      {
+        "id": "R-055",
+        "depends_on": []
+      },
+      {
+        "id": "R-056",
+        "depends_on": []
+      },
+      {
+        "id": "R-057",
+        "depends_on": []
+      },
+      {
+        "id": "R-058",
+        "depends_on": []
+      },
+      {
+        "id": "R-059",
+        "depends_on": []
+      },
+      {
+        "id": "R-060",
+        "depends_on": []
+      },
+      {
+        "id": "R-061",
+        "depends_on": []
+      },
+      {
+        "id": "R-062",
+        "depends_on": []
+      },
+      {
+        "id": "R-063",
+        "depends_on": []
+      },
+      {
+        "id": "R-064",
+        "depends_on": []
+      },
+      {
+        "id": "R-065",
+        "depends_on": []
+      },
+      {
+        "id": "R-066",
+        "depends_on": []
+      },
+      {
+        "id": "R-067",
+        "depends_on": []
+      },
+      {
+        "id": "R-068",
+        "depends_on": []
+      },
+      {
+        "id": "R-069",
+        "depends_on": []
+      },
+      {
+        "id": "R-070",
+        "depends_on": []
+      },
+      {
+        "id": "R-071",
+        "depends_on": []
+      },
+      {
+        "id": "R-072",
+        "depends_on": []
+      },
+      {
+        "id": "R-073",
+        "depends_on": []
+      },
+      {
+        "id": "R-074",
+        "depends_on": []
+      },
+      {
+        "id": "R-075",
+        "depends_on": []
+      },
+      {
+        "id": "R-076",
+        "depends_on": []
+      },
+      {
+        "id": "R-077",
+        "depends_on": []
+      },
+      {
+        "id": "R-078",
+        "depends_on": []
+      },
+      {
+        "id": "R-079",
+        "depends_on": []
+      },
+      {
+        "id": "R-080",
+        "depends_on": []
+      },
+      {
+        "id": "R-081",
+        "depends_on": []
+      },
+      {
+        "id": "R-082",
+        "depends_on": []
+      },
+      {
+        "id": "R-083",
+        "depends_on": []
+      },
+      {
+        "id": "R-084",
+        "depends_on": []
+      },
+      {
+        "id": "R-085",
+        "depends_on": []
+      },
+      {
+        "id": "R-086",
+        "depends_on": []
+      },
+      {
+        "id": "R-087",
+        "depends_on": []
+      },
+      {
+        "id": "R-088",
+        "depends_on": []
+      },
+      {
+        "id": "R-089",
+        "depends_on": []
+      },
+      {
+        "id": "R-090",
+        "depends_on": []
+      },
+      {
+        "id": "R-091",
+        "depends_on": []
+      },
+      {
+        "id": "R-092",
+        "depends_on": []
+      },
+      {
+        "id": "R-093",
+        "depends_on": []
+      },
+      {
+        "id": "R-094",
+        "depends_on": []
+      },
+      {
+        "id": "R-095",
+        "depends_on": []
+      },
+      {
+        "id": "R-096",
+        "depends_on": []
+      },
+      {
+        "id": "R-097",
+        "depends_on": []
+      },
+      {
+        "id": "R-098",
+        "depends_on": []
+      },
+      {
+        "id": "R-099",
+        "depends_on": []
+      },
+      {
+        "id": "R-100",
+        "depends_on": []
+      }
+    ],
+    "theme_counts": {
+      "Search and candidate quality": 10,
+      "Evaluation and measurement": 10,
+      "Learning and memory": 10,
+      "Search algorithms and diversity": 10,
+      "Architecture and capability": 10,
+      "Reliability and operations": 10,
+      "Security and governance": 10,
+      "Observability and benchmarking": 10,
+      "New capability directions": 10,
+      "Advanced strategy and governance": 10
+    }
   },
   "items": [
     {
