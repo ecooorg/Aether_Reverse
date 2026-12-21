@@ -179,7 +179,11 @@ def test_self_improvement_requirements_registry_is_traceable():
         assert item["status"] == "normative"
         assert item["rule"].strip()
         assert item["verification"].strip()
-        expected_scope = ["genesis", "reverse"] if item["id"] != "SIS-017" else ["genesis", "reverse", "lab", "aether-data"]
+        expected_scope = (
+            ["genesis", "reverse"]
+            if item["id"] != "SIS-017"
+            else ["genesis", "reverse", "lab", "aether-data"]
+        )
         assert item["applies_to"] == expected_scope
         assert (ROOT / item["source"]).is_file()
 
