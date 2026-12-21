@@ -42,15 +42,42 @@ def _single_edit(before: str, after: str) -> dict[str, str] | None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--twin", type=Path, required=True)
-    parser.add_argument("--lab", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--round-id", type=int, required=True)
+    parser.add_argument("--twin", type=Path)
+    parser.add_argument("--lab", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--round-id", type=int)
+    parser.add_argument("--package", type=Path)
+    parser.add_argument("--task-id")
+    parser.add_argument("--snapshot-root", type=Path, default=ROOT)
+    parser.add_argument("--proposals", type=Path, default=ROOT / "artifacts" / "sei-proposals")
     parser.add_argument("--count", type=int, default=12)
     parser.add_argument("--max-files", type=int, default=4)
     parser.add_argument("--search-seed", type=int)
     args = parser.parse_args(argv)
 
+    if args.task_id:
+        if args.package is None:
+            parser.error("--package is required with --task-id")
+        from aether.llm import gemini_client
+        from strategic_task_runner import synthesize_one
+        before = (gemini_client._CALLS_THIS_PULSE, gemini_client._TOKENS_THIS_PULSE)
+        def generate_task(prompt: str):
+            answer = gemini_client.generate(prompt, deep=True)
+            after = (gemini_client._CALLS_THIS_PULSE, gemini_client._TOKENS_THIS_PULSE)
+            return answer, {"requests": after[0] - before[0], "tokens": after[1] - before[1]}
+        try:
+            result = synthesize_one(
+                package_path=args.package.resolve(), twin_root=args.snapshot_root.resolve(),
+                output_root=args.proposals.resolve(), task_id=args.task_id,
+                executor="reverse", generate=generate_task,
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"SEI task failed closed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 5
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
+    if args.twin is None or args.lab is None or args.out is None or args.round_id is None:
+        parser.error("legacy arena mode requires --twin, --lab, --out and --round-id")
     token = os.environ.get("ECOOORG_DATA_TOKEN", "")
     if not token:
         print("ECOOORG_DATA_TOKEN is required for Lab's private anchor", file=sys.stderr)
