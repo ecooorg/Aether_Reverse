@@ -78,13 +78,12 @@ def test_size_limit_pauses_publication(tmp_path, monkeypatch):
     from aether.core import size_limits
 
     (tmp_path / "state.json").write_text('{"level": "A2"}')
-    monkeypatch.setattr(size_limits, "status", lambda *a, **k: {"paused": True, "reasons": ["src_mb 3.1 MB >= 3 MB"]})
+    monkeypatch.setattr(size_limits, "status", lambda *a, **k: {"ok": False, "reasons": ["main 20.1 MB > 20 MB"]})
     out = autonomy.maybe_publish({"status": "test_validated"}, {}, path=tmp_path / "state.json")
     assert out["reason"] == "size_limit_paused"
 
 
-def test_size_status_reports_each_limit(tmp_path):
-    import json
+def test_size_status_reports_source_payload(tmp_path):
     import subprocess
 
     from aether.core import size_limits
@@ -92,12 +91,12 @@ def test_size_status_reports_each_limit(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     (tmp_path / "src").mkdir()
     (tmp_path / "src/a.ts").write_bytes(b"x" * 1024 * 1024)
-    (tmp_path / "data").mkdir()
-    (tmp_path / "data/big.bin").write_bytes(b"x" * 5 * 1024 * 1024)
+    (tmp_path / "twin").mkdir()
+    (tmp_path / "twin/candidate.py").write_bytes(b"x" * 2 * 1024 * 1024)
     subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
-    config = tmp_path / "limits.json"
-    config.write_text(json.dumps({"src_mb": 0.5, "repo_mb": 20, "data_repo_mb": 200}))
-    state = size_limits.status(tmp_path, token="", config=config)
-    assert state["paused"] and state["sizes_mb"]["src_mb"] == 1.0 and state["sizes_mb"]["repo_mb"] == 1.0  # data/ excluded
-    config.write_text(json.dumps({"src_mb": 3, "repo_mb": 20, "data_repo_mb": 200}))
-    assert size_limits.status(tmp_path, token="", config=config)["paused"] is False
+    state = size_limits.status(tmp_path, token="")
+    assert state["ok"] is True
+    assert state["main_mb"] == 1.0
+    assert state["twin_mb"] == 2.0
+    assert state["combined_mb"] == 3.0
+    assert state["data_tree_mb"] is None
