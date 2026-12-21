@@ -1,0 +1,318 @@
+name: Aether controlled test evolution
+
+on:
+  # WF-01: every workflow in the shared aether-cognitive-lock group keeps at most one
+  # pending run, so a third simultaneous arrival cancels the pending one (attempt
+  # skipped or measurement lost). A push that touches the Aether sleep paths already
+  # queues sleep and measurement in that group, so for such pushes the `route` job
+  # skips the attempt here and it runs after sleep completes (workflow_run). The lock
+  # is taken at job level, so a skipped attempt never enters the group.
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Aether sleep"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  issues: write  # 4.110: autonomy reports A2 activation and unverified rollbacks to the owner
+
+jobs:
+  route:
+    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read  # sees a waiting nightly sleep (4.117)
+    outputs:
+      run: ${{ steps.route.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/workflows
+
+      - name: Decide whether this event starts the attempt
+        id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          def sleep_push_paths():
+              lines = Path(".github/workflows/aether_sleep.yml").read_text(encoding="utf-8").splitlines()
+              start = next(i for i, line in enumerate(lines) if line.strip() == "paths:")
+              paths = []
+              for line in lines[start + 1:]:
+                  item = line.strip()
+                  if not item.startswith("- "):
+                      break
+                  paths.append(item[2:].strip("'\""))
+              return paths
+
+          def matches(name, pattern):
+              return name.startswith(pattern[:-2]) if pattern.endswith("/**") else name == pattern
+
+          run, reason = True, os.environ["EVENT_NAME"]
+          if os.environ["EVENT_NAME"] == "push":
+              before, after = os.environ.get("BEFORE", ""), os.environ["AFTER"]
+              names = None
+              if before and set(before) != {"0"}:
+                  try:
+                      result = subprocess.run(
+                          ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/compare/{before}...{after}",
+                           "--jq", "[.files[].filename]"],
+                          capture_output=True, text=True, check=False,
+                      )
+                      if result.returncode == 0:
+                          names = json.loads(result.stdout or "[]")
+                  except (OSError, ValueError):
+                      names = None
+              patterns = sleep_push_paths()
+              if names is None:
+                  run, reason = False, "push_paths_unknown_sleep_may_hold_the_lock"
+              elif any(matches(name, pattern) for name in names for pattern in patterns):
+                  run, reason = False, "push_touches_sleep_paths_attempt_follows_sleep"
+          if run:  # 4.117: never queue behind a waiting nightly sleep (a newer pending run would cancel it)
+              try:
+                  waiting = subprocess.run(
+                      ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/aether_sleep.yml/runs?per_page=5",
+                       "--jq", '[.workflow_runs[] | select(.status == "queued" or .status == "pending" or .status == "waiting")] | length'],
+                      capture_output=True, text=True, check=False,
+                  ).stdout.strip()
+              except OSError:
+                  waiting = "0"
+              if waiting.isdigit() and int(waiting) > 0:
+                  run, reason = False, "sleep_waiting_for_the_lock_attempt_follows_sleep"
+          print(f"route: run={run} reason={reason}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("run=" + ("true" if run else "false") + "\n")
+          PY
+
+  controlled-test-evolution:
+    needs: route
+    if: >-
+      needs.route.outputs.run == 'true' &&
+      github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && (github.actor == 'ecooorg' || (github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]')) &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
+    concurrency:
+      group: aether-cognitive-lock
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Check one-shot trial budget
+        id: guard
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          path = Path("aether/state/test_evolution_trial.json")
+          try:
+              state = json.loads(path.read_text(encoding="utf-8"))
+          except (OSError, ValueError):
+              state = {}
+          attempts = int(state.get("attempt_count", 0))
+          run_trial = attempts < 3000
+          print(f"Prior attempts: {attempts}; remaining budget: {max(0, 3000 - attempts)}; run: {run_trial}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("run_trial=" + ("true" if run_trial else "false") + "\n")
+          PY
+
+      - name: Verify the test-only evolution switch
+        if: steps.guard.outputs.run_trial == 'true'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          settings = Path("aether/config/settings.yaml").read_text(encoding="utf-8")
+          assert "  evolution_enabled: false" in settings
+          assert "  test_evolution_enabled: true" in settings
+          print("Global evolution remains disabled; isolated test evolution is enabled.")
+          PY
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.guard.outputs.run_trial == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: aether/requirements.lock
+
+      - name: Install Aether dependencies
+        if: steps.guard.outputs.run_trial == 'true'
+        run: pip install -r aether/requirements.lock
+
+      - name: Build the credential-free evolution sandbox
+        if: steps.guard.outputs.run_trial == 'true'
+        run: |
+          tar -cf - package.json package-lock.json aether/requirements.lock .github/docker/aether-evolution-sandbox.Dockerfile | docker build --pull --tag aether-evolution-sandbox:node22-python312 --file .github/docker/aether-evolution-sandbox.Dockerfile -
+
+      - name: Build Reverse CLI and deterministic measurement corpus
+        if: steps.guard.outputs.run_trial == 'true'
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          python -B tests/aether/corpus/build_corpus.py
+
+      - name: Load the live memory database from Aether-data
+        if: steps.guard.outputs.run_trial == 'true'
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python3 scripts/memory_store.py fetch
+
+      - name: Establish seven independent current-SHA M-03 baseline observations
+        if: steps.guard.outputs.run_trial == 'true'
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -B - <<'PY'
+          from aether.bridge.controlled import run_controlled_suite
+          for index in range(7):
+              report = run_controlled_suite()
+              if report.get("status") != "completed":
+                  raise SystemExit(f"baseline_observation_{index + 1}_failed:{report.get('errors')}")
+              print(f"Recorded baseline observation {index + 1}/7: {report.get('run_id')}")
+          PY
+
+      - name: Run one bounded test-evolution attempt
+        if: steps.guard.outputs.run_trial == 'true'
+        id: trial
+        continue-on-error: true
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: "1"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          AETHER_GEMINI_DIRECT_MODE: ${{ vars.AETHER_GEMINI_DIRECT_MODE || 'true' }}
+          ENABLE_WEB_SEARCH: ${{ vars.ENABLE_WEB_SEARCH || 'true' }}
+          JINA_READER_BASE_URL: ${{ vars.JINA_READER_BASE_URL || 'https://r.jina.ai' }}
+          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+          MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+        run: python -B -m aether.scripts.run_test_evolution
+
+      - name: Retain controlled trial evidence
+        if: always() && steps.guard.outputs.run_trial == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aether-test-evolution-${{ github.run_id }}
+          path: |
+            aether/state/test_evolution_trial.json
+            aether/memory/memory.db
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Persist test-evolution evidence only
+        if: always() && steps.guard.outputs.run_trial == 'true'
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.aether-sqlite.driver "python3 scripts/merge_memory_db.py %O %A %B"  # row-level merge of memory.db on rebase
+          # The attempt counter and history (aether/state) are committed after every attempt. memory.db (about 27 MB,
+          # rewritten whole) goes to the private Aether-data after every attempt (scripts/memory_store.py) and into
+          # this repository only as a daily snapshot, or at once when Aether-data cannot be reached; every run also
+          # uploads it as a 90-day artifact above.
+          git add -A aether/state
+          python3 scripts/memory_store.py stage
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(aether): retain controlled test-evolution evidence"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+
+      - name: Chain further attempts in this job (no push, ceiling and streak guards)
+        if: always() && steps.guard.outputs.run_trial == 'true'
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: "1"
+          CHAIN_MAX: "3"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          AETHER_GEMINI_DIRECT_MODE: ${{ vars.AETHER_GEMINI_DIRECT_MODE || 'true' }}
+          ENABLE_WEB_SEARCH: ${{ vars.ENABLE_WEB_SEARCH || 'true' }}
+          JINA_READER_BASE_URL: ${{ vars.JINA_READER_BASE_URL || 'https://r.jina.ai' }}
+          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+          MODEL_CASCADE_STRONG: ${{ vars.MODEL_CASCADE_STRONG || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+        run: bash scripts/aether-chain-attempts.sh
+
+      - name: Save the memory database after the chained attempts
+        if: always() && steps.guard.outputs.run_trial == 'true'
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python3 scripts/memory_store.py stage
+
+      - name: Continue the chain immediately (pace set by quotas; the schedule is only a backstop)
+        if: always() && steps.guard.outputs.run_trial == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          verdict="$(bash -c 'source <(sed -n "/^decide()/,/^}/p" scripts/aether-chain-attempts.sh); decide')"
+          # Yield to a waiting nightly sleep: in the shared aether-cognitive-lock a newer pending run cancels the
+          # older one, so a dispatch now would cancel the sleep (five nights in a row until 4.117). The finished
+          # sleep restarts this chain through workflow_run.
+          waiting="$(gh run list --workflow aether_sleep.yml --limit 5 --json status \
+            --jq '[.[] | select(.status == "queued" or .status == "pending" or .status == "waiting")] | length' || echo 0)"
+          if [ "$verdict" = "go" ] && [ "${waiting:-0}" != "0" ]; then
+            echo "Nightly sleep is waiting for the lock; the chain resumes after it (workflow_run)."
+          elif [ "$verdict" = "go" ]; then
+            gh workflow run aether_test_evolution.yml --ref main && echo "Next attempt dispatched."
+          else
+            echo "Chain paused ($verdict); the schedule resumes it."
+          fi
+
+      - name: Publish trial outcome
+        if: always()
+        run: |
+          if [ -f aether/state/test_evolution_trial.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("aether/state/test_evolution_trial.json").read_text(encoding="utf-8"))
+          print("## Controlled test evolution")
+          print(f"- Status: **{report.get('status')}**")
+          print(f"- Attempts: {report.get('attempt_count')} / {report.get('max_attempts')}")
+          print(f"- Candidate SHA: {report.get('candidate_sha') or 'not produced'}")
+          print(f"- Disposable branch: {report.get('test_branch') or 'not published'}")
+          print(f"- Mainline candidate publication: **{report.get('mainline_modified_by_candidate')}**")
+          print(f"- Complete: **{report.get('complete')}**")
+          PY
+          else
+            echo "No trial artifact was produced." >> "$GITHUB_STEP_SUMMARY"
+          fi

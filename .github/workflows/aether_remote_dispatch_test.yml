@@ -1,0 +1,74 @@
+name: Aether remote workflow dispatch acceptance test
+run-name: Aether remote dispatch acceptance ${{ inputs.commit_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Exact current main commit SHA to validate without modifying it
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: aether-remote-dispatch-test
+  cancel-in-progress: false
+
+jobs:
+  remote-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.commit_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install Aether workflow-dispatch dependencies
+        run: pip install -r aether/requirements.lock
+      - name: Validate exact main SHA and dispatch all required workflows
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AETHER_TEST_COMMIT: ${{ inputs.commit_sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from aether.core.git_sync import dispatch_required_checks
+
+          candidate = os.environ["AETHER_TEST_COMMIT"]
+          if not re.fullmatch(r"[0-9a-f]{40}", candidate):
+              raise SystemExit("Input must be a full 40-character commit SHA")
+          ref_name = "aether-acceptance-" + candidate
+          pushed = subprocess.run(
+              ["git", "push", "origin", f"{candidate}:refs/heads/{ref_name}"],
+              capture_output=True, text=True
+          )
+          if pushed.returncode != 0:
+              raise SystemExit("Could not create immutable acceptance ref: " + pushed.stderr[-1000:])
+          try:
+              result = dispatch_required_checks(
+                  candidate,
+                  {"security": {"remote_checks_timeout_seconds": 720}},
+                  ref=ref_name,
+              )
+              print(json.dumps(result, sort_keys=True))
+              if result.get("ok") is not True:
+                  raise SystemExit("One or more exact-SHA remote checks failed or could not be observed")
+              print("All four required GitHub workflows completed successfully on the immutable acceptance ref.")
+          finally:
+              cleanup = subprocess.run(
+                  ["git", "push", "origin", f":refs/heads/{ref_name}"],
+                  capture_output=True, text=True
+              )
+              if cleanup.returncode != 0:
+                  print("Warning: acceptance ref cleanup failed: " + cleanup.stderr[-500:])
+          PY

@@ -1,0 +1,59 @@
+From 68b44146a56d0ab7c3a1e3486851e068826ec890 Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 15:35:59 +0000
+Subject: [PATCH] evo(reverse): Introduce a simple LRU cache wrapper around the
+ file-reading utility within src/core-util.ts to reduce redundant disk I/
+
+---
+ src/core-util.ts | 23 ++++++++++++++++++++---
+ 1 file changed, 20 insertions(+), 3 deletions(-)
+
+diff --git a/src/core-util.ts b/src/core-util.ts
+index aa867b8..e23aa81 100644
+--- a/src/core-util.ts
++++ b/src/core-util.ts
+@@ -26,20 +26,37 @@ export async function saveJson(kind: string, value: unknown): Promise<string> {
+     return file;
+ }
+ export async function readJson(file: string): Promise<any> { return JSON.parse(await readFile(file, 'utf8')); }
+-function hashFile(file: string): Promise<string> {
++const fileCache = new Map<string, {
++    mtimeMs: number;
++    size: number;
++    hash: string;
++}>();
++function hashFile(file: string, mtimeMs: number, size: number): Promise<string> {
++    const cached = fileCache.get(file);
++    if (cached && cached.mtimeMs === mtimeMs && cached.size === size)
++        return Promise.resolve(cached.hash);
+     return new Promise<string>((resolve, reject) => {
+         const h = createHash('sha256');
+         const stream = createReadStream(file, { highWaterMark: 16 * 1024 * 1024 });
+         stream.on('data', chunk => h.update(chunk));
+         stream.on('error', reject);
+-        stream.on('end', () => resolve(h.digest('hex')));
++        stream.on('end', () => {
++            const hash = h.digest('hex');
++            if (fileCache.size > 100) {
++                const firstKey = fileCache.keys().next().value;
++                if (firstKey !== undefined)
++                    fileCache.delete(firstKey);
++            }
++            fileCache.set(file, { mtimeMs, size, hash });
++            resolve(hash);
++        });
+     });
+ }
+ export async function fileEvidence(file: string) {
+     const s = await stat(file);
+     const isFile = s.isFile();
+     const hash = isFile
+-        ? await hashFile(file)
++        ? await hashFile(file, s.mtimeMs, s.size)
+         : undefined;
+     const ref = {
+         id: randomUUID(), kind: isFile ? 'file' : 'directory', source: path.resolve(file), observedAt: now(), ...(hash ? {
+-- 
+2.56.1
+

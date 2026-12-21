@@ -1,0 +1,115 @@
+name: Deploy Aether authenticated chat API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aether-api/**"
+      - "aether-ui/**"
+      - ".github/workflows/aether_api_deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: aether-chat-api-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Install Wrangler
+        run: npm install --global wrangler@4.68.0  # exact version: a redeploy uses the same CLI (audit 2026-12-18, AR-06)
+      - name: Find or create private chat KV namespace
+        id: kv
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          response=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces?per_page=100")
+          id=$(printf '%s' "$response" | jq -r '.result[]? | select(.title == "AETHER_CHAT") | .id' | head -1)
+          if [ -z "$id" ]; then
+            output=$(wrangler kv namespace create AETHER_CHAT)
+            printf '%s\n' "$output"
+            id=$(printf '%s\n' "$output" | grep -Eo '[0-9a-f]{32}' | head -1)
+          fi
+          if [ -z "$id" ]; then
+            echo "::error::Could not find or create the AETHER_CHAT KV namespace."
+            exit 1
+          fi
+          echo "Found AETHER_CHAT KV namespace."
+          echo "kv_id=$id" >> "$GITHUB_OUTPUT"
+      - name: Deploy Worker and configure server-side secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AETHER_CHAT_KV_ID: ${{ steps.kv.outputs.kv_id }}
+          GITHUB_APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+          GITHUB_APP_CLIENT_SECRET: ${{ secrets.APP_CLIENT_SECRET }}
+          SESSION_ENCRYPTION_KEY: ${{ secrets.SESSION_ENCRYPTION_KEY }}
+          AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$AETHER_CHAT_KV_ID"
+          test -n "$GITHUB_APP_CLIENT_ID"
+          test -n "$GITHUB_APP_CLIENT_SECRET"
+          test -n "$SESSION_ENCRYPTION_KEY"
+          test -n "$AETHER_API_WEBHOOK_SECRET"
+          cat > wrangler.toml <<EOF
+          name = "aether-chat-api"
+          main = "aether-api/worker.js"
+          compatibility_date = "2026-12-07"
+          account_id = "$CLOUDFLARE_ACCOUNT_ID"
+          workers_dev = true
+
+          [assets]
+          directory = "./aether-ui"
+          binding = "ASSETS"
+
+          [[kv_namespaces]]
+          binding = "AETHER_CHAT"
+          id = "$AETHER_CHAT_KV_ID"
+
+          # owner messages: 10 per minute, atomic per Cloudflare location (replaces the KV counter)
+          [[ratelimits]]
+          name = "SEND_LIMITER"
+          namespace_id = "8732194601"
+          simple = { limit = 10, period = 60 }
+
+          [vars]
+          GITHUB_APP_CLIENT_ID = "$GITHUB_APP_CLIENT_ID"
+          GIT_SHA = "$GITHUB_SHA"
+          EOF
+          wrangler deploy --config wrangler.toml | tee /tmp/wrangler-deploy.log
+          printf '%s' "$GITHUB_APP_CLIENT_SECRET" | wrangler secret put GITHUB_APP_CLIENT_SECRET --config wrangler.toml
+          printf '%s' "$SESSION_ENCRYPTION_KEY" | wrangler secret put SESSION_ENCRYPTION_KEY --config wrangler.toml
+          printf '%s' "$AETHER_API_WEBHOOK_SECRET" | wrangler secret put AETHER_WORKFLOW_SECRET --config wrangler.toml
+          url=$(grep -Eo 'https://[^[:space:]]+workers\.dev' /tmp/wrangler-deploy.log | tail -1)
+          test -n "$url"
+          echo "::notice::Worker deployed at $url"
+          echo "::notice::Ensure repository Variables AETHER_API_URL and AETHER_CHAT_URL point to this Worker origin."
+          html=$(curl --fail --silent --show-error "$url/")
+          printf '%s' "$html" | grep -F '<title>Aether — Chat</title'
+          config=$(curl --fail --silent --show-error "$url/config.js")
+          printf '%s' "$config" | grep -F 'window.AETHER_API_URL = location.origin;'
+          api_status=$(curl --silent --show-error -o /tmp/aether-api-me.json -w '%{http_code}' -H "Origin: $url" "$url/api/messages")
+          test "$api_status" = "401"
+          grep -F 'authentication_required' /tmp/aether-api-me.json
+          rm -f wrangler.toml /tmp/aether-api-me.json

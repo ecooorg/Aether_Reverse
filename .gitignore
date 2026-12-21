@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.reverse/
+*.log
+.env
+.DS_Store
+coverage/
+dist-tests/
+ci-logs/
+structure-output.txt
+.stryker-tmp/
+reports/
+
+# Generated binary corpus fixtures (never commit binaries)
+tests/aether/corpus/generated/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Live memory database: kept in the private ecooorg/Aether-data (scripts/memory_store.py), never in main
+aether/memory/memory.db

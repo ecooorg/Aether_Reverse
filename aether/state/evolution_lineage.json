@@ -1,0 +1,74 @@
+{
+  "accepted": [
+    {
+      "accepted_at": "2026-12-18T13:16:13.807790+00:00",
+      "attempt": 301,
+      "commit": "1b858d8c5ada466447303a683e8d743cbb37449f",
+      "intervention": "Optimize file reading and hashing chunk size to reduce redundant IO overhead during source inventory analysis.",
+      "kind": "ops",
+      "metric_id": "M-05",
+      "ops_effect": 0.4752475247524752,
+      "target": "src/analysis-source.ts",
+      "wall_effect": -0.05024057570812941
+    },
+    {
+      "accepted_at": "2026-12-19T02:02:06.271644+00:00",
+      "attempt": 412,
+      "commit": "374004d8dfef50ee35391824deaac2d00a591027",
+      "intervention": "Introduce memoization for the file-reading metadata cache to minimize repetitive fs.stat and fs.readFileSync operations",
+      "kind": "wall_e4",
+      "metric_id": "M-05",
+      "ops_effect": 0.5141509433962265,
+      "target": "src/analysis-source.ts",
+      "wall_effect": 0.1038278889048784
+    },
+    {
+      "accepted_at": "2026-12-19T11:32:01.146750+00:00",
+      "attempt": 523,
+      "commit": "9f57ef83a8389d79e9ff58b5357e3acac0ee91e6",
+      "intervention": "Optimize binary analysis execution pathways by reducing redundant utility checks and streamlining core-util memory opera",
+      "kind": "wall_e4",
+      "metric_id": "M-04",
+      "ops_effect": 0.47933454639979206,
+      "target": "src/core-util.ts",
+      "wall_effect": 0.3015825708580454
+    },
+    {
+      "accepted_at": "2026-12-19T13:50:53.020741+00:00",
+      "attempt": 547,
+      "commit": "854e5616d42a6a3425c09a33633218061355d188",
+      "intervention": "Optimize internal buffer allocations and reduce redundant utility calculations in core utility processing routines.",
+      "kind": "ops",
+      "metric_id": "M-04",
+      "ops_effect": 0.025961058412381426,
+      "target": "src/core-util.ts",
+      "wall_effect": -0.0017512681597018785
+    },
+    {
+      "accepted_at": "2026-12-19T15:39:59.807206+00:00",
+      "attempt": 568,
+      "commit": "68b44146a56d0ab7c3a1e3486851e068826ec890",
+      "intervention": "Introduce a simple LRU cache wrapper around the file-reading utility within src/core-util.ts to reduce redundant disk I/",
+      "kind": "wall_e4",
+      "metric_id": "M-04",
+      "ops_effect": 0.9800102511532548,
+      "target": "src/core-util.ts",
+      "wall_effect": 0.9478069327324853
+    },
+    {
+      "accepted_at": "2026-12-20T05:34:18.866714+00:00",
+      "attempt": 744,
+      "commit": "60fe790e7f0cc5e06b2e789224ac05c97b59ed08",
+      "intervention": "Implement a memoization cache for the directory scanning function inside src/analysis-source.ts to prevent redundant fil",
+      "kind": "ops",
+      "metric_id": "M-05",
+      "ops_effect": 0.9805825242718447,
+      "target": "src/analysis-source.ts",
+      "wall_effect": 0.060872978874794384
+    }
+  ],
+  "head": "11345434c2b1853e864bfe5f388dc673453c0727",
+  "resets": [],
+  "schema": "aether-evolution-lineage@1",
+  "storage": "aether/state/lineage/*.patch"
+}

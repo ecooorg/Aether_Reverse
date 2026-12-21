@@ -1,0 +1,159 @@
+name: Aether owner iteration evidence signing
+
+on:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: GROUND gate represented by the source artifact
+        required: true
+        type: choice
+        options: [g3, g5, g7]
+      source_run_id:
+        description: Completed successful source workflow run ID
+        required: true
+        type: string
+      artifact_name:
+        description: Exact artifact name from that source run
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: aether-owner-iteration-signing
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && github.actor == 'ecooorg'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Validate dispatch and source run
+        id: source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          GATE: ${{ inputs.gate }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$ARTIFACT_NAME" =~ ^[A-Za-z0-9._-]{1,128}$ ]]
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$SOURCE_RUN_ID" > /tmp/source-run.json
+          python - <<'PY'
+          import json, os, sys
+          run = json.load(open("/tmp/source-run.json", encoding="utf-8"))
+          gate = os.environ["GATE"]
+          expected = {
+              "g3": ".github/workflows/aether_accelerated_acceptance.yml",
+              "g5": ".github/workflows/aether_sleep.yml",
+              "g7": ".github/workflows/aether_sleep.yml",
+          }[gate]
+          checks = {
+              "source_run_completed": run.get("status") == "completed",
+              "source_run_successful": run.get("conclusion") == "success",
+              "source_branch_main": run.get("head_branch") == "main",
+              "source_sha_exact": run.get("head_sha") == os.environ["CURRENT_SHA"],
+              "source_workflow_allowed": run.get("path") == expected,
+          }
+          for key, value in checks.items():
+              print(f"{key}: {'PASS' if value else 'FAIL'}")
+          if not all(checks.values()):
+              sys.exit("source_run_not_eligible_for_signing")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"source_sha={run['head_sha']}\n")
+          PY
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install signing dependency
+        run: python -m pip install --disable-pip-version-check 'cryptography>=42,<47'
+      - name: Download exact source artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        run: gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT_NAME" --dir /tmp/iteration-source
+      - name: Verify every scenario run in the evidence batch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GATE: ${{ inputs.gate }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          gate = os.environ["GATE"]
+          expected_path = {
+              "g3": ".github/workflows/aether_accelerated_acceptance.yml",
+              "g5": ".github/workflows/aether_sleep.yml",
+              "g7": ".github/workflows/aether_sleep.yml",
+          }[gate]
+          manifest = json.loads(Path("/tmp/iteration-source/iteration-evidence.json").read_text(encoding="utf-8"))
+          records = manifest.get("iterations")
+          if not isinstance(records, list) or not records:
+              sys.exit("scenario_records_missing")
+          scenario_run_ids = [item.get("run_id") for item in records if isinstance(item, dict)]
+          critic_run_ids = [
+              (item.get("critic") or {}).get("run_id")
+              for item in records if isinstance(item, dict)
+          ]
+          all_ids = scenario_run_ids + critic_run_ids
+          if (
+              len(scenario_run_ids) != len(records)
+              or len(critic_run_ids) != len(records)
+              or any(not isinstance(value, str) or not value.isdigit() for value in all_ids)
+          ):
+              sys.exit("scenario_or_critic_run_ids_invalid")
+          if len(set(scenario_run_ids)) != len(scenario_run_ids):
+              sys.exit("scenario_runs_must_be_unique")
+          if len(set(critic_run_ids)) != len(critic_run_ids):
+              sys.exit("critic_runs_must_be_unique")
+          if set(scenario_run_ids) & set(critic_run_ids) or str(os.environ["SOURCE_RUN_ID"]) in set(all_ids):
+              sys.exit("scenario_critic_and_batch_runs_must_be_independent")
+          for role, run_ids in (("scenario", scenario_run_ids), ("critic", critic_run_ids)):
+              for run_id in run_ids:
+                  response = subprocess.run(
+                      ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}"],
+                      check=True, capture_output=True, text=True, timeout=20,
+                  )
+                  run = json.loads(response.stdout)
+                  valid = (
+                      run.get("status") == "completed"
+                      and run.get("conclusion") == "success"
+                      and run.get("head_branch") == "main"
+                      and run.get("head_sha") == os.environ["SOURCE_SHA"]
+                      and run.get("path") == expected_path
+                  )
+                  print(f"{role} run {run_id}: {'PASS' if valid else 'FAIL'}")
+                  if not valid:
+                      sys.exit(role + "_run_not_eligible_for_signing")
+          PY
+      - name: Sign and locally verify evidence
+        env:
+          PYTHONPATH: .
+          AETHER_ITERATION_SIGNING_PRIVATE_KEY: ${{ secrets.AETHER_ITERATION_SIGNING_PRIVATE_KEY }}
+          AETHER_ITERATION_TRUSTED_PUBLIC_KEY: ${{ vars.AETHER_ITERATION_TRUSTED_PUBLIC_KEY }}
+          GATE: ${{ inputs.gate }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          python aether/scripts/sign_iteration_artifact.py \
+            /tmp/iteration-source "$GATE" "$SOURCE_RUN_ID" "$SOURCE_SHA"
+      - name: Upload signed evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aether-signed-${{ inputs.gate }}-${{ inputs.source_run_id }}
+          path: /tmp/iteration-source/signed-iteration-manifest.json
+          if-no-files-found: error
+          retention-days: 90

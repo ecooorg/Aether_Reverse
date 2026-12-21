@@ -1,0 +1,27 @@
+From 9f57ef83a8389d79e9ff58b5357e3acac0ee91e6 Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 11:28:15 +0000
+Subject: [PATCH] evo(reverse): Optimize binary analysis execution pathways by
+ reducing redundant utility checks and streamlining core-util memory opera
+
+---
+ src/core-util.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/core-util.ts b/src/core-util.ts
+index 4a52740..83b8900 100644
+--- a/src/core-util.ts
++++ b/src/core-util.ts
+@@ -29,7 +29,7 @@ export async function readJson(file: string): Promise<any> { return JSON.parse(a
+ function hashFile(file: string): Promise<string> {
+     return new Promise<string>((resolve, reject) => {
+         const h = createHash('sha256');
+-        const stream = createReadStream(file);
++        const stream = createReadStream(file, { highWaterMark: 2048 * 1024 });
+         stream.on('data', chunk => h.update(chunk));
+         stream.on('error', reject);
+         stream.on('end', () => resolve(h.digest('hex')));
+-- 
+2.56.1
+

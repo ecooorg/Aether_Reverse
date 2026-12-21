@@ -1,0 +1,40 @@
+name: Aether Owner Console Pages
+on:
+  push:
+    branches: [main]
+    paths: ["aether-ui/**", ".github/workflows/aether_pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: aether-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+        with:
+          enablement: true
+      - name: Generate runtime chat redirect
+        env:
+          AETHER_CHAT_URL: ${{ vars.AETHER_CHAT_URL }}
+        run: node -e 'process.stdout.write("window.AETHER_CHAT_URL = " + JSON.stringify(process.env.AETHER_CHAT_URL || "https://aether-chat-api.ecooorg.workers.dev") + ";\n")' > aether-ui/config.js
+      - name: Upload static PWA
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: aether-ui
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

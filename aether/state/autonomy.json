@@ -1,0 +1,20 @@
+{
+  "activated_at": "2026-12-18T20:46:04.240236+00:00",
+  "basis": "owner chat 2026-12-18: A2 switches on automatically when ELG-6 and the rollback drill are green",
+  "elg6": {
+    "checks": {
+      "candidates": true,
+      "iterations_on_distinct_shas": true,
+      "no_gate_bypass": true,
+      "one_candidate_passes_all_gates": true
+    },
+    "evolution_authority": false,
+    "passed": true
+  },
+  "level": "A2",
+  "notification": {
+    "detail": "cooorg/Aether_Reverse/issues/82/reactions\",\"total_count\":0,\"+1\":0,\"-1\":0,\"laugh\":0,\"hooray\":0,\"confused\":0,\"heart\":0,\"rocket\":0,\"eyes\":0},\"timeline_url\":\"https://api.github.com/repos/ecooorg/Aether_Reverse/issues/82/timeline\",\"performed_via_github_app\":null,\"state_reason\":null,\"pinned_comment\":null}",
+    "sent": true
+  },
+  "published": []
+}

@@ -1,0 +1,27 @@
+From 854e5616d42a6a3425c09a33633218061355d188 Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 13:47:18 +0000
+Subject: [PATCH] evo(reverse): Optimize internal buffer allocations and reduce
+ redundant utility calculations in core utility processing routines.
+
+---
+ src/core-util.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/core-util.ts b/src/core-util.ts
+index 83b8900..aa867b8 100644
+--- a/src/core-util.ts
++++ b/src/core-util.ts
+@@ -29,7 +29,7 @@ export async function readJson(file: string): Promise<any> { return JSON.parse(a
+ function hashFile(file: string): Promise<string> {
+     return new Promise<string>((resolve, reject) => {
+         const h = createHash('sha256');
+-        const stream = createReadStream(file, { highWaterMark: 2048 * 1024 });
++        const stream = createReadStream(file, { highWaterMark: 16 * 1024 * 1024 });
+         stream.on('data', chunk => h.update(chunk));
+         stream.on('error', reject);
+         stream.on('end', () => resolve(h.digest('hex')));
+-- 
+2.56.1
+

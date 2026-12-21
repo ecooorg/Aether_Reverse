@@ -1,0 +1,111 @@
+{
+  "at": "2026-12-21T04:47:18.895959+00:00",
+  "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
+  "evolution": {
+    "candidates": 12,
+    "components": {
+      "actionability": 1.0,
+      "evidence_quality": 0.6,
+      "goal_relevance": 1.0,
+      "information_gain": 1.0,
+      "knowledge_gap": 1.0,
+      "novelty": 1.0,
+      "prediction_error": 0.5,
+      "resource_cost": 0.3,
+      "risk": 0.1
+    },
+    "eligible": 12,
+    "mode": "live",
+    "ranked": [
+      {
+        "id": "evo:M-04:src/analysis-binary-parse.ts",
+        "score": 0.83
+      },
+      {
+        "id": "evo:M-06:src/analysis-dependencies.ts",
+        "score": 0.83
+      },
+      {
+        "id": "evo:M-04:src/analysis-binary.ts",
+        "score": 0.775438
+      },
+      {
+        "id": "evo:M-03:src/benchmark-validation.ts",
+        "score": 0.762283
+      },
+      {
+        "id": "evo:M-03:src/benchmark-engine.ts",
+        "score": 0.761834
+      }
+    ],
+    "rejected_reasons": [],
+    "score": 0.83,
+    "selection": "motivation@1",
+    "trace_sha256": "0ce1460260e104bcc674b5f5c155353bb3375fa947b7a6056b46ba18fea6960a",
+    "winner": "evo:M-04:src/analysis-binary-parse.ts"
+  },
+  "focus": {
+    "components": {
+      "actionability": 1.0,
+      "evidence_quality": 0.6,
+      "goal_relevance": 1.0,
+      "information_gain": 1.0,
+      "knowledge_gap": 1.0,
+      "novelty": 1.0,
+      "prediction_error": 0.5,
+      "resource_cost": 0.3,
+      "risk": 0.1
+    },
+    "id": "evo:M-04:src/analysis-binary-parse.ts",
+    "score": 0.83
+  },
+  "goals": [
+    "owner-evolution-lineage",
+    "owner-lab-novelty"
+  ],
+  "lab": {
+    "candidates": 73,
+    "components": {
+      "actionability": 1.0,
+      "evidence_quality": 0.3,
+      "goal_relevance": 1.0,
+      "information_gain": 1.0,
+      "knowledge_gap": 1.0,
+      "novelty": 1.0,
+      "prediction_error": 0.5,
+      "resource_cost": 0.2,
+      "risk": 0.0
+    },
+    "eligible": 73,
+    "mode": "live",
+    "ranked": [
+      {
+        "id": "lab:gen_longest_div_l2",
+        "score": 0.79
+      },
+      {
+        "id": "lab:gen_longest_div_l3",
+        "score": 0.79
+      },
+      {
+        "id": "lab:gen_total_div_l0",
+        "score": 0.79
+      },
+      {
+        "id": "lab:gen_total_div_l1",
+        "score": 0.79
+      },
+      {
+        "id": "lab:gen_total_div_l2",
+        "score": 0.79
+      }
+    ],
+    "rejected_reasons": [],
+    "score": 0.79,
+    "selection": "motivation@1",
+    "trace_sha256": "f69b516bb00b293af0d474c67ea9fc2d16846d1a1768b2698dabae0492c2c49e",
+    "winner": "lab:gen_longest_div_l2"
+  },
+  "mode": "live",
+  "selection": "motivation@1"
+}

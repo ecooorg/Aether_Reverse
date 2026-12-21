@@ -1,0 +1,55 @@
+name: Aether selfheal
+
+# Self-repair of transient CI failures (owner request 2026-12-20): a failed run of one of the listed gate workflows is re-run ONCE
+# (failed jobs only). Triggered by the failure itself and by an hourly sweep, because GitHub rarely fires crons.
+# It never changes code, tests, checks, state, secrets or autonomy; a second failure stays red and reaches the Health Check issue.
+# The evolution chain, rollback and every workflow that writes state are not in the list.
+
+on:
+  workflow_run:
+    workflows:
+      - Supply chain
+      - Aether CI
+      - Aether accelerated G3 G4 acceptance
+      - Structure
+      - Capabilities
+    types: [completed]
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: aether-selfheal
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Re-run failed gate runs once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -u
+          if [ "$EVENT" = "workflow_run" ]; then
+            if [ "$RUN_ATTEMPT" = "1" ] && [ "$RUN_BRANCH" = "main" ]; then
+              gh run rerun "$RUN_ID" --failed -R "$GITHUB_REPOSITORY" && echo "rerun $RUN_ID"
+            else
+              echo "run $RUN_ID is attempt $RUN_ATTEMPT on $RUN_BRANCH: left as it is"
+            fi
+            exit 0
+          fi
+          since=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=failure&branch=main&created=>=$since&per_page=50" \
+            --jq '.workflow_runs[] | select(.run_attempt==1 and (.name=="Supply chain" or .name=="Aether CI" or .name=="Aether accelerated G3 G4 acceptance" or .name=="Structure" or .name=="Capabilities")) | .id' |
+            head -5 | while read -r id; do gh run rerun "$id" --failed -R "$GITHUB_REPOSITORY" && echo "rerun $id"; done

@@ -1,0 +1,278 @@
+name: Aether CI
+
+on:
+  push:
+    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh"]
+  pull_request:
+    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", ".github/workflows/aether_*.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+# A newer push supersedes a run still in progress on the same ref (saves Actions minutes).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aether:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Verify canonical production repository
+        run: test "$GITHUB_REPOSITORY" = "ecooorg/Aether_Reverse"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify Reverse remains operational
+        run: npm ci --ignore-scripts && npm test
+      - name: Verify nested source tooling on a temporary fixture
+        env:
+          REVERSE_NESTED_REQUIRE_TOOLCHAIN: "1"
+        run: node tests/nested-structure-probe.mjs
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            aether/requirements.lock
+            aether/requirements-dev.txt
+      - name: Install Aether dependencies
+        run: pip install -r aether/requirements-dev.txt
+      - name: Validate Aether chat JavaScript
+        run: node --check aether-api/worker.js && node --check aether-ui/app.js && node --check aether-ui/readiness.js && node --check aether-ui/sw.js
+      - name: Validate Python and YAML
+        run: |
+          python -m compileall -q aether tests/aether tests/reverse
+          python -c "import yaml; [yaml.safe_load(open(p, encoding='utf-8')) for p in ['aether/config/settings.yaml', '.github/workflows/aether_pulse.yml', '.github/workflows/aether_sleep.yml', '.github/workflows/aether_ci.yml', '.github/workflows/aether_rollback.yml', '.github/workflows/aether_pages.yml', '.github/workflows/aether_api_deploy.yml', '.github/workflows/aether_gemini_smoke.yml', '.github/workflows/aether_dispatch_probe.yml', '.github/workflows/aether_remote_dispatch_test.yml', '.github/workflows/aether_rollback_guard_test.yml', '.github/workflows/aether_measure.yml']]"
+      - name: Build credential-free Aether evolution sandbox image
+        run: |
+          context_dir="$(mktemp -d)"
+          trap 'rm -rf "$context_dir"' EXIT
+          mkdir -p "$context_dir/aether" "$context_dir/.github/docker"
+          cp package.json package-lock.json "$context_dir/"
+          cp aether/requirements.lock "$context_dir/aether/"
+          cp .github/docker/aether-evolution-sandbox.Dockerfile "$context_dir/.github/docker/"
+          docker build --pull --tag aether-evolution-sandbox:node22-python312 \
+            --file "$context_dir/.github/docker/aether-evolution-sandbox.Dockerfile" "$context_dir"
+      - name: Verify Reverse benchmark and validation inside controlled Docker sandbox
+        env:
+          PYTHONPATH: .
+        run: python tests/aether/grounding_sandbox_acceptance.py
+      - name: Exercise isolated candidate sandbox
+        env:
+          PYTHONPATH: .
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import os
+          import textwrap
+          from aether.core.evolution import _run
+
+          probe = """
+          import os, socket, sys, subprocess
+          assert sys.version_info[:2] == (3, 12)
+          assert subprocess.check_output(['node','-p','process.versions.node'], text=True).startswith('22.')
+          open('/workspace/sandbox-write-probe','w').write('bounded')
+          assert not os.path.exists('/input/sandbox-write-probe')
+          assert not os.path.exists('/workspace/aether/memory')
+          assert not os.path.exists('/workspace/aether/state')
+          try:
+              open('/input/sandbox-write-probe','w').write('must be denied')
+          except OSError:
+              pass
+          else:
+              raise AssertionError('read-only input mount accepted a write')
+          assert all(name not in os.environ for name in (
+              "GEMINI_API_KEY", "GEMINI_API_KEY_4", "GEMINI_API_KEY_5",
+              "GEMINI_API_KEY_6", "GEMINI_API_KEY_7", "GEMINI_API_KEY_8", "GEMINI_API_KEY_9",
+          ))
+          assert 'GITHUB_TOKEN' not in os.environ
+          s=socket.socket()
+          s.settimeout(1)
+          assert s.connect_ex(('1.1.1.1',53)) != 0
+          """
+          with TemporaryDirectory(prefix="aether-sandbox-smoke-") as directory:
+              os.chmod(directory, 0o755)
+              Path(directory, ".git").mkdir()
+              Path(directory, "node_modules").mkdir()
+              private_memory = Path(directory, "aether", "memory")
+              private_memory.mkdir(parents=True)
+              (private_memory / "private.db").write_text("must not enter sandbox")
+              private_state = Path(directory, "aether", "state")
+              private_state.mkdir()
+              (private_state / "activation.json").write_text("must not enter sandbox")
+              result = _run(["python", "-c", textwrap.dedent(probe)], Path(directory), timeout=20)
+              if not result["ok"]:
+                  raise SystemExit("Sandbox smoke test failed: " + str(result))
+              print("Python 3.12 / Node 22 sandbox, read-only input, bounded writable tmpfs, no secrets and no network verified.")
+              noisy = _run(["python", "-c", "print('x' * 100000)"], Path(directory), timeout=20)
+              if not noisy["ok"] or len(noisy.get("stdout", "")) > 8192:
+                  raise SystemExit("Sandbox output cap failed: " + str(noisy))
+              timed = _run(["python", "-c", "import time; time.sleep(5)"], Path(directory), timeout=1)
+              if timed["ok"] or timed["exit_code"] != 124:
+                  raise SystemExit("Sandbox process timeout failed: " + str(timed))
+              print("Sandbox output cap and hard process timeout verified.")
+          PY
+      - name: Run repository preflight
+        env:
+          PYTHONPATH: .
+        run: bash scripts/preflight.sh
+      - name: Measure TRACE T0-05 seeded-history runner cost
+        run: |
+          python tests/aether/trace_t0_runner_cost.py --trials 200 --variables 12 \
+            --output /tmp/trace-t0-runner-cost.json
+      - name: Retain TRACE T0-05 runner-cost report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trace-t0-runner-cost-${{ github.run_id }}
+          path: /tmp/trace-t0-runner-cost.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Ensure tests did not modify checked-in Aether state
+        run: git diff --exit-code -- aether/memory aether/state
+      # Triggered only by the dedicated dispatch acceptance gate commit; validates the exact pushed SHA on a temporary immutable ref.
+      - name: Run one-time exact-SHA remote dispatch acceptance
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'dispatch acceptance gate')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_remote_dispatch_test.yml/dispatches" \
+            -f ref=main -f inputs[commit_sha]="$GITHUB_SHA"
+          for attempt in $(seq 1 600); do
+            run="$(gh run list --workflow aether_remote_dispatch_test.yml --branch main --event workflow_dispatch \
+              --json databaseId,displayTitle,status,conclusion --limit 20 \
+              | jq -c --arg title "Aether remote dispatch acceptance $GITHUB_SHA" '[.[] | select(.displayTitle == $title)][0] // empty')"
+            if [ -n "$run" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [ "$status" = "completed" ]; then
+                test "$conclusion" = "success"
+                echo "All four required workflows passed for the exact main SHA."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for exact-SHA remote dispatch acceptance." >&2
+          exit 1
+      # One-time full platform and Node matrix for the package-1 acceptance commit.
+      - name: Run full cross-platform capability matrix
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'full matrix acceptance')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ "$current_main" != "$GITHUB_SHA" ]; then
+            echo "Refusing full matrix dispatch because main advanced after this run started."
+            exit 1
+          fi
+          started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/capabilities.yml/dispatches" \
+            -f ref=main -f inputs[os]=all
+          for attempt in $(seq 1 600); do
+            run="$(gh run list --workflow capabilities.yml --branch main --event workflow_dispatch \
+              --json databaseId,headSha,status,conclusion,createdAt --limit 50 \
+              | jq -c --arg sha "$GITHUB_SHA" --arg started "$started" \
+                '[.[] | select(.headSha == $sha and .createdAt >= $started)][0] // empty')"
+            if [ -n "$run" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [ "$status" = "completed" ]; then
+                test "$conclusion" = "success"
+                echo "Full Linux/macOS/Windows and Node 22/24 capability matrix passed: $(jq -r '.databaseId' <<< "$run")."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for the full cross-platform capability matrix." >&2
+          exit 1
+      # One-time test of the real manual rollback workflow's non-evolution refusal guard.
+      - name: Run safe GitHub rollback guard acceptance
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'rollback guard acceptance')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ "$current_main" != "$GITHUB_SHA" ]; then
+            echo "Skipping stale rollback guard acceptance; main advanced after this workflow started."
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_rollback_guard_test.yml/dispatches" \
+            -f ref=main -f inputs[commit_sha]="$GITHUB_SHA"
+          for attempt in $(seq 1 90); do
+            run="$(gh run list --workflow aether_rollback_guard_test.yml --branch main --event workflow_dispatch \
+              --json databaseId,headSha,status,conclusion --limit 20 \
+              | jq -c --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha)][0] // empty')"
+            if [ -n "$run" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [ "$status" = "completed" ]; then
+                test "$conclusion" = "success"
+                echo "GitHub rollback workflow guard acceptance passed."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for GitHub rollback guard acceptance." >&2
+          exit 1
+      # One-time real dispatch of the nightly workflow, requested by a commit message.
+      - name: Dispatch and await exact-SHA nightly sleep acceptance
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'sleep acceptance dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ "$current_main" != "$GITHUB_SHA" ]; then
+            echo "Skipping stale sleep acceptance; main advanced after this workflow started."
+            exit 1
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_sleep.yml/dispatches" -f ref=main
+          for attempt in $(seq 1 600); do
+            run="$(gh run list --workflow aether_sleep.yml --branch main --event workflow_dispatch \
+              --json databaseId,headSha,status,conclusion,createdAt --limit 50 \
+              | jq -c --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha)][0] // empty')"
+            if [ -n "$run" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [ "$status" = "completed" ]; then
+                test "$conclusion" = "success"
+                echo "Nightly sleep completed successfully for the exact dispatch SHA."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for exact-SHA Aether sleep acceptance." >&2
+          exit 1
+      - name: Verify workflow token can dispatch and observe a child workflow
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/aether_dispatch_probe.yml/dispatches" -f ref=main
+          for attempt in $(seq 1 30); do
+            run="$(gh run list --workflow aether_dispatch_probe.yml --branch main --event workflow_dispatch \
+              --json databaseId,headSha,status,conclusion,createdAt --limit 50 \
+              | jq -c --arg started "$started" '[.[] | select(.createdAt >= $started)][0] // empty')"
+            if [ -n "$run" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [ "$status" = "completed" ]; then
+                test "$conclusion" = "success"
+                echo "GITHUB_TOKEN workflow_dispatch and run observation succeeded."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for the workflow dispatch probe." >&2
+          exit 1

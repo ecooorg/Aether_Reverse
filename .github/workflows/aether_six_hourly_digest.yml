@@ -1,0 +1,147 @@
+name: Aether six-hourly status digest
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  # GitHub skips scheduled runs of this repository for many hours (no digest ran from 2026-12-11 09:13 to 2026-12-12);
+  # a finished controlled attempt or nightly sleep also refreshes the digest, at most once per five hours.
+  workflow_run:
+    workflows: ["Aether sleep", "Aether controlled test evolution"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/aether_six_hourly_digest.yml"
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: aether-six-hourly-status-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Skip a workflow_run refresh when the digest is fresh
+        id: fresh
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="AETHER — six-hourly status digest"
+          updated="$(gh issue list --state open --search "$title in:title" --json updatedAt --jq '.[0].updatedAt // empty')"
+          if [ -n "$updated" ] && [ $(( $(date +%s) - $(date -d "$updated" +%s) )) -lt 18000 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Digest updated at $updated; fresher than five hours."
+          fi
+
+      - name: Collect public repository status
+        if: steps.fresh.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import base64
+          import datetime
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          repo = "ecooorg/Aether_Reverse"
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          def api(path):
+              request = urllib.request.Request(
+                  "https://api.github.com/" + path.lstrip("/"), headers=headers
+              )
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  return json.load(response)
+
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          report = [
+              "# AETHER — status digest",
+              "",
+              f"Generated: **{now}**",
+              f"Run: {os.environ['GH_RUN_URL']}",
+              "",
+              "> The report reads only the public repository ecooorg/Aether_Reverse. Private repositories are not queried.",
+              "",
+              "## Latest commits",
+              "",
+          ]
+          try:
+              meta = api(f"repos/{repo}")
+              report.append(f"Default branch: `{meta.get('default_branch', 'unknown')}`")
+              for commit in api(f"repos/{repo}/commits?per_page=6"):
+                  message = commit["commit"]["message"].splitlines()[0].replace("|", "\\|")
+                  report.append(f"- [{commit['sha'][:10]}]({commit['html_url']}) — {message}")
+          except Exception as exc:
+              report.append(f"⚠️ Could not fetch the commits: `{type(exc).__name__}`")
+
+          report += ["", "## GitHub Actions — latest runs", ""]
+          try:
+              runs = api(f"repos/{repo}/actions/runs?per_page=12")
+              for run in runs.get("workflow_runs", [])[:12]:
+                  conclusion = run.get("conclusion") or run.get("status")
+                  report.append(
+                      f"- [{run['name']}]({run['html_url']}) — **{conclusion}** · "
+                      f"{run.get('event')} · {run.get('created_at', '')}"
+                  )
+              failures = [
+                  run for run in runs.get("workflow_runs", [])
+                  if run.get("conclusion") in {"failure", "cancelled", "timed_out", "action_required"}
+              ]
+              report += ["", f"Unsuccessful among the last 12: **{len(failures)}**."]
+          except Exception as exc:
+              report.append(f"⚠️ Could not fetch Actions: `{type(exc).__name__}`")
+
+          report += ["", "## Roadmap", ""]
+          try:
+              roadmap = api(f"repos/{repo}/contents/docs/ROADMAP.md")
+              text = base64.b64decode(roadmap["content"]).decode("utf-8")
+              status = next((line.strip() for line in text.splitlines() if line.startswith("State as of ")), None)
+              if status:
+                  report.append(status)
+              else:
+                  report.append("The version line was not found in ROADMAP.md; no status is shown.")
+              report.append("")
+              report.append("Status source: [docs/ROADMAP.md](https://github.com/ecooorg/Aether_Reverse/blob/main/docs/ROADMAP.md).")
+          except Exception as exc:
+              report.append(f"⚠️ Could not read ROADMAP.md: `{type(exc).__name__}`")
+
+          report += [
+              "",
+              "---",
+              "Automatic digest from primary GitHub data. An API error is marked separately and is not treated as the absence of changes.",
+              "",
+          ]
+          rendered = "\n".join(report)
+          Path("aether-status-digest.md").write_text(rendered, encoding="utf-8")
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(rendered, encoding="utf-8")
+          PY
+      - name: Publish the latest digest to one tracking issue
+        if: github.event_name != 'pull_request' && steps.fresh.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="AETHER — six-hourly status digest"
+          number="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            gh issue create --title "$title" --body-file aether-status-digest.md
+          else
+            gh issue edit "$number" --body-file aether-status-digest.md
+          fi

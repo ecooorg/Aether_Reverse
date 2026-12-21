@@ -1,0 +1,38 @@
+name: Aether emergency evolution rollback (manual)
+
+# Production autonomous evolution is intentionally disabled. Keep the exact-SHA
+# emergency rollback path available without creating a skipped run for every
+# completion of CI, capabilities, structure, or supply-chain workflows.
+# Re-enable an automated trigger only together with an explicitly approved
+# production-evolution rollout and a single dedicated acceptance signal.
+
+on:
+  workflow_dispatch:
+    inputs:
+      evolution_sha:
+        description: Exact Aether evolution commit SHA to revert after failed remote checks
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aether-rollback
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main' && inputs.evolution_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Revert only the exact failed evolution commit
+        env:
+          EVOLUTION_SHA: ${{ inputs.evolution_sha }}
+        run: bash scripts/aether-rollback-evolution.sh

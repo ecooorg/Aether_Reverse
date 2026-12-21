@@ -1,0 +1,100 @@
+name: Aether Lab submissions
+
+# Hourly: Reverse proposes candidates for the shared Aether_Lab tasks with its own Gemini layer and the lab's
+# feedback on its earlier candidates, and uploads them as the artifact lab-submissions, which Aether_Lab pulls
+# read-only. Runs no candidate code, touches nothing on main, takes no part in evolution. Each run dispatches the
+# next one 60 minutes after its slot, so the cadence is hourly; the 3-hourly cron only restarts a broken chain.
+
+on:
+  workflow_dispatch:
+    inputs:
+      not_before:
+        description: Do not start before this time (UTC ISO 8601); empty means now
+        required: false
+        default: ""
+      trigger:
+        description: "external = started by the ecooorg-scheduler Cloudflare worker (no self-chain, no idle wait); runs dispatched by a person, not by github-actions[bot], count as external"
+        required: false
+        default: ""
+  schedule:
+    - cron: "11 */3 * * *"
+
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-lab-submissions
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read  # nothing is pushed: submissions leave as an artifact (Core C2)
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}  # the code that runs is the code named by --project-sha
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: aether/requirements.lock
+      - name: Wait for the slot
+        env:
+          NOT_BEFORE: ${{ inputs.not_before }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          from datetime import datetime, UTC
+          text = os.environ.get("NOT_BEFORE", "").strip()
+          if text:
+              target = datetime.fromisoformat(text.replace("Z", "+00:00"))
+              while (wait := (target - datetime.now(UTC)).total_seconds()) > 0:
+                  time.sleep(min(wait, 60))
+          PY
+      - run: pip install -r aether/requirements.lock
+      - name: Propose candidates for the lab
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
+          PYTHONPATH: ${{ github.workspace }}
+        # a failure here is a real defect and must turn the run red (it was hidden by `|| echo` until 4.89)
+        run: python scripts/lab_submit.py --out out --project-sha "$GITHUB_SHA" --count 6  # 6 per hour = the lab intake per session; 3 could never reach C5.1's 100 judged attempts
+      - name: Hand the submissions to the lab (artifact; the lab pulls it read-only, Core C2)
+        if: ${{ hashFiles('out/*.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lab-submissions
+          path: out/*.json
+          retention-days: 90
+      - name: Dispatch the next run
+        # every run, also one started by the cron backstop, continues the hourly chain; the guard keeps it single
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THIS_SLOT: ${{ inputs.not_before }}
+        run: |
+          # an external hourly trigger (Cloudflare worker) is alive: it replaces this self-chain, so no run idles for a slot
+          since=$(date -u -d "120 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
+          ext=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/aether_lab_submit.yml/runs?per_page=10&created=>$since" \
+            --jq '[.workflow_runs[] | select(.event == "workflow_dispatch" and .triggering_actor.login != "github-actions[bot]")] | length')
+          [ "$ext" = "0" ] || { echo "external trigger active; the chain stops here"; exit 0; }
+          base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+          next=$(date -u -d "$base + 60 minutes" +%Y-%m-%dT%H:%M:%SZ)
+          if [ "$(date -u -d "$next" +%s)" -lt "$(date -u +%s)" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
+          others=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/aether_lab_submit.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status != "completed" and .id != '"$GITHUB_RUN_ID"')] | length')
+          [ "$others" = "0" ] || { echo "another run is already queued; not dispatching"; exit 0; }
+          gh workflow run aether_lab_submit.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" || true

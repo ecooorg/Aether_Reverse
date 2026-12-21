@@ -1,0 +1,105 @@
+From 60fe790e7f0cc5e06b2e789224ac05c97b59ed08 Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 05:30:46 +0000
+Subject: [PATCH] evo(reverse): Implement a memoization cache for the directory
+ scanning function inside src/analysis-source.ts to prevent redundant fil
+
+---
+ src/analysis-source.ts | 70 +++++++++++++++++++++++++-----------------
+ 1 file changed, 41 insertions(+), 29 deletions(-)
+
+diff --git a/src/analysis-source.ts b/src/analysis-source.ts
+index 4ddc27b..6b98619 100644
+--- a/src/analysis-source.ts
++++ b/src/analysis-source.ts
+@@ -7,6 +7,11 @@ const MAX_FILE_BYTES = 2 * 1024 * 1024;
+ const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'coverage']);
+ const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|py|rs|go|java|cs|cpp|c|h|hpp)$/i;
+ const FILE_CACHE = new Map<string, string>();
++const FILE_LIST_CACHE = new Map<string, {
++    files: string[];
++    sizes: Map<string, number>;
++    bytes: number;
++}>();
+ /**
+  * Walk source text, skip // /* # comments, but KEEP string contents so import
+  * paths remain visible. Returns the text with comments blanked to spaces
+@@ -126,38 +131,45 @@ function extractImports(code: string, ext: string): string[] {
+ }
+ export async function analyzeSource(root: string) {
+     const base = path.resolve(root);
+-    const files: string[] = [];
+-    const sizes = new Map<string, number>();
+-    let bytes = 0;
+-    const candidates = (async function* () {
+-        for await (const p of glob('**/*', { cwd: base }))
+-            yield p;
+-        try {
+-            for await (const p of glob('.github/**/*', { cwd: base }))
++    const cached = FILE_LIST_CACHE.get(base);
++    const files = cached ? [...cached.files] : [];
++    const sizes = cached ? new Map(cached.sizes) : new Map<string, number>();
++    let bytes = cached ? cached.bytes : 0;
++    if (cached) {
++        // proceed to analysis
++    }
++    else {
++        const candidates = (async function* () {
++            for await (const p of glob('**/*', { cwd: base }))
+                 yield p;
+-        }
+-        catch { /* no .github */ }
+-    })();
+-    for await (const rel of candidates) {
+-        if (files.length >= MAX_FILES)
+-            break;
+-        const parts = rel.split(/[\\/]/);
+-        if (parts.some(x => SKIP.has(x)) || parts.some(x => x.startsWith('.') && x !== '.github')) {
+-            continue;
+-        }
+-        const name = parts.at(-1) ?? '';
+-        if (!SOURCE.test(name))
+-            continue;
+-        const f = path.join(base, rel);
+-        try {
+-            const st = await lstat(f);
+-            if (!st.isFile())
++            try {
++                for await (const p of glob('.github/**/*', { cwd: base }))
++                    yield p;
++            }
++            catch { /* no .github */ }
++        })();
++        for await (const rel of candidates) {
++            if (files.length >= MAX_FILES)
++                break;
++            const parts = rel.split(/[\\/]/);
++            if (parts.some(x => SKIP.has(x)) || parts.some(x => x.startsWith('.') && x !== '.github')) {
++                continue;
++            }
++            const name = parts.at(-1) ?? '';
++            if (!SOURCE.test(name))
+                 continue;
+-            bytes += st.size;
+-            sizes.set(f, st.size);
+-            files.push(f);
++            const f = path.join(base, rel);
++            try {
++                const st = await lstat(f);
++                if (!st.isFile())
++                    continue;
++                bytes += st.size;
++                sizes.set(f, st.size);
++                files.push(f);
++            }
++            catch { /* vanished */ }
+         }
+-        catch { /* vanished */ }
++        FILE_LIST_CACHE.set(base, { files, sizes, bytes });
+     }
+     const extCount: Record<string, number> = {};
+     const imports: Record<string, number> = {};
+-- 
+2.56.1
+

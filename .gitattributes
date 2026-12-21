@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.zip binary
+# memory.db is rewritten by several workflows; merge row by row (scripts/merge_memory_db.py)
+aether/memory/memory.db merge=aether-sqlite -text -diff
