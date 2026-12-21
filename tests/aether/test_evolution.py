@@ -123,7 +123,7 @@ def test_evolution_is_disabled_by_default():
     result=run_evolution(hypothesis,{"approved":True})
     assert result["status"]=="disabled_by_default"
     assert load_settings()["security"]["evolution_enabled"] is False
-    assert load_settings()["security"]["test_evolution_enabled"] is True
+    assert load_settings()["security"]["test_evolution_enabled"] is False
 
 
 def test_evolution_rechecks_critic_score_at_commit_boundary(monkeypatch):
