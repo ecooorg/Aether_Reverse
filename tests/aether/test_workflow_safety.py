@@ -236,51 +236,6 @@ def test_gemini_workflows_inject_primary_and_all_nine_fallback_secrets():
         assert mapping in sleep
 
 
-def _push_path_list(workflow: str, key: str) -> list[str]:
-    lines = workflow.splitlines()
-    start = next(index for index, line in enumerate(lines) if line.strip() == f"{key}:")
-    paths = []
-    for line in lines[start + 1:]:
-        stripped = line.strip()
-        if not stripped.startswith("- "):
-            break
-        paths.append(stripped[2:].strip("'\""))
-    return paths
-
-
-def _route_script() -> str:
-    workflow = yaml.safe_load((ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8"))
-    step = next(item for item in workflow["jobs"]["route"]["steps"] if item.get("id") == "route")
-    script = step["run"]
-    return script[script.index("<<'PY'\n") + len("<<'PY'\n"):script.rindex("PY")]
-
-
-def _route(monkeypatch, tmp_path, event, changed=None, before="a" * 40):
-    """Execute the embedded route script in-process with a stubbed ``gh`` call.
-
-    The evolution sandbox mounts /tmp noexec, so the stub must not be an executable file.
-    """
-    calls = []
-
-    def fake_run(argv, **kwargs):
-        calls.append(argv)
-        if changed is None:
-            raise FileNotFoundError("gh")
-        return subprocess.CompletedProcess(argv, 0, stdout=json.dumps(changed), stderr="")
-
-    output = tmp_path / f"out-{len(list(tmp_path.iterdir()))}"
-    output.write_text("", encoding="utf-8")
-    monkeypatch.chdir(ROOT)
-    monkeypatch.setattr(subprocess, "run", fake_run)
-    for key, value in {"EVENT_NAME": event, "BEFORE": before, "AFTER": "b" * 40,
-                       "GITHUB_REPOSITORY": "ecooorg/Aether_Reverse", "GITHUB_OUTPUT": str(output)}.items():
-        monkeypatch.setenv(key, value)
-    exec(compile(_route_script(), "route", "exec"), {"__name__": "__main__"})
-    monkeypatch.undo()
-    assert all(argv[:2] == ["gh", "api"] for argv in calls)
-    return output.read_text(encoding="utf-8").strip()
-
-
 def test_workflows_do_not_pin_reviewed_node20_action_releases():
     """WF-02: these pinned releases declared `using: node20` and were forced onto Node 24 by the runner."""
     node20_pins = (
@@ -313,11 +268,10 @@ def test_only_the_models_available_to_the_owner_keys_are_configured():
 
 
 @production_workflow_only
-def test_status_digest_also_refreshes_after_attempts_but_not_more_than_every_five_hours():
-    """C3/WF-03: scheduled runs were skipped by GitHub for a day; workflow_run refreshes it under a freshness guard."""
+@production_workflow_only
+def test_status_digest_refreshes_after_sleep_with_a_five_hour_freshness_guard():
     workflow = yaml.safe_load((ROOT / ".github/workflows/aether_six_hourly_digest.yml").read_text(encoding="utf-8"))
-    assert workflow[True]["schedule"] and workflow[True]["workflow_run"]["workflows"] == [
-        "Aether sleep", "Aether controlled test evolution"]
+    assert workflow[True]["schedule"] and workflow[True]["workflow_run"]["workflows"] == ["Aether sleep"]
     steps = workflow["jobs"]["digest"]["steps"]
     guard = next(step for step in steps if step.get("id") == "fresh")
     assert guard["if"] == "github.event_name == 'workflow_run'" and "-lt 18000" in guard["run"]
