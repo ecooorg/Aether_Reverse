@@ -39,11 +39,11 @@ def _bytes(root: Path, paths: list[str]) -> int:
 
 def local_sizes(root: Path = ROOT) -> dict[str, int]:
     paths = _tracked_paths(root)
-    twin_paths = [p for p in paths if p == "arena_target" or p.startswith("arena_target/")]
-    main_paths = [p for p in paths if p not in twin_paths]
+    arena_paths = [p for p in paths if p == "arena_target" or p.startswith("arena_target/")]
+    main_paths = [p for p in paths if p not in arena_paths]
     return {
         "main_bytes": _bytes(root, main_paths),
-        "twin_bytes": _bytes(root, twin_paths),
+        "arena_target_bytes": _bytes(root, arena_paths),
         "combined_bytes": _bytes(root, paths),
     }
 
