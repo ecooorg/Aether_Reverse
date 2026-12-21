@@ -45,6 +45,7 @@ State as of **4.122.0** (2026-12-21). Product patches A–P are complete; Q is p
 | TRACE T1/T2 | In progress, shadow/preparation | T1-11 cycle gate and T2-01/02 immutable Safety Ledger + preregistration foundations implemented. Details: NEXT.md. |
 | TRACE T3–T8 | Not started | T4-04 read-only Git-history `/why` adapter delivered as preparation; attribution remains undetermined without registered benchmark observations. Preserve phase launch gates |
 | Evolution | Live pipeline disabled; A2 active | Keep `evolution_enabled=false`; A2 and the test-evolution chain run as the owner decided (4.109) |
+| Self-improvement outcome contract | Shared fail-closed classifier and tests implemented; native evolution adapter remains pending | Integrate native statuses only with explicit candidate identity/evaluator provenance; keep live evolution disabled |
 | Audit v2 | Implementation delivered; exact-SHA remote checks passed | Audit 74 records exact-SHA run IDs; macOS full-matrix rerun remains pending |
 
 
