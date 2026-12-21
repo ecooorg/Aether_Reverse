@@ -86,7 +86,7 @@ def test_reverse_engine_accepts_disposable_self_copy_without_touching_live_root(
     self_copy = tmp_path / "reverse-self-copy"
     self_copy.mkdir()
     source = self_copy / "module.py"
-    source.write_text("VALUE = 1\\n", encoding="utf-8")
+    source.write_text("VALUE = 1\n", encoding="utf-8")
     data = source.read_bytes()
     (self_copy / "MANIFEST.json").write_text(
         json.dumps({
@@ -103,8 +103,8 @@ def test_reverse_engine_accepts_disposable_self_copy_without_touching_live_root(
     def fake_generate(target, hypothesis, source_text, generate):
         return {
             "patch": (
-                "--- a/module.py\\n+++ b/module.py\\n@@ -1 +1 @@\\n"
-                "-VALUE = 1\\n+VALUE = 2\\n"
+                "--- a/module.py\n+++ b/module.py\n@@ -1 +1 @@\n"
+                "-VALUE = 1\n+VALUE = 2\n"
             ),
             "attempts": 1,
             "repair_categories": [],
@@ -123,4 +123,4 @@ def test_reverse_engine_accepts_disposable_self_copy_without_touching_live_root(
     )
     assert result["status"] == "completed"
     assert result["results"][0]["accepted"] is True
-    assert source.read_text(encoding="utf-8") == "VALUE = 1\\n"
+    assert source.read_text(encoding="utf-8") == "VALUE = 1\n"
