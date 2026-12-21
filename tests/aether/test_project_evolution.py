@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import hashlib
-import json\nfrom types import SimpleNamespace
+import json
+from types import SimpleNamespace
 
 from aether.core import evolution
 
@@ -11,7 +12,8 @@ def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monke
     twin.mkdir()
     (twin / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
     (twin / "nested").mkdir()
-    (twin / "nested" / "other.py").write_text("OTHER = 3\\n", encoding="utf-8")
+    (twin / "nested" / "other.py").write_text("OTHER = 3
+", encoding="utf-8")
     files = []
     for item in sorted(twin.rglob("*.py")):
         data = item.read_bytes()
@@ -28,8 +30,14 @@ def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monke
 
     def fake_generate(target, hypothesis, source, generate):
         assert target == "module.py"
-        return {"patch": "--- a/module.py\n+++ b/module.py\n@@ -1 +1 @@\n-VALUE = 1\n+VALUE = 2\n",
-                "attempts": 1, "repair_categories": []}
+        return {
+            "patch": (
+                "--- a/module.py\\n+++ b/module.py\\n@@ -1 +1 @@\\n"
+                "-VALUE = 1\\n+VALUE = 2\\n"
+            ),
+            "attempts": 1,
+            "repair_categories": [],
+        }
 
     monkeypatch.setattr(evolution, "generate_candidate_patch", fake_generate)
     def evaluate(tree):
