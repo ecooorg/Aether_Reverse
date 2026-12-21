@@ -1,7 +1,7 @@
 """Fail-closed source-code growth guard for Aether_Reverse.
 
 Counts tracked and non-ignored untracked working-tree file bytes, excluding .git.
-The main tree (excluding twin/) and twin/ are measured separately; their combined
+The main tree (excluding arena_target/) and arena_target/ are measured separately; their combined
 tracked source payload must remain below the 20 MiB hard cap. Aether-data is
 measured from its default-branch Git tree, never from GitHub's repository-size
 metadata. Missing remote evidence fails closed.
