@@ -79,3 +79,48 @@ def test_reverse_project_evolution_rejects_non_twin_and_symlink(tmp_path):
     )
     assert result["status"] == "rejected_target"
     assert "symlink" in result["reason"]
+
+
+
+def test_reverse_engine_accepts_disposable_self_copy_without_touching_live_root(tmp_path, monkeypatch):
+    self_copy = tmp_path / "reverse-self-copy"
+    self_copy.mkdir()
+    source = self_copy / "module.py"
+    source.write_text("VALUE = 1\\n", encoding="utf-8")
+    data = source.read_bytes()
+    (self_copy / "MANIFEST.json").write_text(
+        json.dumps({
+            "files": [{
+                "path": "module.py",
+                "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }],
+            "total_bytes": len(data),
+        }),
+        encoding="utf-8",
+    )
+
+    def fake_generate(target, hypothesis, source_text, generate):
+        return {
+            "patch": (
+                "--- a/module.py\\n+++ b/module.py\\n@@ -1 +1 @@\\n"
+                "-VALUE = 1\\n+VALUE = 2\\n"
+            ),
+            "attempts": 1,
+            "repair_categories": [],
+        }
+
+    monkeypatch.setattr(evolution, "generate_candidate_patch", fake_generate)
+    result = evolution.run_project_evolution(
+        SimpleNamespace(model_dump=lambda: {"target_component": "project-tree"}),
+        {"approved": True, "approval_score": 1.0},
+        self_copy,
+        evaluate_tree=lambda tree: {
+            "ok": True,
+            "accepted": "VALUE = 2" in (tree / "module.py").read_text(encoding="utf-8"),
+        },
+        max_files=1,
+    )
+    assert result["status"] == "completed"
+    assert result["results"][0]["accepted"] is True
+    assert source.read_text(encoding="utf-8") == "VALUE = 1\\n"
