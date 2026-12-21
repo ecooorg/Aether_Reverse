@@ -1,3 +1,6 @@
+## 4.134 — Snapshot after successful Worker deployment
+The diagnostics collector now publishes an initial snapshot after a successful authenticated Worker deployment; subsequent refreshes remain owner-session-triggered and rate-limited.
+
 ## 4.133 — Initial diagnostics snapshot on deployment
 The read-only diagnostics collector now also runs after an owner-authored change to its workflow file, providing a first snapshot immediately after initial deployment; ongoing refresh remains owner-session-triggered and rate-limited.
 

@@ -2,10 +2,10 @@ name: Aether diagnostics snapshot
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/aether_diagnostics.yml
+  workflow_run:
+    workflows:
+      - Deploy Aether authenticated chat API
+    types: [completed]
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   collect:
-    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: github.repository == 'ecooorg/Aether_Reverse' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.repository.full_name == 'ecooorg/Aether_Reverse'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

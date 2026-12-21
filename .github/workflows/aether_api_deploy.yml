@@ -123,4 +123,5 @@ jobs:
           echo "Control Center asset result: $dashboard_result"
           test "$dashboard_status" = "200"
           grep -F '<title>Aether — Control Center</title>' /tmp/aether-diagnostics.html
+          echo "Authenticated Worker deployment and read-only diagnostics routes verified."
           rm -f wrangler.toml /tmp/aether-api-me.json /tmp/aether-diagnostics.json /tmp/aether-diagnostics-publish.json /tmp/aether-diagnostics.html
