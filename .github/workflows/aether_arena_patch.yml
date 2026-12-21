@@ -64,7 +64,9 @@ jobs:
           repository: ecooorg/Aether_Lab
           ref: main
           path: lab
-          sparse-checkout: ops/arena
+          sparse-checkout: |
+            ops/arena
+            config/arena.json
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -72,7 +74,7 @@ jobs:
           cache: pip
           cache-dependency-path: aether/requirements.lock
       - run: pip install -r aether/requirements.lock
-      - name: Propose edits to the Genesis twin (model layer, executes nothing)
+      - name: Evolve the complete Genesis twin with Reverse evolution engine
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
@@ -82,10 +84,11 @@ jobs:
           GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.1-flash-lite,gemini-3.5-flash-lite' }}
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
           PYTHONPATH: ${{ github.workspace }}
-        run: python scripts/arena_patch.py propose --twin genesis/twin --out proposals --project-sha "$GITHUB_SHA" --count 4
-      - name: Check the proposals on the public dev anchor (no keys in this step)
-        run: python scripts/arena_patch.py select --twin genesis/twin --lab lab --proposals proposals --out out/patches
+        run: |
+          round_id="$(( $(date -u +%s) / 21600 ))"
+          python scripts/native_arena.py --twin genesis/twin --lab lab --out out --round-id "$round_id" --count 12 --max-files 4
       - name: Hand the kept patches to the lab (artifact; the lab pulls it read-only)
         if: ${{ hashFiles('out/patches/*.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
