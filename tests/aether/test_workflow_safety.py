@@ -269,7 +269,11 @@ def test_only_the_models_available_to_the_owner_keys_are_configured():
 @production_workflow_only
 def test_status_digest_refreshes_after_sleep_with_a_five_hour_freshness_guard():
     workflow = yaml.safe_load((ROOT / ".github/workflows/aether_six_hourly_digest.yml").read_text(encoding="utf-8"))
-    assert workflow[True]["schedule"] and workflow[True]["workflow_run"]["workflows"] == ["Aether sleep", "Aether controlled test evolution"]
+    assert workflow[True]["schedule"]
+    assert workflow[True]["workflow_run"]["workflows"] == [
+        "Aether sleep",
+        "Aether controlled test evolution",
+    ]
     steps = workflow["jobs"]["digest"]["steps"]
     guard = next(step for step in steps if step.get("id") == "fresh")
     assert guard["if"] == "github.event_name == 'workflow_run'" and "-lt 18000" in guard["run"]
