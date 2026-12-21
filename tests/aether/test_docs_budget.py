@@ -49,6 +49,11 @@ LIMITS = {
     "docs/CAPABILITY_EVALUATION.md": 10000,
     "docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md": 10000,
     "docs/DOCUMENTATION_COMPLIANCE.md": 8000,
+    "docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md": 8000,
+    "docs/SELF_IMPROVEMENT_SYNC.md": 4000,
+    "docs/SELF_IMPROVEMENT_SYNC.json": 2000,
+    "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md": 20000,
+    "docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md": 20000,
 
     "docs/TRACE.md": 15000,
 }
@@ -69,7 +74,11 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
         assert relative in index or path.name == "INDEX.md", f"{relative} is not listed in docs/INDEX.md"
         assert relative in LIMITS or path.name == "INDEX.md", f"{relative} has no size limit in test_docs_budget.py"
     nested = {p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").rglob("*.md") if p.parent != ROOT / "docs"}
-    assert nested <= {"docs/research/skill-investigation.md"}, nested
+    assert nested <= {
+        "docs/research/skill-investigation.md",
+        "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md",
+        "docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md",
+    }, nested
 
 
 def test_changelog_has_one_short_entry_per_version_and_only_4x():
