@@ -1,7 +1,7 @@
 name: Twin sync
 
 # Arena phase 0 (Aether_Lab docs/ARENA.md): copies the self-improvement loop files listed below from the live core into
-# twin/ (same relative paths), writes twin/MANIFEST.json and commits to main. Runs when this file changes or on dispatch.
+# arena_target/ (same relative paths), writes arena_target/MANIFEST.json and commits to main. Runs when this file changes or on dispatch.
 # Sync v1.
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-      - name: Build twin/ and its manifest
+      - name: Build arena_target/ and its manifest
         run: |
           python3 - <<'PY'
           import hashlib, json, os, shutil, subprocess, sys
@@ -46,15 +46,15 @@ jobs:
           commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           manifest = {"schema": "arena-twin-manifest@1", "repository": "ecooorg/" + os.environ["TWIN_REPO"],
                       "source_commit": commit, "total_bytes": total, "files": entries}
-          json.dump(manifest, open("twin/MANIFEST.json", "w"), indent=2, sort_keys=True)
-          open("twin/MANIFEST.json", "a").write("\n")
+          json.dump(manifest, open("arena_target/MANIFEST.json", "w"), indent=2, sort_keys=True)
+          open("arena_target/MANIFEST.json", "a").write("\n")
           PY
           python3 -m compileall -q twin
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A twin
+          git add -A arena_target
           if git diff --cached --quiet; then echo "Twin unchanged."; exit 0; fi
           git commit -q -m "twin: sync from live core [skip ci]"
           for attempt in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
