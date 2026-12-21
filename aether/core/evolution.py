@@ -678,6 +678,17 @@ def run_project_evolution(
                 targets.append(rel.as_posix())
     if not targets:
         return {"status": "rejected_target", "reason": "no_eligible_source_files"}
+    manifest_path = root / "MANIFEST.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for row in manifest["files"]:
+            listed = root / row["path"]
+            if listed.is_symlink() or not listed.is_file():
+                raise ValueError("manifest references a missing or unsafe file")
+            if hashlib.sha256(listed.read_bytes()).hexdigest() != row["sha256"]:
+                raise ValueError("baseline twin manifest is stale")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"status": "baseline_rejected", "reason": "manifest_invalid:" + type(exc).__name__}
     baseline = evaluate_tree(root)
     if not isinstance(baseline, dict) or baseline.get("ok") is not True:
         return {"status": "baseline_rejected", "baseline": baseline}
@@ -710,6 +721,27 @@ def run_project_evolution(
                 continue
             try:
                 _apply_candidate_patch(candidate, generation["patch"], target)
+                candidate_manifest_path = candidate / "MANIFEST.json"
+                candidate_manifest = json.loads(
+                    candidate_manifest_path.read_text(encoding="utf-8")
+                )
+                rows = []
+                for row in candidate_manifest["files"]:
+                    listed = candidate / row["path"]
+                    if listed.is_symlink() or not listed.is_file():
+                        raise ValueError("candidate manifest references a missing or unsafe file")
+                    data = listed.read_bytes()
+                    rows.append({
+                        **row,
+                        "bytes": len(data),
+                        "sha256": hashlib.sha256(data).hexdigest(),
+                    })
+                candidate_manifest["files"] = rows
+                candidate_manifest["total_bytes"] = sum(row["bytes"] for row in rows)
+                candidate_manifest_path.write_text(
+                    json.dumps(candidate_manifest, indent=2, sort_keys=True) + "\\n",
+                    encoding="utf-8",
+                )
                 measured = evaluate_tree(candidate)
             except Exception as exc:
                 results.append({"target": target, "status": "candidate_rejected", "reason": type(exc).__name__})
