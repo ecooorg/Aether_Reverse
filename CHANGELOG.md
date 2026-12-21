@@ -1,3 +1,9 @@
+## 4.125 — Remove obsolete test dependency on archived plan
+
+Updated the workflow-safety test to assert current queue and roadmap state without opening the archived Product and Iteration Plan. No runtime or safety-policy changes.
+
+**Verification:** exact-SHA checks pending.
+
 ## 4.124 — Documentation cleanup verification references
 
 Removed the final active links and test dependencies on the archived launch/iteration plan documents. The task queue and roadmap remain the sole current status sources. No runtime or safety-policy changes.
