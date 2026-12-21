@@ -1,32 +1,17 @@
-## 4.127 — NEXT byte-budget adjustment
+## 4.127 — Documentation cleanup
+Docs only: kept NEXT.md within its UTF-8 budget; no runtime changes.
 
-Reduced the historical-plan handoff note to keep NEXT.md within its existing UTF-8 byte budget. No runtime or safety-policy changes.
+## 4.126 — Checkpoint cleanup
+Docs only: restored checkpoint headings without duplicating task status.
 
-**Verification:** exact-SHA checks pending.
+## 4.125 — Test cleanup
+Docs only: removed test dependency on an archived plan.
 
-## 4.126 — Checkpoint and NEXT size-gate repair
+## 4.124 — Reference cleanup
+Docs only: removed active links to archived plans.
 
-Shortened the archived-plan handoff note in NEXT.md to remain within the existing byte budget and restored explicit checkpoint headings without duplicating task statuses. No runtime or safety-policy changes.
-
-**Verification:** exact-SHA checks pending.
-
-## 4.125 — Remove obsolete test dependency on archived plan
-
-Updated the workflow-safety test to assert current queue and roadmap state without opening the archived Product and Iteration Plan. No runtime or safety-policy changes.
-
-**Verification:** exact-SHA checks pending.
-
-## 4.124 — Documentation cleanup verification references
-
-Removed the final active links and test dependencies on the archived launch/iteration plan documents. The task queue and roadmap remain the sole current status sources. No runtime or safety-policy changes.
-
-**Verification:** exact-SHA checks pending.
-
-## 4.123 — Documentation authority cleanup
-
-Archived superseded launch plans, dated implementation snapshots and historical Lab phase reports in private Aether-data. Removed obsolete plan redirects, refreshed the execution checkpoint and made the synchronized self-improvement specification set the sole normative architecture source. No runtime behavior or safety gate changed.
-
-**Verification:** exact-SHA checks pending.
+## 4.123 — Archive superseded documents
+Docs only: moved stale plans and dated snapshots to private Aether-data.
 
 ## 4.122 — Documentation map size correction
 
