@@ -2,6 +2,10 @@ name: Aether diagnostics snapshot
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/aether_diagnostics.yml
 
 permissions:
   contents: read

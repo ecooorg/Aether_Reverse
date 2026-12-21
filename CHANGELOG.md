@@ -1,3 +1,6 @@
+## 4.133 — Initial diagnostics snapshot on deployment
+The read-only diagnostics collector now also runs after an owner-authored change to its workflow file, providing a first snapshot immediately after initial deployment; ongoing refresh remains owner-session-triggered and rate-limited.
+
 ## 4.132 — Follow Control Center asset redirects
 The Worker smoke test now follows the expected static-asset redirect before validating the Control Center document and its final response code.
 
