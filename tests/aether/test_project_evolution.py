@@ -48,11 +48,11 @@ def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monke
         {"approved": True, "approval_score": 1.0},
         twin,
         evaluate_tree=evaluate,
-        max_files=1,
+        max_files=2,
         candidate_output_dir=tmp_path / "candidate-output",
     )
     assert result["status"] == "completed"
-    assert result["candidate_count"] == 1
+    assert result["candidate_count"] == 2
     assert list((tmp_path / "candidate-output").glob("candidate-*"))
     assert result["results"][0]["accepted"] is True
     assert (twin / "module.py").read_text(encoding="utf-8") == original
