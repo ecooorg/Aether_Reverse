@@ -657,9 +657,11 @@ def run_project_evolution(
     if not 0.0 <= score <= 1.0 or score < float(load_settings()["security"].get("critic_min_score", 0.70)):
         return {"status": "rejected_critic_score", "candidates": []}
     supplied = Path(project_root)
-    if supplied.is_symlink() or not supplied.is_dir() or supplied.name != "twin":
-        return {"status": "rejected_target", "reason": "cross-evolution target must be an isolated twin directory"}
+    if supplied.is_symlink() or not supplied.is_dir():
+        return {"status": "rejected_target", "reason": "project target must be a real isolated directory"}
     root = supplied.resolve()
+    if root == ROOT.resolve():
+        return {"status": "rejected_target", "reason": "live Reverse root is not an eligible cross-evolution target"}
     source_bytes = 0
     targets = []
     for item in sorted(root.rglob("*")):
