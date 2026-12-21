@@ -111,11 +111,21 @@ def summarize_lab(data_root: Path) -> dict[str, Any]:
         projects[str(project.get("id", "unknown"))][verdict] += 1
     head, last_id = status.get("head"), evidence[-1].get("id") if evidence else None
     warnings = []
+    freshness_seconds = None
+    generated_at = status.get("generated_at")
+    if generated_at:
+        try:
+            generated = datetime.fromisoformat(str(generated_at).replace("Z", "+00:00"))
+            freshness_seconds = max(0, int((datetime.now(UTC) - generated).total_seconds()))
+            if freshness_seconds > 3600:
+                warnings.append(f"Lab ledger status snapshot is stale ({freshness_seconds // 60} minutes old).")
+        except ValueError:
+            warnings.append("Lab ledger status snapshot has an invalid generated_at timestamp.")
     if head and last_id and head != last_id: warnings.append("Lab ledger head does not match the last readable evidence record.")
     if int(status.get("records") or 0) != len(evidence): warnings.append("Lab ledger record count differs from the readable evidence file.")
     return {
         "available": True, "status": "attention" if warnings else "available",
-        "lab_version": status.get("lab_version"), "generated_at": status.get("generated_at"),
+        "lab_version": status.get("lab_version"), "generated_at": status.get("generated_at"), "freshness_seconds": freshness_seconds,
         "records": int(status.get("records") or 0), "totals": totals, "recent_window": len(recent),
         "recent_verdicts": dict(verdicts), "recent_by_project": {key: dict(value) for key, value in projects.items()},
         "head_matches_last_record": bool(head and last_id and head == last_id),
@@ -151,7 +161,8 @@ def github_json(repo: str, endpoint: str, token: str | None) -> dict[str, Any]:
 def summarize_actions(repo: str, token: str | None) -> dict[str, Any]:
     response = github_json(repo, "actions/runs?branch=main&per_page=10", token)
     if response.get("_error"): return {"available": False, "error": response["_error"], "runs": [], "active_jobs": []}
-    runs = response.get("workflow_runs") or []
+    runs = [item for item in (response.get("workflow_runs") or [])
+            if item.get("name") != "Aether diagnostics snapshot" and item.get("conclusion") != "skipped"]
     compact = [{"id": item.get("id"), "name": item.get("name"), "event": item.get("event"),
                 "status": item.get("status"), "conclusion": item.get("conclusion"),
                 "created_at": item.get("created_at"), "updated_at": item.get("updated_at"),
@@ -180,8 +191,8 @@ def build_snapshot(root: Path = ROOT, lab_root: Path | None = None, private_root
             actions[name] = summarize_actions(repo, token)
     warnings = list(reverse.get("warnings", [])) + list(genesis.get("warnings", [])) + list(lab.get("warnings", []))
     for name, result in actions.items():
-        if result.get("runs") and result["runs"][0].get("conclusion") not in {None, "success"}:
-            warnings.append(f"Latest {name.title()} workflow is {result['runs'][0].get('conclusion') or result['runs'][0].get('status')}.")
+        if result.get("runs") and result["runs"][0].get("conclusion") in {"failure", "timed_out", "action_required", "startup_failure"}:
+            warnings.append(f"Latest {name.title()} workflow is {result['runs'][0].get('conclusion')}.")
     events = []
     last_attempt = reverse.get("last_attempt") or {}
     if last_attempt:

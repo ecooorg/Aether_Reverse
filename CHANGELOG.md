@@ -1,3 +1,6 @@
+## 4.135 — Diagnostics freshness and workflow signal quality
+The collector now flags stale private Lab status snapshots, ignores skipped self-heal runs and its own collector run when identifying current activity, and only raises workflow warnings for actionable failures.
+
 ## 4.134 — Snapshot after successful Worker deployment
 The diagnostics collector now publishes an initial snapshot after a successful authenticated Worker deployment; subsequent refreshes remain owner-session-triggered and rate-limited.
 

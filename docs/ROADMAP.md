@@ -30,12 +30,12 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **4.134.0** (2026-12-21). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. The live evolution pipeline is disabled (`evolution_enabled=false`); autonomy level A2 has been active since 2026-12-18 (AGENTS.md section 8) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs continuously (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
+State as of **4.135.0** (2026-12-21). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. The live evolution pipeline is disabled (`evolution_enabled=false`); autonomy level A2 has been active since 2026-12-18 (AGENTS.md section 8) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs continuously (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
 
 
 | Area | Status | Next evidence / gate |
 |---|---|---|
-| What is the product version? | **4.134.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
+| What is the product version? | **4.135.0** | CI run ids for each release are in CHANGELOG.md and NEXT.md; a version is verified only when named exact-SHA runs are recorded there |
 | Product | A–P done; Q partial | Continue only approved Q residuals and maintenance |
 | GROUND G2–G4 | In progress | G3 accelerated 7/7 shadow checks passed (latest run 48490179256); seven signed scenario iterations remain. pinned-runner G4 run 48518198484 passed all eight metric calibrations and same-code controls at unchanged `max_cv=0.10`. Details: NEXT.md. |
 | G5-06/07 | Implementation delivered; iteration acceptance open | Exact-SHA sleep acceptance 48490837769 completed G5 evidence and read-only comparisons; owner reference remains null, eight independent shadow scenario iterations still gate activation; mode stays shadow |
@@ -49,7 +49,7 @@ State as of **4.134.0** (2026-12-21). Product patches A–P are complete; Q is p
 | Audit v2 | Implementation delivered; exact-SHA remote checks passed | Audit 74 records exact-SHA run IDs; macOS full-matrix rerun remains pending |
 
 
-| Aether Control Center | Delivered in 4.134.0; owner-only and read-only | Exact-SHA Aether CI, Worker smoke test, Pages deployment, and first private snapshot publication |
+| Aether Control Center | Delivered in 4.135.0; owner-only and read-only | Exact-SHA Aether CI, Worker smoke test, Pages deployment, and first private snapshot publication |
 
 **Safety invariant:** no protected-path policy, evolution allowlist, Critic threshold or autonomy level was relaxed. G5 stays in shadow until the iteration gate and a verifiable owner-comment permalink are present.
 

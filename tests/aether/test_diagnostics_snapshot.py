@@ -33,3 +33,29 @@ def test_lab_summary_uses_private_ledger_and_checks_head_and_record_count(tmp_pa
     assert result["available"] is True and result["head_matches_last_record"] is True and result["record_count_matches"] is True
     assert result["recent_verdicts"] == {"accepted": 1, "rejected": 1}
     assert result["recent_by_project"]["aether_reverse"]["accepted"] == 1
+
+
+def test_lab_summary_warns_when_private_status_snapshot_is_stale(tmp_path: Path) -> None:
+    ledger = tmp_path / "lab" / "lab-ledger"
+    ledger.mkdir(parents=True)
+    (ledger / "status.json").write_text(json.dumps({
+        "generated_at": "2020-01-01T00:00:00Z", "records": 0, "totals": {}, "head": None
+    }))
+    (ledger / "evidence.jsonl").write_text("")
+    result = summarize_lab(tmp_path)
+    assert any("status snapshot is stale" in warning for warning in result["warnings"])
+
+def test_actions_ignores_skipped_selfheal_and_its_own_collector(monkeypatch) -> None:
+    import aether_diagnostics
+    def fake_github_json(repo: str, endpoint: str, token: str | None):
+        if "/jobs?" in endpoint:
+            return {"jobs": [{"name": "controlled-test-evolution", "status": "in_progress"}]}
+        return {"workflow_runs": [
+            {"id": 9, "name": "Aether selfheal", "status": "completed", "conclusion": "skipped"},
+            {"id": 8, "name": "Aether diagnostics snapshot", "status": "completed", "conclusion": "success"},
+            {"id": 7, "name": "Aether CI", "status": "in_progress", "conclusion": None},
+        ]}
+    monkeypatch.setattr(aether_diagnostics, "github_json", fake_github_json)
+    result = aether_diagnostics.summarize_actions("ecooorg/Aether_Reverse", None)
+    assert result["runs"][0]["name"] == "Aether CI"
+    assert result["active_jobs"][0]["name"] == "controlled-test-evolution"
