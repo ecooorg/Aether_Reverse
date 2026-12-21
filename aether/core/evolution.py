@@ -746,6 +746,20 @@ def run_project_evolution(
                     json.dumps(candidate_manifest, indent=2, sort_keys=True) + "\n",
                     encoding="utf-8",
                 )
+                candidate_bytes = sum(
+                    item.stat().st_size
+                    for item in candidate.rglob("*")
+                    if item.is_file()
+                    and not any(
+                        part in {".git", "node_modules", "__pycache__", ".venv"}
+                        for part in item.relative_to(candidate).parts
+                    )
+                )
+                from aether.core.source_size_guard import local_sizes
+
+                main_bytes = local_sizes(ROOT)["main_bytes"]
+                if candidate_bytes > 20 * 1024 * 1024 or main_bytes + candidate_bytes > 20 * 1024 * 1024:
+                    raise ValueError("candidate project tree exceeds Reverse source payload ceiling")
                 measured = evaluate_tree(candidate)
                 if output_root is not None:
                     shutil.copytree(
