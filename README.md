@@ -1,4 +1,4 @@
-# Aether and Reverse (A&R)
+# Aether Reverse
 
 Product release: **4.129** (SemVer metadata `4.135.0`). Future product versions advance only as 4.1, 4.2, etc. Production repository: [ecooorg/Aether_Reverse](https://github.com/ecooorg/Aether_Reverse); isolated evolution lab: [ecooorg/Evolution_Lab](https://github.com/ecooorg/Evolution_Lab). **Versions:** this repository (production) and Evolution_Lab keep separate version lines. The number here is a production release; Evolution_Lab increments its own number on every change in the lab (including lab workflows), so the two numbers are not comparable and a higher lab number does not mean the lab is ahead of production. Lab code reaches production only by a reviewed change here.
 
