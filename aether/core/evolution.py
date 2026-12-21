@@ -758,8 +758,13 @@ def run_project_evolution(
                 from aether.core.source_size_guard import local_sizes
 
                 main_bytes = local_sizes(ROOT)["main_bytes"]
-                if candidate_bytes > 20 * 1024 * 1024 or main_bytes + candidate_bytes > 20 * 1024 * 1024:
-                    raise ValueError("candidate project tree exceeds Reverse source payload ceiling")
+                if (
+                    candidate_bytes > 20 * 1024 * 1024
+                    or main_bytes + candidate_bytes > 20 * 1024 * 1024
+                ):
+                    raise ValueError(
+                        "candidate project tree exceeds Reverse source payload ceiling"
+                    )
                 measured = evaluate_tree(candidate)
                 if output_root is not None:
                     shutil.copytree(
