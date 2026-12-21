@@ -93,3 +93,19 @@ def test_decision_serialization_is_stable():
         "outcome": "passed",
         "reason_code": "complete_evaluation_passed",
     }
+
+
+def test_packaged_classifier_matches_four_repo_canonical_source():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[0]
+    manifest = json.loads(
+        (root / "docs" / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8")
+    )
+    contract = manifest["shared_code_contracts"][0]
+    canonical = root / contract["canonical_path"]
+    runtime = root / contract["runtime_paths"]["ecooorg/Aether_Reverse"]
+    assert canonical.is_file()
+    assert runtime.is_file()
+    assert runtime.read_bytes() == canonical.read_bytes()
