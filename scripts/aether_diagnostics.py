@@ -53,7 +53,7 @@ def summarize_reverse(trial: dict[str, Any] | None, settings_text: str) -> dict[
     latest = next((item for item in reversed(history) if isinstance(item, dict)), {})
     validated = sum(value for key, value in counts.items() if key in {"test_validated", "validated"})
     failed = sum(value for key, value in counts.items() if key in {"failed", "rejected"})
-    rolled_back = sum(value for key, value in counts.items() if "rollback" in key)
+    rolled_back = sum(value for key, value in counts.items() if key in {"rolled_back", "test_rolled_back"})
     return {
         "available": True, "status": str(trial.get("status", "unknown")),
         "attempts": int(trial.get("attempt_count") or len(history)), "history_records": len(history),
@@ -183,6 +183,13 @@ def build_snapshot(root: Path = ROOT, lab_root: Path | None = None, private_root
         if result.get("runs") and result["runs"][0].get("conclusion") not in {None, "success"}:
             warnings.append(f"Latest {name.title()} workflow is {result['runs'][0].get('conclusion') or result['runs'][0].get('status')}.")
     events = []
+    last_attempt = reverse.get("last_attempt") or {}
+    if last_attempt:
+        run_id = last_attempt.get("run_id")
+        events.append({"at": reverse.get("recorded_at"), "agent": "REVERSE", "kind": "attempt",
+                       "title": f"Attempt {reverse.get('attempts')} · {last_attempt.get('status') or 'unknown'}",
+                       "detail": f"Candidate {last_attempt.get('candidate_sha') or 'not generated'} · phase {reverse.get('last_completed_phase') or 'unknown'}",
+                       "status": last_attempt.get("status"), "url": f"https://github.com/ecooorg/Aether_Reverse/actions/runs/{run_id}" if run_id else None})
     for item in genesis.get("recent_generations", []):
         events.append({"at": item.get("at"), "agent": "GENESIS", "kind": "generation",
                        "title": f"Generation {item.get('generation')}",

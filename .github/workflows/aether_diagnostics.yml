@@ -36,13 +36,13 @@ jobs:
         with:
           repository: ecooorg/Aether-data
           ref: main
-          token: \${{ secrets.ECOOORG_DATA_TOKEN }}
+          token: ${{ secrets.ECOOORG_DATA_TOKEN }}
           path: .private-data
           sparse-checkout: lab/lab-ledger
           persist-credentials: false
       - name: Build and publish owner-only diagnostics
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-          AETHER_API_URL: \${{ vars.AETHER_API_URL || 'https://aether-chat-api.ecooorg.workers.dev' }}
-          AETHER_API_WEBHOOK_SECRET: \${{ secrets.AETHER_API_WEBHOOK_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AETHER_API_URL: ${{ vars.AETHER_API_URL || 'https://aether-chat-api.ecooorg.workers.dev' }}
+          AETHER_API_WEBHOOK_SECRET: ${{ secrets.AETHER_API_WEBHOOK_SECRET }}
         run: python3 scripts/aether_diagnostics.py --publish

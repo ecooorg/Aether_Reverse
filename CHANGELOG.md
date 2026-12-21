@@ -1,3 +1,6 @@
+## 4.130 — Control Center hardening
+Corrected collector workflow secret interpolation, made rollback counts explicit, and added Reverse's latest attempt to the event timeline. The v1 dashboard remains read-only.
+
 ## 4.129 — Aether Control Center v1
 Owner-only read-only diagnostics for Reverse, Genesis and Lab; authenticated Worker API; on-demand snapshot collector; encrypted short-lived cache; overview, agent metrics, private Lab aggregates, consistency warnings and experiment timeline. No agent execution or state mutation.
 
