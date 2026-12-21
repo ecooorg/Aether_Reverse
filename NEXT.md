@@ -343,3 +343,6 @@ Causes fixed 4.8–4.15: shared lock cancelling measurements (WF-01), `format_ch
 - Done: EV-02 prefilter, G4-FLAKE control, B1 E4 sandbox measurement, CG-13 host type check, EV-03, EV-04, EV-05, EV-06, B3 pre-screen.
 - A5/P6-10: first `test_validated` is attempt 71 (`48796095314`, base `778a157`, `src/analysis-binary.ts`, M-01); remote checks `48796638079`, `48796642189`, `48796646063`, `48796649592` success; ref deleted; main unchanged. D-5 cost: cycle 217 s, one model call.
 - Attempts 71-107 (verbatim in `archive/NEXT_attempts_71-107_arch.md`): attempt 90 (`48855923817`, 4.41.0) gave the first exact-count E4 evidence (M-05 `analysis-source.ts`, `read_file_direct`, ops effect 0.475, 7/7, p 0.0078, floor 0, remote checks success on a test ref); later attempts repeat it. Shadow, test ref only, no proven speedup. A push during a run rolls it back: batch pushes.
+
+## Owner package 7 — Aether Control Center v1
+- [ ] CC-01: deliver owner-authenticated read-only diagnostics for Reverse, Genesis and private Lab; evidence: exact-SHA CI, Worker/Pages deploy and live owner-session test; safety: no agent execution, configuration writes or candidate promotion.

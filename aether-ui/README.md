@@ -1,5 +1,15 @@
 # Aether Owner Console
 
-Static PWA on GitHub Pages. It reads public GitHub Issues and Actions, finds the open Issue titled Aether Direct Channel, and displays comments and recent workflow runs. Message sending copies the text and opens the authenticated GitHub comment composer; the owner pastes and submits. No GitHub token or Gemini key is stored in the browser. The service worker caches only the static app shell.
+The mobile-first PWA is served from the authenticated Cloudflare Worker origin. It contains the private Aether chat, the evidence-backed Evolution Readiness view, and the read-only Aether Control Center.
 
-First use: open the Pages URL; create the prefilled Aether Direct Channel Issue while signed in as the repository owner; return to the PWA. Do not post secrets: Issues/comments in a public repository are public. GitHub REST unauthenticated rate limits apply; conversation needs internet.
+## Control Center
+
+Open \`./diagnostics.html\` after signing in with the owner GitHub account. The dashboard shows Reverse trial-state metrics, Genesis population/generation metrics, private Lab evidence aggregates, recent GitHub Actions runs, consistency warnings, and a combined experiment timeline.
+
+The browser calls only owner-authenticated Worker endpoints. A read-only GitHub Actions collector is dispatched on demand when the cached snapshot is older than 60 seconds. It reads Reverse state, public Genesis population history, and the private Aether-data Lab ledger; it publishes a compact derived snapshot to the Worker. Private ledger rows and credentials are never sent to the browser. The collector does not start experiments, modify agent state, or promote candidates.
+
+The UI polls every 15 seconds; the collector is rate-limited to one run per minute. The Cloudflare KV value is an encrypted runtime cache, not the source of truth. Source evidence remains in the owning GitHub repositories.
+
+## Chat
+
+The composer uses the authenticated private Worker chat and never falls back to public GitHub Issues. The service worker caches only static application assets; API responses are not cached.

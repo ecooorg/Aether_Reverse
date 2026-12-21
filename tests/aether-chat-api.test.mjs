@@ -147,3 +147,63 @@ test('export returns every record decrypted only for the Aether_Lab data-archive
     globalThis.fetch = original;
   }
 });
+
+
+async function ownerCookie(e) {
+  const { webcrypto } = await import('node:crypto');
+  const key = await webcrypto.subtle.importKey('raw', await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(e.SESSION_ENCRYPTION_KEY)), { name: 'AES-GCM' }, false, ['encrypt']);
+  const iv = webcrypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ login: 'ecooorg', exp: Date.now() + 60000 }))));
+  return 'aether_session=' + Buffer.from([...iv, ...data]).toString('base64url');
+}
+
+test('diagnostics publishing is webhook-only and stores an encrypted derived snapshot', async () => {
+  const e = env();
+  const snapshot = { schema: 'aether-diagnostics@1', generated_at: new Date().toISOString(), agents: { reverse: {}, genesis: {} } };
+  const call = authorization => worker.fetch(new Request('https://chat.test/api/diagnostics/publish', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) },
+    body: JSON.stringify(snapshot),
+  }), e);
+  assert.equal((await call(null)).status, 401);
+  const response = await call('Bearer ' + SECRET);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).ok, true);
+  assert.ok(e.AETHER_CHAT.store.get('diagnostics:latest'));
+  assert.equal(e.AETHER_CHAT.store.get('diagnostics:latest').includes('aether-diagnostics@1'), false);
+});
+
+test('diagnostics reads require the owner session and return the latest snapshot', async () => {
+  const e = env();
+  const snapshot = { schema: 'aether-diagnostics@1', generated_at: new Date().toISOString(), agents: { reverse: { attempts: 9 }, genesis: { generation: 3 } } };
+  const publish = await worker.fetch(new Request('https://chat.test/api/diagnostics/publish', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + SECRET, 'Content-Type': 'application/json' }, body: JSON.stringify(snapshot),
+  }), e);
+  assert.equal(publish.status, 200);
+  assert.equal((await worker.fetch(new Request('https://chat.test/api/diagnostics'), e)).status, 401);
+  const cookie = await ownerCookie(e);
+  const allowed = await worker.fetch(new Request('https://chat.test/api/diagnostics', { headers: { Cookie: cookie } }), e);
+  assert.equal(allowed.status, 200);
+  assert.deepEqual((await allowed.json()).snapshot, snapshot);
+});
+
+test('diagnostics refresh dispatches at most one read-only collector when the cache is stale', async () => {
+  const e = env(), cookie = await ownerCookie(e), original = globalThis.fetch, calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url), method: init.method || 'GET' });
+    if (String(url).includes('/actions/workflows/aether_diagnostics.yml/runs?')) return new Response(JSON.stringify({ workflow_runs: [] }), { status: 200 });
+    if (String(url).endsWith('/actions/workflows/aether_diagnostics.yml/dispatches')) return new Response(null, { status: 204 });
+    throw new Error('unexpected_fetch');
+  };
+  try {
+    const request = () => worker.fetch(new Request('https://chat.test/api/diagnostics/refresh', {
+      method: 'POST', headers: { Cookie: cookie, Origin: 'https://chat.test', 'Content-Type': 'application/json' }, body: '{}',
+    }), e);
+    const first = await request();
+    assert.equal(first.status, 202);
+    assert.equal((await first.json()).dispatched, true);
+    const second = await request();
+    assert.equal(second.status, 200);
+    assert.equal((await second.json()).dispatched, false);
+    assert.equal(calls.filter(item => item.method === 'POST').length, 1);
+  } finally { globalThis.fetch = original; }
+});

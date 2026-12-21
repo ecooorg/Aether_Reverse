@@ -14,6 +14,12 @@ Private chat turns are deliberately excluded from the repository's public SQLite
 
 The message text is not placed in plaintext in the GitHub Actions dispatch payload or the public Issue channel. Each KV message record is also encrypted with AES-GCM before storage and decrypted only inside the Worker. Gemini receives the reasoning prompt. If web search is explicitly requested, the query is sent to Jina Search.
 
+## Read-only diagnostics API
+
+The same owner session protects \`GET /api/diagnostics\` and \`POST /api/diagnostics/refresh\`. The refresh endpoint dispatches \`aether_diagnostics.yml\` only when the latest snapshot is stale and no recent collector run is active. The workflow reads Reverse state, the public Genesis population log, and only the \`lab/lab-ledger\` sparse checkout from private \`ecooorg/Aether-data\`. It publishes a compact \`aether-diagnostics@1\` summary through \`POST /api/diagnostics/publish\`, authenticated with the existing \`AETHER_API_WEBHOOK_SECRET\` / Worker \`AETHER_WORKFLOW_SECRET\`.
+
+The browser receives aggregate metrics and bounded event summaries, never the private ledger file, candidate source, GitHub token, or webhook secret. Worker KV stores the derived snapshot encrypted for 15 minutes; the underlying evidence remains in GitHub. Diagnostics are read-only: the collector does not dispatch either agent, change configuration, write to the repositories, or grant promotion authority. The dashboard polls every 15 seconds and requests a new collector run no more than once per 60 seconds.
+
 ## One-time setup
 
 The repository connection cannot create Cloudflare resources, GitHub Apps or repository secrets. Add these before deploying:

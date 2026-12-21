@@ -354,3 +354,12 @@ G3/G5/G7 iteration manifests are accepted only when their Ed25519 signatures ver
 ## MCP 2026-07-28 stateless stdio core (3.1.59)
 
 The stdio server supports the modern stateless request envelope alongside legacy initialize-based revisions. Modern requests identify the protocol revision in `params._meta`; `server/discover` returns supported versions and the implemented tools/prompts/resources capabilities. Modern successful responses carry `resultType: complete` and the server identity metadata key. Cacheable list/read operations advertise the conservative `ttlMs: 0`, `cacheScope: private` policy. Legacy revisions remain available without changing their response shape. This is deliberately not represented as complete 2026 MCP conformance: Streamable HTTP, MRTR, Tasks, subscriptions, pagination and extension negotiation remain unimplemented.
+
+
+## Aether Control Center v1 — 4.129.0
+
+The owner-only Control Center is a read-only observability surface in the existing PWA. Its Worker API requires the owner OAuth session for snapshot reads and refresh requests; a separate webhook secret authenticates the collector. A bounded GitHub Actions workflow runs only on demand when the cached snapshot is older than 60 seconds.
+
+The collector reads Reverse trial state and settings, Genesis's append-only generation history, the private Lab ledger through a sparse checkout of Aether-data, and recent GitHub Actions runs. It publishes only aggregate counters, bounded event summaries and consistency warnings. The browser never receives the private ledger files, candidate source, GitHub token or webhook secret. The Worker stores the derived snapshot encrypted in KV as a short-lived runtime cache; source-of-truth evidence remains in GitHub.
+
+The dashboard polls every 15 seconds. It has no route or capability to start agent experiments, edit configuration, promote candidates, or change launch gates. A test_validated Reverse attempt remains explicitly distinct from production promotion; Lab accepted and novel remain separate measures; Genesis stagnation is reported as a possible saturation signal rather than proof of capability regression.

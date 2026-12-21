@@ -112,4 +112,10 @@ jobs:
           api_status=$(curl --silent --show-error -o /tmp/aether-api-me.json -w '%{http_code}' -H "Origin: $url" "$url/api/messages")
           test "$api_status" = "401"
           grep -F 'authentication_required' /tmp/aether-api-me.json
-          rm -f wrangler.toml /tmp/aether-api-me.json
+          diagnostics_status=$(curl --silent --show-error -o /tmp/aether-diagnostics.json -w '%{http_code}' -H "Origin: $url" "$url/api/diagnostics")
+          test "$diagnostics_status" = "401"
+          publish_status=$(curl --silent --show-error -o /tmp/aether-diagnostics-publish.json -w '%{http_code}' -X POST -H "Content-Type: application/json" -d '{"schema":"aether-diagnostics@1"}' "$url/api/diagnostics/publish")
+          test "$publish_status" = "401"
+          dashboard=$(curl --fail --silent --show-error "$url/diagnostics.html")
+          printf '%s' "$dashboard" | grep -F '<title>Aether — Control Center</title>'
+          rm -f wrangler.toml /tmp/aether-api-me.json /tmp/aether-diagnostics.json /tmp/aether-diagnostics-publish.json

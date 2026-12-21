@@ -1,3 +1,6 @@
+## 4.129 — Aether Control Center v1
+Owner-only read-only diagnostics for Reverse, Genesis and Lab; authenticated Worker API; on-demand snapshot collector; encrypted short-lived cache; overview, agent metrics, private Lab aggregates, consistency warnings and experiment timeline. No agent execution or state mutation.
+
 ## 4.128 — Archive guard test
 Docs only: added regression checks that superseded launch plans stay out of active paths and instructions.
 

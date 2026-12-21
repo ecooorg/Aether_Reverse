@@ -241,6 +241,15 @@ async function route(request,env){
    await saveMessages(env,OWNER,[target,reply]);
    return json({ok:true});
   }
+  if(url.pathname==="/api/diagnostics/publish"&&request.method==="POST"){
+   if(!env.AETHER_WORKFLOW_SECRET||!constantTimeEqual(request.headers.get("Authorization")||"","Bearer "+env.AETHER_WORKFLOW_SECRET))return json({error:"unauthorized"},401);
+   let body;
+   try{body=await boundedJson(request,120000)}catch(error){return json({error:error?.message==="payload_too_large"?"payload_too_large":"invalid_payload"},error?.message==="payload_too_large"?413:400)}
+   if(body?.schema!=="aether-diagnostics@1"||typeof body.generated_at!=="string"||!body.agents||typeof body.agents!=="object")return json({error:"invalid_diagnostics_snapshot"},400);
+   if(!Number.isFinite(Date.parse(body.generated_at)))return json({error:"invalid_generated_at"},400);
+   await env.AETHER_CHAT.put("diagnostics:latest",await seal(body,env.SESSION_ENCRYPTION_KEY),{expirationTtl:900});
+   return json({ok:true,generated_at:body.generated_at});
+  }
   if(url.pathname==="/config.js"&&request.method==="GET")return new Response("window.AETHER_API_URL = location.origin;\n",{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   // Static PWA assets and runtime config are public; only /api/* is session-protected.
   if(env.ASSETS&&["GET","HEAD"].includes(request.method)&&!url.pathname.startsWith("/api/")&&!url.pathname.startsWith("/auth/"))return env.ASSETS.fetch(request);
@@ -249,6 +258,33 @@ async function route(request,env){
   if(url.pathname==="/api/me"&&request.method==="GET")return json({authenticated:!!current,login:current?.login||null},200,headers);
   if(url.pathname==="/api/logout"&&request.method==="POST")return json({ok:true},200,{...headers,"Set-Cookie":secureCookie(COOKIE,"",0)});
   if(!current||current.login.toLowerCase()!==OWNER)return json({error:"authentication_required"},401,headers);
+  if(url.pathname==="/api/diagnostics"&&request.method==="GET"){
+   const cached=await env.AETHER_CHAT.get("diagnostics:latest");
+   if(!cached)return json({snapshot:null},200,headers);
+   const snapshot=await unseal(cached,env.SESSION_ENCRYPTION_KEY);
+   if(!snapshot||snapshot.schema!=="aether-diagnostics@1")return json({error:"diagnostics_cache_unreadable"},503,headers);
+   return json({snapshot},200,headers);
+  }
+  if(url.pathname==="/api/diagnostics/refresh"&&request.method==="POST"){
+   if(!sameOriginMutation(request,env))return json({error:"origin_forbidden"},403,headers);
+   const now=Date.now();
+   const cached=await env.AETHER_CHAT.get("diagnostics:latest");
+   const snapshot=cached?await unseal(cached,env.SESSION_ENCRYPTION_KEY):null;
+   if(snapshot&&now-Date.parse(snapshot.generated_at)<45000)return json({ok:true,dispatched:false,reason:"snapshot_fresh"},200,headers);
+   const lastDispatch=Number(await env.AETHER_CHAT.get("diagnostics:last-dispatch")||0);
+   if(now-lastDispatch<60000)return json({ok:true,dispatched:false,reason:"dispatch_cooldown"},200,headers);
+   const apiHeaders={Authorization:"Bearer "+current.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"Aether-Control-Center"};
+   const runsResponse=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/aether_diagnostics.yml/runs?branch=main&per_page=1",{headers:apiHeaders});
+   if(!runsResponse.ok)return json({error:"diagnostics_run_lookup_failed",status:runsResponse.status},502,headers);
+   const runs=await runsResponse.json(),latest=(runs.workflow_runs||[])[0];
+   if(latest&&(latest.status!=="completed"||now-Date.parse(latest.created_at||0)<60000))return json({ok:true,dispatched:false,reason:"collector_running_or_recent"},200,headers);
+   await env.AETHER_CHAT.put("diagnostics:last-dispatch",String(now),{expirationTtl:90});
+   const dispatched=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/aether_diagnostics.yml/dispatches",{
+    method:"POST",headers:{...apiHeaders,"Content-Type":"application/json"},body:JSON.stringify({ref:"main"})
+   });
+   if(!dispatched.ok)return json({error:"diagnostics_dispatch_failed",status:dispatched.status},502,headers);
+   return json({ok:true,dispatched:true},202,headers);
+  }
   if(url.pathname==="/api/messages"&&request.method==="GET")return json({messages:await messages(env,current.login)},200,headers);
   if(url.pathname==="/api/send"&&request.method==="POST"){
    let body;
