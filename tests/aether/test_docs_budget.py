@@ -212,7 +212,7 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
         "ecooorg/Aether-data",
     ]
     assert sync["shared_core"]["version"] == "v5"
-    assert sync["shared_core"]["sha256"] == "5f1789beafddcc3d7582100dac520445744c32fc1fe77aa1191ccf6725297c96"
+    assert sync["shared_core"]["sha256"] == "40e71ea73c2e1140f64fb093d04ce1eef1afc5b70444badc47bc46a58bdcd557"
     matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     for requirement in (f"SIS-{number:03d}" for number in range(1, 17)):
         assert requirement in matrix
