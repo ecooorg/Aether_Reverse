@@ -7,6 +7,9 @@ from aether.llm import gemini_client
 
 KEY_NAMES = (
     "GEMINI_API_KEY",
+    "GEMINI_API_KEY_1",
+    "GEMINI_API_KEY_2",
+    "GEMINI_API_KEY_3",
     "GEMINI_API_KEY_4",
     "GEMINI_API_KEY_5",
     "GEMINI_API_KEY_6",
@@ -95,9 +98,9 @@ def test_generate_falls_back_from_primary_to_first_secondary_key(monkeypatch):
     assert len(recorded) == 2
 
 
-def test_generate_falls_back_through_all_six_secondary_keys(monkeypatch):
+def test_generate_falls_back_through_all_nine_secondary_keys(monkeypatch):
     calls = []
-    keys = [f"credential-{index}" for index in range(7)]
+    keys = [f"credential-{index}" for index in range(10)]
     for name, value in zip(KEY_NAMES, keys, strict=True):
         monkeypatch.setenv(name, value)
     monkeypatch.setenv("MODEL_CASCADE_LIGHT", "one-model")
@@ -126,10 +129,10 @@ def test_generate_falls_back_through_all_six_secondary_keys(monkeypatch):
 
     assert gemini_client.generate("hello") == "carousel-ok"
     assert calls == keys
-    assert len(recorded) == 7
+    assert len(recorded) == 10
 
 
-def test_full_two_model_cascade_reaches_seventh_key_within_pulse_budget(monkeypatch):
+def test_full_two_model_cascade_reaches_tenth_key_within_pulse_budget(monkeypatch):
     keys = [f"credential-{index}" for index in range(7)]
     models = ["model-a", "model-b"]
     calls = []
@@ -162,7 +165,7 @@ def test_full_two_model_cascade_reaches_seventh_key_within_pulse_budget(monkeypa
     assert calls == [
         (key, model) for key in keys[:-1] for model in models
     ] + [(keys[-1], models[0])]
-    assert gemini_client._CALLS_THIS_PULSE == 13
+    assert gemini_client._CALLS_THIS_PULSE == 19
 
 
 def test_generate_fails_clearly_when_no_key_configured(monkeypatch):
