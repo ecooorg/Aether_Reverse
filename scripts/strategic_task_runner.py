@@ -17,8 +17,8 @@ MAX_SOURCE_BYTES = 48_000
 MAX_PATCH_BYTES = 12_000
 MAX_EDITS = 5
 PATH_PATTERN = re.compile(
-    r"(?:Relevant implementation surface|implementation surface):\\s*"
-    r"`?([A-Za-z0-9_./-]+\\.py)`?"
+    r"(?:Relevant implementation surface|implementation surface):\s*
+    r"`?([A-Za-z0-9_./-]+\.py)`?"
 )
 
 
@@ -112,10 +112,11 @@ def synthesize_one(
         "Produce a small, falsifiable candidate patch for the exact task below. Read the supplied "
         "single source file only. Do not invent APIs or dependencies. Preserve public interfaces, "
         "security boundaries and backwards compatibility. "
-        "Return JSON only with rationale and edits: ",
-        "Return JSON only: \"rationale\" and \"edits\"; each edit has exact unique find/replace text.",
-        "\"replace\":\"replacement text\"}]}. No markdown. At most 5 edits. Each find string "
-        "must occur exactly once. Do not include secrets, external URLs or unrelated changes.\n"
+        "Return JSON only with this shape: "
+        "{\"rationale\":\"...\",\"edits\":[{\"find\":\"exact unique text\","
+        "\"replace\":\"replacement text\"}]}. No markdown. At most 5 edits. "
+        "Each find string must occur exactly once. Do not include secrets, external URLs, "
+        "or unrelated changes.\n"
         f"TASK ID: {task['id']}\nTITLE: {task['title']}\nTHEME: {task['theme']}\n"
         f"PROBLEM: {task['problem_statement']}\nHYPOTHESIS: {task['hypothesis']}\n"
         f"DESIGN: {task['primary_design']}\nSTEPS: {json.dumps(task['implementation_steps'])}\n"
