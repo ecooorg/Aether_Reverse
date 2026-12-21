@@ -14,7 +14,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MB = 1024 * 1024
 REPO_CAP = 20 * MB
 DATA_CAP = 200 * MB
