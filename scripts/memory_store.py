@@ -87,7 +87,23 @@ def _merge(base: Path, ours: Path, theirs: Path) -> None:
     merge_memory_db.merge(base, ours, theirs)
 
 
+def _data_repo_full() -> bool:
+    """Owner decision 2026-12-21: Aether-data stops growing at its size limit (aether/config/size_limits.json)."""
+    sys.path.insert(0, str(ROOT))
+    try:
+        from aether.core import size_limits
+
+        token = os.environ.get("ECOOORG_DATA_TOKEN", "")
+        size = size_limits.data_repo_mb(token) if token else None
+        return size is not None and size >= size_limits.limits()["data_repo_mb"]
+    except Exception:  # noqa: BLE001 - a failed size check never blocks a save
+        return False
+
+
 def _push() -> bool:
+    if _data_repo_full():
+        print("::warning::Aether-data reached its size limit: the memory database is not saved (waiting for the owner)")
+        return False
     for attempt in range(1, ATTEMPTS + 1):
         clone = Path(tempfile.mkdtemp(prefix="push-", dir=WORK))
         try:

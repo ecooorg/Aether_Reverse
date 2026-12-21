@@ -122,11 +122,16 @@ jobs:
 
       - name: Check one-shot trial budget
         id: guard
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: .
         run: |
           python - <<'PY'
           import json
           import os
           from pathlib import Path
+          from aether.core import size_limits
           path = Path("aether/state/test_evolution_trial.json")
           try:
               state = json.loads(path.read_text(encoding="utf-8"))
@@ -134,6 +139,11 @@ jobs:
               state = {}
           attempts = int(state.get("attempt_count", 0))
           run_trial = attempts < 3000
+          limits = size_limits.status()
+          if limits["paused"]:
+              run_trial = False
+              size_limits.notify_once(limits)
+              print("::warning::paused by a size limit, waiting for the owner: " + "; ".join(limits["reasons"]))
           print(f"Prior attempts: {attempts}; remaining budget: {max(0, 3000 - attempts)}; run: {run_trial}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("run_trial=" + ("true" if run_trial else "false") + "\n")

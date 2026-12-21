@@ -167,6 +167,10 @@ def maybe_publish(result, settings, root=ROOT, path=STATE):
     data = load(path)
     if level(data) != "A2":
         return {"published": False, "reason": "level_A1"}
+    from aether.core import size_limits
+    limits = size_limits.status(root, token="")
+    if limits["paused"]:
+        return {"published": False, "reason": "size_limit_paused", "limits": limits["reasons"]}
     if not eligible(result, requires_effect(settings)):
         return {"published": False, "reason": "not_fully_verified"}
     if budget_left(data, limit=pace_limit(settings)) == 0:
