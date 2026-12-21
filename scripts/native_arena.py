@@ -108,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         evaluate_tree=evaluate_tree,
         max_files=args.max_files,
         candidate_output_dir=candidate_dir,
+        seed=args.round_id,
     )
     patches_dir = args.out / "patches"
     patches_dir.mkdir(exist_ok=True)
