@@ -298,9 +298,14 @@
       "status": "failed_closed"
     },
     "R-019": {
-      "attempts": 2,
-      "error": "native candidate synthesis failed; see workflow run logs",
+      "attempts": 3,
+      "error": "",
       "history": [
+        {
+          "error": "native candidate synthesis failed; see workflow run logs",
+          "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-019.json",
+          "status": "failed_closed"
+        },
         {
           "error": "native candidate synthesis failed; see workflow run logs",
           "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-019.json",
@@ -308,7 +313,7 @@
         }
       ],
       "result_path": "docs/strategic-injections/results/SEI-BIDIRECTIONAL-2026-12-21-TEST02/R-019.json",
-      "status": "failed_closed"
+      "status": "proposal_generated"
     }
   },
   "executor": "reverse",
