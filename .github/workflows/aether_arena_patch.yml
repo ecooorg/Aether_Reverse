@@ -92,7 +92,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
         run: |
           round_id="$(( $(date -u +%s) / 21600 ))"
-          python scripts/native_arena.py --twin genesis/twin --lab lab --out out --round-id "$round_id" --count 12 --max-files 8
+          python scripts/native_arena.py --twin genesis/twin --lab lab --out out --round-id "$round_id" --count 12 --max-files 8 --search-seed "${{ github.run_id }}"
       - name: Hand the kept patches to the lab (artifact; the lab pulls it read-only)
         if: ${{ hashFiles('out/patches/*.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
