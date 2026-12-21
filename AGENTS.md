@@ -409,6 +409,22 @@ Full text, binding in the same way: [`docs/AI_EXECUTION_POLICY.md`](docs/AI_EXEC
 
 Full text: [`docs/AI_EXECUTION_POLICY.md`](docs/AI_EXECUTION_POLICY.md) section 15. Summary: readiness is counted in evidence-based verification iterations, never in elapsed time. Every status update states the remaining tasks, the remaining verification iterations, the completed and required iterations per active gate, the missing scenario IDs and any owner decision still required. A verification iteration is a uniquely identified, reproducible scenario run bound to a source SHA and evidence digest, reviewed by an independent Critic and integrity-verified; a repeated run of the same scenario does not add coverage. Logical time may accelerate simulation but never proves real persistence or recovery. Keep `evolution_enabled=false` (live pipeline) until every launch gate passes and the owner separately authorizes activation; A2 is governed by section 8.
 
+### Competitive evolution objective — Reverse-specific rules
+
+Reverse and Genesis are competing agents. Their evolutionary mechanisms must remain independently designed and implemented; do not merge them into one shared mechanism, standardize their internal strategies, or make one agent inherit the other's evolution logic. The competition is intended to establish empirically which distinct mechanism produces better self-improvement.
+
+Reverse must use its own Reverse-specific evolutionary mechanism in both directions:
+- **Cross-evolution:** Reverse uses its mechanism to generate, test, evaluate and submit improvements for Genesis.
+- **Self-evolution:** Reverse uses that same mechanism to generate, test, evaluate, select and, when all applicable gates permit, apply improvements to Reverse itself.
+
+The cross-evolution path must exercise the actual Reverse mechanism intended for future self-evolution—not merely a separate patch-generation shortcut. The pipeline must be equivalent in its substantive stages and decision logic, including candidate construction, isolated validation, evaluation/Critic and selection, publication or application gates, post-application checks, and failure handling/rollback. Only the target-specific context, permissions and explicitly necessary target adapters may differ. If the current cross-evolution and self-evolution paths do not satisfy this, identify and close that gap before treating cross-evolution results as evidence of Reverse's self-evolution capability.
+
+This requirement does not authorize live self-modification or bypass any existing safety, launch, owner-authorization, testing, or rollback gates. A candidate applied to a twin or other test target is not proof that production self-evolution is enabled or safe.
+
+Aether_Lab remains the independent, neutral evaluator. It may apply common external outcome metrics and comparable evaluation conditions to both agents, but must not dictate or unify their internal evolutionary mechanisms. Preserve the distinct identity of Reverse's mechanism and Genesis's mechanism throughout the experiment.
+
+**Final selection:** After sufficient analytical data has been collected under comparable conditions, the AI assistant and the Owner will jointly assess the evidence and choose the best-performing mechanism for the agents' self-improvement. Do not declare a winner or replace either mechanism before the evidence is sufficient and this decision is made.
+
 ## Recommended connectors — Aether_Reverse
 
 Connectors the AI assistant should have enabled for this project:
