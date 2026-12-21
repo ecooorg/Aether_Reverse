@@ -168,8 +168,8 @@ def maybe_publish(result, settings, root=ROOT, path=STATE):
     if level(data) != "A2":
         return {"published": False, "reason": "level_A1"}
     from aether.core import size_limits
-    limits = size_limits.status(root, token="")
-    if limits["paused"]:
+    limits = size_limits.status(root)
+    if not limits["ok"]:
         return {"published": False, "reason": "size_limit_paused", "limits": limits["reasons"]}
     if not eligible(result, requires_effect(settings)):
         return {"published": False, "reason": "not_fully_verified"}
@@ -196,6 +196,10 @@ def maybe_publish(result, settings, root=ROOT, path=STATE):
         if picked.returncode != 0:
             _git(["cherry-pick", "--abort"], cwd=work)
             return {"published": False, "reason": "cherry_pick_conflict"}
+        candidate_limits = size_limits.status(work)
+        if not candidate_limits["ok"]:
+            return {"published": False, "reason": "size_limit_candidate_rejected",
+                    "limits": candidate_limits["reasons"]}
         new = _git(["rev-parse", "HEAD"], cwd=work).stdout.strip()
         if not _git(["show", "-s", "--format=%s", new], cwd=work).stdout.startswith(SUBJECT):
             return {"published": False, "reason": "subject"}
