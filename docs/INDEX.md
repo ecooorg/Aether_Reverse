@@ -36,9 +36,16 @@ Read this first: one authoritative document per topic, so nothing is read twice 
 | GROUND stage | `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/AETHER_GROUNDING_DECISIONS.md` | specification, plan, decisions |
 | TRACE stage | `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md`, `docs/AETHER_TRACE_DECISIONS.md`, `docs/AETHER_TRACE_SCORECARD.md` | specification, plan, decisions, baseline |
 | Autonomous execution, iteration rule | `docs/AI_EXECUTION_POLICY.md`, `docs/ITERATION_READINESS.md`, `docs/PRODUCT_AND_ITERATION_PLAN.md` | policy |
+| Self-improvement architecture | `docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md` | normative target specification |
+| Model routing and levels | `docs/AI_MODEL_ORCHESTRATION.md` | target routing contract |
+| Agent roles and authority | `docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md` | responsibility contract |
+| Self-improvement stages | `docs/SELF_IMPROVEMENT_LIFECYCLE.md` | lifecycle contract |
+| Agent capability measurement | `docs/CAPABILITY_EVALUATION.md` | evaluation design |
+| Evolution memory and knowledge | `docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md` | knowledge contract |
+| Documentation compliance | `docs/DOCUMENTATION_COMPLIANCE.md`, `docs/SELF_IMPROVEMENT_REQUIREMENTS.json` | target gate and registry |
 | Session checkpoint | `docs/EXECUTION_STATE.md` | checkpoint (may be stale) |
 | Investigation skill text | `archive/research/skill-investigation_arch.md` | archive |
 | Frozen originals of condensed documents | `archive/` | archive (do not read by default) |
 | Documentation map | `docs/INDEX.md` | this file |
 
-Last reviewed against product version **4.119.0**.
+Last reviewed against product version **4.120.0**.

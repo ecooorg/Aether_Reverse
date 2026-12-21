@@ -42,6 +42,14 @@ LIMITS = {
     "docs/ROADMAP.md": 53000,
     "docs/SECURITY.md": 13000,
     "docs/STRATEGIC_EVOLUTION_INJECTIONS.md": 14000,
+    "docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md": 14000,
+    "docs/AI_MODEL_ORCHESTRATION.md": 10000,
+    "docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md": 10000,
+    "docs/SELF_IMPROVEMENT_LIFECYCLE.md": 10000,
+    "docs/CAPABILITY_EVALUATION.md": 10000,
+    "docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md": 10000,
+    "docs/DOCUMENTATION_COMPLIANCE.md": 8000,
+
     "docs/TRACE.md": 15000,
 }
 MAX_CHANGELOG_ENTRY = 2500
@@ -146,3 +154,38 @@ def test_review_versions_match_package_version():
         text = (ROOT / relative).read_text(encoding="utf-8")
         found = re.findall(r"Last reviewed against product version \*\*(\d+\.\d+\.\d+)\*\*", text)
         assert found == [version], f"{relative}: {found} != {version}"
+
+
+def test_self_improvement_requirements_registry_is_traceable():
+    import json
+
+    docs = ROOT / "docs"
+    registry = json.loads((docs / "SELF_IMPROVEMENT_REQUIREMENTS.json").read_text(encoding="utf-8"))
+    assert registry["schema_version"] == "1.0.0"
+    requirements = registry["requirements"]
+    ids = [item["id"] for item in requirements]
+    assert len(ids) == len(set(ids))
+    assert len(requirements) >= 10
+    for item in requirements:
+        assert item["status"] == "normative"
+        assert item["rule"].strip()
+        assert item["verification"].strip()
+        assert item["applies_to"] == ["genesis", "reverse"]
+        assert (ROOT / item["source"]).is_file()
+
+
+def test_self_improvement_documents_are_registered_and_present():
+    index = (ROOT / "docs/INDEX.md").read_text(encoding="utf-8")
+    required = (
+        "SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md",
+        "AI_MODEL_ORCHESTRATION.md",
+        "AI_AGENT_ROLES_AND_RESPONSIBILITIES.md",
+        "SELF_IMPROVEMENT_LIFECYCLE.md",
+        "CAPABILITY_EVALUATION.md",
+        "EVOLUTION_MEMORY_AND_KNOWLEDGE.md",
+        "DOCUMENTATION_COMPLIANCE.md",
+        "SELF_IMPROVEMENT_REQUIREMENTS.json",
+    )
+    for name in required:
+        assert name in index
+        assert (ROOT / "docs" / name).is_file()

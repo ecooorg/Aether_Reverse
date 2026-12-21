@@ -79,3 +79,8 @@ Deployment evidence on SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`: Worker de
 ## Iteration manifest trust anchor operations
 
 G3/G5/G7 scenario manifests are counted only when Ed25519 verification succeeds against the separately provisioned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY` Actions variable. The matching `AETHER_ITERATION_SIGNING_PRIVATE_KEY` belongs only in an Actions secret and must be exposed solely to the dedicated signing step. Rotate the key pair by changing both values together and rerunning the signature-verification acceptance suite; do not accept embedded self-signed public keys as trust anchors. The owner reports both values are configured. Signed scenario acceptance remains pending until the source workflows emit real scenario artifacts and independent Critic runs, and the exact-SHA signing workflow passes.
+
+
+## Relationship to model roles and self-improvement
+
+The logical roles and L0–L3 model-routing target in docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md and docs/AI_MODEL_ORCHESTRATION.md grant no additional permissions. This document and the existing AGENTS.md/ROADMAP gates remain authoritative for Reverse's security and authorization boundaries. No model or agent may change its own trust roots, credentials, protected evaluators, execution permissions or promotion thresholds.

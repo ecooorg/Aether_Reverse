@@ -1,3 +1,9 @@
+## 4.120 — Evidence-driven self-improvement documentation
+
+Documentation-only maintenance, explicitly approved by the Owner. Added a normative system specification and focused contracts for model routing, agent roles, lifecycle, agent capability evaluation, evolution memory and documentation compliance, plus a machine-readable requirements registry. Integrated them with the existing provider, evaluation, security, evolution and strategic-injection documents. Added registry/map checks and registered document budgets. No runtime behavior, provider access, model credentials, autonomy level, execution boundary, product patch scope or promotion gate changed. The new L0–L3 router and agent capability suite are target specifications, not implemented features.
+
+**Verification:** exact-SHA checks pending.
+
 ## 4.119 — Initiative trace (shadow)
 
 Owner decision 2026-12-19: GO for every shadow task. `aether/core/initiative_trace.py` records, without changing any live choice, the `no_action` share, a reproducible trace of each pulse's choice, goal continuity (`previous`, `streak`) and the prediction made before the outcome (G6-10..G6-13, docs/AETHER_MOTIVATION.md). State: `aether/state/initiative_trace.json`, `aether/state/initiative_history.jsonl`.

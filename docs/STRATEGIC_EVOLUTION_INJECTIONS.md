@@ -140,3 +140,8 @@ The per-task progress state and result records are durable under
 `docs/strategic-injections/state/` and `docs/strategic-injections/results/`. Preserve both
 successful and failed outcomes. The two agents do not share execution state or implementation
 internals; only the package content and task identifiers are common.
+
+
+## Relationship to the self-improvement lifecycle
+
+A strategic injection enters the generic lifecycle at Intake; it does not bypass hypothesis review, bounded implementation, technical verification, independent evaluation or promotion gates. See docs/SELF_IMPROVEMENT_LIFECYCLE.md. Existing package schema, target routing, task limits, append-only result state and fail-closed behavior remain unchanged. A green intake workflow is not evidence of capability gain.

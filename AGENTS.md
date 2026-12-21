@@ -118,6 +118,8 @@ are updated, CI is green and the report is written.
 
 ### First steps
 
+For self-improvement, model-routing, agent-role, capability-evaluation or evolution-memory work, read [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) first, then the relevant specialized documents listed in docs/INDEX.md. These are target contracts, not implementation status or new execution authority. Existing GROUND/TRACE, A2, security and release gates remain controlling.
+
 1. Read section 1 below: `docs/INDEX.md`, then `docs/ROADMAP.md` (*Status at a glance*), then the root `NEXT.md` (the authoritative package queue) and `docs/EXECUTION_STATE.md` (checkpoint, may be stale).
 2. Take the next incomplete package from `NEXT.md` (section 2). Controlled test evolution runs in this repository on disposable refs, and autonomy level A2 publishes verified candidates to `main` (section 8); research experiments and the run-data archive live in `ecooorg/Aether_Lab`.
 3. Version: every documentation or product-code change bumps the decimal release in all carriers (section 4).
@@ -137,7 +139,7 @@ This repository holds three things, and these rules apply to every assistant tha
 
 The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
 
-Last reviewed against product version **4.119.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
+Last reviewed against product version **4.120.0**. Production repository: `ecooorg/Aether_Reverse` (test evolution and A2 run here); `ecooorg/Aether_Lab` hosts research experiments and the run-data archive. The authoritative package queue is root `NEXT.md`; the dependency-aware inventory and verification contract are in `docs/PRODUCT_AND_ITERATION_PLAN.md` and `docs/ITERATION_READINESS.md`. If this file and `docs/ROADMAP.md` disagree about status, the roadmap wins and this file must be fixed in the same change.
 
 ### 1. Orientation: read before you change anything
 

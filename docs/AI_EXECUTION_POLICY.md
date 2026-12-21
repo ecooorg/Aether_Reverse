@@ -102,3 +102,8 @@ This policy does not grant permissions or authorize actions outside the owner's 
 - Gates close on required scenario coverage, quality thresholds, negative tests, independent review and evidence integrity. A workflow's cron schedule is an execution trigger, never a readiness unit.
 - When exact iteration counts are not yet defined for an open workstream, create the scenario/task breakdown before reporting a numeric estimate. Do not invent an iteration count or convert elapsed time into an iteration.
 - Preserve `evolution_enabled=false` until every launch gate passes and the owner separately authorizes activation.
+
+
+## 14.9 Self-improvement documentation contract
+
+For model selection, role assignment, capability measurement, learning or evolution-memory work, read docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md and the relevant specialized specification. These define target responsibilities and lifecycle contracts; they do not expand execution authority, create a new product track or override NEXT.md, the maintenance-only boundary, security gates or owner decisions. A planned model router or capability benchmark must not be described as implemented. See docs/DOCUMENTATION_COMPLIANCE.md for the target documentation gate.

@@ -32,3 +32,8 @@ Every run carries `cpuTimeMs`, `peakRssBytes` and `resources` (method, sample co
 ## Statistics and verdicts (0.2.0-beta.6)
 
 Per benchmark: mean, median, min, max, P95 (nearest rank), sample standard deviation, MAD, outliers (modified z-score above 3.5) and a 95% Student-t interval of the mean. Failed runs (error, timeout, non-zero exit) are excluded. `compare_results` reports a verdict from the per-run durations: two-sided Mann-Whitney test (alpha 0.05, tie-corrected normal approximation) and a deterministic bootstrap interval of the median shift that must exclude zero; also the Hodges-Lehmann shift and Cohen's d. Fewer than 5 successful runs on either side gives `insufficient_evidence`; a lower mean alone never gives `improved`. Different environment fingerprints add a comparability warning and make the comparison `partial`.
+
+
+## Scope boundary: product benchmarks versus agent capability
+
+The methodology above measures programs/processes under test. It does not measure Aether's own problem-solving, architectural reasoning, self-diagnosis, adaptability or generalization. Those agent-level dimensions have a separate target contract in docs/CAPABILITY_EVALUATION.md. Do not relabel an existing runtime benchmark as agent-capability evidence.

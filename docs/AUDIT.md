@@ -1,3 +1,14 @@
+## Audit 98 — Self-improvement documentation architecture (documentation-only)
+
+- Consolidated the Owner-approved target architecture into one parent specification and focused topic-owner documents for model orchestration, roles, lifecycle, agent capability evaluation, evolution memory and documentation compliance.
+- Added a machine-readable requirement registry and repository navigation/traceability checks. Existing provider configuration, evaluator contracts, security gates, stage boundaries, status ledgers and execution policies remain authoritative.
+- Explicitly labelled proposed mechanisms as target specifications; no new provider, model credential, runtime router, capability benchmark, autonomy permission or product track was introduced.
+- No product patch letter or runtime implementation is associated with this documentation-only maintenance.
+
+**Status:** closed in 4.120.0, documentation-only maintenance. Exact-SHA CI verification is recorded by the release workflow and must be observed before claiming checks passed.
+
+---
+
 # Audit
 
 Working summary. The full original (106 audit sections, newest first) is in [archive/docs/AUDIT_arch.md](../archive/docs/AUDIT_arch.md); read it only when a task needs the exact wording of an old audit. Audit rules of `AGENTS.md` apply: a new audit goes at the top of this file, findings close with `Status: closed in <version>, <patch or phase>`, and every finding id is tracked in the roadmap backlog.

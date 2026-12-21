@@ -152,3 +152,8 @@ B3 (4.29): with `grounding.candidate_prescreen_count` above 1 and an E4-measurab
 CG-13 (4.25): before any sandbox run the edited TypeScript target is type-checked on the host (`tsc --noEmit`, nothing executed); diagnostics go back to the model as untrusted data within the repair budget. Production publication still calls `evaluate_publication_gate(None, None)` and fails closed.
 
 EV-02 (4.23): with `grounding.admission_prefilter: test_lane` the test-lane planner sees only (metric, target) pairs that `admission_forecast.forecast_admitted_pairs` predicts the T2-03 admission gate will admit; the gate itself still runs on every candidate. EV-03 (4.26): when any admitted pair has an E4-measurable metric (M-03…M-06) and a target that metric exercises, only those pairs are offered.
+
+
+## Relationship to the self-improvement system specification
+
+The shared conceptual distinction between Code Evolution and Learning Evolution, model roles and lifecycle stages is defined in docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md. This document remains authoritative for Reverse/Aether's actual evolution architecture and operational gates. The new role and lifecycle vocabulary does not replace GROUND/TRACE, existing Critics, Safety Ledger, A2, test-evolution controls or the current live switch. Read the exact current state from ROADMAP.md and NEXT.md.
