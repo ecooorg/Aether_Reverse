@@ -739,7 +739,7 @@ def run_project_evolution(
                 candidate_manifest["files"] = rows
                 candidate_manifest["total_bytes"] = sum(row["bytes"] for row in rows)
                 candidate_manifest_path.write_text(
-                    json.dumps(candidate_manifest, indent=2, sort_keys=True) + "\\n",
+                    json.dumps(candidate_manifest, indent=2, sort_keys=True) + "\n",
                     encoding="utf-8",
                 )
                 measured = evaluate_tree(candidate)
