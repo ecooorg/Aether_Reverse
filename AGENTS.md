@@ -473,3 +473,8 @@ Tests cover whole-project candidate generation/export and isolated copies. The n
 The project-wide target-file order is deterministically seeded per Arena run so repeated scheduled runs explore different modules without changing the Critic or candidate-generation strategy.
 
 The migration is not yet qualified. Continue collecting cross-direction candidate evidence, verify an engine-generated candidate is accepted and then passes the real twin-apply plus Lab post-check workflow, and complete the 72-hour GREEN window. Self-evolution and shadow self-evolution remain disabled until separate Owner authorization.
+
+
+## Strategic evolution injections
+
+- When the Owner requests a new strategic injection package, follow the canonical protocol in [Aether_Lab `docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether_Lab/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md). Prepare/consume proposals only within Reverse's independent architecture and existing safety and twin-only trial boundaries; record measured outcomes for learning.
