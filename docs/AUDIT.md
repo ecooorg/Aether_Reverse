@@ -1,3 +1,12 @@
+## Audit 100 — Documentation map size correction (documentation-only)
+
+- Condensed docs/INDEX.md while retaining all authoritative document links and repository navigation rules.
+- Kept the existing 4,000-byte budget; no budget was raised and no runtime or product behavior changed.
+
+**Status:** closed in 4.122.0, documentation-only maintenance. Exact-SHA verification pending.
+
+---
+
 ## Audit 99 — Model-tier terminology disambiguation (documentation-only)
 
 - Identified a naming collision: the proposed L0–L3 model routing levels would overlap Reverse's existing L0–L3 preservation/oracle-evidence levels.
