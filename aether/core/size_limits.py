@@ -1,4 +1,4 @@
-"""Fail-closed source payload size gate for Reverse main and twin."""
+"""Fail-closed source payload size gate for Reverse main and arena target."""
 from __future__ import annotations
 import json, os, subprocess, sys
 from pathlib import Path
