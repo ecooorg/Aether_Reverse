@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json, os, subprocess, sys
 from pathlib import Path
-from aether.core.source_size_guard import check, enforce
+from aether.core.source_size_guard import check
 
 ROOT=Path(__file__).resolve().parents[2]
 TITLE="Aether paused: source payload size limit reached"
