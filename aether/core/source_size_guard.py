@@ -43,7 +43,7 @@ def local_sizes(root: Path = ROOT) -> dict[str, int]:
     main_paths = [p for p in paths if p not in arena_paths]
     return {
         "main_bytes": _bytes(root, main_paths),
-        "arena_target_bytes": _bytes(root, arena_paths),
+        "twin_bytes": _bytes(root, arena_paths),
         "combined_bytes": _bytes(root, paths),
     }
 
