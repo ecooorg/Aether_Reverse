@@ -643,6 +643,7 @@ def run_project_evolution(
     evaluate_tree,
     max_files=4,
     candidate_output_dir=None,
+    seed=0,
 ):
     """Generate and evaluate whole-twin candidates with Reverse's native model strategy.
 
@@ -679,6 +680,9 @@ def run_project_evolution(
                 targets.append(rel.as_posix())
     if not targets:
         return {"status": "rejected_target", "reason": "no_eligible_source_files"}
+    targets.sort(
+        key=lambda rel: hashlib.sha256(f"{seed}:{rel}".encode("utf-8")).digest()
+    )
     manifest_path = root / "MANIFEST.json"
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
