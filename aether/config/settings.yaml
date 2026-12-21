@@ -29,8 +29,8 @@ security:
   critic_min_score: 0.70
   remote_checks_timeout_seconds: 720
   evolution_enabled: false
-  test_evolution_enabled: true
-  # owner decision 2026-12-21: real continuous evolution; tests, remote checks and rollback stay, the measured-gain gate and the 2/week pace do not
+  test_evolution_enabled: false
+  # Self-evolution and its isolated test/shadow lane are paused during cross-evolution trials.
   a2_require_measured_effect: false
   a2_pace_per_week: 168
   max_changed_files: 1
