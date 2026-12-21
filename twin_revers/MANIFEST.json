@@ -99,5 +99,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "source_commit": "39c6ea656b82a90f4723ed7f06380dd1ffae5c57",
-  "total_bytes": 142759
+  "total_bytes": 142759,
+  "source_repository": "ecooorg/Aether_Reverse"
 }
