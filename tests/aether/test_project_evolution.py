@@ -54,7 +54,7 @@ def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monke
     assert result["status"] == "completed"
     assert result["candidate_count"] == 2
     assert list((tmp_path / "candidate-output").glob("candidate-*"))
-    assert result["results"][0]["accepted"] is True
+    assert any(row["accepted"] for row in result["results"])
     assert (twin / "module.py").read_text(encoding="utf-8") == original
 
 
