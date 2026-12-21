@@ -1,3 +1,9 @@
+## 4.126 — Checkpoint and NEXT size-gate repair
+
+Shortened the archived-plan handoff note in NEXT.md to remain within the existing byte budget and restored explicit checkpoint headings without duplicating task statuses. No runtime or safety-policy changes.
+
+**Verification:** exact-SHA checks pending.
+
 ## 4.125 — Remove obsolete test dependency on archived plan
 
 Updated the workflow-safety test to assert current queue and roadmap state without opening the archived Product and Iteration Plan. No runtime or safety-policy changes.

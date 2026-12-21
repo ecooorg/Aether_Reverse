@@ -103,7 +103,7 @@ Critical path to evolution is the lab (`Evolution_Lab`); ACE (`ecooorg/Cognitive
 | H4 | ACE: first GitHub runs, ACE-3 heuristic-planner baseline, ACE-4 held-out task family | `Cognitive_Lab` | improvement on a held-out family without leakage | in progress (ACE 0.17; B1-B3 done) |
 | H5 | ACE-5 shadow only: compare Brier calibration of ACE with `outcome_predictor.py` on the H1 archive; read interfaces of `prediction.py`, `planner.py`, `evidence.py` first | ACE reads prod | measurable value and owner approval | measured (ACE 0.14, B4); not used |
 | H6 | D-6 live activation: separate explicit owner decision after H3 (5 accepted lab candidates, no 48-h regression) | prod | all above | not started |
-The archived launch-plan snapshot is non-normative; use this file for the ordered task queue and the synchronized self-improvement lifecycle/specification documents for architecture and safety requirements. Parked unchanged: Wave E (owner signatures G3-G7), Wave F (Q residuals), TRACE T3-T8. ACE has proved the mechanism only on six synthetic tasks; production must not depend on it.
+Launch-plan history is archived. Current queue: this file. Normative architecture: synchronized self-improvement specifications. Parked unchanged: Wave E (owner signatures G3-G7), Wave F (Q residuals), TRACE T3-T8. ACE has proved the mechanism only on six synthetic tasks; production must not depend on it.
 
 ### Wave G — deterministic evolution path (owner agreed 2026-12-11)
 Why: wall-time E4 has a 4–8% noise floor on GitHub runners while edits give 1–2%, so a proof may never appear; the model is not the bottleneck. Order: remove noise, choose targets from measurements, let code do the mechanical edits.
