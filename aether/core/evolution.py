@@ -634,6 +634,96 @@ def _verify_preregistration_base(prediction_commit_sha, head_sha, repo_root=None
     return verify_prediction_ancestor(prediction_commit_sha, head_sha, root)
 
 
+
+def run_project_evolution(
+    hypothesis,
+    critic_result,
+    project_root,
+    *,
+    evaluate_tree,
+    max_files=4,
+):
+    """Generate and evaluate whole-twin candidates with Reverse's native model strategy.
+
+    Each candidate is a complete disposable project tree. Lab supplies the independent
+    evaluator; this function never publishes or edits the supplied twin.
+    """
+    if critic_result.get("approved") is not True:
+        return {"status": "rejected_by_critic", "candidates": []}
+    try:
+        score = float(critic_result.get("approval_score", 0.0))
+    except (TypeError, ValueError):
+        score = 0.0
+    if not 0.0 <= score <= 1.0 or score < float(load_settings()["security"].get("critic_min_score", 0.70)):
+        return {"status": "rejected_critic_score", "candidates": []}
+    supplied = Path(project_root)
+    if supplied.is_symlink() or not supplied.is_dir() or supplied.name != "twin":
+        return {"status": "rejected_target", "reason": "cross-evolution target must be an isolated twin directory"}
+    root = supplied.resolve()
+    source_bytes = 0
+    targets = []
+    for item in sorted(root.rglob("*")):
+        rel = item.relative_to(root)
+        if any(part in {".git", "node_modules", "__pycache__", ".venv"} for part in rel.parts):
+            continue
+        if item.is_symlink():
+            return {"status": "rejected_target", "reason": "symlink_in_project_tree:" + rel.as_posix()}
+        if item.is_file():
+            source_bytes += item.stat().st_size
+            if source_bytes > 20 * 1024 * 1024:
+                return {"status": "rejected_target", "reason": "project_tree_exceeds_20_MiB"}
+            if item.suffix in {".py", ".ts", ".tsx", ".js", ".mjs"} and item.stat().st_size <= 50000:
+                targets.append(rel.as_posix())
+    if not targets:
+        return {"status": "rejected_target", "reason": "no_eligible_source_files"}
+    baseline = evaluate_tree(root)
+    if not isinstance(baseline, dict) or baseline.get("ok") is not True:
+        return {"status": "baseline_rejected", "baseline": baseline}
+    results = []
+    for index, target in enumerate(targets[:max(1, min(int(max_files), 8))]):
+        source = root / target
+        source_text = source.read_text(encoding="utf-8")
+        intent = hypothesis.model_dump()
+        intent["target_component"] = target
+        try:
+            generation = generate_candidate_patch(target, intent, source_text, generate)
+        except Exception as exc:
+            results.append({"target": target, "status": "generation_failed", "reason": type(exc).__name__})
+            continue
+        with tempfile.TemporaryDirectory(prefix="reverse-project-evolution-") as tmp:
+            candidate = Path(tmp) / "twin"
+            shutil.copytree(root, candidate, ignore=shutil.ignore_patterns(
+                ".git", "node_modules", "__pycache__", ".venv"
+            ))
+            init = subprocess.run(["git", "init", "-q"], cwd=candidate, capture_output=True, text=True, timeout=15)
+            if init.returncode != 0:
+                results.append({"target": target, "status": "candidate_setup_failed"})
+                continue
+            subprocess.run(["git", "config", "user.name", "Aether Reverse"], cwd=candidate, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.email", "reverse@localhost"], cwd=candidate, check=True, capture_output=True)
+            subprocess.run(["git", "add", "-A"], cwd=candidate, check=True, capture_output=True)
+            committed = subprocess.run(["git", "commit", "-qm", "baseline"], cwd=candidate, capture_output=True, text=True)
+            if committed.returncode != 0:
+                results.append({"target": target, "status": "candidate_setup_failed"})
+                continue
+            try:
+                _apply_candidate_patch(candidate, generation["patch"], target)
+                measured = evaluate_tree(candidate)
+            except Exception as exc:
+                results.append({"target": target, "status": "candidate_rejected", "reason": type(exc).__name__})
+                continue
+            accepted = isinstance(measured, dict) and measured.get("ok") is True and measured.get("accepted") is True
+            results.append({
+                "target": target, "status": "accepted" if accepted else "rejected",
+                "accepted": accepted, "evaluation": measured,
+                "candidate_patch_sha256": hashlib.sha256(generation["patch"].encode("utf-8")).hexdigest(),
+            })
+    return {
+        "status": "completed", "strategy": "reverse.generate_candidate_patch+critic-gated",
+        "baseline": baseline, "candidate_count": len(results), "results": results,
+    }
+
+
 def run_evolution(hypothesis,critic_result,test_mode=False):
     settings=load_settings()
     security=settings["security"]
