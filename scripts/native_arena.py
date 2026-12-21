@@ -1,0 +1,160 @@
+"""Run Reverse's native evolution mechanism against the complete Genesis twin."""
+from __future__ import annotations
+
+import argparse
+import copy
+import difflib
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+def _single_edit(before: str, after: str) -> dict[str, str] | None:
+    matcher = difflib.SequenceMatcher(a=before, b=after, autojunk=False)
+    changes = [row for row in matcher.get_opcodes() if row[0] != "equal"]
+    if len(changes) != 1:
+        return None
+    _, a_start, a_end, b_start, b_end = changes[0]
+    find = before[a_start:a_end]
+    replacement = after[b_start:b_end]
+    if not find or len(find.encode("utf-8")) > 16 * 1024:
+        return None
+    if len(replacement.encode("utf-8")) > 16 * 1024:
+        return None
+    return {"find": find, "replace": replacement}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--twin", type=Path, required=True)
+    parser.add_argument("--lab", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--round-id", type=int, required=True)
+    parser.add_argument("--count", type=int, default=12)
+    parser.add_argument("--max-files", type=int, default=4)
+    args = parser.parse_args(argv)
+
+    token = os.environ.get("ECOOORG_DATA_TOKEN", "")
+    if not token:
+        print("ECOOORG_DATA_TOKEN is required for Lab's private anchor", file=sys.stderr)
+        return 2
+    sys.path.insert(0, str((args.lab / "ops" / "arena").resolve()))
+    import runner  # noqa: E402
+
+    from aether.config_loader import load_settings  # noqa: E402
+    from aether.core.critic import mental_simulation  # noqa: E402
+    from aether.core.evolution import run_project_evolution  # noqa: E402
+    from aether.llm.gemini_client import generate  # noqa: E402
+    from aether.storage.schemas import ConsciousHypothesis  # noqa: E402
+
+    runner.FAMILY = "genesis"
+    config = json.loads((args.lab / "config" / "arena.json").read_text(encoding="utf-8"))
+    noise = config.get("acceptance", {}).get("aa_noise_genesis")
+    if not isinstance(noise, (int, float)) or noise < 0:
+        print("Lab Genesis A/A noise calibration missing; failing closed", file=sys.stderr)
+        return 3
+    seed = runner.anchor.derive_seed(token)
+
+    hypothesis = ConsciousHypothesis(
+        target_component="project-tree",
+        intervention="search bounded source mutations across the complete Genesis twin",
+        expected_effect="improve both Lab hidden-anchor and fresh-set performance",
+        risk_factors=["behavioral regression", "compatibility", "security"],
+        stop_rule="reject any candidate that fails Lab post-check or source integrity",
+    )
+    critic_settings = copy.deepcopy(load_settings())
+    critic_settings["security"]["allowed_evolution_paths"] = ["**"]
+    critic_result = mental_simulation(hypothesis, critic_settings)
+    if critic_result.get("approved") is not True:
+        print(json.dumps({"status": "critic_rejected", "critic": critic_result}))
+        return 4
+
+    def evaluate_tree(tree: Path) -> dict[str, Any]:
+        if tree.resolve() == args.twin.resolve():
+            return {"ok": True, "accepted": True, "baseline": True}
+        measured = runner.postcheck_project(
+            args.twin, tree, seed, args.round_id, args.count, float(noise)
+        )
+        return {
+            **measured,
+            "ok": measured.get("status") in {"verified", "rejected"},
+            "accepted": measured.get("accepted") is True,
+        }
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    candidate_dir = args.out / "candidates"
+    if candidate_dir.exists():
+        shutil.rmtree(candidate_dir)
+    result = run_project_evolution(
+        hypothesis,
+        critic_result,
+        args.twin,
+        evaluate_tree=evaluate_tree,
+        max_files=args.max_files,
+        candidate_output_dir=candidate_dir,
+    )
+    patches_dir = args.out / "patches"
+    patches_dir.mkdir(exist_ok=True)
+    baseline_files = {
+        item.relative_to(args.twin).as_posix(): item
+        for item in args.twin.rglob("*")
+        if item.is_file() and item.name != "MANIFEST.json"
+    }
+    written = 0
+    for row in result["results"]:
+        if row.get("accepted") is not True:
+            continue
+        candidate_root = candidate_dir / f"candidate-{row['candidate_index']:03d}"
+        edits: list[dict[str, str]] = []
+        for path, original in sorted(baseline_files.items()):
+            candidate = candidate_root / path
+            if not candidate.is_file():
+                continue
+            before = original.read_text(encoding="utf-8")
+            after = candidate.read_text(encoding="utf-8")
+            if before == after:
+                continue
+            edit = _single_edit(before, after)
+            if edit is None:
+                edits = []
+                break
+            edits.append({"path": path, **edit})
+        if not edits or len(edits) > 8:
+            continue
+        patch = {"schema": "arena-patch@1", "twin": "aether_genesis", "edits": edits}
+        name = f"reverse-{row['candidate_index']:03d}.json"
+        (patches_dir / name).write_text(
+            json.dumps(patch, indent=2, sort_keys=True) + "\\n",
+            encoding="utf-8",
+        )
+        written += 1
+    report: dict[str, Any] = {
+        "schema": "native-arena-report@1",
+        "family": "reverse",
+        "target": "genesis/twin",
+        "round_id": args.round_id,
+        "critic": critic_result,
+        "noise": noise,
+        "result": result,
+        "patches_written": written,
+    }
+    (args.out / "arena-patch-report.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({
+        "status": result["status"],
+        "candidates": result["candidate_count"],
+        "patches_written": written,
+    }))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
