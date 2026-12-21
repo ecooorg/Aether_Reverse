@@ -203,57 +203,11 @@ def test_package_one_documentation_matches_owner_acceptance_and_signing_state():
 
 
 @production_workflow_only
-def test_controlled_test_evolution_keeps_history_and_uses_extended_bounded_cap():
-    runner = (ROOT / "aether/scripts/run_test_evolution.py").read_text(encoding="utf-8")
-    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "MAX_ATTEMPTS = 3000" in runner
-    assert "run_trial = attempts < 3000 and test_lane_enabled" in workflow
-    assert "test_evolution_enabled: false" in (ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8")
-    assert "github.repository == 'ecooorg/Aether_Reverse'" in workflow
-    assert '"attempt_history": history[-MAX_ATTEMPTS:]' in runner
-    assert '"global_evolution_enabled": False' in runner
-
-
-@production_workflow_only
 def test_sleep_pipeline_propagates_python_failures_and_only_counts_dispatch_failures():
     sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
     assert "set -o pipefail" in sleep
     assert sleep.count('.event == "workflow_dispatch"') == 2
     assert '.conclusion == "cancelled"' not in sleep
-
-
-@production_workflow_only
-def test_controlled_trial_guard_allows_only_remaining_cumulative_attempts():
-    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "run_trial = attempts < 3000" in workflow
-    assert "complete = state.get(\"complete\") is True" not in workflow
-
-
-@production_workflow_only
-def test_evolution_sandbox_installs_the_python_test_dependencies_it_executes():
-    dockerfile = (ROOT / ".github/docker/aether-evolution-sandbox.Dockerfile").read_text(encoding="utf-8")
-    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "aether/requirements-dev.txt" not in workflow
-    assert "COPY aether/requirements.lock /tmp/aether-requirements.txt" in dockerfile
-    assert "pip install --no-cache-dir -r /tmp/aether-requirements.txt pytest==9.0.2" in dockerfile
-
-
-@production_workflow_only
-def test_evolution_trial_builds_cli_and_seeds_seven_real_baseline_observations():
-    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "npm run build" in workflow
-    assert "python -B tests/aether/corpus/build_corpus.py" in workflow
-    assert "for index in range(7)" in workflow
-    assert "run_controlled_suite()" in workflow
-    assert "aether/memory/memory.db" in workflow
-
-
-@production_workflow_only
-def test_controlled_baseline_steps_disable_bytecode_worktree_noise():
-    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    assert "PYTHONDONTWRITEBYTECODE: \"1\"" in workflow
-    assert "python -B tests/aether/corpus/build_corpus.py" in workflow
-    assert "python -B - <<'PY'" in workflow
 
 
 def test_evolution_sandbox_runs_build_and_test_suites_in_one_container():
@@ -267,21 +221,19 @@ def test_evolution_sandbox_runs_build_and_test_suites_in_one_container():
 
 
 @production_workflow_only
-def test_gemini_workflows_inject_primary_and_all_six_fallback_secrets():
-    evolution = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
+def test_gemini_workflows_inject_primary_and_all_nine_fallback_secrets():
     smoke = (ROOT / ".github/workflows/aether_gemini_smoke.yml").read_text(encoding="utf-8")
     pulse = (ROOT / ".github/workflows/aether_pulse.yml").read_text(encoding="utf-8")
     sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
     for name in (
-        "GEMINI_API_KEY", "GEMINI_API_KEY_4", "GEMINI_API_KEY_5",
-        "GEMINI_API_KEY_6", "GEMINI_API_KEY_7", "GEMINI_API_KEY_8", "GEMINI_API_KEY_9",
+        "GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3",
+        "GEMINI_API_KEY_4", "GEMINI_API_KEY_5", "GEMINI_API_KEY_6", "GEMINI_API_KEY_7",
+        "GEMINI_API_KEY_8", "GEMINI_API_KEY_9",
     ):
         mapping = f"{name}: ${{{{ secrets.{name} }}}}"
-        assert mapping in evolution
         assert mapping in smoke
         assert mapping in pulse
         assert mapping in sleep
-
 
 
 def _push_path_list(workflow: str, key: str) -> list[str]:
@@ -329,58 +281,6 @@ def _route(monkeypatch, tmp_path, event, changed=None, before="a" * 40):
     return output.read_text(encoding="utf-8").strip()
 
 
-@production_workflow_only
-def test_controlled_evolution_route_waits_while_a_sleep_is_queued(monkeypatch, tmp_path):
-    """4.117: a newer pending run in aether-cognitive-lock cancels the older one, so no attempt queues behind a sleep."""
-    def fake_run(argv, **kwargs):
-        assert argv[:2] == ["gh", "api"]
-        return subprocess.CompletedProcess(argv, 0, stdout="1" if "aether_sleep.yml/runs" in argv[2] else "[]", stderr="")
-
-    output = tmp_path / "out"
-    output.write_text("", encoding="utf-8")
-    monkeypatch.chdir(ROOT)
-    monkeypatch.setattr(subprocess, "run", fake_run)
-    for key, value in {"EVENT_NAME": "workflow_dispatch", "BEFORE": "", "AFTER": "b" * 40,
-                       "GITHUB_REPOSITORY": "ecooorg/Aether_Reverse", "GITHUB_OUTPUT": str(output)}.items():
-        monkeypatch.setenv(key, value)
-    exec(compile(_route_script(), "route", "exec"), {"__name__": "__main__"})
-    monkeypatch.undo()
-    assert output.read_text(encoding="utf-8").strip() == "run=false"
-
-
-@production_workflow_only
-def test_controlled_evolution_route_skips_pushes_that_already_queue_sleep(monkeypatch, tmp_path):
-    """WF-01: such pushes chain the attempt after sleep instead of a third lock arrival."""
-    assert _route(monkeypatch, tmp_path, "push", ["docs/ROADMAP.md", "package.json"]) == "run=true"
-    assert _route(monkeypatch, tmp_path, "push", ["docs/ROADMAP.md", "aether/core/evolution.py"]) == "run=false"
-    assert _route(monkeypatch, tmp_path, "push", [".github/workflows/aether_sleep.yml"]) == "run=false"
-    assert _route(monkeypatch, tmp_path, "push", None) == "run=false"
-    assert _route(monkeypatch, tmp_path, "push", ["README.md"], before="0" * 40) == "run=false"
-    for event in ("workflow_run", "schedule", "workflow_dispatch"):
-        assert _route(monkeypatch, tmp_path, event, None) == "run=true"
-
-
-@production_workflow_only
-def test_controlled_evolution_takes_the_cognitive_lock_only_when_it_runs():
-    evolution_text = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    evolution = yaml.safe_load(evolution_text)
-    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
-    measure = (ROOT / ".github/workflows/aether_measure.yml").read_text(encoding="utf-8")
-    assert "concurrency" not in evolution
-    job = evolution["jobs"]["controlled-test-evolution"]
-    assert job["concurrency"] == {"group": "aether-cognitive-lock", "cancel-in-progress": False}
-    assert job["needs"] == "route" and "needs.route.outputs.run == 'true'" in job["if"]
-    assert "github.actor == 'ecooorg'" in job["if"]
-    assert "github.event.workflow_run.event == 'push'" in job["if"]
-    assert evolution[True]["workflow_run"]["workflows"] == ["Aether sleep"]
-    assert evolution["jobs"]["route"]["permissions"] == {"contents": "read", "actions": "read"}  # read-only
-    assert "run_trial = attempts < 3000" in evolution_text
-    measure_core = {path for path in _push_path_list(measure, "paths") if path.startswith(("aether/core", "tests/aether/**"))}
-    assert measure_core <= set(_push_path_list(sleep, "paths"))
-    for workflow in (sleep, measure):
-        assert "group: aether-cognitive-lock" in workflow and "cancel-in-progress: false" in workflow
-
-
 def test_workflows_do_not_pin_reviewed_node20_action_releases():
     """WF-02: these pinned releases declared `using: node20` and were forced onto Node 24 by the runner."""
     node20_pins = (
@@ -413,41 +313,6 @@ def test_only_the_models_available_to_the_owner_keys_are_configured():
 
 
 @production_workflow_only
-def test_evidence_commit_keeps_state_every_attempt_but_the_database_only_sometimes():
-    workflow = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    step = workflow.split("name: Persist test-evolution evidence only", 1)[1].split("name: Publish trial outcome", 1)[0]
-    assert "git add -A aether/state\n" in step
-    assert "git add -A aether/state aether/memory" not in step
-    # since 2026-12-20 the database goes to Aether-data after every attempt and into main only as a daily snapshot
-    persist = step.split("name: Chain further attempts", 1)[0]
-    assert "python3 scripts/memory_store.py stage" in persist and "ECOOORG_DATA_TOKEN" in persist
-    assert "git add -A aether/memory" not in persist
-    assert "python3 scripts/memory_store.py fetch" in workflow
-    assert "aether/memory/memory.db" in workflow.split("name: Persist test-evolution evidence only")[0]
-    # The step must still be valid YAML with the heredoc inside the run block.
-    assert yaml.safe_load(workflow)["jobs"]["controlled-test-evolution"]["steps"]
-
-
-
-@production_workflow_only
-def test_controlled_evolution_chains_extra_attempts_inside_the_job_under_the_same_guards():
-    """A finished attempt is followed by up to CHAIN_MAX more in the same job: no push, no dispatch, same lock."""
-    text = (ROOT / ".github/workflows/aether_test_evolution.yml").read_text(encoding="utf-8")
-    job = yaml.safe_load(text)["jobs"]["controlled-test-evolution"]
-    names = [step.get("name", "") for step in job["steps"]]
-    chain = next(step for step in job["steps"] if step.get("name", "").startswith("Chain further attempts"))
-    assert names.index("Persist test-evolution evidence only") < names.index(chain["name"]) < names.index("Publish trial outcome")
-    assert "steps.guard.outputs.run_trial == 'true'" in chain["if"]
-    assert chain["env"]["CHAIN_MAX"] == "3" and chain["run"] == "bash scripts/aether-chain-attempts.sh"
-    assert job["timeout-minutes"] >= 90 and job["concurrency"]["group"] == "aether-cognitive-lock"
-    script = (ROOT / "scripts/aether-chain-attempts.sh").read_text(encoding="utf-8")
-    assert ">= 3000" in script and "stop:quota" in script and "the attempt recorded nothing" in script
-    assert "gh workflow run" not in script and "evolution_enabled" not in script
-    assert "gh workflow run aether_test_evolution.yml --ref main" in text  # continuous chain (owner 2026-12-18)
-    assert subprocess.run(["bash", "-n", str(ROOT / "scripts/aether-chain-attempts.sh")]).returncode == 0
-
-
-@production_workflow_only
 def test_status_digest_also_refreshes_after_attempts_but_not_more_than_every_five_hours():
     """C3/WF-03: scheduled runs were skipped by GitHub for a day; workflow_run refreshes it under a freshness guard."""
     workflow = yaml.safe_load((ROOT / ".github/workflows/aether_six_hourly_digest.yml").read_text(encoding="utf-8"))
@@ -459,3 +324,13 @@ def test_status_digest_also_refreshes_after_attempts_but_not_more_than_every_fiv
     for step in steps[1:]:
         assert "steps.fresh.outputs.skip != 'true'" in step["if"]
     assert workflow["permissions"] == {"contents": "read", "actions": "read", "issues": "write"}
+
+
+@production_workflow_only
+def test_retired_controlled_self_evolution_workflow_stays_absent_and_disabled():
+    """The owner retired autonomous controlled self-evolution; tests must not expect it to run."""
+    workflow = ROOT / ".github/workflows/aether_test_evolution.yml"
+    assert not workflow.exists()
+    settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
+    assert settings["security"]["evolution_enabled"] is False
+    assert settings["runtime"]["test_evolution_enabled"] is False
