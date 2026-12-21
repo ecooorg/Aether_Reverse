@@ -681,7 +681,7 @@ def run_project_evolution(
     if not targets:
         return {"status": "rejected_target", "reason": "no_eligible_source_files"}
     targets.sort(
-        key=lambda rel: hashlib.sha256(f"{seed}:{rel}".encode("utf-8")).digest()
+        key=lambda rel: hashlib.sha256(f"{seed}:{rel}".encode()).digest()
     )
     manifest_path = root / "MANIFEST.json"
     try:
