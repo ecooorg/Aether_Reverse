@@ -434,3 +434,12 @@ Connectors the AI assistant should have enabled for this project:
 - **Render**: only when a Render service is part of the task: deploy status and logs
 
 Check what is actually connected with `ListConnectors` at the start of a session; if a needed connector is missing, say which one in one line instead of asking the owner to edit files. Bright Data is not a connector here: its key is a Worker secret (`BRIGHTDATA_API_KEY`) and it is reached only through the Mosaic Worker. Secret values are never printed or committed.
+## Owner architecture decision — cross-evolution trial
+
+- Reverse has exactly one project-specific evolution mechanism. Its canonical implementation is the Reverse evolution engine in `aether/core/evolution.py`; no separate arena proposer may remain an independent evolution engine.
+- That same Reverse mechanism must support a target-project mode: during this trial its only target is the Genesis copy under `twin/`. Its future self-target mode must reuse the same generation, validation, evaluation, selection, application and rollback pipeline; only target and authority differ.
+- Cross-evolution is the only permitted evolution activity during the current trial. Both `security.evolution_enabled` and `security.test_evolution_enabled` must remain false. No self, shadow, test-lane, candidate-branch or background self-evolution may run.
+- Do not merge or copy Genesis's mechanism into Reverse. Preserve the distinct mechanisms as the basis of the competition.
+- The current `scripts/arena_patch.py` cross-proposal path is legacy and must not be treated as the canonical Reverse mechanism. Migration to the canonical engine is required before claiming the architecture is complete.
+- Lab is an independent evaluator; it does not own or standardize either agent's internal evolution mechanism.
+- All accepted changes during this trial are restricted to `twin/`; never modify the live core.
