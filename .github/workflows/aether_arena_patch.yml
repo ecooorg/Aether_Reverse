@@ -1,11 +1,15 @@
 name: Aether arena patches
 
-# Cross-arena (Aether_Lab docs/ARENA.md): Reverse improves the Genesis twin. Step 1 asks the model layer for small edits
-# to the parent-selection code in Genesis twin/ (reads text, executes nothing). Step 2 has NO keys: it checks every
-# proposal on Lab's public dev anchor in Lab's scrubbed runner and keeps only proposals that gain. The kept ones leave
-# as the artifact lab-arena-patches, which Aether_Lab pulls read-only. Touches nothing on main, never writes to Genesis.
-
+# Reverse improves the Genesis twin with its native model-backed candidate generation and Critic gate.
+# Lab independently post-evaluates each complete candidate tree on hidden-anchor and fresh tasks; only accepted, manifest-bound edits are emitted as read-only artifacts.
+# No live core or main tree is modified.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/native_arena.py"
+      - "aether/core/evolution.py"
+      - ".github/workflows/aether_arena_patch.yml"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
