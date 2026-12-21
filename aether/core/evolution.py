@@ -642,6 +642,7 @@ def run_project_evolution(
     *,
     evaluate_tree,
     max_files=4,
+    candidate_output_dir=None,
 ):
     """Generate and evaluate whole-twin candidates with Reverse's native model strategy.
 
@@ -693,6 +694,9 @@ def run_project_evolution(
     if not isinstance(baseline, dict) or baseline.get("ok") is not True:
         return {"status": "baseline_rejected", "baseline": baseline}
     results = []
+    output_root = Path(candidate_output_dir).resolve() if candidate_output_dir else None
+    if output_root is not None:
+        output_root.mkdir(parents=True, exist_ok=True)
     for index, target in enumerate(targets[:max(1, min(int(max_files), 8))]):
         source = root / target
         source_text = source.read_text(encoding="utf-8")
@@ -743,6 +747,8 @@ def run_project_evolution(
                     encoding="utf-8",
                 )
                 measured = evaluate_tree(candidate)
+                if output_root is not None:
+                    shutil.copytree(candidate, output_root / f"candidate-{index:03d}")
             except Exception as exc:
                 results.append({"target": target, "status": "candidate_rejected", "reason": type(exc).__name__})
                 continue
