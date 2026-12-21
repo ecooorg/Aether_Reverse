@@ -7,7 +7,7 @@ Read AGENTS.md first. It defines instruction precedence, safety boundaries and w
 1. Every live docs/*.md file is listed below and has a size limit. Prefer editing an existing topic document.
 2. One topic, one authoritative document. Task status lives only in NEXT.md; other files link task IDs without duplicating status.
 3. Every release has one CHANGELOG.md entry (max 2500 characters; 4.x only). Run IDs/evidence belong in NEXT.md or workflow state, not duplicated across docs.
-4. Finished/superseded docs are deleted. Condense long docs only after preserving a frozen *_arch copy in archive/. Archive files are immutable.
+4. Finished/superseded docs are deleted. Condense long docs only after preserving a frozen *_arch copy in archive/. Files ending in `_arch` are never edited or deleted.
 5. Do not paste logs or long evidence into docs; record run ID and SHA.
 6. Keep links valid, documents within budget, and current status consistent with ROADMAP.md and NEXT.md.
 
@@ -35,7 +35,9 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | GROUND specification, roadmap and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_ROADMAP.md, docs/AETHER_GROUNDING_DECISIONS.md |
 | TRACE specification, roadmap, decisions and scorecard | docs/AETHER_TRACE_SPEC.md, docs/AETHER_TRACE_ROADMAP.md, docs/AETHER_TRACE_DECISIONS.md, docs/AETHER_TRACE_SCORECARD.md |
 | Autonomous execution policy and readiness | docs/AI_EXECUTION_POLICY.md, docs/ITERATION_READINESS.md, docs/PRODUCT_AND_ITERATION_PLAN.md |
-| Self-improvement system, model routing, roles, lifecycle, capability evaluation, evolution memory and compliance | docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md, docs/AI_MODEL_ORCHESTRATION.md, docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md, docs/SELF_IMPROVEMENT_LIFECYCLE.md, docs/CAPABILITY_EVALUATION.md, docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md, docs/DOCUMENTATION_COMPLIANCE.md, docs/SELF_IMPROVEMENT_REQUIREMENTS.json |
+| Self-improvement specifications and registry | docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md, docs/AI_MODEL_ORCHESTRATION.md, docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md, docs/SELF_IMPROVEMENT_LIFECYCLE.md, docs/CAPABILITY_EVALUATION.md, docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md, docs/DOCUMENTATION_COMPLIANCE.md, docs/SELF_IMPROVEMENT_REQUIREMENTS.json |
+| Self-improvement traceability and four-repository synchronization | docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md, docs/SELF_IMPROVEMENT_SYNC.md, docs/SELF_IMPROVEMENT_SYNC.json |
+| Strategic injection records | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |
 | Session checkpoint (may be stale) | docs/EXECUTION_STATE.md |
 | Investigation skill and frozen originals | archive/research/skill-investigation_arch.md, archive/ |
 
