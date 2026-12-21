@@ -58,7 +58,6 @@ Existing provider configuration docs remain operational truth for live adapters 
 
 This document does not replace current provider configuration or authorize additional model providers. Current provider keys, model IDs, call ceilings and workflows remain governed by the existing operational documentation and repository configuration. No MR0–MR3 runtime router is claimed.
 
-
 ## Terminology disambiguation
 
 MR0–MR3 are model-requirement tiers only. They are not product capability or preservation levels. In Aether Reverse, L0–L3 already denotes the separate preservation/oracle-evidence scale; that existing meaning is unchanged and MUST NOT be used to describe model competence.
