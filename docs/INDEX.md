@@ -28,6 +28,7 @@ Read this first: one authoritative document per topic, so nothing is read twice 
 | Reverse security, benchmarks | `docs/SECURITY.md`, `docs/BENCHMARKS.md`, `docs/TRACE.md` | reference |
 | Audit findings (newest first) | `docs/AUDIT.md` | ledger |
 | Evolution launch plan | `docs/EVOLUTION_LAUNCH_PLAN.md` | plan |
+| Strategic injection protocol | `docs/STRATEGIC_EVOLUTION_INJECTIONS.md` | protocol |
 | GitHub delivery, CI, verification | `docs/GITHUB.md` | reference |
 | Aether architecture, operations, chat | `docs/AETHER_ARCHITECTURE.md`, `docs/AETHER_OPERATIONS.md`, `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`, `aether/AETHER.md`, `aether-api/README.md` | reference |
 | Aether evolution pipeline and gates | `docs/AETHER_EVOLUTION.md` | reference |
