@@ -748,7 +748,11 @@ def run_project_evolution(
                 )
                 measured = evaluate_tree(candidate)
                 if output_root is not None:
-                    shutil.copytree(\n                        candidate,\n                        output_root / f"candidate-{index:03d}",\n                        ignore=shutil.ignore_patterns(".git"),\n                    )
+                    shutil.copytree(
+                        candidate,
+                        output_root / f"candidate-{index:03d}",
+                        ignore=shutil.ignore_patterns(".git"),
+                    )
             except Exception as exc:
                 results.append({"target": target, "status": "candidate_rejected", "reason": type(exc).__name__})
                 continue
