@@ -440,7 +440,7 @@ Check what is actually connected with `ListConnectors` at the start of a session
 - That same Reverse mechanism must support a target-project mode: during this trial its only target is the Genesis copy under `twin/`. Its future self-target mode must reuse the same generation, validation, evaluation, selection, application and rollback pipeline; only target and authority differ.
 - Cross-evolution is the only permitted evolution activity during the current trial. Both `security.evolution_enabled` and `security.test_evolution_enabled` must remain false. No self, shadow, test-lane, candidate-branch or background self-evolution may run.
 - Do not merge or copy Genesis's mechanism into Reverse. Preserve the distinct mechanisms as the basis of the competition.
-- The current `scripts/arena_patch.py` cross-proposal path is legacy and must not be treated as the canonical Reverse mechanism. Migration to the canonical engine is required before claiming the architecture is complete.
+- `scripts/arena_patch.py` is retained only as a legacy compatibility path; no active Arena workflow invokes it. The canonical workflow entrypoint is `scripts/native_arena.py`, which delegates to `aether/core/evolution.py`.
 - Lab is an independent evaluator; it does not own or standardize either agent's internal evolution mechanism.
 - All accepted changes during this trial are restricted to `twin/`; never modify the live core.
 ### Mandatory source-payload growth guard
