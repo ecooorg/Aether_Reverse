@@ -1,0 +1,45 @@
+name: Strategic injection intake
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/strategic-injections/*.json"
+      - "scripts/arena_patch.py"
+      - "scripts/strategic_injections.py"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package JSON path relative to repository root"
+        required: true
+        default: "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.json"
+permissions:
+  contents: read
+concurrency:
+  group: sei-intake-reverse
+  cancel-in-progress: false
+jobs:
+  validate-and-stage:
+    if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Check hard source-size limits
+        run: python -m aether.core.size_limits
+      - name: Validate package and stage bounded queue
+        env:
+          PACKAGE: ${{ inputs.package || 'docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.json' }}
+        run: |
+          mkdir -p out/strategic-injections
+          python scripts/arena_patch.py intake --package "$PACKAGE" --queue out/strategic-injections/queue.json --executor reverse
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sei-validated-queue-reverse
+          path: out/strategic-injections/queue.json
+          retention-days: 90
