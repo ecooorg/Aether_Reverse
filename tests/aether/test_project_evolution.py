@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from aether.core import evolution
+
+
+def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monkeypatch):
+    twin = tmp_path / "twin"
+    twin.mkdir()
+    (twin / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (twin / "nested").mkdir()
+    (twin / "nested" / "other.py").write_text("OTHER = 3\n", encoding="utf-8")
+    original = (twin / "module.py").read_text(encoding="utf-8")
+
+    def fake_generate(target, hypothesis, source, generate):
+        assert target == "module.py"
+        return {"patch": "--- a/module.py\n+++ b/module.py\n@@ -1 +1 @@\n-VALUE = 1\n+VALUE = 2\n",
+                "attempts": 1, "repair_categories": []}
+
+    monkeypatch.setattr(evolution, "generate_candidate_patch", fake_generate)
+    def evaluate(tree):
+        value = (tree / "module.py").read_text(encoding="utf-8")
+        return {"ok": True, "accepted": "VALUE = 2" in value}
+
+    result = evolution.run_project_evolution(
+        SimpleNamespace(model_dump=lambda: {"target_component": "module.py"}),
+        {"approved": True, "approval_score": 1.0},
+        twin, evaluate_tree=evaluate, max_files=1,
+    )
+    assert result["status"] == "completed"
+    assert result["results"][0]["accepted"] is True
+    assert (twin / "module.py").read_text(encoding="utf-8") == original
+
+
+def test_reverse_project_evolution_rejects_non_twin_and_symlink(tmp_path):
+    not_twin = tmp_path / "project"
+    not_twin.mkdir()
+    assert evolution.run_project_evolution(
+        SimpleNamespace(model_dump=lambda: {}),
+        {"approved": True, "approval_score": 1.0},
+        not_twin, evaluate_tree=lambda _: {"ok": True},
+    )["status"] == "rejected_target"
+
+    twin = tmp_path / "twin"
+    twin.mkdir()
+    outside = tmp_path / "outside.py"
+    outside.write_text("VALUE = 1\n", encoding="utf-8")
+    (twin / "escape.py").symlink_to(outside)
+    result = evolution.run_project_evolution(
+        SimpleNamespace(model_dump=lambda: {}),
+        {"approved": True, "approval_score": 1.0},
+        twin, evaluate_tree=lambda _: {"ok": True},
+    )
+    assert result["status"] == "rejected_target"
+    assert "symlink" in result["reason"]
