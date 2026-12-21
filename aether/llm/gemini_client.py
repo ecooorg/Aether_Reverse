@@ -8,6 +8,9 @@ _TOKENS_THIS_PULSE = 0
 
 GEMINI_KEY_ENV_NAMES = (
     "GEMINI_API_KEY",
+    "GEMINI_API_KEY_1",
+    "GEMINI_API_KEY_2",
+    "GEMINI_API_KEY_3",
     "GEMINI_API_KEY_4",
     "GEMINI_API_KEY_5",
     "GEMINI_API_KEY_6",
@@ -83,7 +86,7 @@ def generate(prompt, deep=False, response_schema=None):
     if not keys:
         raise GeminiRequestError(
             "Gemini is not configured: add GEMINI_API_KEY or one of "
-            "GEMINI_API_KEY_4 through GEMINI_API_KEY_9 to Actions secrets"
+            "GEMINI_API_KEY_1 through GEMINI_API_KEY_9 to Actions secrets"
         )
     if _CALLS_THIS_PULSE >= runtime["max_api_calls_per_pulse"]:
         raise GeminiRequestError("Aether per-pulse API call budget exhausted")
@@ -112,7 +115,7 @@ def generate(prompt, deep=False, response_schema=None):
     budget_exhausted = False
 
     # Each key is tried in priority order, with the complete model cascade before
-    # moving to the next project. Seven keys × two models need at most 14 calls and fit the
+    # moving to the next project. Ten keys × two models need at most 20 calls and fit the
     # configured per-pulse cap (settings.yaml: runtime.max_api_calls_per_pulse).
     for key_index, key in enumerate(keys, 1):
         try:
