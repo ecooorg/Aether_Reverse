@@ -754,8 +754,11 @@ def run_project_evolution(
                 continue
             accepted = isinstance(measured, dict) and measured.get("ok") is True and measured.get("accepted") is True
             results.append({
-                "target": target, "status": "accepted" if accepted else "rejected",
-                "accepted": accepted, "evaluation": measured,
+                "target": target,
+                "candidate_index": index,
+                "status": "accepted" if accepted else "rejected",
+                "accepted": accepted,
+                "evaluation": measured,
                 "candidate_patch_sha256": hashlib.sha256(generation["patch"].encode("utf-8")).hexdigest(),
             })
     return {
