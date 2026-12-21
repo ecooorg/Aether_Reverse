@@ -1,7 +1,5 @@
 from repo_role import production_workflow_only
-import json
 import re
-import subprocess
 
 import yaml
 from pathlib import Path
