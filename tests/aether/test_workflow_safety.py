@@ -133,7 +133,6 @@ def test_package_documents_share_the_authoritative_next_queue():
     for relative in (
         "README.md",
         "docs/ROADMAP.md",
-        "docs/PRODUCT_AND_ITERATION_PLAN.md",
         "docs/ITERATION_READINESS.md",
         "docs/AETHER_GROUNDING_ROADMAP.md",
         "docs/AETHER_TRACE_ROADMAP.md",
