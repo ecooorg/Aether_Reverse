@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import hashlib\nimport json\nfrom types import SimpleNamespace
+import hashlib
+import json\nfrom types import SimpleNamespace
 
 from aether.core import evolution
 
@@ -10,7 +11,19 @@ def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monke
     twin.mkdir()
     (twin / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
     (twin / "nested").mkdir()
-    (twin / "nested" / "other.py").write_text("OTHER = 3\n", encoding="utf-8")
+    (twin / "nested" / "other.py").write_text("OTHER = 3\\n", encoding="utf-8")
+    files = []
+    for item in sorted(twin.rglob("*.py")):
+        data = item.read_bytes()
+        files.append({
+            "path": item.relative_to(twin).as_posix(),
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        })
+    (twin / "MANIFEST.json").write_text(
+        json.dumps({"files": files, "total_bytes": sum(row["bytes"] for row in files)}),
+        encoding="utf-8",
+    )
     original = (twin / "module.py").read_text(encoding="utf-8")
 
     def fake_generate(target, hypothesis, source, generate):
