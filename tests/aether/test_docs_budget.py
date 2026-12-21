@@ -224,3 +224,22 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
     index = (docs / "INDEX.md").read_text(encoding="utf-8")
     assert "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md" in index
     assert "SELF_IMPROVEMENT_SYNC.md" in index
+
+
+def test_archived_launch_plans_are_not_live_instructions():
+    archived = (
+        "docs/EVOLUTION_LAUNCH_PLAN.md",
+        "docs/PRODUCT_AND_ITERATION_PLAN.md",
+    )
+    for relative in archived:
+        assert not (ROOT / relative).exists(), relative
+    for relative in (
+        "AGENTS.md",
+        "NEXT.md",
+        "docs/INDEX.md",
+        "docs/ROADMAP.md",
+        "docs/AETHER_COGNITIVE_DEVELOPMENT.md",
+    ):
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        assert "EVOLUTION_LAUNCH_PLAN.md" not in content, relative
+        assert "PRODUCT_AND_ITERATION_PLAN.md" not in content, relative

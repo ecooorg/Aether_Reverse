@@ -4,7 +4,7 @@ Current handoff checkpoint for multi-step work. This file is navigation and sess
 
 **Status:** IN_PROGRESS
 **Reviewed:** 2026-12-21
-**Product version:** 4.127.0
+**Product version:** 4.128.0
 **Current status authority:** [ROADMAP.md](ROADMAP.md) for product/phase state and [NEXT.md](../NEXT.md) for ordered tasks, task IDs and exact-SHA evidence.
 **Normative self-improvement architecture:** the synchronized `SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md` and its specialized documents, mirrored across Genesis, Reverse, Lab and private Aether-data.
 **Safety baseline:** production evolution remains disabled (`evolution_enabled=false`); G5 remains shadow; existing allowlists, protected paths, sandbox, remote checks and rollback gates are unchanged. This documentation cleanup grants no execution or promotion authority.

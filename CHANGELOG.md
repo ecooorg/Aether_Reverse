@@ -1,3 +1,6 @@
+## 4.128 — Archive guard test
+Docs only: added regression checks that superseded launch plans stay out of active paths and instructions.
+
 ## 4.127 — Documentation cleanup
 Docs only: kept NEXT.md within its UTF-8 budget; no runtime changes.
 

@@ -41,4 +41,4 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Current session checkpoint (handoff only; status is in ROADMAP.md and NEXT.md) | docs/EXECUTION_STATE.md |
 | Investigation skill and frozen originals | archive/research/skill-investigation_arch.md, archive/ |
 
-Last reviewed against product version **4.127.0**.
+Last reviewed against product version **4.128.0**.
