@@ -10,7 +10,7 @@ TITLE="Aether paused: source payload size limit reached"
 def status(root=ROOT, token=None, config=None):
     old=os.environ.get("ECOOORG_DATA_TOKEN")
     if token is not None: os.environ["ECOOORG_DATA_TOKEN"]=token
-    try: return check(root, require_data=True)
+    try: return check(root, require_data=(token is None))
     finally:
         if token is not None:
             if old is None: os.environ.pop("ECOOORG_DATA_TOKEN",None)
