@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check hard source-size limits
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: python -m aether.core.size_limits
       - name: Validate package and stage bounded queue
         env:
