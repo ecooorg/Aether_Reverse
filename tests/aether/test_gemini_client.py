@@ -45,7 +45,7 @@ def test_configured_keys_are_ordered_and_deduplicated(monkeypatch):
     for index, name in enumerate(KEY_NAMES):
         monkeypatch.setenv(name, "shared-key" if index == 1 else f"key-{index}")
     assert gemini_client._configured_api_keys() == [
-        "key-0", "shared-key", "key-2", "key-3", "key-4", "key-5", "key-6"
+        "key-0", "shared-key", "key-2", "key-3", "key-4", "key-5", "key-6", "key-7", "key-8", "key-9"
     ]
 
 
@@ -82,10 +82,9 @@ def test_generate_falls_back_from_primary_to_first_secondary_key(monkeypatch):
                 text="ok", usage_metadata=SimpleNamespace(total_token_count=3)
             )
 
+    _clear_keys(monkeypatch)
     monkeypatch.setenv("GEMINI_API_KEY", "bad-primary")
     monkeypatch.setenv("GEMINI_API_KEY_4", "good-four")
-    for name in KEY_NAMES[2:]:
-        monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
     monkeypatch.setattr("google.genai.Client", FakeClient)
     recorded = []
@@ -133,7 +132,7 @@ def test_generate_falls_back_through_all_nine_secondary_keys(monkeypatch):
 
 
 def test_full_two_model_cascade_reaches_tenth_key_within_pulse_budget(monkeypatch):
-    keys = [f"credential-{index}" for index in range(7)]
+    keys = [f"credential-{index}" for index in range(10)]
     models = ["model-a", "model-b"]
     calls = []
     for name, value in zip(KEY_NAMES, keys, strict=True):
