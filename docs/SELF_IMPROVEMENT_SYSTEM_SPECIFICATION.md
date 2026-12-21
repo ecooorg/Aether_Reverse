@@ -60,7 +60,7 @@ A green CI run proves only that its checks passed for the exact revision. Distin
 
 ## 7. Model selection
 
-Route by demonstrated task competence, not hard-coded brand ranking. L0–L3 describe task requirements, not permanent model rankings. Eligibility requires current evidence for exact provider/model, task family, output contract, context, tools and safety constraints. Fallback MUST preserve the required level; otherwise block the task and continue independent work. This specification does not connect providers or grant credentials.
+Route by demonstrated task competence, not hard-coded brand ranking. MR0–MR3 describe task requirements, not permanent model rankings. Eligibility requires current evidence for exact provider/model, task family, output contract, context, tools and safety constraints. Fallback MUST preserve the required level; otherwise block the task and continue independent work. This specification does not connect providers or grant credentials.
 
 ## 8. Genesis and Reverse independence
 
@@ -89,5 +89,5 @@ The following are repository-specific facts, not new permissions or status chang
 
 - Reverse's existing Aether evolution, GROUND and TRACE specifications remain authoritative for the implemented architecture and current gates.
 - The current operational state must be read from docs/ROADMAP.md and NEXT.md. The live evolution pipeline is documented as disabled (evolution_enabled=false); A2 test-evolution behavior and G5 shadow status retain their existing boundaries.
-- This L0–L3 router, strategic model roles and agent-level capability suite are target specifications, not implemented runtime components. This documentation does not authorize new provider integrations or a new product track.
+- This MR0–MR3 router, strategic model roles and agent-level capability suite are target specifications, not implemented runtime components. This documentation does not authorize new provider integrations or a new product track.
 - Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through the existing roadmap and task queue.

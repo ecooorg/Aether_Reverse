@@ -1,3 +1,13 @@
+## Audit 99 — Model-tier terminology disambiguation (documentation-only)
+
+- Identified a naming collision: the proposed L0–L3 model routing levels would overlap Reverse's existing L0–L3 preservation/oracle-evidence levels.
+- Renamed the model requirement tiers to MR0–MR3 in the system specification, orchestration contract and requirements registry. The existing preservation-level meaning remains unchanged.
+- No product code, provider configuration, execution permission, autonomy setting or promotion gate changed.
+
+**Status:** closed in 4.121.0, documentation-only maintenance. Exact-SHA verification is pending.
+
+---
+
 ## Audit 98 — Self-improvement documentation architecture (documentation-only)
 
 - Consolidated the Owner-approved target architecture into one parent specification and focused topic-owner documents for model orchestration, roles, lifecycle, agent capability evaluation, evolution memory and documentation compliance.
