@@ -1,3 +1,9 @@
+## 4.127 — NEXT byte-budget adjustment
+
+Reduced the historical-plan handoff note to keep NEXT.md within its existing UTF-8 byte budget. No runtime or safety-policy changes.
+
+**Verification:** exact-SHA checks pending.
+
 ## 4.126 — Checkpoint and NEXT size-gate repair
 
 Shortened the archived-plan handoff note in NEXT.md to remain within the existing byte budget and restored explicit checkpoint headings without duplicating task statuses. No runtime or safety-policy changes.
