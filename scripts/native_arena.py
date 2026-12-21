@@ -1,5 +1,5 @@
 """Run Reverse's native evolution mechanism against the complete Genesis twin."""
-"""Native arena entry point with task-aware SEI candidate synthesis."""
+# Native arena entry point with task-aware SEI candidate synthesis.
 from __future__ import annotations
 
 import argparse
