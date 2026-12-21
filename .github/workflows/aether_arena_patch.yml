@@ -6,6 +6,8 @@ name: Aether arena patches
 # as the artifact lab-arena-patches, which Aether_Lab pulls read-only. Touches nothing on main, never writes to Genesis.
 
 on:
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       trigger:
