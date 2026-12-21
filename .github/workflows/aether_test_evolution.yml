@@ -138,7 +138,11 @@ jobs:
           except (OSError, ValueError):
               state = {}
           attempts = int(state.get("attempt_count", 0))
-          run_trial = attempts < 3000
+          settings = Path("aether/config/settings.yaml").read_text(encoding="utf-8")
+          test_lane_enabled = "  test_evolution_enabled: true" in settings
+          run_trial = attempts < 3000 and test_lane_enabled
+          if not test_lane_enabled:
+              print("Controlled test evolution is paused by security.test_evolution_enabled=false.")
           limits = size_limits.status()
           if limits["paused"]:
               run_trial = False
