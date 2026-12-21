@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
         patch = {"schema": "arena-patch@1", "twin": "aether_genesis", "edits": edits}
         name = f"reverse-{row['candidate_index']:03d}.json"
         (patches_dir / name).write_text(
-            json.dumps(patch, indent=2, sort_keys=True) + "\\n",
+            json.dumps(patch, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         written += 1
@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         "patches_written": written,
     }
     (args.out / "arena-patch-report.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\\n",
+        json.dumps(report, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({
