@@ -198,3 +198,24 @@ def test_self_improvement_documents_are_registered_and_present():
     for name in required:
         assert name in index
         assert (ROOT / "docs" / name).is_file()
+
+
+def test_self_improvement_sync_matrix_covers_all_four_repositories():
+    import json
+
+    docs = ROOT / "docs"
+    sync = json.loads((docs / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8"))
+    assert sync["repositories"] == [
+        "ecooorg/Aether_Genesis",
+        "ecooorg/Aether_Reverse",
+        "ecooorg/Aether_Lab",
+        "ecooorg/Aether-data",
+    ]
+    assert sync["shared_core"]["version"] == "v5"
+    assert sync["shared_core"]["sha256"] == "5f1789beafddcc3d7582100dac520445744c32fc1fe77aa1191ccf6725297c96"
+    matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
+    for requirement in (f"SIS-{number:03d}" for number in range(1, 17)):
+        assert requirement in matrix
+    index = (docs / "INDEX.md").read_text(encoding="utf-8")
+    assert "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md" in index
+    assert "SELF_IMPROVEMENT_SYNC.md" in index
