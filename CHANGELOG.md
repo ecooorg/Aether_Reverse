@@ -1,3 +1,6 @@
+## 4.132 — Follow Control Center asset redirects
+The Worker smoke test now follows the expected static-asset redirect before validating the Control Center document and its final response code.
+
 ## 4.131 — Worker deployment verification
 Added explicit status diagnostics to the Worker smoke checks so the private diagnostics API and Control Center static asset are independently verified.
 

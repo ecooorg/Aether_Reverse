@@ -118,8 +118,9 @@ jobs:
           publish_status=$(curl --silent --show-error -o /tmp/aether-diagnostics-publish.json -w '%{http_code}' -X POST -H "Content-Type: application/json" -d '{"schema":"aether-diagnostics@1"}' "$url/api/diagnostics/publish")
           echo "Unauthenticated publish status: $publish_status"
           test "$publish_status" = "401"
-          dashboard_status=$(curl --silent --show-error -o /tmp/aether-diagnostics.html -w '%{http_code}' "$url/diagnostics.html")
-          echo "Control Center asset status: $dashboard_status"
+          dashboard_result=$(curl --location --silent --show-error -o /tmp/aether-diagnostics.html -w '%{http_code} %{url_effective}' "$url/diagnostics.html")
+          dashboard_status="${dashboard_result%% *}"
+          echo "Control Center asset result: $dashboard_result"
           test "$dashboard_status" = "200"
           grep -F '<title>Aether — Control Center</title>' /tmp/aether-diagnostics.html
           rm -f wrangler.toml /tmp/aether-api-me.json /tmp/aether-diagnostics.json /tmp/aether-diagnostics-publish.json /tmp/aether-diagnostics.html
