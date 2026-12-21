@@ -477,4 +477,4 @@ The migration is not yet qualified. Continue collecting cross-direction candidat
 
 ## Strategic evolution injections
 
-- When the Owner requests a new strategic injection package, follow the canonical protocol in [Aether_Lab `docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether_Lab/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md). Prepare/consume proposals only within Reverse's independent architecture and existing safety and twin-only trial boundaries; record measured outcomes for learning.
+- When the Owner requests a new strategic injection package, follow the canonical protocol in [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether_Reverse/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md). Prepare/consume proposals only within Reverse's independent architecture and existing safety and twin-only trial boundaries; record measured outcomes for learning.
