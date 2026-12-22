@@ -202,7 +202,7 @@ Evidence records are stored locally as atomic JSON files indexed by evidence ID 
 
 ## Safety and process control
 
-0.1.0 safe defaults and known gaps are described in [SECURITY.md](SECURITY.md). The core works locally and does not send target binaries to external models automatically; the external model must not receive unrestricted access to the local system.
+0.1.0 safe defaults and known gaps are described in [AGENTS.md](../AGENTS.md) for repository safety boundaries. The core works locally and does not send target binaries to external models automatically; the external model must not receive unrestricted access to the local system.
 
 (Condensed in 4.20; full section: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/docs/ARCHITECTURE_arch.md`.)
 
