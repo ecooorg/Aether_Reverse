@@ -1,3 +1,7 @@
+## 4.146 — Target the isolated Genesis parent selector without widening limits
+
+Native Cross-Evolution now prioritizes `src/aether_genesis/parent_selection.py`, a focused module extracted from the larger Genesis evolution engine. The default 50 KB per-file candidate cap and 20 MiB whole-tree ceiling remain unchanged. Added regression coverage proving priority selection while excluding oversized non-priority files. The receiver snapshot must be synchronized before the next acceptance round. No security gate or promotion authority changed.
+
 ## 4.145 — Prioritize the measured Genesis parent-selector target
 
 Native Arena now prioritizes `src/aether_genesis/evolution.py`, the module containing the Lab-measured `ParentSelector`. The exact priority target may be up to 80 KB; all other candidate files retain the 50 KB limit and the 20 MiB project-tree ceiling is unchanged. Added regression coverage for deterministic target priority and disposable candidate isolation. No publication authority or security gate changed.

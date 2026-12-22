@@ -60,14 +60,18 @@ def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monke
 
 
 
-def test_priority_target_above_default_size_cap_is_selected_first(tmp_path, monkeypatch):
+
+def test_priority_target_is_selected_first_within_default_size_cap(tmp_path, monkeypatch):
     twin = tmp_path / "twin"
-    target_path = "src/aether_genesis/evolution.py"
+    target_path = "src/aether_genesis/parent_selection.py"
     target = twin / target_path
     target.parent.mkdir(parents=True)
-    original = "VALUE = 1\n" + "# padding\n" * 6000
+    original = "VALUE = 1\n" + "# selector\n" * 20
     target.write_text(original, encoding="utf-8")
     (twin / "small.py").write_text("SMALL = 1\n", encoding="utf-8")
+    large = twin / "src/aether_genesis/evolution.py"
+    large.write_text("# large source\n" * 6000, encoding="utf-8")
+    assert large.stat().st_size > 50_000
     files = []
     for item in sorted(twin.rglob("*.py")):
         data = item.read_bytes()
@@ -80,7 +84,6 @@ def test_priority_target_above_default_size_cap_is_selected_first(tmp_path, monk
         json.dumps({"files": files, "total_bytes": sum(row["bytes"] for row in files)}),
         encoding="utf-8",
     )
-    assert len(original.encode("utf-8")) > 50_000
 
     def fake_generate(target, hypothesis, source, generate):
         assert target == target_path

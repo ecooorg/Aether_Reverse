@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     seed = runner.anchor.derive_seed(token)
 
     hypothesis = ConsciousHypothesis(
-        target_component="src/aether_genesis/evolution.py",
+        target_component="src/aether_genesis/parent_selection.py",
         intervention="improve the measured Genesis ParentSelector using bounded changes to its implementation",
         expected_effect="improve both Lab hidden-anchor and fresh-set parent-selection performance without new failures",
         risk_factors=["behavioral regression", "compatibility", "security"],

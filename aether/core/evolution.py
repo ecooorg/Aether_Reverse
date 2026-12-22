@@ -679,8 +679,7 @@ def run_project_evolution(
             if source_bytes > 20 * 1024 * 1024:
                 return {"status": "rejected_target", "reason": "project_tree_exceeds_20_MiB"}
             size = item.stat().st_size
-            priority_limit = 80_000 if rel.as_posix() == priority_target else 50_000
-            if item.suffix in {".py", ".ts", ".tsx", ".js", ".mjs"} and size <= priority_limit:
+            if item.suffix in {".py", ".ts", ".tsx", ".js", ".mjs"} and size <= 50_000:
                 targets.append(rel.as_posix())
     if not targets:
         return {"status": "rejected_target", "reason": "no_eligible_source_files"}
