@@ -8,7 +8,7 @@ export interface DecisionInput {
     validationPassed?: boolean | null;
     /** Explicit behavior break observed. */
     behaviorBroken?: boolean;
-    /** Optional human notes. */
+    /** Optional decision notes. */
     notes?: string[];
 }
 /**
