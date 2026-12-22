@@ -75,3 +75,17 @@ def test_cross_evolution_intervention_is_target_causal():
 
 def test_author_report_target_label_uses_exact_receiver_path():
     assert native_arena._target_label(Path("genesis/arena_target")) == "genesis/arena_target"
+
+
+
+def test_targeted_candidate_plan_repeats_only_lab_measured_parent_selector():
+    plan = native_arena._targeted_candidate_plan(500, 8)
+    assert len(plan) == 8
+    assert [row["search_seed"] for row in plan] == list(range(500, 508))
+    assert {row["target"] for row in plan} == {native_arena.PARENT_SELECTION_TARGET}
+    assert all(row["max_files"] == 1 for row in plan)
+
+
+def test_targeted_candidate_plan_rejects_unbounded_requests():
+    with pytest.raises(ValueError, match="invalid_targeted_candidate_plan"):
+        native_arena._targeted_candidate_plan(500, 9)

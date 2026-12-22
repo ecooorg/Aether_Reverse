@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.170.0.
+Updated: 2026-12-22. Product release: 4.171.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -40,6 +40,8 @@ Added `config/agent-contract-manifest.json` defining common role IDs and tier fl
 
 ## Verified operational evidence
 
+- Reverse author run `51165429038` on 4.170 source SHA `d8ca719dbe518216bbdc80a69f18007e54b1be74` produced 8 candidate attempts: 7 rejected with zero gain on both Lab streams and 1 generation failure. Only `src/aether_genesis/parent_selection.py` is loaded by the Genesis-family Lab evaluator; the other 7 file targets were not evaluator-relevant. Release 4.171.0 therefore runs eight independent one-file attempts against that measured module, each with a distinct seed and its own critic gate.
+- Genesis author run `51165949733` on source SHA `32f1b6260773af717a1930b25b1b6fde46929355` produced 8 deterministic mutations on unrelated Reverse files; all quality deltas were `0.0`. Genesis 0.12.18 targets the two files actually loaded by the Reverse-family Lab evaluator (`aether/core/outcome_predictor.py` and `aether/core/evolution_fitness.py`) in bounded two-candidate batches. Its exact-SHA CI and new author run are pending.
 - Reverse Aether CI `51164236166`, Capabilities `51164235965`, Structure `51164236169`, Source payload size guard `51164235961`, Supply chain `51164235935`, Aether sleep `51164235999`, Aether measurement `51164236135` and Twin apply `51164236115` all passed on exact product SHA `be92f6041cbb71b98ead2fd34b1a4eebde9890da`. Twin apply wrote `none_accepted` receipts for Lab rounds `20261222T185048Z` and `20261222T194107Z`; it made no target-tree changes, so the independent post-check was correctly skipped.
 - The current Genesis `arena_target/APPLIED.json` still has no receipts for those two rounds. The last Lab continuity monitor (`51130561224`) was RED with `missing_receipt` in both directions and `qualified_72h=false`; it predates the new Reverse receipts and must be rerun after Genesis processes the same rounds.
 - Release 4.170.0 corrects Reverse author-report target metadata from the retired `genesis/twin` label to the exact `genesis/arena_target` path and makes the per-file intervention explicitly causal to the measured parent-selection objective. The push path triggers a fresh bounded Reverse author run; acceptance is not presumed.
@@ -80,7 +82,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 2 — Unify the cross-evolution target and receipt contract
 
-**Priority:** P0. **Status:** implementation and regression tests committed; Genesis `arena_target` synchronized; Lab read-only receipt continuity verifier and phase-0 check are live; Lab CI passed on exact SHA `53b0fee80d43e1831df10569ed280249d1acfff7` (run `51151604493`); Reverse Aether CI and Capabilities passed on exact SHA `be92f6041cbb71b98ead2fd34b1a4eebde9890da` (runs `51164236166` and `51164235965`); Twin apply run `51164236115` succeeded and recorded no-accepted receipts for rounds `20261222T185048Z` and `20261222T194107Z`; post-check was correctly skipped because no target files changed. A fresh accepted candidate and both-direction post-check evidence remain pending.
+**Priority:** P0. **Status:** implementation and regression tests committed; Genesis `arena_target` synchronized; Lab read-only receipt continuity verifier and phase-0 check are live; Lab CI passed on exact SHA `53b0fee80d43e1831df10569ed280249d1acfff7` (run `51151604493`); Reverse Aether CI and Capabilities passed on exact SHA `be92f6041cbb71b98ead2fd34b1a4eebde9890da` (runs `51164236166` and `51164235965`); Twin apply run `51164236115` succeeded and recorded no-accepted receipts for rounds `20261222T185048Z` and `20261222T194107Z`; post-check was correctly skipped because no target files changed. A fresh accepted candidate and both-direction post-check evidence remain pending; 4.171.0 now runs independent one-file candidate batches against the Lab-measured ParentSelector module, with exact-SHA CI and the new author run pending.
 
 - A-04: Genesis and Reverse receiver sync/rollback workflows use isolated `arena_target/` copies; Genesis manifest is bound to source SHA `60217cde43d924767882bb9d8b052fcb78b2d3e0` via sync commit `aa5884f61212f5994962b50657dbd325c446fa14`; Genesis CI `51114059140` passed; Lab twin paths are aligned.
 - A-05: Lab result and post-check reports now carry exact evaluator revision/version; the shared target-tree digest excludes `APPLIED.json` to avoid self-reference.

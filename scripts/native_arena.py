@@ -73,9 +73,27 @@ def _cross_evolution_intervention() -> str:
     )
 
 
+PARENT_SELECTION_TARGET = "src/aether_genesis/parent_selection.py"
+
+
 def _target_label(twin: Path) -> str:
     """Return the exact receiver path used by the author workflow."""
     return Path(twin).as_posix()
+
+
+def _targeted_candidate_plan(seed: int, count: int) -> list[dict[str, Any]]:
+    """Create independent candidate attempts against the module measured by Lab."""
+    if not 1 <= count <= 8 or seed < 0:
+        raise ValueError("invalid_targeted_candidate_plan")
+    return [
+        {
+            "candidate_index": index,
+            "search_seed": seed + index,
+            "target": PARENT_SELECTION_TARGET,
+            "max_files": 1,
+        }
+        for index in range(count)
+    ]
 
 
 def _cross_evolution_objective(noise: float, seed: int) -> tuple[str, list[str]]:
@@ -131,7 +149,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--snapshot-root", type=Path, default=ROOT)
     parser.add_argument("--proposals", type=Path, default=ROOT / "artifacts" / "sei-proposals")
     parser.add_argument("--count", type=int, default=12)
-    parser.add_argument("--max-files", type=int, default=4)
+    parser.add_argument(
+        "--max-files",
+        type=int,
+        default=4,
+        help="total candidate budget (1-8); each independent attempt targets measured ParentSelector",
+    )
     parser.add_argument("--search-seed", type=int)
     args = parser.parse_args(argv)
 
@@ -180,20 +203,11 @@ def main(argv: list[str] | None = None) -> int:
     seed = runner.anchor.derive_seed(token)
 
     search_seed = args.search_seed if args.search_seed is not None else args.round_id
-    expected_effect, risk_factors = _cross_evolution_objective(float(noise), search_seed)
-    hypothesis = ConsciousHypothesis(
-        target_component="src/aether_genesis/parent_selection.py",
-        intervention=_cross_evolution_intervention(),
-        expected_effect=expected_effect,
-        risk_factors=risk_factors,
-        stop_rule="reject any candidate that fails Lab post-check or source integrity",
+    candidate_plan = _targeted_candidate_plan(
+        search_seed, max(1, min(8, int(args.max_files)))
     )
     critic_settings = copy.deepcopy(load_settings())
     critic_settings["security"]["allowed_evolution_paths"] = ["**"]
-    critic_result = mental_simulation(hypothesis, critic_settings)
-    if critic_result.get("approved") is not True:
-        print(json.dumps({"status": "critic_rejected", "critic": critic_result}))
-        return 4
 
     def evaluate_tree(tree: Path) -> dict[str, Any]:
         if tree.resolve() == args.twin.resolve():
@@ -211,15 +225,89 @@ def main(argv: list[str] | None = None) -> int:
     candidate_dir = args.out / "candidates"
     if candidate_dir.exists():
         shutil.rmtree(candidate_dir)
-    result = run_project_evolution(
-        hypothesis,
-        critic_result,
-        args.twin,
-        evaluate_tree=evaluate_tree,
-        max_files=args.max_files,
-        candidate_output_dir=candidate_dir,
-        seed=search_seed,
-    )
+    candidate_results: list[dict[str, Any]] = []
+    critic_batches: list[dict[str, Any]] = []
+    baseline = None
+    selected_parent_sha256 = None
+    result_status = "completed"
+    for plan in candidate_plan:
+        expected_effect, risk_factors = _cross_evolution_objective(
+            float(noise), plan["search_seed"]
+        )
+        hypothesis = ConsciousHypothesis(
+            target_component=plan["target"],
+            intervention=_cross_evolution_intervention(),
+            expected_effect=expected_effect,
+            risk_factors=risk_factors,
+            stop_rule="reject any candidate that fails Lab post-check or source integrity",
+        )
+        critic_result = mental_simulation(hypothesis, critic_settings)
+        critic_batches.append({
+            "candidate_index": plan["candidate_index"],
+            "search_seed": plan["search_seed"],
+            "result": critic_result,
+        })
+        if critic_result.get("approved") is not True:
+            candidate_results.append({
+                "candidate_index": plan["candidate_index"],
+                "target": plan["target"],
+                "search_seed": plan["search_seed"],
+                "status": "critic_rejected",
+                "accepted": False,
+            })
+            continue
+        batch_dir = candidate_dir / f"batch-{plan['candidate_index']:02d}"
+        batch_result = run_project_evolution(
+            hypothesis,
+            critic_result,
+            args.twin,
+            evaluate_tree=evaluate_tree,
+            max_files=plan["max_files"],
+            candidate_output_dir=batch_dir,
+            seed=plan["search_seed"],
+        )
+        if batch_result.get("status") != "completed":
+            result_status = str(batch_result.get("status", "failed"))
+            shutil.rmtree(batch_dir, ignore_errors=True)
+            break
+        if baseline is None:
+            baseline = batch_result.get("baseline")
+        elif batch_result.get("baseline") != baseline:
+            raise RuntimeError("baseline_changed_between_metric_target_batches")
+        for local_index, row in enumerate(batch_result.get("results", [])):
+            candidate_index = plan["candidate_index"]
+            candidate_row = dict(row)
+            candidate_row["candidate_index"] = candidate_index
+            candidate_row["search_seed"] = plan["search_seed"]
+            candidate_row["metric_target"] = plan["target"]
+            source_candidate = batch_dir / f"candidate-{local_index:03d}"
+            if source_candidate.is_dir():
+                shutil.copytree(
+                    source_candidate, candidate_dir / f"candidate-{candidate_index:03d}"
+                )
+            candidate_results.append(candidate_row)
+        selected_parent_sha256 = batch_result.get(
+            "selected_parent_sha256", selected_parent_sha256
+        )
+        shutil.rmtree(batch_dir, ignore_errors=True)
+    result = {
+        "status": result_status,
+        "strategy": "reverse.generate_candidate_patch+critic-gated:metric-targeted-batches",
+        "baseline": baseline,
+        "candidate_count": sum(
+            1 for row in candidate_results if row.get("status") != "critic_rejected"
+        ),
+        "attempt_count": len(candidate_plan),
+        "selected_parent_sha256": selected_parent_sha256,
+        "candidate_output_dir": str(candidate_dir),
+        "metric_target": PARENT_SELECTION_TARGET,
+        "candidate_seeds": [plan["search_seed"] for plan in candidate_plan],
+        "results": candidate_results,
+    }
+    if not any(batch["result"].get("approved") is True for batch in critic_batches):
+        print(json.dumps({"status": "critic_rejected", "critic_batches": critic_batches}))
+        return 4
+    critic_result = critic_batches[0]["result"]
     patches_dir = args.out / "patches"
     patches_dir.mkdir(exist_ok=True)
     baseline_files = {
@@ -281,6 +369,9 @@ def main(argv: list[str] | None = None) -> int:
         "round_id": args.round_id,
         "search_seed": args.search_seed if args.search_seed is not None else args.round_id,
         "critic": critic_result,
+        "critic_batches": critic_batches,
+        "candidate_seeds": [plan["search_seed"] for plan in candidate_plan],
+        "metric_target": PARENT_SELECTION_TARGET,
         "noise": noise,
         "result": result,
         "patches_written": written,

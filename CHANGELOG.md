@@ -1,3 +1,7 @@
+## 4.171 — Target cross-evolution candidates to measured modules
+
+Run independent bounded candidate batches against the Genesis `ParentSelector` module measured by Lab, instead of spending the candidate budget on unrelated files. Each attempt receives its own seed and critic gate; no live-core code or promotion authority changed.
+
 ## 4.170 — Align cross-evolution target evidence
 
 Bind Reverse author reports to the exact `genesis/arena_target` path and keep per-file candidate instructions causally aligned with the measured parent-selection objective. Added focused regression tests; no live-core or promotion authority changed.
