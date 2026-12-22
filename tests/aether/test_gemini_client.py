@@ -1,8 +1,11 @@
+import json
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 
 from aether.llm import gemini_client
+from aether.core.model_orchestration import ModelProfile, role_contracts
 
 
 KEY_NAMES = (
@@ -263,3 +266,79 @@ def test_model_fallback_attempts_consume_each_api_call_budget(monkeypatch):
         gemini_client.generate("hello")
     assert calls == ["first-model"]
     assert gemini_client._CALLS_THIS_PULSE == 1
+
+
+
+def _qualified_profile():
+    now = datetime.now(UTC)
+    return ModelProfile(
+        provider="google-gemini",
+        model="measured-gemini-model",
+        revision="2026-12-22",
+        tier=2,
+        task_families=("researcher", "critic"),
+        capabilities=("research", "critique"),
+        modalities=("text",),
+        tools=(),
+        data_classes=("public", "internal"),
+        context_tokens=32000,
+        input_limit=16000,
+        output_limit=2048,
+        quality=0.9,
+        reliability=0.98,
+        latency_ms=900,
+        cost_per_1k=0.01,
+        available=True,
+        evaluated_at=now - timedelta(minutes=1),
+        expires_at=now + timedelta(days=1),
+        suite_sha256="a" * 64,
+        evaluator_sha256="b" * 64,
+        prompt_sha256="c" * 64,
+        config_sha256="d" * 64,
+        config_version="gemini-config@1",
+        evidence_ids=("qualification-run-1",),
+    )
+
+
+def test_routed_generation_uses_only_the_measured_model(monkeypatch):
+    calls = []
+
+    class FakeClient:
+        def __init__(self, api_key):
+            self.api_key = api_key
+            self.models = self
+
+        def generate_content(self, model, **kwargs):
+            calls.append(model)
+            return SimpleNamespace(text='{"verdict":"passed"}', usage_metadata=None)
+
+    _clear_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "route-key")
+    monkeypatch.setenv("MODEL_CASCADE_LIGHT", "unqualified-a,unqualified-b")
+    monkeypatch.setattr(gemini_client, "load_settings", lambda: _runtime())
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    monkeypatch.setattr(gemini_client, "record_api_call", lambda: None)
+    monkeypatch.setattr(gemini_client, "record_tokens", lambda count: None)
+    gemini_client.reset_pulse_budget()
+
+    response = gemini_client.generate_routed("task", _qualified_profile())
+    assert json.loads(response)["verdict"] == "passed"
+    assert calls == ["measured-gemini-model"]
+
+
+def test_gemini_role_adapter_binds_role_and_returns_json_object(monkeypatch):
+    profile = _qualified_profile()
+    monkeypatch.setattr(
+        gemini_client,
+        "generate_routed",
+        lambda prompt, selected_profile, response_schema=None: (
+            '{"verdict":"passed","evidence_refs":["lab://1"]}'
+        ),
+    )
+    contract = next(item for item in role_contracts() if item.role_id == "researcher")
+    adapter = gemini_client.GeminiRoleAdapter("researcher")
+    result = adapter(contract, profile, {"question": "test"})
+    assert result["verdict"] == "passed"
+    with pytest.raises(ValueError, match="does not match"):
+        adapter(next(item for item in role_contracts() if item.role_id == "critic"), profile, {})
+    assert len(gemini_client.build_gemini_role_handlers()) == 7

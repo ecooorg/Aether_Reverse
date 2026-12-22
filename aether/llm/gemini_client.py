@@ -1,3 +1,4 @@
+import json
 import os
 
 from aether.config_loader import load_settings
@@ -78,7 +79,7 @@ def _safe_error_code(exc):
     return "SDK_ERROR"
 
 
-def generate(prompt, deep=False, response_schema=None):
+def generate(prompt, deep=False, response_schema=None, model_override=None):
     global _CALLS_THIS_PULSE, _TOKENS_THIS_PULSE
     settings = load_settings()
     runtime = settings["runtime"]
@@ -105,7 +106,9 @@ def generate(prompt, deep=False, response_schema=None):
 
     from google import genai
 
-    models = _model_cascade(deep)
+    if model_override is not None and not str(model_override).strip():
+        raise ValueError("model_override must not be empty")
+    models = [model_override] if model_override is not None else _model_cascade(deep)
     config = (
         {"response_mime_type": "application/json", "response_schema": response_schema}
         if response_schema else None
@@ -160,3 +163,65 @@ def generate(prompt, deep=False, response_schema=None):
     _TOKENS_THIS_PULSE += tokens
     record_tokens(tokens)
     return response.text or ""
+
+
+
+def generate_routed(prompt, profile, response_schema=None):
+    """Use the exact evidence-qualified model; key rotation never changes model identity."""
+    profile.validate()
+    if profile.provider != "google-gemini":
+        raise GeminiRequestError("selected model profile is not supported by Gemini adapter")
+    return generate(
+        prompt,
+        response_schema=response_schema,
+        model_override=profile.model,
+    )
+
+
+class GeminiRoleAdapter:
+    """Role-specific adapter; provider output is parsed as data and remains untrusted."""
+
+    def __init__(self, role_id):
+        self.role_id = role_id
+
+    def __call__(self, contract, profile, payload):
+        if contract.role_id != self.role_id:
+            raise ValueError("role contract does not match adapter identity")
+        prompt = json.dumps(
+            {
+                "role_contract": {
+                    "role_id": contract.role_id,
+                    "version": contract.version,
+                    "purpose": contract.purpose,
+                    "input_schema": contract.input_schema,
+                    "output_schema": contract.output_schema,
+                    "authority": contract.authority,
+                    "minimum_tier": contract.minimum_tier,
+                    "context_policy": contract.context_policy,
+                    "handoff_policy": contract.handoff_policy,
+                    "error_policy": contract.error_policy,
+                },
+                "task_payload": dict(payload),
+                "trust_boundary": (
+                    "Return only one JSON object. Output is untrusted; do not approve your own "
+                    "work and do not authorize execution, release or promotion."
+                ),
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        response = generate_routed(prompt, profile)
+        try:
+            result = json.loads(response)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("role output is not valid JSON") from exc
+        if not isinstance(result, dict):
+            raise ValueError("role output must be a JSON object")
+        return result
+
+
+def build_gemini_role_handlers():
+    """Return seven distinct role adapters suitable for RoleRuntime injection."""
+    from aether.core.model_orchestration import ROLES
+
+    return {role: GeminiRoleAdapter(role) for role in ROLES}

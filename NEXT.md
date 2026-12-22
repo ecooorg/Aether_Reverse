@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.164.0.
+Updated: 2026-12-22. Product release: 4.165.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -17,7 +17,12 @@ The 4.160.0 Aether CI run `51143811252` passed 777 tests and failed one document
 - `aether/core/transfer_validation.py` validates transfer source/receiver identity, revision, artifact digest/schema/path safety, target baseline, environment, dependencies, tests, independent evaluator, evidence and rollback snapshot.
 - Supports ACCEPTED, ACCEPTED_WITH_LIMITATIONS, REJECTED, NEEDS_REVIEW and receipt-backed ROLLED_BACK states. Decisions are written only to the mounted private Aether-data directory named by `AETHER_LAB_LEDGER_DIR`, with SQLite append-only triggers and a SHA-256 hash chain. No public fallback or candidate execution is permitted. Exact-SHA CI for 4.163.0 remains pending.
 
-The 4.163.0 exact-SHA run failed seven transfer-ledger tests because rollback receipt fields were omitted from the decision dataclass; the fields are added in 4.164.0.\n\n## Current control state
+The 4.163.0 exact-SHA run failed seven transfer-ledger tests because rollback receipt fields were omitted from the decision dataclass; the fields are added in 4.164.0.\n\n## Provider-routing integration progress
+
+- `aether/llm/gemini_client.py` now exposes `generate_routed`, which sends requests only to the exact model selected by the evidence-backed router while permitting key rotation without model downgrade. `GeminiRoleAdapter` binds one of seven role contracts to JSON-only untrusted provider output, and `build_gemini_role_handlers` creates seven distinct adapters. The router still blocks when no measured profile is available; no production qualification profiles are fabricated.
+- Exact-SHA Aether CI run `51149114247` passed on `51c6d0fc07e2a7c1df8dd0a0fab290013acf9469` before this provider adapter addition. New exact-SHA CI is required for 4.165.0.
+
+## Current control state
 
 - `aether/config/settings.yaml`: `security.evolution_enabled: false` and `security.test_evolution_enabled: false`.
 - `aether/state/autonomy.json`: `level: A2`, `evolution_authority: false`, `published: []`. A2 is runtime autonomy, not self-evolution.

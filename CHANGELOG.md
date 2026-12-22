@@ -1,3 +1,7 @@
+## 4.165 — Bind Aether role adapters to exact qualified Gemini models
+
+Added a routed Gemini API entry point that retries configured credentials only for the exact model selected by evidence-backed routing, without model-cascade downgrade. Added seven distinct role adapters that bind role contracts to JSON-only untrusted outputs. No unmeasured profile is automatically qualified.
+
 ## 4.164 — Complete transfer decision rollback receipt schema
 
 Added the rollback result digest and independent verifier identity to the immutable TransferDecision record so the canonical decision digest and private append-only ledger persist all five supported decision states. Corrects the 4.163.0 preflight failures.
