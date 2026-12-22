@@ -42,18 +42,18 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 2 — Unify the cross-evolution target and receipt contract
 
-**Priority:** P0. **Status:** partial — target paths aligned; receipt verification and 72-hour qualification remain open.
+**Priority:** P0. **Status:** implementation and regression tests committed; exact-SHA CI and fresh-round evidence pending.
 
 - A-04: Genesis and Reverse receiver sync/rollback workflows now use isolated `arena_target/` copies; Lab's `config/arena.json` twin paths are aligned to `arena_target/`.
-- A-05: Lab Arena and continuity monitor use the canonical `arena_target/MANIFEST.json` and `arena_target/APPLIED.json` paths.
-- A-06: strengthen `APPLIED.json` into a digest-bound receiver receipt that records the exact patch, baseline and resulting target tree; this remains open.
-- A-07: require Lab's independent post-check receipt to bind the receiver tree digest and evaluator revision; exact-SHA continuity tests and 72-hour qualification remain open.
+- A-05: Lab result and post-check reports now carry exact evaluator revision/version; the shared target-tree digest excludes `APPLIED.json` to avoid self-reference.
+- A-06: implemented in both receivers — `APPLIED.json` records exact patch and Lab-result SHA-256, baseline/result tree SHA-256, round identity and evaluator provenance; missing provenance and unsafe patch names fail closed.
+- A-07: implemented — both receiver workflows attach the independent Lab post-check report and canonical report digest to `APPLIED.json`; the continuity monitor recomputes patch/result/report hashes and verifies both tree digests and evaluator revision. Exact-SHA CI and a fresh accepted round remain pending.
 
 **Acceptance:** both directions resolve the same documented path contract; manifests and application receipts verify; no `twin/` versus `arena_target/` mismatch remains; no live `main` tree is modified.
 
 ## Package 3 — Resolve Aether-data capacity and restore readiness
 
-**Priority:** P0. **Status:** in progress — owner capacity decision received.
+**Priority:** P0. **Status:** capacity configuration implemented; restore rehearsal and final write verification remain open.
 
 - A-08: implemented — Lab `ops/store.py` and Arena result writer, Reverse and Genesis source-tree guards, and Lab/agent size-limit configs now enforce 500 MiB. Do not prune evidence or move private data to public storage.
 - A-09: run and record a full restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence-chain checkpoints.
