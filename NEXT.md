@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.151.0.
+Updated: 2026-12-22. Product release: 4.152.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -22,14 +22,14 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 - Reverse source-payload guard run `51068868647` verified the private Aether-data tree at 213.884 MiB against the 500 MiB ceiling, with no guard reasons; this confirms `ECOOORG_DATA_TOKEN` can read the private repository API.
 - Four-repository self-improvement documentation parity was rechecked: shared system specification blob `568a3df4a32de11999542456dc7673fb7a5ed93d` and traceability matrix blob `330ae48e8a93293235dd6068915f7a109bb559bb` match Genesis, Lab, Aether-data and Reverse; `SELF_IMPROVEMENT_SYNC.json` is identical across all four (`feee163f2b6f2d8d4aa4d2c2c17d207d440559e4`).
 - Cross-Evolution target selection audit found that the measured `ParentSelector` lives in `src/aether_genesis/evolution.py` (68,257 bytes), but the previous generic 50,000-byte per-file filter excluded it. Native Arena now prioritizes that exact target and permits it up to 80,000 bytes; all other source targets retain the 50,000-byte cap and the 20 MiB whole-tree ceiling is unchanged.
-- Genesis extracted the Lab-measured `ParentSelector` and `NoveltySearch` into `src/aether_genesis/parent_selection.py` (source commit `cdb567b19dbff41bdb13335b02c34a8fe2e7b9e7`); Reverse now prioritizes that small module while retaining the 50,000-byte per-file cap. Genesis version-cycle CI and regeneration of `arena_target/` with a manifest bound to the verified source commit are still pending.
+- Genesis extracted the Lab-measured `ParentSelector` and `NoveltySearch` into `src/aether_genesis/parent_selection.py` (source commit `cdb567b19dbff41bdb13335b02c34a8fe2e7b9e7`); Reverse now prioritizes that small module while retaining the 50,000-byte per-file cap. Genesis version-cycle CI passed on source SHA `99f34a543cb599304c35a73f40884b2ad1364acc` and released version `0.12.10`; regeneration of `arena_target/` with a manifest bound to that verified source commit remains pending.
 - Reverse Capabilities run `51097646707` passed on SHA `2142de4121a55fe362adec19dc7532ba51c11320`; the Aether CI run for that same code SHA was queued at last check. The current `main` also contains a later state-only self-heal commit.
 - Native Cross-Evolution author run `51093853978` completed successfully on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` after the Lab sparse-checkout fix. Lab post-checks used evaluator `fcd478b3581253d59282a42a3397584d78ec3fdf` / `0.14.11`; all 8 candidates were evaluated on anchor and fresh streams, all had zero gain and were rejected, and `patches_written=0`. This verifies evaluator execution, not an accepted evolution.
 - Capabilities run `51093853720` on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` failed three stale documentation/queue assertions: the suite still read retired `docs/ROADMAP.md` and expected the old `NEXT.md` release. The checks and active references are being aligned to `NEXT.md`; exact-SHA rerun remains pending.
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.
-- Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed on current `main`; a full current-SHA Aether CI result remains pending. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
+- Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed. Aether CI run `51113045764` passed on exact product SHA `447f1b67a9303333add5cb92c074a116add9d257`. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
 - A full Aether-data restore rehearsal has not been recorded.
-- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.11, so the report is stale.
+- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.12, so the report is stale.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ## Safety baseline
@@ -38,11 +38,11 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 1 — Restore private Lab task and feedback access
 
-**Priority:** P0. **Status:** in progress — private path migration and regression tests committed; authenticated private checkout verified, full current-SHA CI pending.
+**Priority:** P0. **Status:** accepted on exact product SHA `447f1b67a9303333add5cb92c074a116add9d257`; authenticated private checkout and fail-closed regression suite verified.
 
 - A-01: completed in code — both readers use `AETHER_LAB_LEDGER_DIR` mounted from private Aether-data; absent store, path escape and read errors fail closed.
 - A-02: completed in workflow configuration — both submission and pulse workflows use the existing `ECOOORG_DATA_TOKEN` secret for sparse, read-only checkout; submission run `51091870112` verified the credential and private mount at source SHA `938fc020b9f5f7e2f81b0676e3f03cc25939decc`.
-- A-03: regression tests cover private path resolution, permission denial, missing records, path escape (including symlink escape in both readers) and fail-closed behavior. Exact-SHA workflow verification remains pending until the complete Aether CI passes on the final product SHA.
+- A-03: regression tests cover private path resolution, permission denial, missing records, path escape (including symlink escape in both readers) and fail-closed behavior; exact-SHA Aether CI passed in run `51113045764`.
 
 **Acceptance:** no code path requests `Aether_Lab/data/lab-ledger/`; task and feedback reads use the documented private store; exact-SHA CI passes; private content never enters public artifacts.
 
@@ -243,8 +243,8 @@ Package order and detailed operational acceptance criteria below remain authorit
 ### Package 1 — Restore private Lab task and feedback access
 - [x] A-01: both readers use `AETHER_LAB_LEDGER_DIR` mounted from private Aether-data; missing store, path escape and read errors fail closed.
 - [x] A-02: submission and pulse workflows use existing `ECOOORG_DATA_TOKEN` for sparse read-only private checkout; authenticated checkout was verified by submission run `51091870112` at source SHA `938fc020b9f5f7e2f81b0676e3f03cc25939decc`.
-- [ ] A-03: regression coverage includes private path, permission denial, missing records, path escape and symlink escape in both readers; current exact-SHA full CI has not yet passed.
-- [ ] Package 1 acceptance: exact-SHA CI passes; no public raw-URL fallback; private content absent from public artifacts.
+- [x] A-03: regression coverage includes private path, permission denial, missing records, path escape and symlink escape in both readers; exact-SHA Aether CI passed.
+- [x] Package 1 acceptance: exact-SHA CI passes; no public raw-URL fallback; private content absent from public artifacts.
 
 ### Package 2 — Unify cross-evolution target and receipt contract
 - [x] A-04: Genesis and Reverse receiver sync/rollback workflows use isolated `arena_target/`; Lab paths are aligned.
@@ -274,5 +274,5 @@ Package order and detailed operational acceptance criteria below remain authorit
 - [ ] Package 6 acceptance: provenance, compatibility, receiver behavior and rollback proven by tests and evidence.
 
 ## Current execution position
-- [ ] Package 1 accepted. Current main SHA: `61f173db6333b32f13dfe5fcfcd9ad23d0c7d0a2`; CI runs `51109045792`, `51109045798`, `51109045917`, `51109045924`, `51109045758`, `51109045886`, `51109045974` were queued when last observed; queued is not passing.
-- [ ] Do not begin Package 2 until Package 1 acceptance evidence is complete.
+- [x] Package 1 accepted on SHA `447f1b67a9303333add5cb92c074a116add9d257`: Aether CI `51113045764`, Capabilities `51113045885`, Structure `51113045788`, Supply chain `51113045818`, source-size guard `51113045812`, measurement `51113045803` and sleep `51113045864` all passed.
+- [x] Package 1 acceptance evidence is complete; Package 2 is unblocked.
