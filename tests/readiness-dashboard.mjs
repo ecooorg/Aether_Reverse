@@ -49,7 +49,7 @@ const fixtures = new Map([
     ],
   }],
   [raw + "/NEXT.md", queue],
-  [raw + "/aether/config/settings.yaml", "evolution_enabled: false\n"],
+  [raw + "/aether/config/settings.yaml", "evolution_enabled: false\ntest_evolution_enabled: false\n"],
 ]);
 const calls = [];
 async function fetch(url) {
@@ -72,12 +72,12 @@ const status = elements.get("readiness-status");
 const state = elements.get("evolution-state");
 const grid = elements.get("readiness-grid");
 assert.match(status.textContent, /main HEAD: a{12}/);
-assert.match(state.textContent, /evolution_enabled: false \(verified\)/);
+assert.match(state.textContent, /self-evolution: disabled \(both flags verified\)/);
 assert.equal(grid.children.length, 7, "renders four CI cards and three current-state cards");
-const grounding = grid.children.find(card => card.children[0]?.textContent === "GROUND G3–G7");
-assert.ok(grounding);
-assert.match(grounding.children[2].textContent, /<img src=x onerror=alert\(1\)>/,
-  "untrusted roadmap content remains text and is never interpreted as HTML");
+const queueCard = grid.children.find(card => card.children[0]?.textContent === "Active AI task queue");
+assert.ok(queueCard);
+assert.match(queueCard.children[2].textContent, /<img src=x onerror=alert\(1\)>/,
+  "untrusted task-queue content remains text and is never interpreted as HTML");
 assert.ok(calls.every(url => !/aether\/state|memory\.db|private/i.test(url)),
   "public dashboard must never request private Aether state");
 assert.equal(calls.length, 5);
