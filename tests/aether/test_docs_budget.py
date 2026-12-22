@@ -122,6 +122,9 @@ def test_task_ids_have_one_ledger_in_next_md():
         for found in sorted(set(task_id.findall((ROOT / relative).read_text(encoding="utf-8")))):
             assert found in status, f"{relative} cites {found}, which has no row or Done line in NEXT.md"
 
+    for requirement in ("EV-02", "EV-03", "EV-06", "EV-07", "EV-08"):
+        assert status[requirement] == "documented_pending_verification"
+
 
 
 def test_package_lock_root_version_matches_package_version():
