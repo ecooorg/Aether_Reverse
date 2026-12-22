@@ -1,3 +1,7 @@
+## 4.139 — Authenticated private Lab task and feedback reads
+
+Reverse now reads Lab tasks and judged feedback only from the explicitly mounted private Aether-data store. The submission and initiative paths fail closed when the private store is unavailable and reject path traversal; both workflows use the existing scoped read credential with sparse checkout. No private ledger content is copied into Reverse artifacts or public repositories. Self-evolution remains disabled.
+
 ## 4.138 — Repair stale documentation links
 
 Updated architecture and capability documentation to link to the active `NEXT.md` queue instead of the removed ROADMAP file. This repairs the repository Structure gate without restoring a duplicate roadmap.
