@@ -514,7 +514,7 @@ One line per release, oldest first. Details are in the patch records above and t
 | 4.34.0 | Pre-screen ranks behaviour-changing candidates last | Exact-SHA Actions verification pending |
 | 4.33.0 | Offer exact-ops (M-04..M-06) pairs first in the test lane | Exact-SHA Actions verification pending |
 | 4.32.0 | EV-07 exact-ops E4, B4 fitness, B5 shadow outcome predictor, Wave G plan | Exact-SHA Actions verification pending |
-| 4.31.0 | archive/ files renamed to NAME_arch and frozen | Exact-SHA Actions verification pending |
+| 4.31.0 | historical files moved to private Aether-data | Exact-SHA Actions verification pending |
 | 4.30.0 | EV-06: baseline CPU profile in prompts; E4 digest covers evidence | Exact-SHA Actions verification pending |
 | 4.29.0 | B3/CG-06: candidate pre-screen by E4 in the test lane | Exact-SHA Actions verification pending |
 | 4.28.0 | EV-05: in-process timing for M-04…M-06 E4 measurement | Exact-SHA Actions verification pending |
@@ -523,8 +523,8 @@ One line per release, oldest first. Details are in the patch records above and t
 | 4.25.0 | First test_validated cycle; CG-13 type-check repair; metric-aware E4 | Exact-SHA Actions verification pending |
 | 4.24.0 | B1: E4 producer on real sandbox trees in the test lane (shadow) | Exact-SHA Actions verification pending |
 | 4.23.0 | EV-02 test-lane admission prefilter; G4 seeded-control noise fix | Exact-SHA Actions verification pending |
-| 4.22.0 | ROADMAP and NEXT condensed (originals in archive/) | Exact-SHA Actions verification pending |
-| 4.7.0-4.21.0 | Candidate-lane hardening, E4 producer, sandbox and workflow fixes, documentation condensation (details: CHANGELOG, archive) | Exact-SHA Actions verification pending |
+| 4.22.0 | ROADMAP and NEXT condensed (originals in private Aether-data) | Exact-SHA Actions verification pending |
+| 4.7.0-4.21.0 | Candidate-lane hardening, E4 producer, sandbox and workflow fixes, documentation condensation (details: CHANGELOG and private Aether-data historical archive) | Exact-SHA Actions verification pending |
 
 Releases 0.1.0 to 3.1.71: see `archive/CHANGELOG_to_4.18_arch.md` and `archive/docs/ROADMAP_pre_4.22_arch.md`.
 

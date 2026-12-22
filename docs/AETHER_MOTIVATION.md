@@ -206,7 +206,7 @@ These links identify researched sources; they do not confirm implementation qual
 
 ## 13. Audit 2 (owner, 2026-12-12): decisions
 
-Source: `archive/AUDIT2_MOTIVATION_AND_SELF_IMPROVEMENT_arch.md`. Task ledger: NEXT.md (AD-1 to AD-3).
+Source: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/AUDIT2_MOTIVATION_AND_SELF_IMPROVEMENT_arch.md`. Task ledger: NEXT.md (AD-1 to AD-3).
 
 - **Already here, not new work:** Global Workspace, Homeostasis, Codelets, Hypergraph, Reflexion lessons, `goals.py` (hierarchy by `parent_goal_ids`, stop condition, budget, evidence, Research Goals as proposals), `motivation@1` (the audit's weighted score, shadow, section 4), the closed loop (section 5), the acceptance criteria (section 10) and the Evolution safety chain.
 - **Apply now:** a read-only deterministic Self-Model snapshot from measurements (AD-1); EV-11 already scores Aether's own prediction quality.

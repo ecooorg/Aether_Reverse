@@ -7,7 +7,7 @@ Read AGENTS.md first. It defines instruction precedence, safety boundaries and w
 1. Every live docs/*.md file is listed below and has a size limit. Prefer editing an existing topic document.
 2. One topic, one authoritative document. Task status lives only in NEXT.md; other files link task IDs without duplicating status.
 3. Every release has one CHANGELOG.md entry (max 2500 characters; 4.x only). Run IDs/evidence belong in NEXT.md or workflow state, not duplicated across docs.
-4. Finished/superseded docs are deleted. Condense long docs only after preserving a frozen *_arch copy in archive/. Files ending in `_arch` are never edited or deleted.
+4. Superseded full documents are moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` before removal from this repository. Never keep local historical copies under `archive/`; do not use private historical copies as current instructions.
 5. Do not paste logs or long evidence into docs; record run ID and SHA.
 6. Keep links valid, documents within budget, and current status consistent with ROADMAP.md and NEXT.md.
 
@@ -39,6 +39,6 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Self-improvement traceability and four-repository synchronization | docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md, docs/SELF_IMPROVEMENT_SYNC.md, docs/SELF_IMPROVEMENT_SYNC.json |
 | Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |
 | Current session checkpoint (handoff only; status is in ROADMAP.md and NEXT.md) | docs/EXECUTION_STATE.md |
-| Investigation skill and frozen originals | archive/research/skill-investigation_arch.md, archive/ |
+| Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` |
 
 Last reviewed against product version **4.135.0**.

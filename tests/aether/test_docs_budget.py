@@ -60,7 +60,7 @@ def test_every_document_fits_its_size_limit():
     for relative, limit in LIMITS.items():
         path = ROOT / relative
         if path.exists():
-            assert path.stat().st_size <= limit, f"{relative} is {path.stat().st_size} bytes, limit {limit}; for CHANGELOG.md and docs/ROADMAP.md run: python scripts/archive_overflow.py"
+            assert path.stat().st_size <= limit, f"{relative} is {path.stat().st_size} bytes, limit {limit}; move historical text to private Aether-data before condensing"
 
 
 def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
@@ -73,7 +73,6 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
     # preserve them without applying the prose-document byte budget.
     nested = {p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").rglob("*.md") if p.parent != ROOT / "docs"}
     assert nested <= {
-        "docs/research/skill-investigation.md",
         "docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md",
         "docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md",
     }, nested
@@ -92,25 +91,6 @@ def test_changelog_has_one_short_entry_per_version_and_only_4x():
         versions.append(match.group(1))
         assert len(entry) <= MAX_CHANGELOG_ENTRY, f"CHANGELOG entry {title!r} is {len(entry)} characters"
     assert len(versions) == len(set(versions)), "duplicate CHANGELOG version"
-
-
-def test_archive_is_documented_and_condensed_documents_point_to_their_originals():
-    assert (ROOT / "archive/README_arch.md").exists()
-    for relative in ("docs/AUDIT.md", "docs/CAPABILITIES.md", "docs/ARCHITECTURE.md"):
-        original = "archive/" + relative.replace(".md", "_arch.md")
-        assert original in (ROOT / relative).read_text(encoding="utf-8"), relative
-        assert (ROOT / original).exists(), relative
-
-
-def test_every_archive_file_carries_the_arch_suffix_and_the_freeze_rule_is_documented():
-    """The archive is frozen: files keep unique names (NAME_arch.EXT) and are never edited or deleted."""
-    files = [p for p in (ROOT / "archive").rglob("*") if p.is_file()]
-    assert files
-    for path in files:
-        assert path.stem.endswith("_arch"), f"{path.relative_to(ROOT)} lacks the _arch suffix"
-    for relative in ("AGENTS.md", "docs/INDEX.md"):
-        text = (ROOT / relative).read_text(encoding="utf-8")
-        assert "never edited or deleted" in text and "_arch" in text, relative
 
 
 def test_documents_do_not_state_a_stale_product_version_as_current():
@@ -243,3 +223,11 @@ def test_archived_launch_plans_are_not_live_instructions():
         content = (ROOT / relative).read_text(encoding="utf-8")
         assert "EVOLUTION_LAUNCH_PLAN.md" not in content, relative
         assert "PRODUCT_AND_ITERATION_PLAN.md" not in content, relative
+
+
+def test_historical_documents_are_not_kept_in_the_public_repository():
+    assert not (ROOT / "archive").exists()
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    index = (ROOT / "docs" / "INDEX.md").read_text(encoding="utf-8")
+    assert "ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/" in agents
+    assert "private Aether-data" in index

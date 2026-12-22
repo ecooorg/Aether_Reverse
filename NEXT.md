@@ -320,11 +320,11 @@ New tasks discovered during execution are appended below with a stable ID, packa
 - [ ] P1.5 — Finish the line-by-line stale-claim audit and documentation acceptance checks; reconcile every version/status carrier against the final exact SHA.
 - [ ] P1.6/G3/G5/G7 — Produce distinct registered scenario and independent Critic runs, sign complete exact-SHA manifests, and verify signatures. Do not count aggregate accelerated checks as scenario iterations.
 
-- [ ] T0-07 — attempts 8–11 diagnostics (image without pytest, missing M-03 baseline, `__pycache__` at the worktree guard) were fixed in 3.1.37–3.1.40; full text in `archive/NEXT_pre_4.22_arch.md`. Superseded by A5 (done, attempt 71).
+- [ ] T0-07 — attempts 8–11 diagnostics (image without pytest, missing M-03 baseline, `__pycache__` at the worktree guard) were fixed in 3.1.37–3.1.40; full text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Superseded by A5 (done, attempt 71).
 
 ### Candidate-generation hardening (CG-01…CG-10)
 
-Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05…CG-08 as B2–B5, CG-09 as B1, CG-10 not feasible, CG-12 as B6, CG-13 added in 4.25). Original list: `archive/NEXT_pre_4.22_arch.md`.
+Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05…CG-08 as B2–B5, CG-09 as B1, CG-10 not feasible, CG-12 as B6, CG-13 added in 4.25). Original list: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`.
 
 ### NEXT.md rewrite and two-stage T2-03 gate — 2026-12-11 (4.6.0)
 
@@ -332,7 +332,7 @@ Condensed in 4.56; full verbatim text in `archive/NEXT_rewrite_4.6_arch.md`. Out
 
 ### Condensed history (4.22)
 
-Attempts 1–52 (the bounded 7/14/21-attempt tranches, Gemini key carousel wiring, formatting and sandbox diagnostics, and the T2-03 reachability reproduction) are summarized by `archive/NEXT_pre_4.22_arch.md`. Outcome carried forward: no candidate has passed all gates; the ceiling and the two-stage T2-03 gate (4.6.0) govern further attempts.
+Attempts 1–52 (the bounded 7/14/21-attempt tranches, Gemini key carousel wiring, formatting and sandbox diagnostics, and the T2-03 reachability reproduction) are summarized by `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Outcome carried forward: no candidate has passed all gates; the ceiling and the two-stage T2-03 gate (4.6.0) govern further attempts.
 
 ## Attempt log 54–64 (condensed; full text in `archive/NEXT_attempt_log_54-64_arch.md`)
 
