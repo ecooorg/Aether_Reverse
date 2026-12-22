@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[2]
 LIMITS = {
     "AGENTS.md": 100000,
     "NEXT.md": 40000,
-    "README.md": 18000,
     "CHANGELOG.md": 25000,
     "aether/AETHER.md": 21000,
     "docs/AETHER_ARCHITECTURE.md": 9000,
@@ -57,6 +56,7 @@ MAX_CHANGELOG_ENTRY = 2500
 
 
 def test_every_document_fits_its_size_limit():
+    assert not (ROOT / "README.md").exists(), "root README duplicates AGENTS.md"
     for relative, limit in LIMITS.items():
         path = ROOT / relative
         if path.exists():
@@ -100,7 +100,7 @@ def test_documents_do_not_state_a_stale_product_version_as_current():
     version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
     short = ".".join(version.split(".")[:2])
     marker = re.compile(r"current release|semver carriers|what exists today|project status|state as of", re.IGNORECASE)
-    for relative in ("NEXT.md", "docs/ARCHITECTURE.md", "README.md", "docs/ROADMAP.md"):
+    for relative in ("NEXT.md", "docs/ARCHITECTURE.md", "docs/ROADMAP.md"):
         for number, line in enumerate((ROOT / relative).read_text(encoding="utf-8").splitlines(), 1):
             hit = marker.search(line)
             if not hit:
@@ -262,3 +262,11 @@ def test_roadmap_does_not_claim_disabled_test_evolution_is_running():
     assert "evolution_authority=false" in roadmap
     assert "No `aether_test_evolution.yml` workflow exists" in roadmap
     assert "Controlled test evolution runs continuously" not in roadmap
+
+
+def test_ai_only_documentation_contract_is_authoritative():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "AI-only development and documentation contract" in agents
+    assert "Owner evaluates project state and directs development only through conversations with AI assistants" in agents
+    assert "AGENTS.md is the first and sole authoritative entry point" in agents
+    assert "README.md MUST NOT duplicate" in agents
