@@ -1,3 +1,7 @@
+## 4.140 — Owner-approved 500 MiB Aether-data ceiling
+
+Raised Reverse's fail-closed Aether-data source-tree guard and configured limit to 500 MiB, aligned with Lab's projected store-write ceiling. This changes only the authorized capacity boundary; it does not prune data, alter retention, or enable self-evolution.
+
 ## 4.139 — Authenticated private Lab task and feedback reads
 
 Reverse now reads Lab tasks and judged feedback only from the explicitly mounted private Aether-data store. The submission and initiative paths fail closed when the private store is unavailable and reject path traversal; both workflows use the existing scoped read credential with sparse checkout. No private ledger content is copied into Reverse artifacts or public repositories. Self-evolution remains disabled.
