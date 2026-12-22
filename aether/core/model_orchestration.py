@@ -321,6 +321,7 @@ class Handoff:
     model_revision: str
     created_at: datetime
     validation_state: str
+    result: str
     evidence_ids: tuple[str, ...]
     record_sha256: str
 
@@ -335,6 +336,7 @@ def make_handoff(
     model_revision: str,
     created_at: datetime,
     validation_state: str = "pending",
+    result: str = "",
     evidence_ids: tuple[str, ...] = (),
 ) -> Handoff:
     if sender_role not in ROLES or receiver_role not in ROLES or sender_role == receiver_role:
@@ -351,7 +353,7 @@ def make_handoff(
         "input_sha256": input_sha256, "output_sha256": output_sha256,
         "model_profile": model_profile, "model_revision": model_revision,
         "created_at": instant.isoformat(), "validation_state": validation_state,
-        "evidence_ids": evidence_ids,
+        "result": result, "evidence_ids": evidence_ids,
     }
     return Handoff(
         task_id=task_id,
@@ -363,6 +365,7 @@ def make_handoff(
         model_revision=model_revision,
         created_at=instant,
         validation_state=validation_state,
+        result=result,
         evidence_ids=evidence_ids,
         record_sha256=_hash(body),
     )
@@ -652,6 +655,7 @@ class LifecycleOrchestrator:
                 model_revision=model_profile.revision,
                 created_at=instant,
                 validation_state="pending",
+                result=json.dumps(execution.output, sort_keys=True, ensure_ascii=False),
                 evidence_ids=tuple(
                     str(item) for item in execution.output.get("evidence_refs", [])
                     if isinstance(item, str)
