@@ -23,7 +23,7 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.
 - Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed on current `main`; a full current-SHA Aether CI result remains pending. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
 - A full Aether-data restore rehearsal has not been recorded.
-- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.9, so the report is stale.
+- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.10, so the report is stale.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ## Safety baseline
@@ -44,7 +44,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 **Priority:** P0. **Status:** partial — target paths aligned; receipt verification and 72-hour qualification remain open.
 
-- A-04: Genesis and Reverse receiver sync/rollback workflows now use isolated `arena_target/` copies.
+- A-04: Genesis and Reverse receiver sync/rollback workflows now use isolated `arena_target/` copies; Lab's `config/arena.json` twin paths are aligned to `arena_target/`.
 - A-05: Lab Arena and continuity monitor use the canonical `arena_target/MANIFEST.json` and `arena_target/APPLIED.json` paths.
 - A-06: strengthen `APPLIED.json` into a digest-bound receiver receipt that records the exact patch, baseline and resulting target tree; this remains open.
 - A-07: require Lab's independent post-check receipt to bind the receiver tree digest and evaluator revision; exact-SHA continuity tests and 72-hour qualification remain open.
@@ -55,7 +55,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 **Priority:** P0. **Status:** in progress — owner capacity decision received.
 
-- A-08: implemented — Lab `ops/store.py`, Reverse source-tree guard and `size_limits.json` now enforce 500 MiB. Do not prune evidence or move private data to public storage.
+- A-08: implemented — Lab `ops/store.py` and Arena result writer, Reverse and Genesis source-tree guards, and Lab/agent size-limit configs now enforce 500 MiB. Do not prune evidence or move private data to public storage.
 - A-09: run and record a full restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence-chain checkpoints.
 
 **Acceptance:** authorized writes succeed without weakening fail-closed checks; manifests and hash chains verify; a restore rehearsal is reproducible and recorded.
@@ -73,7 +73,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 **Priority:** P1. **Status:** not started.
 
-- A-12: regenerate the Lab evaluation report against the current Lab 0.14.9 code and current evidence; do not reuse the 0.14.3 snapshot as current.
+- A-12: regenerate the Lab evaluation report against the current Lab 0.14.10 code and current evidence; do not reuse the 0.14.3 snapshot as current.
 - A-13: add agent-level capability evaluation, model-routing coverage, no-silent-downgrade checks and a calibrated Evolution Capability Index. Keep implementation claims evidence-backed in the requirements matrix.
 
 **Acceptance:** a current signed report is reproducible from current evidence; capability comparisons are calibrated and cover the agent, not only candidate code or benchmark outcomes.
