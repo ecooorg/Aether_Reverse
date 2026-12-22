@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.163.0.
+Updated: 2026-12-22. Product release: 4.164.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -17,7 +17,7 @@ The 4.160.0 Aether CI run `51143811252` passed 777 tests and failed one document
 - `aether/core/transfer_validation.py` validates transfer source/receiver identity, revision, artifact digest/schema/path safety, target baseline, environment, dependencies, tests, independent evaluator, evidence and rollback snapshot.
 - Supports ACCEPTED, ACCEPTED_WITH_LIMITATIONS, REJECTED, NEEDS_REVIEW and receipt-backed ROLLED_BACK states. Decisions are written only to the mounted private Aether-data directory named by `AETHER_LAB_LEDGER_DIR`, with SQLite append-only triggers and a SHA-256 hash chain. No public fallback or candidate execution is permitted. Exact-SHA CI for 4.163.0 remains pending.
 
-## Current control state
+The 4.163.0 exact-SHA run failed seven transfer-ledger tests because rollback receipt fields were omitted from the decision dataclass; the fields are added in 4.164.0.\n\n## Current control state
 
 - `aether/config/settings.yaml`: `security.evolution_enabled: false` and `security.test_evolution_enabled: false`.
 - `aether/state/autonomy.json`: `level: A2`, `evolution_authority: false`, `published: []`. A2 is runtime autonomy, not self-evolution.

@@ -1,3 +1,7 @@
+## 4.164 — Complete transfer decision rollback receipt schema
+
+Added the rollback result digest and independent verifier identity to the immutable TransferDecision record so the canonical decision digest and private append-only ledger persist all five supported decision states. Corrects the 4.163.0 preflight failures.
+
 ## 4.163 — Add receiver-side transfer validation and private decision ledger
 
 Added independent transfer identity, provenance, schema, dependency, path-safety, baseline, environment, test, evaluator and rollback-snapshot checks. Persisted all five decision states in a private Aether-data SQLite ledger with append-only triggers and a SHA-256 hash chain; no public fallback or candidate execution. Updated release review markers.

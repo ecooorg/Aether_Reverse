@@ -114,6 +114,8 @@ class TransferDecision:
     rollback_required: bool
     decided_at: datetime
     decision_sha256: str
+    rollback_result_sha256: str | None = None
+    rollback_verifier_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
