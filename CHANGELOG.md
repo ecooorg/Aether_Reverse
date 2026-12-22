@@ -1,3 +1,7 @@
+## 4.167 — Add common agent contract manifest and runtime conformance test
+
+Added the canonical Genesis/Reverse agent contract manifest and a test that verifies the Reverse role, model-profile, handoff and lifecycle runtime maps to the shared schema. The implementation remains architecturally independent from Genesis.
+
 ## 4.166 — Add committed model-profile registry
 
 Added a strict read-only loader for the committed MR0–MR3 profile registry, including schema validation, immutable model revisions, provenance digests and expiry fields. The registry remains empty until independently measured profiles are committed, so live routing fails closed rather than using unqualified fallback models.

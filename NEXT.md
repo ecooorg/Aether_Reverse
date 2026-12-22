@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.166.0.
+Updated: 2026-12-22. Product release: 4.167.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -25,6 +25,10 @@ The 4.163.0 exact-SHA run failed seven transfer-ledger tests because rollback re
 ## Persistent model-profile registry
 
 Added `config/model_profiles.json` and `ModelRegistry.from_file` to load only committed, provenance-qualified model profiles. The committed registry is deliberately empty until independent measurement records exist, so the MR router blocks all live model selection rather than using unverified model cascades. The exact-model Gemini adapter is available for qualified profiles; no unmeasured profile is fabricated.
+
+## Shared Genesis/Reverse contract manifest
+
+Added `config/agent-contract-manifest.json` defining common role IDs and tier floors, canonical model-profile and handoff fields, lifecycle sequence, transfer decision states and trust invariants. Runtime-specific field mappings preserve the independent Genesis and Reverse implementations. Lab will compare the committed manifests at exact main SHAs; this is not yet an end-to-end integration proof.
 
 ## Current control state
 
