@@ -102,3 +102,169 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 - Preserve all private evidence. No cleanup, retention change, cap change or autonomy change without explicit owner authorization.
 
 Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`.
+
+## Owner plan execution checklist — prompt_aether.docx
+
+**Source:** the complete 20-page Owner plan supplied in this conversation. This checklist is a task ledger, not evidence. `[x]` means the stated artifact or behavior was directly verified in this repository; `[ ]` means open, partial, externally blocked, or not yet verified. Documentation alone never proves runtime implementation. Update checkboxes only with exact code, test, CI and evidence references.
+
+### 0. Repository preparation
+- [x] Read this repository's complete `AGENTS.md` and preserve its safety and workflow rules.
+- [ ] Complete source/configuration/test/workflow/CI audit for this repository and record exact baseline SHA.
+- [ ] Complete cross-repository integration map covering Genesis, Reverse, Lab and private Aether-data.
+- [ ] Verify current versions, dependency constraints, schemas and CI results on the exact baseline SHAs.
+
+### 1. Shared contracts and model routing (MR0–MR3)
+- [x] Shared target architecture and specialized model-orchestration contract are present in the synchronized self-improvement documentation set.
+- [ ] MR0: executable model registry with provider, task capabilities, context, modalities, tools, measured latency/cost/reliability/quality, limits, availability, verification date, source and config version.
+- [ ] MR0: reject or explicitly label unverified model characteristics; registry freshness and provenance tests.
+- [ ] MR1: capability-based routing for architecture, research, code analysis/generation/refactoring, critique, testing, evidence evaluation, coordination and ambiguous tasks.
+- [ ] MR1: route by measured suitability and enforce capability requirements.
+- [ ] MR2: configurable quality/cost/latency/reliability/complexity/history/evidence optimization and auditable decision explanations.
+- [ ] MR3: fallback with minimum capability floor, explicit refusal when no qualified model exists, complete switch/rejection audit.
+- [ ] MR3: no-silent-downgrade enforcement and tests for missing provider, unavailable model, budget, capability, latency, quality, fallback failure, policy conflict and unverifiable model tier.
+- [ ] Integrate the same versioned routing contract into both agents while preserving their independent implementations.
+- [ ] Lab independently validates routing decisions and no-silent-downgrade behavior.
+
+### 2. Seven runtime agent roles
+- [ ] Implement Strategic Architect as an executable role with its own outputs and acceptance criteria.
+- [ ] Implement Researcher as an executable role with source-backed findings, hypotheses, confidence and uncertainties.
+- [ ] Implement Engineer as an executable role with code, tests, integration and exact commit evidence.
+- [ ] Implement Critic as an independent blocker-capable reviewer; it must challenge unsupported claims and detect threats/regressions.
+- [ ] Implement Evaluator as an independent task-level verifier with reports, metrics, baselines and limitations.
+- [ ] Implement Coordinator with dependency/lifecycle/task-ledger/handoff/completion controls; it cannot self-certify completion.
+- [ ] Implement least-privilege Routine Worker; it cannot make architecture/security/promotion decisions.
+- [ ] For each role implement all 15 contract fields: ID, version, purpose, input schema, output schema, authority limits, MR0–MR3 model selection, context/memory, handoff, errors, timeouts, retry policy, audit events, unit tests and integration tests.
+- [ ] Implement the seven roles in Genesis.
+- [ ] Implement the seven roles in Reverse.
+- [ ] Prove role-specific permissions, interfaces and results; do not substitute seven prompts calling one undifferentiated model.
+
+### 3. Real agent lifecycle and handoffs
+- [ ] Implement Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator.
+- [ ] Connect Routine Worker only to bounded repeatable operations.
+- [ ] Support return/rework transitions when Critic or Evaluator blocks a result.
+- [ ] Bind every handoff to task ID, source/destination roles, input/output digests, model/version, timestamp, result, validation state and evidence references.
+- [ ] Verify handoffs at the receiving boundary; sender assertions alone are not trusted.
+
+### 4. Whole-agent evaluation in Lab
+- [ ] Evaluate complete Genesis and Reverse agents, not only isolated candidates/functions.
+- [ ] Cover all 20 capabilities: architecture, research, hypotheses, planning, code generation, debugging, refactoring, critique, self-error detection, independent verification, tools, routing, reliability, security, evidence quality, memory, collaboration, recovery, cost and stability.
+- [ ] Implement reproducible benchmark definitions with ID/category/difficulty/version/input/correctness/scoring/controls/negative cases/baseline/expected outcomes.
+- [ ] Measure process as well as final output.
+- [ ] Implement calibrated Evolution Capability Index with justified configurable weights.
+- [ ] Publish category scores, overall index, sample size, baseline, method version/date, applicable confidence intervals and limitations.
+- [ ] Compare Genesis and Reverse on identical tasks, inputs, criteria, budgets and comparable tool access.
+- [ ] Keep Lab neutral; it must not select, promote or authorize either agent.
+
+### 5. Receiver-side revalidation
+- [ ] Receiving agent independently validates every transferred patch, knowledge item, hypothesis, artifact and research result.
+- [ ] Validate integrity, provenance, source, version, compatibility, schemas, dependencies, semantics, knowledge conflicts, security, reproducibility, applicability and post-integration outcome.
+- [ ] Implement the complete Receiver Validation Contract: transfer/sender/receiver IDs, source repository/SHA/artifact digest, schema version, target baseline/environment, procedure/results, decision, rollback reference, timestamp and evidence.
+- [ ] Persist ACCEPTED, ACCEPTED_WITH_LIMITATIONS, REJECTED, NEEDS_REVIEW and ROLLED_BACK decisions.
+- [ ] Fail closed on any required validation failure.
+- [ ] Test corrupt digest, stale baseline, source substitution, incompatible schema, malicious/invalid artifact, false claim, knowledge conflict, failed tests, successful integration and rollback after regression.
+- [ ] Use an independent process/component; use separately selected evaluator for critical changes.
+
+### 6. Evidence traceability
+- [x] Shared requirements registry and requirement-to-code/test matrix documents exist in the synchronized documentation set.
+- [ ] Implement the full chain Requirement → Design → Implementation → Test → CI Run → exact Commit SHA → Artifact → Independent Validation → Final Status.
+- [ ] Every evidence record contains evidence/requirement/component IDs, repository, commit SHA, path, artifact digest, test/CI IDs, model, role, timestamp, result, provenance and validation status.
+- [ ] Implement SHA-256 integrity, chain verification, tamper detection, artifact-reference checks, missing/stale-evidence detection and exact-SHA binding.
+- [ ] Make DONE impossible without code, passing tests, exact-SHA CI and independent evidence.
+- [ ] Lab detects incomplete, stale, mismatched and fabricated evidence.
+
+### 7. Cross-repository integration
+- [ ] Genesis and Reverse use compatible task, role, routing, evidence, transfer, provenance and evaluation-result contracts.
+- [ ] Lab independently evaluates both agents, routing, roles, transfers and evidence and reports discrepancies.
+- [ ] Keep one versioned shared contract; do not duplicate protocol implementations.
+- [ ] Preserve separate Genesis and Reverse architectures, evolution engines and promotion authorities.
+- [ ] Keep private Aether-data operational evidence private; never copy private contents into public repositories.
+
+### 8. Required verification
+- [ ] Unit tests for every component.
+- [ ] Integration tests for real component boundaries.
+- [ ] Contract tests for all shared schemas/protocols.
+- [ ] End-to-end tests for complete workflows.
+- [ ] Negative, failure-injection, regression and security tests.
+- [ ] Verify normal and invalid input, absent provider, network error, timeout, partial failure, redelivery, duplication, version conflict, corruption, rollback, Lab outage and missing evidence.
+- [ ] Do not use mocks as the sole proof; exercise real interfaces in integration tests.
+
+### 9. Safety and autonomy
+- [x] Existing project safety gates and isolated/shadow-only policy are documented; retain them unchanged.
+- [ ] Verify production self-evolution remains disabled.
+- [ ] Verify test-evolution remains disabled unless separately authorized.
+- [ ] Verify no automatic candidate promotion to live `main`.
+- [ ] Verify secrets, permissions, security gates, fail-closed behavior, retention limits and private-data boundaries are unchanged.
+- [ ] Run new mechanisms only in authorized isolated/shadow mode; no additional authority is inferred from implementation.
+
+### 10. Ordered execution phases
+- [ ] Phase 1: complete audit of all four repositories.
+- [ ] Phase 2: formalize common interfaces.
+- [ ] Phase 3: implement MR0–MR3.
+- [ ] Phase 4: implement seven runtime roles in Genesis.
+- [ ] Phase 5: implement seven runtime roles in Reverse.
+- [ ] Phase 6: integrate real handoffs.
+- [ ] Phase 7: implement whole-agent evaluation in Lab.
+- [ ] Phase 8: implement receiver-side validation.
+- [ ] Phase 9: implement evidence traceability.
+- [ ] Phase 10: integrate all components.
+- [ ] Phase 11: unit and contract verification.
+- [ ] Phase 12: integration and end-to-end verification.
+- [ ] Phase 13: failure-injection verification.
+- [ ] Phase 14: run full CI.
+- [ ] Phase 15: fix all failures without weakening gates.
+- [ ] Phase 16: rerun full CI after the final changes.
+- [ ] Phase 17: independent verification of results.
+- [ ] Phase 18: update technical documentation and traceability matrix.
+
+### 11. Final acceptance gates
+- [ ] MR0, MR1, MR2 and MR3 are implemented, integrated into both agents and independently checked by Lab.
+- [ ] No-silent-downgrade is proven by negative tests.
+- [ ] All seven roles run in both agents with independent contracts and real handoffs.
+- [ ] Critic and Evaluator can block bad work; Coordinator governs the full lifecycle; Routine Worker is least-privileged.
+- [ ] Lab reproduces whole-agent benchmark results for both agents and reports calibrated ECI, baseline and limitations.
+- [ ] Receiver revalidation, persisted decisions, fail-closed integration and rollback are proven.
+- [ ] Every requirement has implementation, passing tests, exact-SHA CI, digest-bound evidence and independent validation.
+- [ ] Final report includes changed files, architecture, role/routing/transfer contracts, evaluation and receiver reports, traceability matrix, tests, CI run IDs, exact SHAs, limitations and remaining requirements.
+
+**Completion rule:** no package or requirement is DONE because a checkbox was copied, a document exists, a test was added, or a workflow was merely queued. Require implementation plus passing exact-SHA checks and linked evidence.
+
+## Reverse-specific active package ledger
+
+Package order and detailed operational acceptance criteria below remain authoritative for Reverse execution. Do not start a later package before the earlier package is accepted.
+
+### Package 1 — Restore private Lab task and feedback access
+- [x] A-01: both readers use `AETHER_LAB_LEDGER_DIR` mounted from private Aether-data; missing store, path escape and read errors fail closed.
+- [x] A-02: submission and pulse workflows use existing `ECOOORG_DATA_TOKEN` for sparse read-only private checkout; authenticated checkout was verified by submission run `51091870112` at source SHA `938fc020b9f5f7e2f81b0676e3f03cc25939decc`.
+- [ ] A-03: regression coverage includes private path, permission denial, missing records, path escape and symlink escape in both readers; current exact-SHA full CI has not yet passed.
+- [ ] Package 1 acceptance: exact-SHA CI passes; no public raw-URL fallback; private content absent from public artifacts.
+
+### Package 2 — Unify cross-evolution target and receipt contract
+- [x] A-04: Genesis and Reverse receiver sync/rollback workflows use isolated `arena_target/`; Lab paths are aligned.
+- [x] A-05: Lab reports bind evaluator revision/version; shared target digest excludes self-referential `APPLIED.json`.
+- [x] A-06: receiver `APPLIED.json` records patch/result SHA-256, baseline/result tree digests, round identity and evaluator provenance; missing provenance/unsafe names fail closed.
+- [x] A-07: receiver workflows attach independent Lab post-check evidence and canonical digest; continuity recomputes digests and verifies evaluator provenance.
+- [ ] Package 2 acceptance: exact-SHA CI, fresh accepted round and both-direction post-check evidence; no live `main` tree modification.
+
+### Package 3 — Aether-data capacity and restore readiness
+- [x] A-08: Lab store, Arena writer and agent source-tree guards enforce the authorized 500 MiB data ceiling without pruning evidence.
+- [ ] A-09: complete and record a reproducible restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence checkpoints.
+- [ ] Package 3 acceptance: authorized writes, manifest/hash-chain verification and successful restore rehearsal.
+
+### Package 4 — Operational health and 72-hour qualification
+- [ ] A-10: resolve Health Check failures and workflow/ledger continuity defects; 32/32 checks must pass.
+- [ ] A-11: repair Arena and continuity failures; verify both directions and uninterrupted 72-hour GREEN qualification.
+- [ ] Package 4 acceptance: exact receipts, no missing artifacts/failed runs, `qualified_72h=true`.
+
+### Package 5 — Neutral evaluation and agent capability evidence
+- [ ] A-12: regenerate Lab evaluation report against current Lab code and current evidence; stale 0.14.3 report is not current.
+- [ ] A-13: implement whole-agent capability evaluation, routing coverage, no-silent-downgrade checks and calibrated ECI.
+- [ ] Package 5 acceptance: reproducible current signed report, calibrated agent-level comparison and explicit limitations.
+
+### Package 6 — Cross-agent transfer and provenance
+- [ ] Implement cross-agent knowledge transfer with provenance-bound inputs, receiver validation and rollback evidence.
+- [ ] Complete lifecycle integration and fair capability comparison; update traceability only after code and exact-SHA tests prove it.
+- [ ] Package 6 acceptance: provenance, compatibility, receiver behavior and rollback proven by tests and evidence.
+
+## Current execution position
+- [ ] Package 1 accepted. Current main SHA: `61f173db6333b32f13dfe5fcfcd9ad23d0c7d0a2`; CI runs `51109045792`, `51109045798`, `51109045917`, `51109045924`, `51109045758`, `51109045886`, `51109045974` were queued when last observed; queued is not passing.
+- [ ] Do not begin Package 2 until Package 1 acceptance evidence is complete.
