@@ -1,3 +1,7 @@
+## 4.137 — Arena target synchronization and rollback paths
+
+Rebuilt the Reverse receiver snapshot at the canonical `arena_target/` path and corrected the independent rollback drill to restore that same target. Added workflow contract tests. No production or test self-evolution was enabled.
+
 ## 4.136 — Documentation source-of-truth and archive cleanup
 AI-only documentation and tooling cleanup: made `AGENTS.md` the sole instruction entry point and removed the duplicate root README; archived the superseded Aether specification, GROUND/TRACE and product roadmaps, audit log, execution checkpoint, operations guide and retired self-evolution policy in private Aether-data; removed obsolete documents and tests that asserted historical snapshots; made `NEXT.md` the active task queue and changed the readiness dashboard and six-hour digest to read it; aligned Owner authority wording with AI-chat-only decisions; corrected current runtime-state tests to inspect settings/autonomy files rather than prose; fixed links and removed retired workflow references. Shared Core and all safety gates remain unchanged; no self-evolution or promotion authority was enabled.
 
