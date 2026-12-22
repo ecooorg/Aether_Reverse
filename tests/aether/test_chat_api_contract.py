@@ -126,10 +126,11 @@ def test_worker_smoke_probes_private_messages_endpoint_not_public_session_status
     assert 'test "$api_status" = "401"' in DEPLOY
 
 
-def test_private_chat_package_queue_entry_uses_real_markdown_newlines():
+def test_current_private_lab_package_queue_entry_uses_real_markdown_newlines():
     queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
-    assert r"\n\n### GROUND verification iterations" not in queue
-    assert "P1.7 — Private Aether chat transport" in queue
+    assert r"\\n\\n### GROUND verification iterations" not in queue
+    assert "Package 1 — Restore private Lab task and feedback access" in queue
+    assert "A-01" in queue and "A-02" in queue and "A-03" in queue
 
 
 def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_every_poll():
@@ -148,20 +149,15 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'document.addEventListener("visibilitychange"' in APP
 
 
-def test_package_one_records_deployment_and_owner_confirmed_acceptance_gates():
+def test_package_one_records_private_lab_access_and_fail_closed_gates():
     queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
-    assert "dedicated owner-only signing workflow" in queue
-    assert "48511531099" in queue
-    assert "Owner has now confirmed installed-PWA OAuth, private send/reply" in queue
-    assert "Owner manually verified the installed PWA" in queue
-    assert "explicit result received: PASS" in queue
-    assert "G5 shadow" in queue
-    assert "48518198484" in queue
-    assert "ubuntu-24.04" in queue
-    assert "same-code no-change acceptance `48518198484` passed on `ubuntu-24.04`" in queue
-    assert "full matrix" in queue
-    assert "workflow_dispatch acceptance" in queue
-    assert "the full matrix and workflow_dispatch acceptance on exact SHA" in queue
+    assert "Package 1 — Restore private Lab task and feedback access" in queue
+    assert "A-01" in queue and "A-02" in queue and "A-03" in queue
+    assert "ECOOORG_DATA_TOKEN" in queue
+    assert "fail-closed" in queue.lower()
+    assert "evolution_enabled: false" in queue
+    assert "test_evolution_enabled: false" in queue
+    assert "qualified_72h=false" in queue
 
 
 def test_conversation_context_is_fitted_to_the_github_dispatch_limit():
