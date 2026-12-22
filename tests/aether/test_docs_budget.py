@@ -11,7 +11,6 @@ LIMITS = {
     "AGENTS.md": 100000,
     "NEXT.md": 40000,
     "CHANGELOG.md": 25000,
-    "aether/AETHER.md": 21000,
     "docs/AETHER_ARCHITECTURE.md": 9000,
     "docs/AETHER_CHAT_GUIDE.md": 2000,
     "docs/AETHER_EVOLUTION.md": 21000,
