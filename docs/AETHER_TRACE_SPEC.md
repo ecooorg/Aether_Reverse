@@ -6,8 +6,8 @@
 | Document Version | 1.0 (Draft) |
 | Date | 2026-12-07 |
 | Concept | `docs/TRACE.md` (Topological Reconstruction & Associative Causal Engine) |
-| Preceding Stage | GROUND: `docs/AETHER_GROUNDING_SPEC.md` and `docs/AETHER_GROUNDING_ROADMAP.md` (GROUND v1.2) |
-| Companion Document | `docs/AETHER_TRACE_ROADMAP.md` (Phases T0–T8, evolution launch gates, autonomy ladder) |
+| Preceding Stage | GROUND technical contract: `docs/AETHER_GROUNDING_SPEC.md` (historical phase roadmaps are archived) |
+| Companion Document | None; current behavior and authority are defined by code/configuration and `AGENTS.md` |
 | Product Versions | **2.3.x → 2.11.x** (post-GROUND acceptance; target version per phase is specified in the roadmap) |
 | Status | Normative requirements; T1 provenance/prior-family/PSI foundations are implemented in shadow, and T0 decisions are recorded in `AETHER_TRACE_DECISIONS.md`. Acceptance status lives only in `docs/ROADMAP.md` |
 
