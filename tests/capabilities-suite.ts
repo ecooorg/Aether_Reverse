@@ -3109,7 +3109,8 @@ check('Task queue', 'NEXT matches package version and current package order', ()
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     assert.ok(queue.includes(`Product release: ${pkg.version}`));
     assert.deepEqual([...queue.matchAll(/^## Package (\d+) — /gm)].map(m => m[1]), ['1', '2', '3', '4', '5', '6']);
-    for (let id = 1; id <= 13; id++) assert.ok(queue.includes(`A-${String(id).padStart(2, '0')}`));
+    for (let id = 1; id <= 13; id++)
+        assert.ok(queue.includes(`A-${String(id).padStart(2, '0')}`));
     assert.ok(!queue.includes('Patch O'));
 });
 check('Legacy governance', 'legacy profiles never emit analogy labels without a deterministic basis', async () => {
