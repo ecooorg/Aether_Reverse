@@ -95,7 +95,7 @@ for (const workflow of files.filter(file => file.p.startsWith('.github')
   }
 }
 
-// 4. Package execution policy: NEXT.md is the four-package append-only queue.
+// 4. Package execution policy: NEXT.md is the six-package active queue; historical discovery logs live in private Aether-data.
 const agentsPolicy = readFileSync('AGENTS.md', 'utf8');
 const nextPlan = readFileSync('NEXT.md', 'utf8');
 const requiredPolicy = [
@@ -115,17 +115,17 @@ try {
 } catch (error) {
   errors.push(`AGENTS.md Shared Core check failed: ${String(error.stderr || error.message).trim()}`);
 }
-const packageHeadings = [...nextPlan.matchAll(/^## Package [1-4] — /gm)];
-if (packageHeadings.length !== 4) {
-  errors.push(`NEXT.md must define exactly four ordered packages (found ${packageHeadings.length})`);
+const packageHeadings = [...nextPlan.matchAll(/^## Package [1-6] — /gm)];
+if (packageHeadings.length !== 6) {
+  errors.push(`NEXT.md must define exactly six ordered packages (found ${packageHeadings.length})`);
 }
-for (let index = 1; index <= 4; index += 1) {
+for (let index = 1; index <= 6; index += 1) {
   if (!nextPlan.includes(`## Package ${index} —`)) {
     errors.push(`NEXT.md is missing Package ${index}`);
   }
 }
-if (!nextPlan.includes('Append-only discoveries and verification iterations')) {
-  errors.push('NEXT.md must retain its append-only task intake section');
+if (!nextPlan.includes('Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_history_2026-12-22.md`')) {
+  errors.push('NEXT.md must point to the privately archived historical execution notes');
 }
 if (!nextPlan.includes('evolution_enabled=false')) {
   errors.push('NEXT.md must preserve the disabled evolution safety baseline');
