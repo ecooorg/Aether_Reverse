@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.140.0.
+Updated: 2026-12-22. Product release: 4.141.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -23,7 +23,7 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.
 - Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed on current `main`; a full current-SHA Aether CI result remains pending. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
 - A full Aether-data restore rehearsal has not been recorded.
-- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.10, so the report is stale.
+- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.11, so the report is stale.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ## Safety baseline
@@ -73,7 +73,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 **Priority:** P1. **Status:** not started.
 
-- A-12: regenerate the Lab evaluation report against the current Lab 0.14.10 code and current evidence; do not reuse the 0.14.3 snapshot as current.
+- A-12: regenerate the Lab evaluation report against the current Lab 0.14.11 code and current evidence; do not reuse the 0.14.3 snapshot as current.
 - A-13: add agent-level capability evaluation, model-routing coverage, no-silent-downgrade checks and a calibrated Evolution Capability Index. Keep implementation claims evidence-backed in the requirements matrix.
 
 **Acceptance:** a current signed report is reproducible from current evidence; capability comparisons are calibrated and cover the agent, not only candidate code or benchmark outcomes.
