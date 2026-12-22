@@ -45,10 +45,14 @@ def test_trace_roadmap_version_and_t2_04_plus_status_match_the_registry():
     assert "T2-04+ residual safety work is decomposed into nine read-only scenarios" in roadmap
 
 
-def test_t2_04_plus_stage_roadmap_records_decomposition_and_pending_acceptance():
+def test_legacy_stage_roadmaps_are_not_active_inputs():
     root = Path(__file__).resolve().parents[2]
-    stage_roadmap = (root / "docs" / "AETHER_TRACE_ROADMAP.md").read_text(encoding="utf-8")
-    assert "aether/core/trace_safety_scenarios.py" in stage_roadmap
-    assert "nine read-only scenario records" in stage_roadmap
-    assert "T2-04 still requires three complete probation cycles" in stage_roadmap
-    assert "14/14 controlled-trial budget is exhausted" in stage_roadmap
+    assert not (root / "docs" / "AETHER_TRACE_ROADMAP.md").exists()
+    assert not (root / "docs" / "AETHER_GROUNDING_ROADMAP.md").exists()
+    settings = (root / "aether" / "config" / "settings.yaml").read_text(encoding="utf-8")
+    assert "evolution_enabled: false" in settings
+    assert "test_evolution_enabled: false" in settings
+    autonomy = json.loads((root / "aether" / "state" / "autonomy.json").read_text(encoding="utf-8"))
+    assert autonomy["level"] == "A2"
+    assert autonomy["elg6"]["evolution_authority"] is False
+    assert autonomy["published"] == []
