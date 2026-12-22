@@ -1,3 +1,7 @@
+## 4.141 — Digest-bound cross-arena receipts
+
+Reverse now binds each applied twin patch to exact Lab result and patch bytes, baseline/result tree digests, and Lab evaluator provenance. The receiver workflow attaches the independent post-check receipt to `APPLIED.json`; missing evaluator provenance fails closed. Live core and self-evolution remain untouched.
+
 ## 4.140 — Owner-approved 500 MiB Aether-data ceiling
 
 Raised Reverse's fail-closed Aether-data source-tree guard and configured limit to 500 MiB, aligned with Lab's projected store-write ceiling. This changes only the authorized capacity boundary; it does not prune data, alter retention, or enable self-evolution.
