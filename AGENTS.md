@@ -355,33 +355,18 @@ These failed on real runs. Fix the product or the check; never weaken gates.
 
 **Local loop before commit** (assistants with a sandbox): `npm ci`, `npm run build`, `npm test`, `node tests/format-check.mjs` and the capability area you touched; for Aether, run `bash scripts/preflight.sh` (format, structure, compile, Ruff, pytest and size) and `pytest -q tests/aether tests/reverse` when making an additional focused check. If `npm ci` cannot complete, at least run the TypeScript printer over every changed file. After a failed corrective attempt, diagnose it before changing code; if the correction is wrong, revert that correction with a normal fast-forward commit to the last verified state, then apply the smallest evidence-based fix. Never reset or force-push shared history. Do not claim a green matrix you did not see.
 
-### 11. Stage work: GROUND and TRACE
+### 11. GROUND/TRACE technical scope and current runtime boundary
 
-Both stages are Aether work that happens on `main` under the delivery model of section 2. Their plans live in:
+GROUND and TRACE names remain in source code, schemas and tests as historical/technical identifiers. Their dated phase roadmaps were removed from this active repository and preserved in private Aether-data; they MUST NOT be used as current plans, status snapshots, authorization or runtime descriptions.
 
-| Stage | Purpose | Specification | Roadmap |
-|---|---|---|---|
-| **GROUND** (phases G0–G7) | Real measurements through Reverse, a ledger of observations and a knowledge graph built from verifiable evidence | `docs/AETHER_GROUNDING_SPEC.md` | `docs/AETHER_GROUNDING_ROADMAP.md` |
-| **TRACE** (phases T0–T8) | Calibrated retrodiction of Aether's own history, an evolution safety envelope, the controlled launch of autonomous evolution and its staged widening | `docs/AETHER_TRACE_SPEC.md` (concept: `docs/TRACE.md`) | `docs/AETHER_TRACE_ROADMAP.md` |
+Current authority is determined by the checked-in configuration and code:
+- `aether/config/settings.yaml` sets `security.evolution_enabled: false` and `security.test_evolution_enabled: false`.
+- `aether/state/autonomy.json` records `level: A2`, but `elg6.evolution_authority: false` and `published: []`. A2 is runtime autonomy only; it does not authorize self-evolution, candidate publication or modification of `main`.
+- `grounding.enabled: true` is configured in `shadow` mode. Shadow/test-lane configuration is not production activation or self-evolution authority.
+- Cross-Evolution Trial is the only permitted evolution-related activity. Candidate work is restricted to isolated `arena_target/` copies and the receiving-side gates. Genesis Stage B shadow execution remains NO-GO unless its exact-code gate and separate Owner authorization are both satisfied.
+- A green workflow, candidate-author run, historical phase checkbox or old roadmap statement is not proof of an accepted patch, application, promotion or 72-hour qualification.
 
-Approved cross-stage design: `docs/AETHER_MOTIVATION.md` defines functional self-motivation and Research Goals within GROUND G5–G7 and TRACE T0–T8. It is not a new parallel track, does not change phase order, and does not authorize runtime activation or evolution.
-
-Rules:
-
-1. **Phases are ordered.** Do not start a phase before its dependencies are **done**, and do not skip a phase. Task IDs (`G1-04`, `T2-03`) and requirement IDs (`GR-xx`, `TR-xx`) appear in commits' changelog entries so work can be traced.
-2. **Shadow before active.** New mechanisms start disabled or in shadow mode with safe defaults. A switch to active is its own commit, made only when the documented numeric criteria are met, and is recorded in the phase journal with run IDs. A missing configuration section must leave behaviour unchanged.
-3. **Evidence discipline.** A checklist item is ticked only with code, an automated check and a recorded run ID. A refuted hypothesis is a valid result: record it and apply the documented fallback instead of adjusting the test.
-4. **Phase checklist.** Each phase closes with the checklist in its roadmap (tests, green workflows, version sync, documentation, rollback plan, recorded limitations).
-5. **The evolution launch is the owner's decision.** The launch gate in the TRACE roadmap is evaluated by a script and reported to the owner; setting `evolution_enabled: true` requires the owner's explicit instruction. The autonomy ladder governs what Aether may change (A2 is active, section 8), and any incident demotes the level automatically.
-6. **Stage status** is mirrored in one place only: the *Aether stages* part of `docs/ROADMAP.md`. Phase journals in the stage roadmaps hold details.
-
-#### 11.1. Change form for cognitive mechanisms (owner, 2026-12-12)
-
-Any change to attention, motivation, planning, prediction, critic, experiment, memory, Self-Model or the hypergraph (block F
-in `docs/AETHER_COGNITIVE_DEVELOPMENT.md`) states, before code: (1) the existing component it extends; (2) the gap and why a
-change is needed; (3) the smallest change and its interface; (4) risks, resource use, compatibility; (5) tests, baseline and
-acceptance criteria fixed in advance; (6) the disable or rollback path; (7) whether it is observation-only, test-lane-only or
-eligible for an existing promotion gate. A new parallel subsystem is never the answer.
+For cognitive-mechanism changes, identify the existing implementation, missing behavior, smallest interface change, risks, resource use, tests, baseline, acceptance criteria and rollback path before editing. Extend an existing bounded subsystem rather than creating a parallel mechanism. Verify all claims against current code and tests.
 
 ### 12. Naming
 
