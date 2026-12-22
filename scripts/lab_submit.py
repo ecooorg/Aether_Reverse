@@ -20,14 +20,13 @@ import ast
 import hashlib
 import json
 import math
+import os
 import random
 import time
-import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable
 
-LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/"
 PROJECT = "aether_reverse"
 FEEDBACK_RECORDS = 4
 SATURATION = 12
@@ -36,10 +35,19 @@ EXPLORATION = 0.3
 
 
 def fetch(name: str) -> bytes | None:
+    """Read one task/feedback file from the explicitly mounted private Aether-data store.
+
+    Missing configuration, missing files and path escapes fail closed. No public URL fallback exists.
+    """
+    root = os.environ.get("AETHER_LAB_LEDGER_DIR", "").strip()
+    if not root:
+        return None
     try:
-        with urllib.request.urlopen(LAB_RAW + name, timeout=60) as response:  # noqa: S310 - fixed https host
-            return response.read()
-    except OSError:
+        base = Path(root).resolve()
+        candidate = (base / name).resolve()
+        candidate.relative_to(base)
+        return candidate.read_bytes() if candidate.is_file() else None
+    except (OSError, RuntimeError, ValueError, TypeError):
         return None
 
 
