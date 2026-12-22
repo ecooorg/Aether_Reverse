@@ -70,12 +70,6 @@ Development rules:
 - The core is an independent tool, not a part of one specific agent, so it can be attached to different models and agents without rewriting the analysis infrastructure.
 - Do not turn the core into another universal reverse-engineering framework: no workflow system of its own, no duplicated analyzers, no duplicated AI logic, no heavy embedded knowledge bases, no unnecessary universal adapters. Heavy components are connected lazily and optional capabilities are modular.
 
-## Product goal and sequential product plan (patches M–Q)
-
-**Goal.** Reverse must let an agent fully analyze modern **and old** programs without source, find why they do not work or work badly on modern hardware and in a modern environment, and propose concrete improvements or a full rework with the highest verifiable preservation of functionality. Patches A–L form the completed 1.0 foundation. All remaining product work is delivered in one sequence: M (Windows through 2010), N (old Linux), O (Classic Mac/early macOS), P (legacy Android), and Q (newer generations plus unified compatibility intelligence). Do not plan separate platform waves or …
-
-(Condensed in 4.20; full section: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/docs/ARCHITECTURE_arch.md`.)
-
 ## Layers (0.1.0)
 
 - **Analysis Core:** bounded file/header inspection, source inventory, direct manifest dependency inventory.
@@ -342,14 +336,6 @@ AETHER development readiness is measured by Verification Iterations, not elapsed
 
 G3/G5/G7 iteration manifests are accepted only when their Ed25519 signatures verify against the pinned `AETHER_ITERATION_TRUSTED_PUBLIC_KEY`. The signed payload binds the gate, scenario, iteration/run IDs, source SHA, evidence IDs/digest, time model and Critic result. Duplicate scenarios, reused evidence IDs, missing trust anchors and altered payloads fail closed. The matching private key is an Actions secret and is never stored in the repository. This verifier does not create scenario evidence or close any gate by itself; registered scenario runs and independent Critic results remain required.
 
-
-## Package 1 delivery checkpoint — 2026-12-10
-
-- Mainline SHA `42ffbdbf7ba4bf399060b7907dc48a78306638a3`: Structure `48511531235`, Capabilities `48511531300`, Supply chain `48511531470`, Pages `48511531273` and private Worker deploy `48511531099` all succeeded. Worker deploy completed the deployment/configuration job successfully.
-- The private chat UI now polls sequentially every 10 seconds, reconciles messages by stable ID/signature, preserves reading position, and does not redraw the full message list on every poll. This checkpoint is deployed.
-- Package 1 remains open: exact-final-SHA Aether CI/measurement/sleep and accelerated G3/G4 …
-
-(Condensed in 4.20; full section: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/docs/ARCHITECTURE_arch.md`.)
 
 ## MCP 2026-07-28 stateless stdio core (3.1.59)
 
