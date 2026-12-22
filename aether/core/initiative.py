@@ -157,17 +157,23 @@ def choose(signals: list[dict[str, Any]], now: datetime | None = None) -> dict[s
             "candidates": len(signals), "eligible": len(ranked), "rejected_reasons": rejected}
 
 
-LAB_RAW = "https://raw.githubusercontent.com/ecooorg/Aether_Lab/main/data/lab-ledger/"
 STATE_NAME = "initiative.json"
 
 
 def _fetch_lab(name: str) -> bytes | None:
-    import urllib.request
+    """Read Lab evidence from the private store mounted by the calling workflow; fail closed otherwise."""
+    import os
+    from pathlib import Path
 
+    root = os.environ.get("AETHER_LAB_LEDGER_DIR", "").strip()
+    if not root:
+        return None
     try:
-        with urllib.request.urlopen(LAB_RAW + name, timeout=30) as response:  # noqa: S310 - fixed https host
-            return response.read()
-    except Exception:
+        base = Path(root).resolve()
+        candidate = (base / name).resolve()
+        candidate.relative_to(base)
+        return candidate.read_bytes() if candidate.is_file() else None
+    except (OSError, RuntimeError, ValueError, TypeError):
         return None
 
 
