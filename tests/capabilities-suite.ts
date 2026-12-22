@@ -2403,15 +2403,6 @@ check('Roadmap', 'product version follows decimal 4.x release policy', () => {
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     assert.match(pkg.version, /^4\.\d+\.0$/);
 });
-check('Roadmap', 'Patch O is recorded closed at 1.4.0', () => {
-    const roadmap = readFileSync(path.join(ROOT, 'docs/ROADMAP.md'), 'utf8');
-    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    // Product versions advance only as 4.0, 4.1, 4.2, etc.; npm metadata keeps .0 as the patch component.
-    // Historical patch milestones stay unchanged.
-    assert.match(pkg.version, /^4\.\d+\.0$/);
-    assert.match(roadmap, /Patch O.*done|closed at \*\*1\.4\.0\*\*/i);
-    assert.match(roadmap, /1\.4\.0 — Patch O closed/i);
-});
 check('Legacy Mac', 'diffDiskImageHashes reports tree drift', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'cap-diff-'));
     try {
@@ -2654,23 +2645,13 @@ check('Legacy Android', 'L0 reference trials pass on crafted fixtures', async ()
     const report = await runAndroidReferenceTrials();
     assert.equal(report.ok, true);
 });
-check('Roadmap', 'M and N status, version and O entry criteria are internally consistent', () => {
-    const roadmap = readFileSync(path.join(ROOT, 'docs/ROADMAP.md'), 'utf8');
-    const architecture = readFileSync(path.join(ROOT, 'docs/ARCHITECTURE.md'), 'utf8');
+check('Task queue', 'NEXT matches package version and current package order', () => {
+    const queue = readFileSync(path.join(ROOT, 'NEXT.md'), 'utf8');
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    // Version is single-sourced from package.json; never hardcode the third digit here.
-    const verRe = pkg.version.replace(/\./g, '\\.');
-    assert.match(roadmap, new RegExp(`State as of \\*\\*${verRe}\\*\\*`));
-    assert.match(roadmap, new RegExp(`What is the product version\\? \\| \\*\\*${verRe}`));
-    assert.match(roadmap, /Patch M.*\*\*done\*\*/s);
-    assert.match(roadmap, /Patch N.*\*\*done\*\*/s);
-    // O closed at 1.4.0 — status table and narrative must not say in progress.
-    assert.match(roadmap, /Patch O.*(\*\*done\*\*|closed at)/i);
-    assert.doesNotMatch(roadmap, /\| O \|[^\n]*in progress/i);
-    assert.match(roadmap, /Patch P.*(\*\*done\*\*|closed)/i);
-    assert.doesNotMatch(roadmap, /\| P \|[^\n]*in progress/i);
-    assert.match(roadmap, /F-08 macOS|ps -p/);
-    assert.doesNotMatch(architecture, /M remains open until its complete end-to-end acceptance criteria pass/);
+    assert.ok(queue.includes(`Product release: ${pkg.version}`));
+    assert.deepEqual([...queue.matchAll(/^## Package (\\d+) — /gm)].map(m => m[1]), ['1', '2', '3', '4', '5', '6']);
+    for (let id = 1; id <= 13; id++) assert.ok(queue.includes(`A-${String(id).padStart(2, '0')}`));
+    assert.ok(!queue.includes('Patch O'));
 });
 check('Legacy governance', 'legacy profiles never emit analogy labels without a deterministic basis', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'cap-analogy-'));
