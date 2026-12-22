@@ -65,7 +65,7 @@ A strong item states what to build, where it belongs, why it is likely to help, 
 
 ## Package format and handoff
 
-Produce a human-readable package plus a machine-readable representation (JSON or JSONL) with the same content. Include a manifest containing:
+Produce an AI-readable specification plus a machine-readable representation (JSON or JSONL) with the same semantics. Include a manifest containing:
 
 - package ID and preparation date;
 - requested and delivered item counts;
