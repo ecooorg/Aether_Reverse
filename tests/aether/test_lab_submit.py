@@ -168,3 +168,23 @@ def test_private_lab_fetch_requires_mounted_store_and_rejects_path_escape(tmp_pa
     assert lab.fetch("tasks.json") == b'{"tasks": {}}'
     assert lab.fetch("../outside.json") is None
     assert lab.fetch("missing.json") is None
+
+def test_private_lab_fetch_fails_closed_on_permission_error(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    (tmp_path / "tasks.json").write_bytes(b"{}")
+    monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(tmp_path))
+    original = Path.read_bytes
+
+    def denied(path):
+        if path.name == "tasks.json":
+            raise PermissionError("denied")
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", denied)
+    assert lab.fetch("tasks.json") is None
+
+
+def test_private_lab_adapter_has_no_public_ledger_url_fallback():
+    source = (ROOT / "scripts" / "lab_submit.py").read_text(encoding="utf-8")
+    assert "raw.githubusercontent.com/ecooorg/Aether_Lab" not in source
