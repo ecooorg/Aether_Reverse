@@ -175,11 +175,15 @@ def test_g5_g6_g7_iteration_outcomes_are_in_telemetry_allowlist():
 
 def test_current_queue_uses_verified_integration_blockers_not_old_pwa_status():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
+    settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
     operations = (ROOT / "docs/AETHER_OPERATIONS.md").read_text(encoding="utf-8")
     assert "A-01" in queue and "A-13" in queue
-    assert "test_evolution_enabled=false" in roadmap
-    assert "A2 is runtime autonomy and does not enable self-evolution" in roadmap
+    assert settings["security"]["evolution_enabled"] is False
+    assert settings["security"]["test_evolution_enabled"] is False
+    autonomy = json.loads((ROOT / "aether/state/autonomy.json").read_text(encoding="utf-8"))
+    assert autonomy["level"] == "A2"
+    assert autonomy["elg6"]["evolution_authority"] is False
+    assert autonomy["published"] == []
     assert "iteration-evidence.json" in operations
     assert "G6-05" not in queue
 
