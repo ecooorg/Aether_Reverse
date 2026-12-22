@@ -9,11 +9,11 @@ Read AGENTS.md first. It is the sole agent instruction entry point and defines p
 3. Every release has one CHANGELOG.md entry (max 2500 characters; 4.x only). Run IDs/evidence belong in NEXT.md or workflow state, not duplicated across docs.
 4. Superseded full documents are moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` before removal from this repository. Never keep local historical copies under `archive/`; do not use private historical copies as current instructions.
 5. Do not paste logs or long evidence into docs; record run ID and SHA.
-6. Keep links valid, documents within budget, and current status consistent with ROADMAP.md and NEXT.md.
+6. Keep links valid, documents within budget, and task state consistent with NEXT.md and exact-SHA evidence.
 
 ## Status words
 
-working · implemented, not accepted · planned · experimental · blocked. Current status terms belong in ROADMAP.md and NEXT.md only.
+working · implemented, not accepted · planned · experimental · blocked. Task state belongs in NEXT.md; runtime status belongs to code, configuration and exact-SHA workflow evidence.
 
 ## Map
 
@@ -21,7 +21,6 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 |---|---|
 | Assistant rules | AGENTS.md |
 | Task queue and evidence | NEXT.md |
-| Historical product status snapshot (non-authoritative; verify code and exact-SHA evidence) | docs/ROADMAP.md |
 | Release history | CHANGELOG.md |
 | Reverse architecture and implemented/planned capabilities | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
 | Security, benchmarks and TRACE | docs/SECURITY.md, docs/BENCHMARKS.md, docs/TRACE.md |
