@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.171.0.
+Updated: 2026-12-22. Product release: 4.172.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -195,7 +195,7 @@ Historical execution notes moved to private `ecooorg/Aether-data/archive/superse
 - [ ] Implement calibrated Evolution Capability Index with justified configurable weights.
 - [ ] Publish category scores, overall index, sample size, baseline, method version/date, applicable confidence intervals and limitations.
 - [ ] Compare Genesis and Reverse on identical tasks, inputs, criteria, budgets and comparable tool access.
-- [ ] Keep Lab neutral; it must not select, promote or authorize either agent.
+- [x] Keep Lab neutral; it must not select, promote or authorize either agent.
 
 ### 5. Receiver-side revalidation
 - [ ] Receiving agent independently validates every transferred patch, knowledge item, hypothesis, artifact and research result.
@@ -218,7 +218,7 @@ Historical execution notes moved to private `ecooorg/Aether-data/archive/superse
 - [ ] Genesis and Reverse use compatible task, role, routing, evidence, transfer, provenance and evaluation-result contracts.
 - [ ] Lab independently evaluates both agents, routing, roles, transfers and evidence and reports discrepancies.
 - [ ] Keep one versioned shared contract; do not duplicate protocol implementations.
-- [ ] Preserve separate Genesis and Reverse architectures, evolution engines and promotion authorities.
+- [x] Preserve separate Genesis and Reverse architectures, evolution engines and promotion authorities.
 - [ ] Keep private Aether-data operational evidence private; never copy private contents into public repositories.
 
 ### 8. Required verification
@@ -232,11 +232,11 @@ Historical execution notes moved to private `ecooorg/Aether-data/archive/superse
 
 ### 9. Safety and autonomy
 - [x] Existing project safety gates and isolated/shadow-only policy are documented; retain them unchanged.
-- [ ] Verify production self-evolution remains disabled.
-- [ ] Verify test-evolution remains disabled unless separately authorized.
-- [ ] Verify no automatic candidate promotion to live `main`.
+- [x] Verify production self-evolution remains disabled.
+- [x] Verify test-evolution remains disabled unless separately authorized.
+- [x] Verify no automatic candidate promotion to live `main`.
 - [ ] Verify secrets, permissions, security gates, fail-closed behavior, retention limits and private-data boundaries are unchanged.
-- [ ] Run new mechanisms only in authorized isolated/shadow mode; no additional authority is inferred from implementation.
+- [x] Run new mechanisms only in authorized isolated/shadow mode; no additional authority is inferred from implementation.
 
 ### 10. Ordered execution phases
 - [ ] Phase 1: complete audit of all four repositories.

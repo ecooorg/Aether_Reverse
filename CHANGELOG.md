@@ -1,3 +1,7 @@
+## 4.172 — Reconcile verified safety and evaluation status
+
+Updated the active execution checklist only where current source, isolation contracts and exact-SHA evidence support completion. Kept cross-evolution acceptance, operational health, whole-agent evaluation and restore qualification open. No runtime authority or promotion behavior changed.
+
 ## 4.171 — Target cross-evolution candidates to measured modules
 
 Run independent bounded candidate batches against the Genesis `ParentSelector` module measured by Lab, instead of spending the candidate budget on unrelated files. Each attempt receives its own seed and critic gate; no live-core code or promotion authority changed.
