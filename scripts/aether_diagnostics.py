@@ -36,6 +36,18 @@ def setting_bool(text: str, key: str) -> bool | None:
 def short(value: Any, size: int = 12) -> str | None:
     return str(value)[:size] if value else None
 
+
+def timestamp_age_seconds(value: Any) -> int | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=UTC)
+        return max(0, int((datetime.now(UTC) - parsed).total_seconds()))
+    except ValueError:
+        return None
+
 def summarize_reverse(trial: dict[str, Any] | None, settings_text: str) -> dict[str, Any]:
     if not trial:
         return {"available": False, "status": "unavailable", "warnings": ["Reverse trial state could not be read."]}
@@ -46,9 +58,12 @@ def summarize_reverse(trial: dict[str, Any] | None, settings_text: str) -> dict[
     state_global, state_test = trial.get("global_evolution_enabled"), trial.get("test_evolution_enabled")
     warnings = []
     if settings_global is not None and state_global is not None and settings_global != bool(state_global):
-        warnings.append("Global evolution flag differs between settings and trial state.")
+        warnings.append("Global evolution flag differs between settings and trial state; settings are authoritative.")
     if settings_test is not None and state_test is not None and settings_test != bool(state_test):
-        warnings.append("Test-evolution flag differs between settings and trial state.")
+        warnings.append("Test-evolution flag differs between settings and trial state; settings are authoritative.")
+    recorded_age = timestamp_age_seconds(trial.get("recorded_at"))
+    if recorded_age is not None and recorded_age > 3600:
+        warnings.append(f"Reverse trial state is stale ({recorded_age // 60} minutes old).")
     candidates = {str(item.get("candidate_sha")) for item in history if isinstance(item, dict) and item.get("candidate_sha")}
     latest = next((item for item in reversed(history) if isinstance(item, dict)), {})
     validated = sum(value for key, value in counts.items() if key in {"test_validated", "validated"})
@@ -59,8 +74,10 @@ def summarize_reverse(trial: dict[str, Any] | None, settings_text: str) -> dict[
         "attempts": int(trial.get("attempt_count") or len(history)), "history_records": len(history),
         "status_counts": dict(counts), "validated": validated, "failed": failed, "rolled_back": rolled_back,
         "unique_candidates": len(candidates),
-        "global_evolution_enabled": bool(state_global) if state_global is not None else settings_global,
-        "test_evolution_enabled": bool(state_test) if state_test is not None else settings_test,
+        "global_evolution_enabled": settings_global if settings_global is not None else (bool(state_global) if state_global is not None else None),
+        "test_evolution_enabled": settings_test if settings_test is not None else (bool(state_test) if state_test is not None else None),
+        "trial_global_evolution_enabled": state_global, "trial_test_evolution_enabled": state_test,
+        "recorded_age_seconds": recorded_age,
         "settings_global_evolution_enabled": settings_global, "settings_test_evolution_enabled": settings_test,
         "last_completed_phase": trial.get("last_completed_phase"),
         "last_attempt": {"status": latest.get("status"), "run_id": latest.get("workflow_run_id"),
@@ -78,6 +95,9 @@ def summarize_genesis(rows: list[dict[str, Any]]) -> dict[str, Any]:
     improvements = sum(bool(item.get("improvements")) for item in window)
     mean_solved = round(sum(int(item.get("solved") or 0) for item in window) / len(window), 2)
     warnings = []
+    latest_age = timestamp_age_seconds(latest.get("at"))
+    if latest_age is not None and latest_age > 3600:
+        warnings.append(f"Genesis population history is stale ({latest_age // 60} minutes old).")
     if len(window) >= 20 and improvements == 0:
         warnings.append(f"No recorded improvement in the last {len(window)} generations; possible search saturation.")
     return {
@@ -87,7 +107,7 @@ def summarize_genesis(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "improvement_generations_total": sum(bool(item.get("improvements")) for item in rows),
         "window_size": len(window), "improvement_generations_window": improvements,
         "mean_solved_window": mean_solved, "stagnation": len(window) >= 20 and improvements == 0,
-        "last_run_id": latest.get("run_id"), "last_at": latest.get("at"),
+        "last_run_id": latest.get("run_id"), "last_at": latest.get("at"), "latest_age_seconds": latest_age,
         "source_commit": short(latest.get("source_commit")), "latest_improvements": latest.get("improvements") or [],
         "warnings": warnings,
         "recent_generations": [{"generation": item.get("generation"), "at": item.get("at"), "solved": item.get("solved"),
