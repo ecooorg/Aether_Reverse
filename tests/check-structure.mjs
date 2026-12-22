@@ -127,8 +127,8 @@ for (let index = 1; index <= 6; index += 1) {
 if (!nextPlan.includes('Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`')) {
   errors.push('NEXT.md must point to the privately archived historical execution notes');
 }
-if (!nextPlan.includes('evolution_enabled=false')) {
-  errors.push('NEXT.md must preserve the disabled evolution safety baseline');
+if (!nextPlan.includes('evolution_enabled: false') || !nextPlan.includes('test_evolution_enabled: false')) {
+  errors.push('NEXT.md must preserve both disabled self-evolution safety flags');
 }
 
 // 5. G6 readiness UI accessibility and privacy contract.
