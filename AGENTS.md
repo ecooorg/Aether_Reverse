@@ -161,7 +161,7 @@ For self-improvement, model-routing, agent-role, capability-evaluation or evolut
 This repository holds three things, and these rules apply to every assistant that changes any of them:
 
 1. **Reverse** — a compact, local-first analysis core (TypeScript, CLI plus MCP stdio server) that gives an AI research agent verifiable facts about programs and processes.
-2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded evolution pipeline: a continuous controlled test-evolution chain and, since 2026-12-18, autonomy level A2 (section 8); the live pipeline switch `evolution_enabled` is still `false`.
+2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded evolution engine. Self-evolution and test-evolution are disabled by both configuration flags. Runtime autonomy A2 is recorded but carries no evolution authority.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
 
 The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
@@ -170,7 +170,7 @@ Last reviewed against product version **4.136.0**. Production repository: `ecooo
 
 ### 1. Orientation: read before you change anything
 
-Repository identity: this checkout is production `ecooorg/Aether_Reverse`; lab changes are not production releases. Workflows commit to `main` on their own (state, evidence, A2 `evo(reverse)` commits): always `git pull --rebase` before you push.
+Repository identity: this checkout is production `ecooorg/Aether_Reverse`; lab changes are not production releases. Workflows may commit runtime state and evidence to `main`; this does not authorize self-evolution or `evo(reverse)` source mutations. Inspect the exact current SHA before every write.
 
 0. Historical documentation is stored only in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/`. This public repository must not contain a local `archive/` directory or frozen historical document copies. Read this `AGENTS.md` first; subordinate technical specifications are non-authoritative for status and permissions. Do not restore historical copies or use them as current instructions.
 1. Read current code, configuration, workflow definitions and tests before interpreting any status text. `NEXT.md` is the task queue; it is not runtime evidence. Reverse product patches A–P are done and Q is partial; further Reverse work is maintenance or scoped deepening of recorded Q residuals. Aether work follows two approved stages, each with its own plan (see section 11): **GROUND** (measurements and a graph built on real data) and **TRACE** (calibrated retrodiction, evolution safety and the launch of autonomous evolution).
@@ -381,47 +381,39 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 - If you find a defect outside the current task, neither fix it silently nor hide it: report it and propose where it belongs in the roadmap.
 - Owner decisions listed in the stage specifications (marked `D-n`) are the owner's to make. Present the options and the default, and proceed on the default only when the specification says it is safe.
 
-### 14. Autonomous execution and no-unnecessary-stops
+### 14. AI execution protocol
 
-Full text, binding in the same way: [`docs/AI_EXECUTION_POLICY.md`](docs/AI_EXECUTION_POLICY.md) sections 14.1–14.10. Read it before a multi-step task. Summary:
-
-- When the owner authorizes a multi-step task, execute the whole authorized scope continuously until every acceptance criterion is verified. A commit, a push, a started workflow or a progress update is not completion.
-- A failed test, red CI, lint or format error, or a failed approach is normal engineering work: read the complete logs, fix the cause, rerun affected checks, continue. Never weaken a check.
-- Trials, lab sessions, conductors and other long asynchronous runs work unattended (owner rule, 2026-12-12): record the run id and exact SHA, end the pass, and do not poll or analyse them until the owner asks. After your own push, look once at the required checks of that exact SHA; a run you have not seen finish is pending, never green.
-- Ask the owner only for a genuine blocker (14.6): state the blocked task, the constraint, the evidence, the alternatives tried and the minimum owner action, and continue every independent task.
-- Do not create or maintain a separate session checkpoint. Read current code and exact Git state at the start of each session; archived checkpoints are historical evidence only.
-- This policy grants no permissions beyond the owner's request (14.10).
+- Execute the full Owner-authorized scope continuously while safe, permitted work remains. A commit, progress update or started workflow is not completion.
+- Inspect current code, tests, configuration, workflows and exact Git SHA before acting. Do not infer current state from snapshots or old assistant messages.
+- Run the narrowest relevant tests, then the repository's required checks. For failures, inspect logs, fix the cause and rerun affected checks. Never weaken a gate to obtain green CI.
+- Use expected-SHA/fast-forward writes only. Never force-push or overwrite concurrent work.
+- Do not poll unattended experiments or trials unless the Owner requests analysis. After your own push, inspect required checks for that exact SHA once; pending runs are not green.
+- Ask the Owner only for a decision that genuinely requires Owner authority or for an external action that cannot be performed with available tools. The Owner's interaction surface is AI chat only.
+- Do not create a session checkpoint or duplicate task ledger. Read the current repository state and use `NEXT.md` for task order.
 
 ### Quick reference
 
-| Need | Where |
+| Need | Authoritative source |
 |---|---|
-| Active task order | `NEXT.md` (task queue only; verify all claims against code and exact-SHA evidence) |
-| What really works / known limits | `docs/CAPABILITIES.md` |
-| MCP tool contract | `docs/MCP.md` (generated table; `npm run docs:mcp:write`) |
-| Security model | `docs/SECURITY.md` |
-| Aether design, safety, operations | `docs/AETHER_*.md` |
-| CI behaviour and diagnostics | `docs/GITHUB.md`, `AI-DEBUG-SUMMARY.md` artifacts |
-| Evolution safety settings | `aether/config/settings.yaml` (`security:`) |
-| Evolution rollback | `scripts/aether-rollback-evolution.sh`, `.github/workflows/aether_rollback.yml` |
+| Agent instructions, safety and execution policy | `AGENTS.md` |
+| Active task order | `NEXT.md` (task queue only; verify claims against code and exact-SHA evidence) |
+| Runtime evolution switches and autonomy state | `aether/config/settings.yaml`, `aether/state/autonomy.json` |
+| MCP tool contract | `docs/MCP.md` (generated by `npm run docs:mcp:write`) |
+| Security implementation | `aether/core/evolution.py`, `aether/core/critic.py`, `aether/config/settings.yaml` |
+| CI diagnostics | `docs/GITHUB.md`, exact workflow/job logs |
 
-| Workflow | Trigger | Role |
-|---|---|---|
-| `capabilities.yml`, `structure.yml`, `supply-chain.yml` | push, pull request; manual | Build and tests with the cross-platform matrix; layout, link and Core checks; dependency and package audit |
-| `aether_ci.yml` | push, pull request | Python tests, Docker sandbox build and smoke test, dispatch probe |
-| `aether_test_evolution.yml` | push, workflow_run, every 15 min, manual | Continuous controlled test-evolution chain; A2 promotion |
-| `aether_rollback.yml`, `aether_rollback_drill.yml` | manual; drill weekly | Revert a failed evolution commit; disposable rollback drill (ELG-6 input) |
-| `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | push, daily, manual | Measurements; G3/G4 acceptance; grounding probe |
-| `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | schedule, issues, manual | Pulse and owner replies; memory consolidation; status digest |
-| `aether_lab_submit.yml` | hourly chain, every 3 h backstop, manual | Submissions to the Lab (artifact `lab-submissions`; workflow logs are archived by Aether_Lab, Core C2) |
-| `aether_api_deploy.yml`, `aether_pages.yml` | push, manual | Deploy the chat Worker and the Owner Console |
-| `aether_sign_iterations.yml` | manual | Owner iteration evidence signing |
-| `health-check.yml`, `nightly-full-verification.yml`, `mutation.yml` | every 3 h, push, manual | Health check; deep cross-platform verification; mutation testing |
-| `aether_gemini_smoke.yml`, `aether_dispatch_probe.yml`, `aether_remote_dispatch_test.yml`, `aether_rollback_guard_test.yml` | manual | Live-model, dispatch and rollback acceptance probes |
-
-### Iteration-based development and assistant reporting
-
-Full text: [`docs/AI_EXECUTION_POLICY.md`](docs/AI_EXECUTION_POLICY.md) section 15. Summary: readiness is counted in evidence-based verification iterations, never in elapsed time. Every status update states the remaining tasks, the remaining verification iterations, the completed and required iterations per active gate, the missing scenario IDs and any owner decision still required. A verification iteration is a uniquely identified, reproducible scenario run bound to a source SHA and evidence digest, reviewed by an independent Critic and integrity-verified; a repeated run of the same scenario does not add coverage. Logical time may accelerate simulation but never proves real persistence or recovery. Keep `evolution_enabled=false` (live pipeline) until every launch gate passes and the owner separately authorizes activation; A2 is governed by section 8.
+| Workflow | Role |
+|---|---|
+| `capabilities.yml`, `structure.yml`, `supply-chain.yml`, `source-size-guard.yml` | Package build/tests, structure and link checks, supply-chain audit, source payload limits |
+| `aether_ci.yml` | Python tests, sandbox build/smoke checks and dispatch probes |
+| `aether_arena_patch.yml`, `twin-apply.yml`, `twin-sync.yml` | Isolated cross-evolution proposal, receiving-side apply and target synchronization |
+| `aether_rollback.yml`, `aether_rollback_drill.yml` | Rollback and disposable rollback verification |
+| `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | Measurement and read-only grounding probes |
+| `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | Chat pulse, memory consolidation and status digest |
+| `aether_lab_submit.yml` | Lab submission artifact generation |
+| `aether_api_deploy.yml`, `aether_pages.yml` | Chat API and UI deployment |
+| `health-check.yml`, `nightly-full-verification.yml`, `mutation.yml` | Health, deep verification and mutation checks |
+| `aether_gemini_smoke.yml`, `aether_dispatch_probe.yml`, `aether_remote_dispatch_test.yml`, `aether_rollback_guard_test.yml` | Manual model, dispatch and rollback probes |
 
 ### Competitive evolution objective — Reverse-specific rules
 
