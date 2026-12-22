@@ -8,7 +8,7 @@
 | Base Product Version | Reverse / Aether **2.0.45** (Q partial; `evolution_enabled: false`) |
 | Target Versions | Historical design baseline only; not a current release target |
 | Companion Document | None; current implementation is determined from code, tests and exact-SHA CI |
-| Status | G0 and G1 done; G2 in progress (G2-06 delivery pending exact-SHA CI); G3 in progress (7 registered graph-verification scenario iterations pending); G4 in progress (E3 provenance and GR-16 compaction implementation pending exact-SHA CI); G5 in progress (G5-01/G5-10 shadow foundations delivered); G6 in progress; G7 in progress (G7-03 read-only storage telemetry foundation delivered; 9 registered retention/recovery scenario iterations remain to be evidenced). Everything below specifies normative requirements and design decisions; phase status lives in `ROADMAP.md` |
+| Status | Normative technical contract; implementation status is determined from current code, tests and exact-SHA CI. The current package queue is `NEXT.md`. |
 
 > **Numbering.** In the repository, `R-xx` denotes audit finding IDs (e.g., R-21) and `A–Q` denotes product patches. To avoid collision, this stage is named **GROUND**, requirements are **GR-xx**, and phases are **G0–G7**.
 
@@ -158,7 +158,7 @@ Responses to the owner always distinguish: **measured** (linked to observation),
 | GR-17 | Deterministic corpus and `build_corpus.py` | MUST | Two runs yield identical digests |
 | GR-18 | §7.2 quality gate computed and displayed without blocking | SHOULD | Tests for all three outcomes: pass / fail / insufficient data |
 | GR-19 | Untrusted data never enters prompts as raw text | MUST | Test: injection payload in output never reaches prompt outside untrusted block |
-| GR-20 | Documentation synchronized (README, ROADMAP, CAPABILITIES, ARCHITECTURE, CHANGELOG, versions, `AGENTS.md` §2/§3/§3.0, `docs/GITHUB.md`) | MUST | `structure` workflow check and phase checklist |
+| GR-20 | Documentation synchronized (`AGENTS.md`, `NEXT.md`, `CAPABILITIES.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, version carriers, `docs/GITHUB.md`) | MUST | `structure` workflow check and exact-SHA CI evidence |
 | GR-21 | Arbitrary directory nesting: indexer, bridge, Critic, and repo tools work at any depth | MUST | Tests on fixtures with `../` imports, `index.ts`, same-named files, symlink loop, `..` paths; `tsc`, `biome`, `knip`, `check-structure` accept nested files; explicit `**` path matcher |
 | GR-22 | Direct delivery to `main` without pre-merge CI: safe defaults, backward compatibility, rollback procedure | MUST | Test: omitting `grounding` section in `settings.yaml` preserves behavior; code reads prior schema version; fix-forward/revert procedure documented |
 

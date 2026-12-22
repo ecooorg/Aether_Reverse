@@ -23,7 +23,7 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | Task queue and evidence | NEXT.md |
 | Release history | CHANGELOG.md |
 | Reverse architecture and implemented/planned capabilities | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
-| Security, benchmarks and TRACE | docs/SECURITY.md, docs/BENCHMARKS.md, docs/TRACE.md |
+| Security, benchmarks and TRACE | AGENTS.md (security rules), docs/BENCHMARKS.md, docs/TRACE.md |
 | Strategic proposal evidence (non-normative) | docs/STRATEGIC_EVOLUTION_INJECTIONS.md |
 | Delivery and verification | docs/GITHUB.md |
 | Aether architecture and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether-api/README.md |
@@ -37,4 +37,4 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |
 | Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` |
 
-Last reviewed against product version **4.141.0**.
+Last reviewed against product version **4.143.0**.

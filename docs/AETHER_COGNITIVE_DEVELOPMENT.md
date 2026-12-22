@@ -15,7 +15,7 @@ existing G5-G7 and TRACE gates.
 
 ## Block F (parked; activation remains gated)
 
-Any future sequencing and readiness must be checked against the current `NEXT.md`, ROADMAP.md and GROUND/TRACE gates. The archived launch plan is historical only.
+Any future sequencing and readiness must be checked against the current `NEXT.md` and GROUND/TRACE gates. The archived launch plan is historical only.
 
 | ID | Extend | What | Baseline and acceptance | Gate |
 |---|---|---|---|---|

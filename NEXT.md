@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.141.0.
+Updated: 2026-12-22. Product release: 4.143.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -14,12 +14,14 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 
 ## Verified operational evidence
 
-- Reverse task/feedback readers now use the mounted private `Aether-data/lab/lab-ledger/` store; public raw-URL fallback was removed. Exact-SHA workflow verification of the new checkout is pending.
+- Reverse task/feedback readers use the mounted private `Aether-data/lab/lab-ledger/` store; public raw-URL fallback is removed. Submission run `51091870112` completed successfully at source SHA `938fc020b9f5f7e2f81b0676e3f03cc25939decc`, including the authenticated private-store checkout step; full CI on the current product SHA remains pending.
 - The prior Lab Arena run `50996662738` failed with `manifest_unreadable` for the retired `reverse/twin/MANIFEST.json` path. The receiver sync workflow now populates `arena_target/` and regenerates its manifest; exact-SHA Arena verification remains pending.
 - Cross-arena continuity run `50967815421` returned HTTP 404 / `UNKNOWN`, with `green_checks=0`, `continuous_seconds=0` and `qualified_72h=false`.
 - Lab Health Check run `50992826386` reported 13 problems in 32 checks. The evidence-ledger hash chain still verified 1,763 records.
 - The private Aether-data root manifest currently totals 222,898,477 bytes (212.53 MiB; 38,423 files), within the Owner-approved 500 MiB Lab store-write and Aether-data source-tree ceilings. ACE Finalize run `50927147010` historically rejected a 207.28 MiB payload under the former 200 MiB limit; the configured current ceiling is 500 MiB. Store writes remain fail-closed above the Owner-approved 500 MiB projected source-payload ceiling; no pruning is authorized.
 - Reverse source-payload guard run `51068868647` verified the private Aether-data tree at 213.884 MiB against the 500 MiB ceiling, with no guard reasons; this confirms `ECOOORG_DATA_TOKEN` can read the private repository API.
+- Native Cross-Evolution author run `51093853978` completed successfully on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` after the Lab sparse-checkout fix. Lab post-checks used evaluator `fcd478b3581253d59282a42a3397584d78ec3fdf` / `0.14.11`; all 8 candidates were evaluated on anchor and fresh streams, all had zero gain and were rejected, and `patches_written=0`. This verifies evaluator execution, not an accepted evolution.
+- Capabilities run `51093853720` on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` failed three stale documentation/queue assertions: the suite still read retired `docs/ROADMAP.md` and expected the old `NEXT.md` release. The checks and active references are being aligned to `NEXT.md`; exact-SHA rerun remains pending.
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.
 - Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed on current `main`; a full current-SHA Aether CI result remains pending. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
 - A full Aether-data restore rehearsal has not been recorded.
@@ -32,22 +34,22 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 1 — Restore private Lab task and feedback access
 
-**Priority:** P0. **Status:** in progress — private path migration and regression tests committed; exact-SHA workflow verification pending.
+**Priority:** P0. **Status:** in progress — private path migration and regression tests committed; authenticated private checkout verified, full current-SHA CI pending.
 
 - A-01: completed in code — both readers use `AETHER_LAB_LEDGER_DIR` mounted from private Aether-data; absent store, path escape and read errors fail closed.
-- A-02: completed in workflow configuration — both submission and pulse workflows use the existing `ECOOORG_DATA_TOKEN` secret for sparse, read-only checkout; runtime credential acceptance remains pending exact-SHA workflow execution.
+- A-02: completed in workflow configuration — both submission and pulse workflows use the existing `ECOOORG_DATA_TOKEN` secret for sparse, read-only checkout; submission run `51091870112` verified the credential and private mount at source SHA `938fc020b9f5f7e2f81b0676e3f03cc25939decc`.
 - A-03: regression tests cover private path resolution, permission denial, missing records, path escape and fail-closed behavior.
 
 **Acceptance:** no code path requests `Aether_Lab/data/lab-ledger/`; task and feedback reads use the documented private store; exact-SHA CI passes; private content never enters public artifacts.
 
 ## Package 2 — Unify the cross-evolution target and receipt contract
 
-**Priority:** P0. **Status:** implementation and regression tests committed; exact-SHA CI and fresh-round evidence pending.
+**Priority:** P0. **Status:** implementation and regression tests committed; Lab evaluator checkout defect fixed; exact-SHA CI and an accepted fresh round remain pending.
 
 - A-04: Genesis and Reverse receiver sync/rollback workflows now use isolated `arena_target/` copies; Lab's `config/arena.json` twin paths are aligned to `arena_target/`.
 - A-05: Lab result and post-check reports now carry exact evaluator revision/version; the shared target-tree digest excludes `APPLIED.json` to avoid self-reference.
 - A-06: implemented in both receivers — `APPLIED.json` records exact patch and Lab-result SHA-256, baseline/result tree SHA-256, round identity and evaluator provenance; missing provenance and unsafe patch names fail closed.
-- A-07: implemented — both receiver workflows attach the independent Lab post-check report and canonical report digest to `APPLIED.json`; the continuity monitor recomputes patch/result/report hashes and verifies both tree digests and evaluator revision. Exact-SHA CI and a fresh accepted round remain pending.
+- A-07: implemented — both receiver workflows attach the independent Lab post-check report and canonical report digest to `APPLIED.json`; the continuity monitor recomputes patch/result/report hashes and verifies both tree digests and evaluator revision. The Reverse author workflow now includes Lab `polygon/` in sparse checkout so evaluator provenance is available. Run `51093853978` evaluated 8 candidates with exact Lab provenance; all were rejected for zero gain. Exact-SHA CI and a fresh accepted round remain pending.
 
 **Acceptance:** both directions resolve the same documented path contract; manifests and application receipts verify; no `twin/` versus `arena_target/` mismatch remains; no live `main` tree is modified.
 

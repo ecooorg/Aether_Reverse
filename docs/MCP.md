@@ -161,10 +161,10 @@ Default bind `127.0.0.1:7331`. Not full MCP Streamable HTTP.
 The analyzer recognizes DOS MZ, Windows NE/LE/LX and PE headers, and scans at most 8 MiB for selected legacy toolchain/graphics strings. It does not execute the file, perform structural VB6/Delphi/MFC analysis, or provide a complete compatibility diagnosis.
 
 
-## Product delivery status (keep in sync with ROADMAP)
+## Product delivery status (keep in sync with CAPABILITIES.md and NEXT.md)
 
 - **M–P delivered** through family analyzers and Android observation/preservation tools in the table above.
-- **Q partial:** `build_unified_compatibility_report`, `query_compatibility_knowledge`, `inventory_newer_generation` (and CLI mirrors). Full Q checklist residual is listed in CAPABILITIES.md / Audit 36–37.
+- **Q partial:** `build_unified_compatibility_report`, `query_compatibility_knowledge`, `inventory_newer_generation` (and CLI mirrors). The remaining Q limitations are listed in CAPABILITIES.md; current execution order is in NEXT.md.
 - Binary AXML/ARSC/DEX and Android UI/seeded replay tools in the table are **implemented**; do not treat older “planned” notes as current.
 
 

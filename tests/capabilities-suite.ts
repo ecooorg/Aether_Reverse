@@ -1632,40 +1632,32 @@ check('Tests', 'the capability harness is split across files (F-16)', async () =
     assert.ok(suite > 500, `suite module should hold the checks (got ${suite} lines)`);
     assert.ok(existsSync(path.join(ROOT, 'tests', 'capabilities-suite.ts')));
 });
-check('Docs', 'roadmap and architecture contracts remain internally valid', async () => {
+check('Docs', 'architecture and MCP reference contracts remain internally valid', async () => {
     const docs = async (n: string) => readFile(path.join(ROOT, 'docs', n), 'utf8');
-    const [roadmap, arch, mcp] = [
-        await docs('ROADMAP.md'),
+    const [arch, mcp, index] = [
         await docs('ARCHITECTURE.md'),
-        await docs('MCP.md')
+        await docs('MCP.md'),
+        await docs('INDEX.md')
     ];
-    // Unchecked boxes in patches A-D are allowed only as explicitly labelled release gates.
-    const sections = [...roadmap.matchAll(/^### Patch ([A-D])\b[\s\S]*?(?=^### |^## )/gm)];
-    assert.equal(sections.length, 4, 'patch sections A, B, C and D exist');
-    for (const m of sections)
-        for (const line of m[0].split('\n').filter(l => /^- \[ \]/.test(l)))
-            assert.match(line, /^- \[ \] Release gate:/, `Patch ${m[1]}: ${line.slice(0, 80)}`);
-    // The 0.2 release checklist is closed apart from labelled release gates.
-    const release = roadmap.slice(roadmap.indexOf('## 0.2 '), roadmap.indexOf('## 0.3 '));
-    assert.ok(release.length > 500, '0.2 section found');
-    for (const line of release.split('\n').filter(l => /^- \[ \]/.test(l) || /; \[ \]/.test(l)))
-        assert.fail(`unchecked 0.2 item: ${line.slice(0, 80)}`);
     assert.ok(!/### Fact categories \(planned\)/.test(arch), 'fact categories are implemented, not planned');
-    // No sentence of a reference document is stated twice in a row.
+    assert.ok(index.includes('| Task queue and evidence | NEXT.md |'), 'docs index identifies NEXT.md as the active task queue');
+    assert.ok(index.includes('AGENTS.md (security rules)'), 'docs index points to the authoritative security rules');
     for (const sentence of mcp.split(/(?<=\.)\s+/).filter(x => x.length > 40))
-        assert.equal(mcp.split(sentence).length - 1, 1, `MCP.md repeats: ${sentence.slice(0, 60)}`);
+        assert.equal(mcp.split(sentence).length - 1, 1, 'MCP.md repeats: ' + sentence.slice(0, 60));
 });
-check('Docs', 'the roadmap has one patch table A-Q and a status dashboard for the current version', async () => {
-    const roadmap = readFileSync(path.join(ROOT, 'docs', 'ROADMAP.md'), 'utf8');
-    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    const table = roadmap.slice(roadmap.indexOf('### Order and dependencies'), roadmap.indexOf('## Active work'));
-    const letters = [...table.matchAll(/^\| ([A-Z]) \|/gm)].map(m => m[1]);
-    assert.deepEqual(letters, 'ABCDEFGHIJKLMNOPQ'.split(''), 'one ordered row per patch, A to Q');
-    assert.ok(!/\| N \| Execution environments/.test(roadmap), 'superseded N/O/P classification returned');
-    const glance = roadmap.slice(roadmap.indexOf('## Status at a glance'), roadmap.indexOf('## Delivery plan'));
-    assert.ok(glance.includes(`**${pkg.version}**`), `Status at a glance does not name version ${pkg.version}`);
-    for (const heading of ['## Carry-over debt register', '### Patch M working checklist', '## Release history'])
-        assert.ok(roadmap.includes(heading), `missing section ${heading}`);
+check('Docs', 'active documentation no longer depends on the retired roadmap', async () => {
+    const names = [
+        'INDEX.md', 'ARCHITECTURE.md', 'CAPABILITIES.md', 'MCP.md',
+        'AETHER_COGNITIVE_DEVELOPMENT.md', 'AETHER_GROUNDING_SPEC.md',
+        'AETHER_TRACE_SPEC.md', 'SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md',
+        'SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md'
+    ];
+    for (const name of names) {
+        const source = await readFile(path.join(ROOT, 'docs', name), 'utf8');
+        assert.doesNotMatch(source, /\bROADMAP(?:\.md)?\b/i, name + ' refers to the retired roadmap');
+    }
+    const workflow = await readFile(path.join(ROOT, '.github', 'workflows', 'capabilities.yml'), 'utf8');
+    assert.ok(!workflow.includes('docs/ROADMAP.md'));
 });
 // ---------------------------------------------------------------- 10. providers
 check('Patch Q', 'unified compatibility report builds from a minimal profile', async () => {

@@ -8,7 +8,7 @@
 | Concept | `docs/TRACE.md` (Topological Reconstruction & Associative Causal Engine) |
 | Preceding Stage | GROUND technical contract: `docs/AETHER_GROUNDING_SPEC.md` (historical phase roadmaps are archived) |
 | Companion Document | None; current behavior and authority are defined by code/configuration and `AGENTS.md` |
-| Product Versions | **2.3.x → 2.11.x** (post-GROUND acceptance; target version per phase is specified in the roadmap) |
+| Product Versions | **2.3.x → 2.11.x** (post-GROUND acceptance; the listed versions are historical design targets; current releases follow `AGENTS.md` §4) |
 | Status | Normative requirements; T1 provenance/prior-family/PSI foundations are implemented in shadow, and T0 decisions are recorded in `AETHER_TRACE_DECISIONS.md`. Acceptance status is determined by current code, tests and exact-SHA CI evidence |
 
 > **Notation.** `TR-xx` — requirements, `T-Kx` — scorecard metrics, `H-Tx` — falsifiable hypotheses, `D-n` — owner decisions, `RT-n` — risks, `QT-n` — open questions, `PV-n`/`RP-n`/`PR-n` — invariants. Identifiers `R-xx` and `F-xx` in the repository belong to audits and are unrelated to this stage.
@@ -136,7 +136,7 @@ The current level is stored in `autonomy_state` and modified exclusively by the 
 
 | Level | Permitted Actions | Entry Criteria | Promotion Criteria |
 |---|---|---|---|
-| **A0** | Proposals only (current state) | — | Launch gate criteria ELG-1…ELG-5 (Roadmap §3) |
+| **A0** | Proposals only (current state) | — | Launch gate criteria ELG-1…ELG-5 (enforced by `aether/core/launch_gates.py`) |
 | **A1** | Shadow application: candidate runs through sandbox and gates, verdict is compared against preregistration, but no commit is pushed | ELG-1…ELG-5 | ELG-6…ELG-9 and owner decision D-6 |
 | **A2** | Live application: 1 file from allowlist (`src/analysis-*.ts`, `src/benchmark-*.ts`, `src/providers-*.ts`), probation window, pace limit | D-6 | ≥ 10 live evolutions or 28 days without incidents; rollback on seeded failure ≤ 1 cycle |
 | **A3** | Up to 2 files, `**` globs (nested directories permitted), restricted to modules with `allowlist_mastery ≥ 0.90`, known trace depth, and mutation score threshold | A2 criteria | 28 days without incidents on A3 and scorecard T-K1…T-K6 within target thresholds |

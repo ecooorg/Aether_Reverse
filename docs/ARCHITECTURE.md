@@ -2,7 +2,7 @@
 
 Aether's TRACE theory is documented in [TRACE](TRACE.md) and its technical contract in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md). Dated phase roadmaps are historical and archived in private Aether-data.
 
-Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (product version: `package.json`; status: ROADMAP *Status at a glance* and NEXT.md). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; Current task status and sequencing are maintained in [NEXT.md](../NEXT.md). Nothing marked *planned* should be treated as implemented.
+Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (product version: `package.json`; current task status and sequencing: [NEXT.md](../NEXT.md)). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; Current task status and sequencing are maintained in [NEXT.md](../NEXT.md). Nothing marked *planned* should be treated as implemented.
 
 ## Delivery protocol
 

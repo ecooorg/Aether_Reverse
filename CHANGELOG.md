@@ -1,3 +1,7 @@
+## 4.143 — Restore current queue-based capability verification
+
+Replaced capability checks that referenced the retired `docs/ROADMAP.md` with checks against active documentation and `NEXT.md`; synchronized repository guidance, documentation references and release metadata with the current queue. No security gate, self-evolution flag or promotion authority changed.
+
 ## 4.142 — Include Lab evaluator version source in Arena checkout
 
 The native Cross-Evolution workflow now checks out Lab's `polygon/` package alongside the Arena runner and configuration. This preserves exact evaluator-version provenance during independent candidate post-checks and prevents false `FileNotFoundError` rejections. No evaluation or security gate is bypassed; production self-evolution remains disabled.
