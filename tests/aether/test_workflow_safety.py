@@ -124,7 +124,8 @@ def test_package_queue_is_authoritative_and_append_only():
     assert "48518198484" in queue
     assert "committed directly to `main`" in agents
     assert "Branches are permitted **only** for isolated tests" in agents
-    assert "Append-only discoveries and verification iterations" in queue
+    assert "Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_history_2026-12-22.md`" in queue
+    assert "Append-only discoveries and verification iterations" not in queue
     assert "evolution_enabled=false" in queue
 
 

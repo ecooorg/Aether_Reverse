@@ -308,47 +308,9 @@ Why: wall-time E4 has a 4–8% noise floor on GitHub runners while edits give 1�
 
 **Package 6 exit:** NOT MET. P6-51 and P6-52 are complete by repository audit; P6-24's code/test slice is implemented but blocked on manual Nightly dispatch and maintainer acceptance. The remaining 49 tasks are blocked by the specific evidence, authorization, platform-lab, licensed-corpus, independent Critic, owner-signing or maintainer-review dependencies recorded on each task. All 52 task IDs have been dispositioned; `TASKS_UNPROCESSED: 0`. Global `evolution_enabled=false` and G5 shadow remain unchanged.
 
-## Append-only discoveries and verification iterations
+## Historical execution notes
 
-- 2026-12-14 (planned): move committed runtime state (`aether/memory`, `aether/state`) off the public tree after the experiments.
-New tasks discovered during execution are appended below with a stable ID, package, dependency, test/evidence contract and safety gate. Do not delete this section or silently discard unresolved items.
-
-### Owner decision record — 2026-12-10
-
-- [x] Owner confirmed in chat that all previously discussed owner confirmations and decisions are approved and unlocked; no …
-- [x] Owner confirmed installed PWA acceptance: PASS (OAuth, private send/reply, history/scroll, no public Issue/comment …
-- [x] Owner authorized commencement of controlled test evolution and Package 2 work.
-- [x] Implementation boundary: keep `evolution_enabled=false` globally; run candidates only in an isolated test lane with no publication to `main`, no production mutation, no G5 activation and no autonomy promotion. This is a safety implementation task, not an outstanding owner approval.
-- [ ] P0.6 exact-SHA follow-up at `b5b9cd04b6af29a0f28f30cbdda6683eb14357ca`: G3/G4 accelerated, Sleep, Structure and Supply chain passed; Aether CI failed 2 stale owner-PWA assertions; Capabilities package matrix skipped on …
-
-### Package 1 carry-over into Package 2
-- [ ] P1.3/P0.6 — Re-run Aether CI, Structure, Supply chain, Aether Sleep `workflow_dispatch` and exact-SHA G3/G4 after the compaction/FK and pipefail fixes; verify all nine G7 scenarios and signed evidence remain open until …
-- [ ] P1.5 — Finish the line-by-line stale-claim audit and documentation acceptance checks; reconcile every version/status carrier against the final exact SHA.
-- [ ] P1.6/G3/G5/G7 — Produce distinct registered scenario and independent Critic runs, sign complete exact-SHA manifests, and verify signatures. Do not count aggregate accelerated checks as scenario iterations.
-
-- [ ] T0-07 — attempts 8–11 diagnostics (image without pytest, missing M-03 baseline, `__pycache__` at the worktree guard) were fixed in 3.1.37–3.1.40; full text in `ecooorg/Aether-data/ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Superseded by A5 (done, attempt 71).
-
-### Candidate-generation hardening (CG-01…CG-10)
-
-Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05…CG-08 as B2–B5, CG-09 as B1, CG-10 not feasible, CG-12 as B6, CG-13 added in 4.25). Original list: `ecooorg/Aether-data/ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`.
-
-### NEXT.md rewrite and two-stage T2-03 gate — 2026-12-11 (4.6.0)
-
-Condensed in 4.56; full verbatim text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_rewrite_4.6_arch.md`. Outcome: `admission_decision` (PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5) is used by both Critics; `publication_gate.py` fails closed before `commit_evolution`; the test lane publishes only a disposable test ref; Critic threshold, allowlist, protected paths and remote checks were not weakened. `test_trace_critic.py` now names `admission_psi_or_robustness_gate` for the same weak-evidence fixture (still rejected).
-
-### Condensed history (4.22)
-
-Attempts 1–52 (the bounded 7/14/21-attempt tranches, Gemini key carousel wiring, formatting and sandbox diagnostics, and the T2-03 reachability reproduction) are summarized by `ecooorg/Aether-data/ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Outcome carried forward: no candidate has passed all gates; the ceiling and the two-stage T2-03 gate (4.6.0) govern further attempts.
-
-## Attempt log 54–64 (condensed; full text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_attempt_log_54-64_arch.md`)
-
-Causes fixed 4.8–4.15: shared lock cancelling measurements (WF-01), `format_check` completeness, noexec `/tmp`, sandbox output cap, `ulimit -n`, missing capability suite in the sandbox. Attempts 58, 62, 64 were legitimate T2-03 admission rejections; 59 was the first full isolated cycle. Live counts: `aether/state/test_evolution_trial.json`.
-
-## Evolution lane 4.23–4.31 (condensed in 4.32; full text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_evolution_lane_4.23-4.31_arch.md`)
-
-- Done: EV-02 prefilter, G4-FLAKE control, B1 E4 sandbox measurement, CG-13 host type check, EV-03, EV-04, EV-05, EV-06, B3 pre-screen.
-- A5/P6-10: first `test_validated` is attempt 71 (`48796095314`, base `778a157`, `src/analysis-binary.ts`, M-01); remote checks `48796638079`, `48796642189`, `48796646063`, `48796649592` success; ref deleted; main unchanged. D-5 cost: cycle 217 s, one model call.
-- Attempts 71-107 (verbatim in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_attempts_71-107_arch.md`): attempt 90 (`48855923817`, 4.41.0) gave the first exact-count E4 evidence (M-05 `analysis-source.ts`, `read_file_direct`, ops effect 0.475, 7/7, p 0.0078, floor 0, remote checks success on a test ref); later attempts repeat it. Shadow, test ref only, no proven speedup. A push during a run rolls it back: batch pushes.
+The append-only discovery log, dated owner decisions, old package carry-over notes, attempt logs and evolution-lane history through the 4.31 period were moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_history_2026-12-22.md`. They are preserved for historical reconstruction only and are not current instructions. The active work queue and current blockers remain in this file.
 
 ## Owner package 7 — Aether Control Center v1
 - [ ] CC-01: deliver owner-authenticated read-only diagnostics for Reverse, Genesis and private Lab; evidence: exact-SHA CI, Worker/Pages deploy and live owner-session test; safety: no agent execution, configuration writes or candidate promotion.
