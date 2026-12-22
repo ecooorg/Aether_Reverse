@@ -1,3 +1,7 @@
+## 4.151 — Restore all documented evolution task IDs to the active ledger
+
+Added explicit pending-verification rows for EV-02, EV-03, EV-06, EV-07 and EV-08 referenced by the evolution contract, preventing documentation from silently implying verified implementation. Added a regression assertion that these items remain open until code, tests and exact-SHA evidence are recorded. Aligned release metadata to 4.151.0.
+
 ## 4.150 — Enforce pending evidence status for pre-sandbox type-check
 
 Added a regression assertion that the CG-13 host-side TypeScript type-check remains explicitly tracked as implemented but pending exact-SHA verification until its full evidence chain is present. Aligned the release metadata to 4.150.0. No runtime behavior or authority changed.
