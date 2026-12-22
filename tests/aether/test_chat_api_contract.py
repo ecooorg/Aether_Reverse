@@ -128,7 +128,7 @@ def test_worker_smoke_probes_private_messages_endpoint_not_public_session_status
 
 def test_current_private_lab_package_queue_entry_uses_real_markdown_newlines():
     queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
-    assert r"\\n\\n### GROUND verification iterations" not in queue
+    assert r"\n\n### GROUND verification iterations" not in queue
     assert "Package 1 — Restore private Lab task and feedback access" in queue
     assert "A-01" in queue and "A-02" in queue and "A-03" in queue
 
