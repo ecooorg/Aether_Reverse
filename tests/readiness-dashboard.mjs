@@ -29,12 +29,13 @@ const document = {
 const repo = "https://api.github.com/repos/ecooorg/Aether_Reverse";
 const raw = "https://raw.githubusercontent.com/ecooorg/Aether_Reverse/main";
 const headSha = "a".repeat(40);
-const roadmap = [
-  "| GROUND G2–G4 | <img src=x onerror=alert(1)>",
-  "| G5-06/07 | shadow",
-  "| G6/G7 | pending",
-  "| TRACE T0 | pending",
-  "| TRACE T1/T2 | pending",
+const queue = [
+  "## Package 1 — Restore private Lab task and feedback access",
+  "- A-01: <img src=x onerror=alert(1)>",
+  "- A-02: scoped private-store credential",
+  "## Package 2 — Unify the cross-evolution target and receipt contract",
+  "- A-04: one target path",
+  "qualified_72h=false",
 ].join("\n");
 const fixtures = new Map([
   [repo, { pushed_at: "2026-12-10T00:00:00Z" }],
@@ -47,7 +48,7 @@ const fixtures = new Map([
       { name: "Supply chain", status: "completed", conclusion: "success", id: 104, head_sha: headSha },
     ],
   }],
-  [raw + "/docs/ROADMAP.md", roadmap],
+  [raw + "/NEXT.md", queue],
   [raw + "/aether/config/settings.yaml", "evolution_enabled: false\n"],
 ]);
 const calls = [];
@@ -72,7 +73,7 @@ const state = elements.get("evolution-state");
 const grid = elements.get("readiness-grid");
 assert.match(status.textContent, /main HEAD: a{12}/);
 assert.match(state.textContent, /evolution_enabled: false \(verified\)/);
-assert.equal(grid.children.length, 11, "renders four CI cards and seven readiness cards");
+assert.equal(grid.children.length, 7, "renders four CI cards and three current-state cards");
 const grounding = grid.children.find(card => card.children[0]?.textContent === "GROUND G3–G7");
 assert.ok(grounding);
 assert.match(grounding.children[2].textContent, /<img src=x onerror=alert\(1\)>/,
