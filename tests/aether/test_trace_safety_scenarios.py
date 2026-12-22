@@ -40,9 +40,9 @@ def test_t2_04_retains_three_distinct_probation_cycle_requirements():
 def test_trace_roadmap_version_and_t2_04_plus_status_match_the_registry():
     root = Path(__file__).resolve().parents[2]
     version = json.loads((root / "package.json").read_text(encoding="utf-8"))["version"]
-    roadmap = (root / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
-    assert f"| What is the product version? | **{version}**" in roadmap
-    assert "T2-04+ residual safety work is decomposed into nine read-only scenarios" in roadmap
+    queue = (root / "NEXT.md").read_text(encoding="utf-8")
+    assert f"Product release: {version}" in queue
+    assert "T2-04+ residual safety work is decomposed into nine read-only scenarios" in queue
 
 
 def test_legacy_stage_roadmaps_are_not_active_inputs():
