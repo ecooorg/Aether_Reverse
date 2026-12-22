@@ -9,7 +9,7 @@
 | Preceding Stage | GROUND technical contract: `docs/AETHER_GROUNDING_SPEC.md` (historical phase roadmaps are archived) |
 | Companion Document | None; current behavior and authority are defined by code/configuration and `AGENTS.md` |
 | Product Versions | **2.3.x → 2.11.x** (post-GROUND acceptance; target version per phase is specified in the roadmap) |
-| Status | Normative requirements; T1 provenance/prior-family/PSI foundations are implemented in shadow, and T0 decisions are recorded in `AETHER_TRACE_DECISIONS.md`. Acceptance status lives only in `docs/ROADMAP.md` |
+| Status | Normative requirements; T1 provenance/prior-family/PSI foundations are implemented in shadow, and T0 decisions are recorded in `AETHER_TRACE_DECISIONS.md`. Acceptance status is determined by current code, tests and exact-SHA CI evidence |
 
 > **Notation.** `TR-xx` — requirements, `T-Kx` — scorecard metrics, `H-Tx` — falsifiable hypotheses, `D-n` — owner decisions, `RT-n` — risks, `QT-n` — open questions, `PV-n`/`RP-n`/`PR-n` — invariants. Identifiers `R-xx` and `F-xx` in the repository belong to audits and are unrelated to this stage.
 
@@ -279,7 +279,7 @@ Hypothesis H-T7 is tested **exclusively** in toy worlds: running unanchored evol
 2. Scorecard targets T-K1…T-K7 and T-K9 are achieved (plus T-K8 if D-4 = yes); sample size, confidence interval, and run ID recorded for each.
 3. Every hypothesis H-T1…H-T7 has a recorded outcome: confirmed, falsified (with fallback behavior applied), or "insufficient data."
 4. Evolution is activated through launch gates; the autonomy ladder reaches the highest level permitted by criteria with zero open incidents; incident log is published.
-5. Documentation is synchronized: `AGENTS.md`, `docs/ROADMAP.md` (Aether stages section), `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/AETHER_EVOLUTION.md`, and `CHANGELOG.md`; versions match.
+5. Documentation is synchronized: `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/AETHER_EVOLUTION.md`, and `CHANGELOG.md`; versions match.
 6. Final stage report enumerates boundaries: what was measured and where, what was falsified, and what assumptions remain (specifically residual risk in §13).
 
 ---
