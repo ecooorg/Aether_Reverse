@@ -64,3 +64,14 @@ def test_cross_evolution_objective_binds_seed_and_two_stream_threshold():
     assert "0.010104" in expected_effect
     assert "12345" in expected_effect
     assert "per-stream minimum gain threshold: 0.010104" in risks
+
+
+def test_cross_evolution_intervention_is_target_causal():
+    intervention = native_arena._cross_evolution_intervention()
+    assert "selected source file" in intervention
+    assert "directly influences parent selection" in intervention
+    assert "Do not change unrelated files" in intervention
+
+
+def test_author_report_target_label_uses_exact_receiver_path():
+    assert native_arena._target_label(Path("genesis/arena_target")) == "genesis/arena_target"

@@ -1,4 +1,4 @@
-"""Run Reverse's native evolution mechanism against the complete Genesis twin."""
+"""Run Reverse's native evolution mechanism against the complete Genesis arena_target."""
 # Native arena entry point with task-aware SEI candidate synthesis.
 from __future__ import annotations
 
@@ -61,6 +61,21 @@ def _single_edit(before: str, after: str) -> dict[str, str] | None:
         if not expanded:
             return None
 
+
+
+def _cross_evolution_intervention() -> str:
+    """Keep per-file candidate prompts causally aligned with the measured objective."""
+    return (
+        "Improve Genesis parent-selection performance with a bounded, behaviorally relevant "
+        "change to the selected source file only when that file directly influences parent "
+        "selection. Do not change unrelated files merely to produce a candidate. Preserve "
+        "compatibility, security, lifecycle, provenance and rollback invariants."
+    )
+
+
+def _target_label(twin: Path) -> str:
+    """Return the exact receiver path used by the author workflow."""
+    return Path(twin).as_posix()
 
 
 def _cross_evolution_objective(noise: float, seed: int) -> tuple[str, list[str]]:
@@ -168,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     expected_effect, risk_factors = _cross_evolution_objective(float(noise), search_seed)
     hypothesis = ConsciousHypothesis(
         target_component="src/aether_genesis/parent_selection.py",
-        intervention="improve the measured Genesis ParentSelector using bounded changes to its implementation",
+        intervention=_cross_evolution_intervention(),
         expected_effect=expected_effect,
         risk_factors=risk_factors,
         stop_rule="reject any candidate that fails Lab post-check or source integrity",
@@ -262,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     report: dict[str, Any] = {
         "schema": "native-arena-report@1",
         "family": "reverse",
-        "target": "genesis/twin",
+        "target": _target_label(args.twin),
         "round_id": args.round_id,
         "search_seed": args.search_seed if args.search_seed is not None else args.round_id,
         "critic": critic_result,

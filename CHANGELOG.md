@@ -1,3 +1,7 @@
+## 4.170 — Align cross-evolution target evidence
+
+Bind Reverse author reports to the exact `genesis/arena_target` path and keep per-file candidate instructions causally aligned with the measured parent-selection objective. Added focused regression tests; no live-core or promotion authority changed.
+
 ## 4.169 — Fix twin-apply CLI package resolution
 
 Made the twin-apply entry point resolve the repository package when executed directly, added a subprocess regression test without `PYTHONPATH`, and trigger the receiver workflow when its implementation changes. The live core remains untouched.
