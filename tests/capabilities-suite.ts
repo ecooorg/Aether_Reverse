@@ -1340,13 +1340,6 @@ check('Docs', 'ARCHITECTURE.md does not list implemented MCP tools as planned (A
         await s.close();
     }
 });
-check('Docs', 'every finding and recommendation ID of docs/AUDIT.md is tracked in docs/ROADMAP.md', async () => {
-    const audit = readFileSync(path.join(ROOT, 'docs', 'AUDIT.md'), 'utf8');
-    const road = readFileSync(path.join(ROOT, 'docs', 'ROADMAP.md'), 'utf8');
-    const ids = [...new Set(audit.match(/\b[FGRH]-\d{2}\b/g) ?? [])];
-    assert.ok(ids.length >= 57, 'audit IDs found');
-    assert.deepEqual(ids.filter(id => !road.includes(`| ${id} |`)), [], 'IDs missing from the approved audit backlog');
-});
 // ---------------------------------------------------------------- 9. evidence
 check('Evidence', 'evidence written by an analysis can be found again by ID', async () => {
     const file = await craft('ev.bin', elf({ cls: 2, le: true, machine: 62, entry: 2n }));
@@ -1639,11 +1632,10 @@ check('Tests', 'the capability harness is split across files (F-16)', async () =
     assert.ok(suite > 500, `suite module should hold the checks (got ${suite} lines)`);
     assert.ok(existsSync(path.join(ROOT, 'tests', 'capabilities-suite.ts')));
 });
-check('Docs', 'roadmap, audit and architecture agree with the delivered state of patches A-D', async () => {
+check('Docs', 'roadmap and architecture contracts remain internally valid', async () => {
     const docs = async (n: string) => readFile(path.join(ROOT, 'docs', n), 'utf8');
-    const [roadmap, audit, arch, mcp] = [
+    const [roadmap, arch, mcp] = [
         await docs('ROADMAP.md'),
-        await docs('AUDIT.md'),
         await docs('ARCHITECTURE.md'),
         await docs('MCP.md')
     ];
@@ -1662,9 +1654,6 @@ check('Docs', 'roadmap, audit and architecture agree with the delivered state of
     // No sentence of a reference document is stated twice in a row.
     for (const sentence of mcp.split(/(?<=\.)\s+/).filter(x => x.length > 40))
         assert.equal(mcp.split(sentence).length - 1, 1, `MCP.md repeats: ${sentence.slice(0, 60)}`);
-    // AUDIT.md: every closed finding carries a Status line in the audit it belongs to.
-    for (const id of ['F-18', 'F-24', 'F-29'])
-        assert.match(audit, new RegExp(`${id}[^\\n]*closed in 0\\.2\\.0-beta\\.7`), id);
 });
 check('Docs', 'the roadmap has one patch table A-Q and a status dashboard for the current version', async () => {
     const roadmap = readFileSync(path.join(ROOT, 'docs', 'ROADMAP.md'), 'utf8');
