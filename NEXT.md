@@ -2,6 +2,12 @@
 
 Production repository: `ecooorg/Aether_Reverse`. Experiments: `ecooorg/Evolution_Lab`. Product versions are decimal only (current version in `package.json`; every change raises it by 0.1; no patch digits). Owner rule of 2026-12-11 (quoted): "from now on raise the version by one tenth with every change of documentation or product code." — every documentation or product-code change on `main` of both repositories raises the version by one decimal step in all carriers (AGENTS.md section 4). The seven Gemini keys are `GEMINI_API_KEY` and `GEMINI_API_KEY_4` through `_9`. Per-pulse limits: 98 requests / 84,000 tokens. The controlled test-evolution attempt ceiling is 300 (owner, 2026-12-12; CHANGELOG 4.55, 4.59). Standing owner authorization (quoted): "I allow you to make new attempts and spend limits if it is in the interest of the project's development". Attempts run on pushes to `main` and in job chains; they stay in the isolated test lane. Global `evolution_enabled=false`; production evolution remains disabled and every safeguard is unchanged.
 
+## Verified integration blocker — 2026-12-22
+
+- Reverse-to-Lab task/feedback reads are not operational. `scripts/lab_submit.py` and `aether/core/initiative.py` still fetch the retired public `Aether_Lab/data/lab-ledger/` raw URL; that path is absent because the canonical ledger is private at `Aether-data/lab/lab-ledger/`.
+- Do not report live Lab task selection, feedback ingestion or cross-arena continuity as working until these adapters use authenticated, read-only access to the private store, their workflows receive a scoped token, and tests verify the exact private paths and fail-closed behavior.
+- This is an implementation blocker, not a documentation-only discrepancy. No autonomy, promotion or safety gate is changed by this note.
+
 ## 🚨 CRITICAL EXECUTION PROTOCOL: ATOMIC PACKAGE COMPLETION
 
 You are operating in **Autonomous Batch Execution Mode**. Work is divided into strictly bounded **Packages** containing multiple **Tasks**.

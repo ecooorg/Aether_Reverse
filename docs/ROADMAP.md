@@ -30,7 +30,9 @@ AETHER development progress is reported as remaining tasks and evidence-based ve
 
 ## Status at a glance
 
-State as of **4.136.0** (2026-12-22). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. The live evolution pipeline is disabled (`evolution_enabled=false`); autonomy level A2 has been active since 2026-12-18 (AGENTS.md section 8) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs continuously (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
+State as of **4.136.0** (2026-12-22).
+
+**Verified integration blocker:** Reverse's Lab task/feedback adapters still request the removed public `Aether_Lab/data/lab-ledger/` path. The current ledger is private in Aether-data, so those reads are unavailable until the adapters and workflow credentials are migrated. See [NEXT.md](../NEXT.md). Product patches A–P are complete; Q is partial. GROUND G0–G2 are done; G3–G7 are in progress and their acceptance gates are open. TRACE T0–T2 are in progress; T3–T8 are not started. The live evolution pipeline is disabled (`evolution_enabled=false`); autonomy level A2 has been active since 2026-12-18 (AGENTS.md section 8) and G5 is shadow. T2-04+ residual safety work is decomposed into nine read-only scenarios. Controlled test evolution runs continuously (usage: `aether/state/test_evolution_trial.json`). Status, run ids and open work: [NEXT.md](../NEXT.md) (Wave H is the current plan); releases: [CHANGELOG.md](../CHANGELOG.md).
 
 
 | Area | Status | Next evidence / gate |

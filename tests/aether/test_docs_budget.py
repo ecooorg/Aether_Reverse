@@ -231,3 +231,10 @@ def test_historical_documents_are_not_kept_in_the_public_repository():
     index = (ROOT / "docs" / "INDEX.md").read_text(encoding="utf-8")
     assert "ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/" in agents
     assert "private Aether-data" in index
+
+
+def test_reverse_lab_adapter_path_defect_is_not_described_as_operational():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    assert "retired public URL" in agents
+    assert "Reverse-to-Lab task/feedback reads are not operational" in next_doc
