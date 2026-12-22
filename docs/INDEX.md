@@ -25,7 +25,6 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Release history | CHANGELOG.md |
 | Reverse architecture and implemented/planned capabilities | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
 | Security, benchmarks and TRACE | docs/SECURITY.md, docs/BENCHMARKS.md, docs/TRACE.md |
-| Audit history | docs/AUDIT.md |
 | Strategic proposal evidence (non-normative) | docs/STRATEGIC_EVOLUTION_INJECTIONS.md |
 | Delivery and verification | docs/GITHUB.md |
 | Aether architecture, operations and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_OPERATIONS.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether-api/README.md |
@@ -33,11 +32,10 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Motivation and cognitive development | docs/AETHER_MOTIVATION.md, docs/AETHER_COGNITIVE_DEVELOPMENT.md |
 | GROUND technical contract and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_DECISIONS.md |
 | TRACE technical contract, decisions and scorecard | docs/AETHER_TRACE_SPEC.md, docs/AETHER_TRACE_DECISIONS.md, docs/AETHER_TRACE_SCORECARD.md |
-| Autonomous execution policy and readiness | docs/AI_EXECUTION_POLICY.md, docs/ITERATION_READINESS.md, NEXT.md |
+| Iteration readiness | docs/ITERATION_READINESS.md, NEXT.md |
 | Self-improvement specifications and registry | docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md, docs/AI_MODEL_ORCHESTRATION.md, docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md, docs/SELF_IMPROVEMENT_LIFECYCLE.md, docs/CAPABILITY_EVALUATION.md, docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md, docs/DOCUMENTATION_COMPLIANCE.md, docs/SELF_IMPROVEMENT_REQUIREMENTS.json |
 | Self-improvement traceability and four-repository synchronization | docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md, docs/SELF_IMPROVEMENT_SYNC.md, docs/SELF_IMPROVEMENT_SYNC.json |
 | Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |
-| Current session checkpoint (handoff only; status is in ROADMAP.md and NEXT.md) | docs/EXECUTION_STATE.md |
 | Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` |
 
 Last reviewed against product version **4.136.0**.
