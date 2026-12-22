@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.137.0.
+Updated: 2026-12-22. Product release: 4.138.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -20,7 +20,7 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 - Lab Health Check run `50992826386` reported 13 problems in 32 checks. The evidence-ledger hash chain still verified 1,763 records.
 - The private Aether-data root manifest currently totals 222,898,477 bytes (212.53 MiB; 38,423 files), 13,183,277 bytes above the 200 MiB Lab store-write ceiling and 91,674,323 bytes below the separate 300 MiB archive guard. ACE Finalize run `50927147010` also rejected a 207.28 MiB source payload against the 200 MiB limit. Store writes remain fail-closed until an owner-approved capacity decision; no pruning or limit increase is authorized here.
 - A full Aether-data restore rehearsal has not been recorded.
-- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.7, so the report is stale.
+- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.8, so the report is stale.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ## Safety baseline
@@ -39,12 +39,12 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 2 — Unify the cross-evolution target and receipt contract
 
-**Priority:** P0. **Status:** blocked external.
+**Priority:** P0. **Status:** partial — target paths aligned; receipt verification and 72-hour qualification remain open.
 
-- A-04: define one on-disk target contract for both directions. Genesis and Reverse workflows use isolated `arena_target/` copies; the receiver sync and rollback workflows are aligned to that path.
-- A-05: reconcile the Lab Arena lookup for `reverse/twin/MANIFEST.json` with the current `arena_target/MANIFEST.json` layout.
-- A-06: define and emit verifiable `APPLIED.json` receipts for accepted patches; neither agent repository currently has the required receipt at the expected path.
-- A-07: update continuity checks and tests to consume the same manifest, receipt and exact commit SHA contract.
+- A-04: Genesis and Reverse receiver sync/rollback workflows now use isolated `arena_target/` copies.
+- A-05: Lab Arena and continuity monitor use the canonical `arena_target/MANIFEST.json` and `arena_target/APPLIED.json` paths.
+- A-06: strengthen `APPLIED.json` into a digest-bound receiver receipt that records the exact patch, baseline and resulting target tree; this remains open.
+- A-07: require Lab's independent post-check receipt to bind the receiver tree digest and evaluator revision; exact-SHA continuity tests and 72-hour qualification remain open.
 
 **Acceptance:** both directions resolve the same documented path contract; manifests and application receipts verify; no `twin/` versus `arena_target/` mismatch remains; no live `main` tree is modified.
 

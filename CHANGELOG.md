@@ -1,3 +1,7 @@
+## 4.138 — Repair stale documentation links
+
+Updated architecture and capability documentation to link to the active `NEXT.md` queue instead of the removed ROADMAP file. This repairs the repository Structure gate without restoring a duplicate roadmap.
+
 ## 4.137 — Arena target synchronization and rollback paths
 
 Rebuilt the Reverse receiver snapshot at the canonical `arena_target/` path and corrected the independent rollback drill to restore that same target. Added workflow contract tests. No production or test self-evolution was enabled.

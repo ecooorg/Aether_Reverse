@@ -87,7 +87,7 @@ Patch **M** closed at **1.2.0**, Patch **N** at **1.3.5**, Patch **O** at **1.4.
 
 # Capability matrix
 
-This file states what really works and what does not. Planned work is only in the last section and in [ROADMAP.md](ROADMAP.md). The first table covers the core areas; the sections below cover the capabilities added by later patches, newest area last.
+This file states what really works and what does not. Planned work is only in the last section and in [NEXT.md](../NEXT.md). The first table covers the core areas; the sections below cover the capabilities added by later patches, newest area last.
 
 | Area | Implemented (cumulative through 1.3.10; the patch that added a part is named in brackets) | Explicit limitations |
 |---|---|---|
@@ -163,7 +163,7 @@ The hypothesis ledger is implemented in research sessions: hypotheses are tagged
 
 ## Remaining product plan (planned, patches O–Q)
 
-The remaining work is one ordered sequence, not parallel capability tracks: M (Windows through 2010), N (old Linux) and **O (Classic Mac / early macOS, closed at 1.4.0)** are closed; **P** delivers legacy Android end-to-end; **Q** extends the workflow to newer generations and unifies compatibility intelligence. Each patch includes the relevant Target Profile, sourced diagnosis, execution, behavior capture/replay, validation and migration reporting. Residual M/N limitations (no function-level equivalence lab, no full environment lifecycle snapshot/restore/trace, unconfigured BSim corpus, small calibration corpora, L0 without oracle) are recorded per row above and in the debt register. See [ROADMAP.md](ROADMAP.md).
+The remaining work is one ordered sequence, not parallel capability tracks: M (Windows through 2010), N (old Linux) and **O (Classic Mac / early macOS, closed at 1.4.0)** are closed; **P** delivers legacy Android end-to-end; **Q** extends the workflow to newer generations and unifies compatibility intelligence. Each patch includes the relevant Target Profile, sourced diagnosis, execution, behavior capture/replay, validation and migration reporting. Residual M/N limitations (no function-level equivalence lab, no full environment lifecycle snapshot/restore/trace, unconfigured BSim corpus, small calibration corpora, L0 without oracle) are recorded per row above and in the debt register. See [NEXT.md](../NEXT.md).
 
 
 ## Legacy Linux (Patch N)
