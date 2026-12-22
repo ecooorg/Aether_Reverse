@@ -1,3 +1,7 @@
+## 4.157 — Preserve unique patch context and report extraction failures
+
+Fixed both native Arena author paths to expand the find context until it is unique within the target file, subject to the existing 16 KiB edit bound. Patch extraction failures are now recorded in the author report instead of silently dropping an accepted candidate. Acceptance thresholds, Critic gates and promotion authority are unchanged.
+
 ## 4.156 — Bind both native author reports to source and evaluator provenance
 
 Both Genesis and Reverse native Arena author reports now include the exact workflow source commit and Lab evaluator revision/version. Missing or malformed provenance fails closed. Added regression tests for valid and missing provenance; no acceptance threshold, Critic gate or promotion authority changed.

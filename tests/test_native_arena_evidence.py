@@ -40,3 +40,18 @@ def test_author_report_fails_closed_without_lab_evaluator_provenance(monkeypatch
 
     with pytest.raises(RuntimeError, match="lab_evaluator_provenance_invalid"):
         native_arena._evaluator_evidence(MissingProvenance())
+
+
+def test_single_edit_expands_context_until_repeated_literal_is_unique():
+    before = "limit = 9\\nfallback = 9\\n"
+    after = "limit = 10\\nfallback = 9\\n"
+    edit = native_arena._single_edit(before, after)
+    assert edit is not None
+    assert before.count(edit["find"]) == 1
+    assert before.replace(edit["find"], edit["replace"], 1) == after
+
+
+def test_single_edit_fails_closed_when_unique_context_exceeds_limit():
+    before = "a" * 20000
+    after = "b" + "a" * 19999
+    assert native_arena._single_edit(before, after) is None
