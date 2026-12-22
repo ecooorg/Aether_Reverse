@@ -3,6 +3,7 @@
 The limits sit just above the current sizes. To add text to a document that is at its limit, first remove
 or condense older text in the same document (git history is the archive), then raise nothing.
 """
+import json
 import re
 from pathlib import Path
 
