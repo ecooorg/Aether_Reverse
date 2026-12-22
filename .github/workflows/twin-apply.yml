@@ -36,6 +36,7 @@ jobs:
           sparse-checkout: |
             ops/arena
             config/arena.json
+            pyproject.toml
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
       - name: Snapshot the exact pre-apply arena_target for rollback
