@@ -1,3 +1,7 @@
+## 4.161 — Align the agent instruction version with the product release
+
+Updated the current product-version reference in AGENTS.md and NEXT.md to 4.161.0 after the 4.160.0 exact-SHA run passed 777 tests and exposed the stale 4.159.0 instruction reference. No runtime policy or evolution authority changed.
+
 ## 4.160 — Add independent model-routing and role contracts
 
 Added an Aether-specific evidence-backed model registry and fail-closed MR0–MR3 router, seven distinct least-authority role contracts and execution adapters, and digest-bound receiver-verified handoffs. No provider integration, model qualification, self-evolution or promotion authority is enabled by this contract alone.
