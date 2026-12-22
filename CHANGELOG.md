@@ -1,3 +1,7 @@
+## 4.150 — Enforce pending evidence status for pre-sandbox type-check
+
+Added a regression assertion that the CG-13 host-side TypeScript type-check remains explicitly tracked as implemented but pending exact-SHA verification until its full evidence chain is present. Aligned the release metadata to 4.150.0. No runtime behavior or authority changed.
+
 ## 4.149 — Restore CG-13 task traceability and enforce active documentation budget
 
 Added the existing host-side TypeScript pre-sandbox type-check and bounded diagnostics-repair implementation to the active task ledger with implementation-pending-CI status. Removed two superseded architecture sections whose full historical text is retained in private Aether-data. No runtime behavior, safety gate, or authority changed.
