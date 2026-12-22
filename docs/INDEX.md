@@ -1,6 +1,6 @@
 # Documentation map
 
-Read AGENTS.md first. It defines instruction precedence, safety boundaries and workflow. This map is the navigation source; current status lives in ROADMAP.md and NEXT.md. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; historical launch plans and snapshots are archived in private Aether-data.
+Read AGENTS.md first. It is the sole agent instruction entry point and defines precedence, safety, repository boundaries and workflow. This file is a subordinate path index only; it does not define authority or status. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; historical launch plans and snapshots are archived in private Aether-data.
 
 ## Rules (enforced by tests/aether/test_docs_budget.py)
 
@@ -23,7 +23,6 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Task queue and evidence | NEXT.md |
 | Product status, patches and debts | docs/ROADMAP.md |
 | Release history | CHANGELOG.md |
-| Project overview | README.md |
 | Reverse architecture and implemented/planned capabilities | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
 | Security, benchmarks and TRACE | docs/SECURITY.md, docs/BENCHMARKS.md, docs/TRACE.md |
 | Audit history | docs/AUDIT.md |
