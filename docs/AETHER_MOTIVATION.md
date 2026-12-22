@@ -6,7 +6,7 @@
 | Revision | 1.0, approved by the owner on 2026-12-08 |
 | Architectural cycle | **R&A 3.0 — final preparation for launching motivation and evolution** |
 | Scope | Integration into GROUND G5–G7 and TRACE T0–T8; no separate phase or parallel track is created |
-| Related documents | `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_GROUNDING_ROADMAP.md`, `docs/AETHER_TRACE_SPEC.md`, `docs/AETHER_TRACE_ROADMAP.md` |
+| Related documents | `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_TRACE_SPEC.md` |
 
 ## 1. Decision and boundaries
 
