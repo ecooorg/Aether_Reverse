@@ -4,7 +4,7 @@ Production repository: `ecooorg/Aether_Reverse`. Isolated evolution research and
 
 The design behind each item is described in [ARCHITECTURE.md](ARCHITECTURE.md). Rules for assistants are in [AGENTS.md](../AGENTS.md); the reasons behind accepted tasks are in [AUDIT.md](AUDIT.md). The target self-improvement architecture is specified in [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md); it is documentation, not a claim of implementation or a new product track.
 
-Aether stage references: [GROUND specification](AETHER_GROUNDING_SPEC.md) and [roadmap](AETHER_GROUNDING_ROADMAP.md); [TRACE concept](TRACE.md), [specification](AETHER_TRACE_SPEC.md), [decisions](AETHER_TRACE_DECISIONS.md) and [roadmap](AETHER_TRACE_ROADMAP.md); approved cross-stage [motivation and Research Goals specification](AETHER_MOTIVATION.md).
+Aether technical references: [GROUND specification](AETHER_GROUNDING_SPEC.md), [TRACE concept](TRACE.md), [TRACE specification](AETHER_TRACE_SPEC.md), [TRACE decisions](AETHER_TRACE_DECISIONS.md), and [motivation/Research Goals specification](AETHER_MOTIVATION.md). The dated GROUND/TRACE phase roadmaps are historical snapshots archived in private Aether-data and are not current status sources.
 
 ## How to read this file
 
