@@ -18,14 +18,14 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 - The prior Lab Arena run `50996662738` failed with `manifest_unreadable` for the retired `reverse/twin/MANIFEST.json` path. The receiver sync workflow now populates `arena_target/` and regenerates its manifest; exact-SHA Arena verification remains pending.
 - Cross-arena continuity run `50967815421` returned HTTP 404 / `UNKNOWN`, with `green_checks=0`, `continuous_seconds=0` and `qualified_72h=false`.
 - Lab Health Check run `50992826386` reported 13 problems in 32 checks. The evidence-ledger hash chain still verified 1,763 records.
-- The private Aether-data root manifest currently totals 222,898,477 bytes (212.53 MiB; 38,423 files), 13,183,277 bytes above the 200 MiB Lab store-write ceiling and 91,674,323 bytes below the separate 300 MiB archive guard. ACE Finalize run `50927147010` also rejected a 207.28 MiB source payload against the 200 MiB limit. Store writes remain fail-closed until an owner-approved capacity decision; no pruning or limit increase is authorized here.
+- The private Aether-data root manifest currently totals 222,898,477 bytes (212.53 MiB; 38,423 files), within the Owner-approved 500 MiB Lab store-write and Aether-data source-tree ceilings. ACE Finalize run `50927147010` also rejected a 207.28 MiB source payload against the 200 MiB limit. Store writes remain fail-closed above the Owner-approved 500 MiB projected source-payload ceiling; no pruning is authorized.
 - A full Aether-data restore rehearsal has not been recorded.
 - The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.8, so the report is stale.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ## Safety baseline
 
-Keep both evolution flags false. Do not run the legacy test-evolution runner, enable Stage B, promote candidates to `main`, prune private data, or raise the 200 MiB store-write ceiling. A2 does not override these restrictions. Do not copy private Aether-data contents into public repositories.
+Keep both evolution flags false. Do not run the legacy test-evolution runner, enable Stage B, promote candidates to `main`, or prune private data. The Owner authorized a 500 MiB Aether-data source-payload ceiling; all other fail-closed checks remain. A2 does not override these restrictions. Do not copy private Aether-data contents into public repositories.
 
 ## Package 1 — Restore private Lab task and feedback access
 
@@ -50,9 +50,9 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 3 — Resolve Aether-data capacity and restore readiness
 
-**Priority:** P0. **Status:** blocked external — owner decision required.
+**Priority:** P0. **Status:** in progress — owner capacity decision received.
 
-- A-08: obtain an explicit owner decision on the 200 MiB `ops/store.py` write ceiling versus the current private source payload. Do not prune evidence, move private data to public storage, or raise the ceiling without that decision.
+- A-08: apply the Owner-approved 500 MiB ceiling to `ops/store.py` and Reverse's Aether-data source-tree guard. Do not prune evidence or move private data to public storage.
 - A-09: after the capacity decision, run and record a full restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence-chain checkpoints.
 
 **Acceptance:** authorized writes succeed without weakening fail-closed checks; manifests and hash chains verify; a restore rehearsal is reproducible and recorded.
