@@ -48,6 +48,17 @@ jobs:
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: python3 scripts/memory_store.py fetch
+      - name: Read the private Lab task and feedback store
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether-data
+          ref: main
+          token: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          path: .private-data
+          sparse-checkout: |
+            lab/lab-ledger
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
@@ -74,6 +85,7 @@ jobs:
         id: process
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AETHER_LAB_LEDGER_DIR: ${{ github.workspace }}/.private-data/lab/lab-ledger
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
