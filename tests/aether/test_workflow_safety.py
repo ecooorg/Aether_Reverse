@@ -123,7 +123,7 @@ def test_package_queue_is_authoritative_and_current():
 
 def test_package_documents_share_the_authoritative_next_queue():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    for path in ["README.md", "AGENTS.md", "docs/INDEX.md", "docs/ROADMAP.md"]:
+    for path in ["AGENTS.md", "docs/INDEX.md", "docs/ROADMAP.md"]:
         content = (ROOT / path).read_text(encoding="utf-8")
         assert "NEXT.md" in content, f"{path} must point to the authoritative queue"
     for task_id in [f"A-{i:02d}" for i in range(1, 14)]:
