@@ -130,6 +130,13 @@ def test_package_lock_root_version_matches_package_version():
     assert lock["version"] == package["version"]
     assert lock["packages"][""]["version"] == package["version"]
 
+
+def test_cg13_type_check_stays_pending_until_full_evidence():
+    next_text = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    rows = [line for line in next_text.splitlines() if line.startswith("| CG-13 |")]
+    assert len(rows) == 1
+    assert rows[0].endswith("| implemented_pending_ci |")
+
 def test_review_versions_match_package_version():
     """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. The review line of each map must equal package.json."""
     import json
