@@ -111,7 +111,7 @@ def test_production_commit_is_preceded_by_the_publication_gate_and_test_lane_is_
 def test_trial_state_records_phase_timings_without_claiming_current_authorization():
     runner = (ROOT / "aether/scripts/run_test_evolution.py").read_text(encoding="utf-8")
     settings = (ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8")
-    assert '"phase_timings": details.get("phase_timings", {})' in runner
+    assert '"phase_timings": details.get("phase_timings") or details.get("verification_cycle")' in runner
     assert '"last_completed_phase": details.get("last_completed_phase")' in runner
     assert "evolution_enabled: false" in settings
     assert "test_evolution_enabled: false" in settings
