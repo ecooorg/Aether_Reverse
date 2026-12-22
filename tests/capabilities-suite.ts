@@ -1632,23 +1632,482 @@ check('Tests', 'the capability harness is split across files (F-16)', async () =
     assert.ok(suite > 500, `suite module should hold the checks (got ${suite} lines)`);
     assert.ok(existsSync(path.join(ROOT, 'tests', 'capabilities-suite.ts')));
 });
-check('Docs', 'AGENTS and NEXT are the only active instruction and task sources', async () => {
-    const agents = readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8');
-    const queue = readFileSync(path.join(ROOT, 'NEXT.md'), 'utf8');
-    const arch = readFileSync(path.join(ROOT, 'docs', 'ARCHITECTURE.md'), 'utf8');
-    const mcp = readFileSync(path.join(ROOT, 'docs', 'MCP.md'), 'utf8');
-    assert.equal(existsSync(path.join(ROOT, 'docs', 'ROADMAP.md')), false);
-    assert.match(agents, /AGENTS\.md is the first and sole authoritative entry point/);
-    assert.match(agents, /NEXT\.md.*task order/);
-    assert.match(queue, /^## Package 1 — /m);
-    assert.match(queue, /^## Package 6 — /m);
+check('Docs', 'roadmap and architecture contracts remain internally valid', async () => {
+    const docs = async (n: string) => readFile(path.join(ROOT, 'docs', n), 'utf8');
+    const [roadmap, arch, mcp] = [
+        await docs('ROADMAP.md'),
+        await docs('ARCHITECTURE.md'),
+        await docs('MCP.md')
+    ];
+    // Unchecked boxes in patches A-D are allowed only as explicitly labelled release gates.
+    const sections = [...roadmap.matchAll(/^### Patch ([A-D])\b[\s\S]*?(?=^### |^## )/gm)];
+    assert.equal(sections.length, 4, 'patch sections A, B, C and D exist');
+    for (const m of sections)
+        for (const line of m[0].split('\n').filter(l => /^- \[ \]/.test(l)))
+            assert.match(line, /^- \[ \] Release gate:/, `Patch ${m[1]}: ${line.slice(0, 80)}`);
+    // The 0.2 release checklist is closed apart from labelled release gates.
+    const release = roadmap.slice(roadmap.indexOf('## 0.2 '), roadmap.indexOf('## 0.3 '));
+    assert.ok(release.length > 500, '0.2 section found');
+    for (const line of release.split('\n').filter(l => /^- \[ \]/.test(l) || /; \[ \]/.test(l)))
+        assert.fail(`unchecked 0.2 item: ${line.slice(0, 80)}`);
     assert.ok(!/### Fact categories \(planned\)/.test(arch), 'fact categories are implemented, not planned');
+    // No sentence of a reference document is stated twice in a row.
     for (const sentence of mcp.split(/(?<=\.)\s+/).filter(x => x.length > 40))
         assert.equal(mcp.split(sentence).length - 1, 1, `MCP.md repeats: ${sentence.slice(0, 60)}`);
 });
-check('Docs', 'historical roadmap and audit snapshots are absent from the active repository', () => {
-    for (const name of ['ROADMAP.md', 'AUDIT.md', 'EXECUTION_STATE.md', 'AI_EXECUTION_POLICY.md'])
-        assert.equal(existsSync(path.join(ROOT, 'docs', name)), false, `${name} must remain archived`);
+check('Docs', 'the roadmap has one patch table A-Q and a status dashboard for the current version', async () => {
+    const roadmap = readFileSync(path.join(ROOT, 'docs', 'ROADMAP.md'), 'utf8');
+    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    const table = roadmap.slice(roadmap.indexOf('### Order and dependencies'), roadmap.indexOf('## Active work'));
+    const letters = [...table.matchAll(/^\| ([A-Z]) \|/gm)].map(m => m[1]);
+    assert.deepEqual(letters, 'ABCDEFGHIJKLMNOPQ'.split(''), 'one ordered row per patch, A to Q');
+    assert.ok(!/\| N \| Execution environments/.test(roadmap), 'superseded N/O/P classification returned');
+    const glance = roadmap.slice(roadmap.indexOf('## Status at a glance'), roadmap.indexOf('## Delivery plan'));
+    assert.ok(glance.includes(`**${pkg.version}**`), `Status at a glance does not name version ${pkg.version}`);
+    for (const heading of ['## Carry-over debt register', '### Patch M working checklist', '## Release history'])
+        assert.ok(roadmap.includes(heading), `missing section ${heading}`);
+});
+// ---------------------------------------------------------------- 10. providers
+check('Patch Q', 'unified compatibility report builds from a minimal profile', async () => {
+    const url = pathToFileURL(path.join(DIST, 'unified-compatibility.js')).href;
+    const { buildUnifiedReport } = await import(url);
+    const report = buildUnifiedReport({
+        authorization: {
+            basis: 'open_source',
+            licenseOrConsentReference: 'q-fixture',
+            declaredBy: 'capability-suite',
+            declaredAt: new Date().toISOString(),
+        },
+        profile: {
+            schemaVersion: '1.0',
+            osAndEra: { value: { family: 'Android', era: 'API 28' }, evidence: ['fixture'], confidence: 0.7 },
+            cpu: { value: 'arm64', evidence: ['fixture'], confidence: 0.6 },
+            bitness: { value: 64, evidence: ['fixture'], confidence: 0.6 },
+            abi: { value: 'arm64-v8a', evidence: ['fixture'], confidence: 0.6 },
+            toolchainRuntimeFramework: { value: ['ART'], evidence: ['fixture'], confidence: 0.5 },
+            installer: { value: null, evidence: [], confidence: 0.2 },
+            dependencies: { value: [], evidence: [], confidence: 0.2 },
+        },
+        hints: ['api 28', 'aab'],
+    });
+    assert.equal(report.family, 'android');
+    assert.ok(report.generation === 'newer' || report.generation === 'mixed' || report.generation === 'unknown');
+    assert.ok(report.fields.length >= 1);
+});
+check('Patch Q', 'newer-generation inventory recognizes PE MZ header safely', async () => {
+    const url = pathToFileURL(path.join(DIST, 'newer-generation-inventory.js')).href;
+    const { inventoryNewerGeneration } = await import(url);
+    const buf = Buffer.alloc(512, 0);
+    buf[0] = 0x4d;
+    buf[1] = 0x5a;
+    buf.writeUInt32LE(0x80, 0x3c);
+    buf.writeUInt32LE(0x4550, 0x80); // PE\0\0 as u32 LE is 0x4550
+    buf[0x80] = 0x50;
+    buf[0x81] = 0x45;
+    buf[0x82] = 0;
+    buf[0x83] = 0;
+    const authorization = {
+        basis: 'open_source' as const,
+        licenseOrConsentReference: 'capability-fixture',
+        declaredBy: 'capability-suite',
+        declaredAt: new Date().toISOString(),
+    };
+    const inv = inventoryNewerGeneration({
+        buffer: buf,
+        entryNames: ['AppxManifest.xml'],
+        authorization,
+    });
+    assert.ok(Array.isArray(inv.familyHints));
+    assert.ok(inv.windows.msixMarkers.length >= 1);
+});
+check('Patch Q', 'knowledge base returns android runtime permission fact', async () => {
+    const url = pathToFileURL(path.join(DIST, 'unified-compatibility.js')).href;
+    const { queryKnowledgeBase } = await import(url);
+    const q = queryKnowledgeBase({ family: 'android', text: 'permission' });
+    assert.ok(q.facts.length >= 1);
+});
+check('Providers', 'built-ins implemented; Ghidra/Rizin/JADX/Apktool registered; others extension points', async (c) => {
+    // ensure bootstrap ran
+    await import('../dist/providers-bootstrap.js').catch(() => import('../dist/providers-registry.js'));
+    const list: any[] = listProviders();
+    assert.equal(list.find(p => p.name === 'builtin-native-header')?.state, 'implemented');
+    for (const n of [
+        'ghidra', 'rizin', 'jadx', 'apktool', 'ghidra-similarity',
+        'frida', 'gdb', 'perf', 'ebpf', 'etw', 'instruments', 'valgrind', 'simpleperf'
+    ]) {
+        const p = list.find(x => x.name === n);
+        assert.ok(p, n + ' should be registered');
+        assert.equal(p.state, 'registered', n);
+        assert.ok(p.capabilities.length > 0, n);
+    }
+    // Absent tools must not fabricate analysis results
+    const { runProvider } = await import('../dist/providers-registry.js');
+    const absent = await runProvider('ghidra', '/nonexistent-binary-for-provider-test');
+    assert.ok(absent.status === 'unsupported' || absent.status === 'failed' || absent.status === 'partial');
+    assert.ok((absent.limitations?.length ?? 0) > 0);
+    c.limit('Hotspots require a real profiler under CONTROLLED_EXECUTION; absent tools stay unsupported');
+});
+check('Providers', 'a custom provider can be registered, listed and status-checked; duplicates are refused', async () => {
+    const name = `verify-provider-${process.pid}`;
+    registerProvider({
+        name,
+        capabilities: ['demo'],
+        available: async () => true,
+        analyze: async (target) => ({ schemaVersion: '1.0', id: 't', target, operation: 'demo', status: 'completed',
+            generatedAt: new Date().toISOString(), host: { hostname: '', platform: '', arch: '' },
+            findings: [], evidence: [], limitations: [], errors: [], coverage: { examined: true, complete: true, notes: [] } })
+    });
+    assert.deepEqual((listProviders() as any[]).find(p => p.name === name), { name, state: 'registered', capabilities: ['demo'] });
+    assert.equal((await getProviderStatus()).find(p => p.name === name)!.available, true);
+    assert.throws(() => registerProvider({
+        name,
+        capabilities: [],
+        available: async () => false,
+        analyze: async (target) => ({ schemaVersion: '1.0', id: 't', target, operation: 'demo', status: 'completed',
+            generatedAt: new Date().toISOString(), host: { hostname: '', platform: '', arch: '' },
+            findings: [], evidence: [], limitations: [], errors: [], coverage: { examined: true, complete: true, notes: [] } })
+    }), /already registered/);
+});
+// ---------------------------------------------------------------- 11. CLI
+const cliDir = path.join(WORK, 'cli');
+await mkdir(cliDir, { recursive: true });
+check('CLI', '--help, no arguments and "help" print usage listing every command', () => {
+    for (const a of [['--help'], [], ['help'], ['-h']]) {
+        const r = runCli(a);
+        assert.equal(r.code, 0, j(a));
+        assert.match(r.stdout, /Usage: reverse/);
+        for (const cmd of [
+            'binary',
+            'source',
+            'dependencies',
+            'processes',
+            'process',
+            'profile',
+            'benchmark',
+            'compare',
+            'validate',
+            'analyzers',
+            'doctor',
+            'mcp'
+        ])
+            assert.ok(r.stdout.includes(cmd), cmd);
+    }
+});
+check('CLI', 'an unknown command fails with exit code 1 and a message on stderr', () => {
+    const r = runCli(['frobnicate']);
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /Unknown command/);
+});
+check('CLI', 'binary / source / dependencies print JSON results', async () => {
+    const b = JSON.parse(runCli(['binary', await craft('cli.elf', elf({ cls: 2, le: true, machine: 62, entry: 1n }))]).stdout);
+    assert.equal(b.findings[0].format, 'ELF');
+    assert.equal(JSON.parse(runCli(['source', SRC]).stdout).findings[0].fileCount, 5);
+    assert.equal(JSON.parse(runCli(['dependencies', path.join(WORK, 'deps')]).stdout).findings.length, 3);
+});
+check('CLI', 'a missing target gives a non-zero exit code', () => {
+    assert.notEqual(runCli(['binary', path.join(WORK, 'nope')]).code, 0);
+});
+check('CLI', 'processes --limit and process <pid>', () => {
+    assert.ok(JSON.parse(runCli(['processes', '--limit', '3']).stdout).findings.length <= 3);
+    assert.equal(JSON.parse(runCli(['process', String(process.pid)]).stdout).operation, 'process_inspection');
+});
+check('CLI', 'profile <pid> --duration --interval', async () => {
+    const child = spawnIdle();
+    try {
+        await settle(150);
+        assert.equal(JSON.parse(runCli([
+            'profile',
+            String(child.pid),
+            '--duration',
+            '600',
+            '--interval',
+            '100'
+        ]).stdout).operation, 'process_profile');
+    }
+    finally {
+        await killAndWait(child);
+    }
+});
+check('CLI', 'benchmark -> compare workflow through files', async () => {
+    const slowMs = WIN ? 1500 : 250; // must dominate the start-up noise of a Windows process
+    const mk = (ms: number) => runControlledCli([
+        'benchmark',
+        '--command',
+        NODE,
+        '--arg',
+        '-e',
+        '--arg',
+        `setTimeout(()=>{},${ms})`,
+        '--repeat',
+        '6',
+        '--label',
+        `t${ms}`
+    ]).stdout;
+    const before = path.join(cliDir, 'before.json'), after = path.join(cliDir, 'after.json');
+    await writeFile(before, mk(slowMs));
+    await writeFile(after, mk(1));
+    const cmp = JSON.parse(runCli(['compare', before, after]).stdout);
+    assert.equal(cmp.findings[0].verdict, 'improved');
+});
+check('CLI', 'validate --expected works for argument-less commands', async () => {
+    const exp = path.join(cliDir, 'exp.json');
+    await writeFile(exp, j({ exitCode: 0, stdout: '' }));
+    const v = JSON.parse(runControlledCli(['validate', '--command', NODE, '--expected', exp]).stdout);
+    assert.equal(v.findings[0].passed, true);
+});
+check('CLI', 'validate passes --arg to the command', async () => {
+    const exp = path.join(cliDir, 'exp2.json');
+    await writeFile(exp, j({ exitCode: 0, stdout: 'x' }));
+    const v = JSON.parse(runControlledCli([
+        'validate',
+        '--command',
+        NODE,
+        '--arg',
+        '-e',
+        '--arg',
+        'process.stdout.write("x")',
+        '--expected',
+        exp
+    ]).stdout);
+    assert.equal(v.findings[0].passed, true);
+});
+check('CLI', 'missing positional arguments give a usage message instead of a stack trace', () => {
+    for (const cmd of ['binary', 'source', 'dependencies', 'process', 'profile']) {
+        const r = runCli([cmd]);
+        assert.equal(r.code, 1, cmd);
+        assert.match(r.stderr, /Usage: reverse /, cmd);
+    }
+});
+check('CLI', 'analyzers lists providers', () => {
+    assert.ok(JSON.parse(runCli(['analyzers']).stdout).some((p: any) => p.name === 'ghidra'));
+});
+check('CLI', 'doctor creates the local store and reports readiness', () => {
+    const previous = process.env.REVERSE_HOME;
+    const home = path.join(WORK, 'doctor-home');
+    process.env.REVERSE_HOME = home;
+    try {
+        const r = JSON.parse(runCli(['doctor']).stdout);
+        assert.equal(r.status, 'completed');
+        assert.equal(r.storeWritable, true);
+        assert.equal(r.storeDir, home);
+    }
+    finally {
+        if (previous === undefined)
+            delete process.env.REVERSE_HOME;
+        else
+            process.env.REVERSE_HOME = previous;
+    }
+});
+check('CLI', '--json is accepted, documented as having no effect, and output is always JSON', async () => {
+    const f = await craft('cli2.elf', elf({ cls: 2, le: true, machine: 62, entry: 1n }));
+    const a = JSON.parse(runCli(['binary', f]).stdout), b = JSON.parse(runCli(['binary', f, '--json']).stdout);
+    assert.equal(a.findings[0].format, b.findings[0].format);
+    assert.match(runCli(['--help']).stdout, /always JSON on stdout; --json is accepted and has no effect/);
+});
+// ---------------------------------------------------------------- 12. MCP server
+const GATE_ENV = { REVERSE_MODE: 'CONTROLLED_EXECUTION', REVERSE_COMMAND_ALLOWLIST: NODE };
+const DOCUMENTED_TOOLS = [
+    'inspect_target',
+    'analyze_binary',
+    'analyze_source',
+    'analyze_dependencies',
+    'analyze_android',
+    'get_inventory',
+    'inspect_process',
+    'profile_process',
+    'list_processes',
+    'monitor_process',
+    'get_process_metrics',
+    'get_process_tree',
+    'analyze_memory',
+    'analyze_cpu',
+    'analyze_io',
+    'detect_resource_anomalies',
+    'get_resource_control_status',
+    'trace_execution',
+    'get_hotspots',
+    'get_process_io',
+    'capture_baseline',
+    'run_benchmark',
+    'compare_results',
+    'validate_changes',
+    'get_environment_fingerprint',
+    'get_evidence',
+    'list_analyzers',
+    'run_provider',
+    'create_benchmark_suite',
+    'run_benchmark_suite',
+    'compare_benchmarks',
+    'compare_baselines',
+    'get_research_session',
+    'create_research_session',
+    'add_research_hypothesis',
+    'promote_research_hypothesis',
+    'add_research_event',
+    'add_research_evidence',
+    'link_research_artifacts',
+    'generate_change_report',
+    'verify_evidence_integrity',
+    'run_validation_fixtures',
+    'declare_legacy_authorization',
+    'analyze_legacy_windows',
+    'analyze_legacy_linux',
+    'analyze_legacy_mac',
+    'analyze_legacy_android',
+    'collect_android_device_observations',
+    'collect_android_ui_observations',
+    'replay_android_seeded_input',
+    'compare_android_observations',
+    'plan_android_frida_session',
+    'detect_android_profilers',
+    'collect_android_file_observations',
+    'collect_android_network_observations',
+    'android_preservation_report',
+    'android_migration_advice',
+    'plan_android_frida_call_frequency',
+    'plan_android_proxy_capture',
+    'build_unified_compatibility_report',
+    'query_compatibility_knowledge',
+    'inventory_newer_generation',
+    'create_change_workspace',
+    'apply_change',
+    'rollback_change',
+    'accept_change',
+    'decide_optimization',
+    'run_apk_pipeline',
+    'create_git_worktree',
+    'remove_git_worktree',
+    'adb_install',
+    'adb_pm_clear',
+    'adb_emu_snapshot_load',
+    'run_optimization_trial',
+    'run_all_reference_trials',
+    'analyze_javascript',
+    'analyze_dotnet',
+    'analyze_wasm'
+];
+check('MCP', 'handshake: initialize, ping and tools/list', async () => {
+    const s = startMcp();
+    try {
+        const init = await s.req('initialize', {
+            protocolVersion: '2024-11-05',
+            capabilities: {},
+            clientInfo: {
+                name: 'verify',
+                version: '1'
+            }
+        });
+        assert.equal(init.result.serverInfo.name, 'reverse');
+        assert.ok(init.result.capabilities.tools);
+        s.notify('notifications/initialized');
+        assert.deepEqual((await s.req('ping')).result, {});
+        const names = (await s.req('tools/list')).result.tools.map((t: any) => t.name);
+        assert.deepEqual([...names].sort(), [...DOCUMENTED_TOOLS].sort());
+    }
+    finally {
+        await s.close();
+    }
+});
+check('MCP', 'every tool has a description and an object input schema with valid required fields', async () => {
+    const s = startMcp();
+    try {
+        for (const t of (await s.req('tools/list')).result.tools) {
+            assert.ok(t.description.length > 10, t.name);
+            assert.equal(t.inputSchema.type, 'object', t.name);
+            for (const r of t.inputSchema.required ?? [])
+                assert.ok(r in t.inputSchema.properties, `${t.name}.${r}`);
+        }
+    }
+    finally {
+        await s.close();
+    }
+});
+check('MCP', 'protocol errors: unknown method, unknown tool (-32602), garbage input (-32700), notifications', async () => {
+    const s = startMcp();
+    try {
+        assert.equal((await s.req('no/such/method')).error.code, -32601);
+        const bad = await s.req('tools/call', { name: 'no_such_tool', arguments: {} });
+        assert.equal(bad.error.code, -32602);
+        assert.match(bad.error.message, /Unknown tool/);
+        assert.equal((await s.req('tools/call', {})).error.code, -32602, 'missing tool name');
+        s.raw('this is not json');
+        s.notify('notifications/cancelled');
+        s.notify('some/unknown/notification');
+        assert.deepEqual((await s.req('ping')).result, {}, 'server must survive garbage');
+        await settle(200);
+        assert.equal(s.unsolicited.length, 1, 'only the garbage line is answered; notifications are not');
+        assert.equal(s.unsolicited[0].error.code, -32700);
+        assert.equal(s.unsolicited[0].id, null);
+    }
+    finally {
+        await s.close();
+    }
+});
+check('MCP', 'all documented tools are listed with stable names and schemas', async () => {
+    const s = startMcp();
+    try {
+        await s.req('initialize', {});
+        const tools = (await s.req('tools/list')).result.tools;
+        assert.deepEqual(tools.map((t: any) => t.name), DOCUMENTED_TOOLS);
+        for (const t of tools) {
+            assert.equal(typeof t.title, 'string', t.name);
+            assert.equal(t.inputSchema.type, 'object', t.name);
+            assert.equal(t.outputSchema.type, 'object', t.name);
+        }
+    }
+    finally {
+        await s.close();
+    }
+});
+check('MCP', 'notifications/cancelled stops a running process profile request', async () => {
+    const s = startMcp();
+    const child = spawnIdle();
+    const requestId = 424242;
+    try {
+        const pending = s.req('tools/call', {
+            name: 'monitor_process',
+            arguments: {
+                pid: child.pid,
+                durationMs: 2500,
+                intervalMs: 100
+            }
+        }, requestId);
+        await settle(300);
+        s.notify('notifications/cancelled', { requestId });
+        const response = await pending;
+        const value = JSON.parse(response.result.content[0].text);
+        assert.equal(value.status, 'partial');
+        assert.ok(value.limitations.some((x: string) => /cancelled/i.test(x)));
+    }
+    finally {
+        await s.close();
+        await killAndWait(child);
+    }
+});
+check('MCP', 'tool errors (missing file, bad PID) surface as isError results, not crashes', async () => {
+    const s = startMcp();
+    try {
+        const a = await s.req('tools/call', { name: 'analyze_binary', arguments: { file: path.join(WORK, 'nope') } });
+        assert.equal(a.error, undefined);
+        assert.equal(a.result.isError, true);
+        const b = await s.req('tools/call', { name: 'inspect_process', arguments: { pid: -4 } });
+        assert.equal(b.result.isError, true);
+        assert.match(b.result.content[0].text, /positive integer/);
+        assert.equal(b.result.structuredContent.error.code, 'TOOL_EXECUTION_ERROR');
+        assert.deepEqual((await s.req('ping')).result, {});
+    }
+    finally {
+        await s.close();
+    }
+});
+check('MCP', '"reverse mcp" starts the same stdio server', async () => {
+    const s = startMcp([CLI, 'mcp']);
+    try {
+        assert.equal((await s.req('tools/list')).result.tools.length, DOCUMENTED_TOOLS.length);
+    }
+    finally {
+        await s.close();
+    }
 });
 check('Docs', 'docs/MCP.md says tools return structuredContent', async (c) => {
     const doc = path.join(ROOT, 'docs', 'MCP.md');
@@ -2650,8 +3109,7 @@ check('Task queue', 'NEXT matches package version and current package order', ()
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     assert.ok(queue.includes(`Product release: ${pkg.version}`));
     assert.deepEqual([...queue.matchAll(/^## Package (\d+) — /gm)].map(m => m[1]), ['1', '2', '3', '4', '5', '6']);
-    for (let id = 1; id <= 13; id++)
-        assert.ok(queue.includes(`A-${String(id).padStart(2, '0')}`));
+    for (let id = 1; id <= 13; id++) assert.ok(queue.includes(`A-${String(id).padStart(2, '0')}`));
     assert.ok(!queue.includes('Patch O'));
 });
 check('Legacy governance', 'legacy profiles never emit analogy labels without a deterministic basis', async () => {
