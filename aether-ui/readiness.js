@@ -4,7 +4,8 @@ const $=id=>document.getElementById(id);
 function card(title,status,detail,meta=""){
  const el=document.createElement("section");el.className="readiness-card";
  const h=document.createElement("h2");h.textContent=title;
- const st=document.createElement("div");st.className="readiness-status "+(status==="passed"?"pass":status==="failed"?"fail":"");st.textContent=status;
+ const st=document.createElement("div");st.className="readiness-status "+(status==="passed"?"pass":status==="failed"?"fail":"");
+ st.textContent=status;
  const p=document.createElement("p");p.textContent=detail;
  const small=document.createElement("div");small.className="readiness-meta";small.textContent=meta;
  el.append(h,st,p,small);return el;
@@ -12,36 +13,33 @@ function card(title,status,detail,meta=""){
 async function json(url){const r=await fetch(url,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw Error("GitHub API "+r.status);return r.json()}
 async function text(url){const r=await fetch(url);if(!r.ok)throw Error("Source "+r.status);return r.text()}
 async function load(){
- $("readiness-status").textContent="Checking main, Actions and the roadmap…";
+ $("readiness-status").textContent="Checking main, Actions and the active task queue…";
  $("readiness-grid").replaceChildren();
  try{
-  const [repoInfo,head,runs,roadmap,settings]=await Promise.all([
+  const [repoInfo,head,runs,queue,settings]=await Promise.all([
    json(REPO),json(REPO+"/commits/main"),json(REPO+"/actions/runs?branch=main&per_page=50"),
-   text(RAW+"/docs/ROADMAP.md"),text(RAW+"/aether/config/settings.yaml")
+   text(RAW+"/NEXT.md"),text(RAW+"/aether/config/settings.yaml")
   ]);
   const latest={};
-  for(const run of runs.workflow_runs||[]){
-   if(!latest[run.name])latest[run.name]=run;
-  }
-  const checkNames=["Aether CI","Capabilities","Structure","Supply chain"];
-  for(const name of checkNames){
+  for(const run of runs.workflow_runs||[]){if(!latest[run.name])latest[run.name]=run;}
+  for(const name of ["Aether CI","Capabilities","Structure","Supply chain"]){
    const run=latest[name];
    $("readiness-grid").append(card(name,run?.status==="completed"?(run.conclusion==="success"?"passed":"failed"):"pending",
     run?run.conclusion||run.status:"No run found",
     run?"run #"+run.id+" · "+run.head_sha.slice(0,12):""));
   }
-  const line=(prefix)=>roadmap.split("\n").find(row=>row.startsWith(prefix))||"Status is missing from the roadmap";
+  const packages=queue.split("\n").filter(line=>/^## Package \d+ — /.test(line));
+  const tasks=queue.split("\n").filter(line=>/^- A-\d{2}: /.test(line));
+  const first=packages[0]||"No active package found";
   $("readiness-grid").append(
-   card("GROUND G3–G7","in progress",line("| GROUND G2–G4 |")+" "+line("| G5-06/07 |")+" "+line("| G6/G7 |")),
-   card("TRACE T0–T2","in progress",line("| TRACE T0 |")+" "+line("| TRACE T1/T2 |")),
-   card("TRACE T3–T8","not started","Open phases are decomposed into tasks and registered scenario iterations before any numeric iteration estimate is shown; code presence is not acceptance."),
-   card("Compatibility Knowledge Base","partial","Windows/Linux/Mac/Android sourced tables are aggregated. Oracle trials, image provenance and remaining Patch Q coverage still require evidence."),
-   card("Evidence Integrity + Critic","in progress","Merkle/Ed25519 verification and independent candidate review are code-level checks; runtime acceptance remains pending."),
-   card("T0-07 full cycle","pending","One complete end-to-end verification iteration is required, including exact candidate/pushed SHA equality and all mandatory remote checks. No candidate is generated while evolution is disabled."),
-   card("Iteration-based readiness","in progress","34 registered scenario iterations: G3 7 · G5 8 · G7 9 · T2-03 7 · T2-04 3. Actual remaining iterations are calculated by the fail-closed Aether launch-gates report from signed manifests; this public page does not expose private SQLite evidence.")
+   card("Active AI task queue",packages.length?"in progress":"failed",first+" · "+tasks.length+" tracked acceptance tasks","Source: NEXT.md"),
+   card("Cross-Evolution qualification",queue.includes("qualified_72h=false")?"pending":"unverified",
+    queue.includes("qualified_72h=false")?"The 72-hour end-to-end cycle is not qualified.":"Qualification must be verified from current monitor evidence."),
+   card("Self-evolution authority",/^\s*evolution_enabled:\s*false\s*$/m.test(settings)&&/^\s*test_evolution_enabled:\s*false\s*$/m.test(settings)?"passed":"failed",
+    "Production and test self-evolution flags are checked directly from current settings.")
   );
-  const disabled=/^\s*evolution_enabled:\s*false\s*$/m.test(settings);
-  $("evolution-state").textContent="evolution_enabled: "+(disabled?"false (verified)":"not confirmed false");
+  const disabled=/^\s*evolution_enabled:\s*false\s*$/m.test(settings)&&/^\s*test_evolution_enabled:\s*false\s*$/m.test(settings);
+  $("evolution-state").textContent="self-evolution: "+(disabled?"disabled (both flags verified)":"not confirmed disabled");
   $("evolution-state").className="readiness-status "+(disabled?"pass":"fail");
   $("readiness-status").textContent="main HEAD: "+head.sha.slice(0,12)+" · pushed "+new Date(repoInfo.pushed_at).toLocaleString("ru-RU")+" · latest Actions status loaded";
  }catch(error){
