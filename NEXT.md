@@ -28,7 +28,7 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 
 ## Safety baseline
 
-Keep both evolution flags false. Do not run the legacy test-evolution runner, enable Stage B, promote candidates to `main`, or prune private data. The Owner authorized a 500 MiB Aether-data source-payload ceiling; all other fail-closed checks remain. A2 does not override these restrictions. Do not copy private Aether-data contents into public repositories.
+Keep both evolution flags false. Do not run the legacy test-evolution runner, enable Stage B, promote candidates to `main`, or prune private data. T2-04+ residual safety work is decomposed into nine read-only scenarios; all remain `not_started` with `execution_authorized=false`. The Owner authorized a 500 MiB Aether-data source-payload ceiling; all other fail-closed checks remain. A2 does not override these restrictions. Do not copy private Aether-data contents into public repositories.
 
 ## Package 1 — Restore private Lab task and feedback access
 
@@ -70,6 +70,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 **Acceptance:** Health Check is 32/32; both cross-evolution directions and receipts are verified; continuity report is GREEN with `qualified_72h=true`; no missing artifacts or failed runs during the full window.
 
 ## Package 5 — Refresh neutral evaluation and agent-level capability evidence
+- CG-09: `aether/core/e4_producer.py` is the deterministic E4 evidence producer; it remains shadow-only and does not grant publication or execution authority.
 
 **Priority:** P1. **Status:** not started.
 
