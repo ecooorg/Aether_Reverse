@@ -1,3 +1,7 @@
+## 4.148 — Repair documentation ledger assertions and align release metadata
+
+Restored the active task-ledger entries and exact-SHA verification marker required by repository checks, and reduced the Owner Console contract below its enforced documentation budget without changing runtime behavior. Aligned all version carriers to 4.148.0. No security gate, private-data boundary, or evolution authority changed.
+
 ## 4.147 — Verify private Lab symlink containment in both readers
 
 Added a regression test proving the initiative reader rejects a symlink that resolves outside the mounted private Lab ledger, matching the existing submission-reader containment test. No access fallback, credential scope, data path, or evolution authority changed.
