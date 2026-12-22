@@ -1,6 +1,6 @@
 # Architecture
 
-Aether's TRACE theory is documented in [TRACE](TRACE.md); its implementation requirements and phase plan are in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md) and [AETHER_TRACE_ROADMAP.md](AETHER_TRACE_ROADMAP.md).
+Aether's TRACE theory is documented in [TRACE](TRACE.md) and its technical contract in [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md). Dated phase roadmaps are historical and archived in private Aether-data.
 
 Sections marked **implemented**, or named after the patch that delivered them, describe what exists today (product version: `package.json`; status: ROADMAP *Status at a glance* and NEXT.md). Headings still marked **(0.1.0)** (*Layers*, *Data flow*) describe the original structure that every later patch kept. Sections marked **(planned)** describe the target design and the patch in which it is scheduled; see [ROADMAP.md](ROADMAP.md) (start with its *Status at a glance*). Nothing marked *planned* should be treated as implemented.
 
