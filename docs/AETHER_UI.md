@@ -1,32 +1,27 @@
 # Aether Owner Console
 
 ## Interface
-
-- The default screen is the private mobile-first chat.
-- The Evolution Readiness page reports evidence-backed GROUND / TRACE launch gates; it activates nothing.
-- The Control Center is a read-only monitoring surface for Reverse, Genesis and the independent Research Lab.
-- Structured reports stay compact; detailed events link to their source GitHub Actions run where available.
+- Default screen: private mobile-first chat.
+- Evolution Readiness reports evidence-backed GROUND / TRACE launch gates; it activates nothing.
+- Control Center is read-only monitoring for Reverse, Genesis and the independent Research Lab.
+- Compact reports link to their source GitHub Actions runs.
 
 ## Control Center data flow
+The dashboard at `aether-ui/diagnostics.html` reads `GET /api/diagnostics` and refreshes through `POST /api/diagnostics/refresh`. Both require the owner GitHub OAuth session and same-origin mutation protection. The Worker dispatches one read-only workflow only when the snapshot is stale; KV cooldown and workflow-run checks prevent duplicate dispatches.
 
-The dashboard at \`aether-ui/diagnostics.html\` reads \`GET /api/diagnostics\` and requests a refresh through \`POST /api/diagnostics/refresh\`. Both endpoints require the owner GitHub OAuth session and same-origin mutation protection. The Worker dispatches a single read-only workflow when the current snapshot is stale; a KV cooldown and workflow-run check prevent repeated dispatches.
+The workflow reads Reverse's `aether/state/test_evolution_trial.json` and `aether/config/settings.yaml`, Genesis's public Stage B population history, Lab's `status.json` and `evidence.jsonl` through a sparse checkout of private `Aether-data/lab/lab-ledger`, and recent Actions runs for all three repositories.
 
-The workflow reads Reverse's \`aether/state/test_evolution_trial.json\` and \`aether/config/settings.yaml\`, Genesis's append-only population history in public \`Aether_Lab/data/evolution/genesis/generations.jsonl\`, and Lab's \`status.json\` and \`evidence.jsonl\` through a sparse checkout of private \`Aether-data/lab/lab-ledger\`. It also reads recent GitHub Actions runs for Reverse, Genesis and Lab.
+Only a bounded summary is sent to the webhook-authenticated Worker. The browser never receives private ledger files, candidate source, tokens or webhook secrets. Raw Lab evidence remains private. The Worker encrypts the derived snapshot in KV as a short-lived runtime cache; GitHub remains the source of truth.
 
-The collector publishes only a bounded summary through the webhook-authenticated Worker endpoint. The browser never receives private ledger files, candidate source, access tokens or webhook secrets. Lab's raw evidence remains private. The Worker encrypts the derived snapshot in KV as a short-lived runtime cache; source-of-truth data stays in GitHub.
-
-The dashboard polls the API every 15 seconds. The collector is requested only when the snapshot is older than 60 seconds, so updates are near-real-time without an idle polling workflow. The dashboard cannot start experiments, change agent configuration, promote candidates or alter any safety gate.
+The dashboard polls every 15 seconds; collection is requested only when the snapshot is older than 60 seconds. It cannot start experiments, change agent configuration, promote candidates or alter safety gates.
 
 ## Preferred transport: authenticated private chat
+The PWA redirects to the Cloudflare Worker-hosted app. The Worker serves static assets and `/config.js` publicly; only `/api/*` requires the owner session. Chat is same-origin, authenticates through GitHub OAuth and stores AES-GCM encrypted messages in private Cloudflare KV. The OAuth token stays inside an encrypted HttpOnly session cookie; the browser never receives GitHub, Gemini, webhook or encryption keys.
 
-The PWA entry point redirects to the Cloudflare Worker-hosted PWA. The Worker serves static assets and \`/config.js\` publicly before applying session checks; only \`/api/*\` routes require the owner session. The chat is same-origin, authenticates the repository owner through GitHub OAuth, and stores AES-GCM encrypted messages in a private Cloudflare KV namespace. The OAuth token is held only inside an encrypted HttpOnly session cookie. The browser never receives a GitHub token, Gemini key, webhook secret or encryption key.
-
-Messages are encrypted with AES-GCM before being passed as GitHub Actions workflow inputs. The Actions runner decrypts them only for Aether reasoning and posts the response to the Worker using a separate webhook secret. The Worker API is owner-only and rate-limited.
+Messages are encrypted before being passed as Actions workflow inputs. The runner decrypts them only for Aether reasoning and posts the response to the Worker using a separate webhook secret. The API is owner-only and rate-limited.
 
 ## Legacy transport
-
-There is no public-Issue fallback. If the Worker API is unavailable or misconfigured, the composer remains disabled and displays a connection error. Never route private chat messages through GitHub Issues.
+There is no public-Issue fallback. If the Worker API is unavailable or misconfigured, the composer stays disabled and shows a connection error; private chat messages are never routed through GitHub Issues.
 
 ## Deployment
-
-See [the authenticated API deployment guide](../aether-api/README.md). The Pages workflow deploys \`aether-ui/\` from \`main\`; the Worker serves the same assets at the authenticated origin.
+See [the authenticated API deployment guide](../aether-api/README.md). Pages deploys `aether-ui/` from `main`; the Worker serves the same assets at the authenticated origin.
