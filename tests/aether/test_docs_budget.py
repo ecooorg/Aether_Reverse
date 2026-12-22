@@ -29,7 +29,6 @@ LIMITS = {
     "docs/INDEX.md": 4000,
     "docs/ITERATION_READINESS.md": 1000,
     "docs/MCP.md": 25000,
-    "docs/ROADMAP.md": 53000,
     "docs/SECURITY.md": 13000,
     "docs/STRATEGIC_EVOLUTION_INJECTIONS.md": 14000,
     "docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md": 14000,
@@ -93,7 +92,7 @@ def test_documents_do_not_state_a_stale_product_version_as_current():
     version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
     short = ".".join(version.split(".")[:2])
     marker = re.compile(r"current release|semver carriers|what exists today|project status|state as of", re.IGNORECASE)
-    for relative in ("NEXT.md", "docs/ARCHITECTURE.md", "docs/ROADMAP.md"):
+    for relative in ("NEXT.md", "docs/ARCHITECTURE.md"):
         for number, line in enumerate((ROOT / relative).read_text(encoding="utf-8").splitlines(), 1):
             hit = marker.search(line)
             if not hit:
@@ -116,7 +115,7 @@ def test_task_ids_have_one_ledger_in_next_md():
         elif line.startswith("- Done:"):
             for found in task_id.findall(line):
                 status.setdefault(found, "done")
-    for relative in ("docs/ROADMAP.md", "docs/AETHER_EVOLUTION.md"):
+    for relative in ("docs/AETHER_EVOLUTION.md",):
         for found in sorted(set(task_id.findall((ROOT / relative).read_text(encoding="utf-8")))):
             assert found in status, f"{relative} cites {found}, which has no row or Done line in NEXT.md"
 
@@ -206,7 +205,6 @@ def test_archived_launch_plans_are_not_live_instructions():
         "AGENTS.md",
         "NEXT.md",
         "docs/INDEX.md",
-        "docs/ROADMAP.md",
         "docs/AETHER_COGNITIVE_DEVELOPMENT.md",
     ):
         content = (ROOT / relative).read_text(encoding="utf-8")
