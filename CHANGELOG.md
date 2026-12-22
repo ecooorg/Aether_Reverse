@@ -1,3 +1,7 @@
+## 4.162 — Add bounded lifecycle orchestration and align release markers
+
+Added the bounded Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator lifecycle with receiver-verified handoffs, bounded rework, independent Evaluator/final Critic model-profile exclusion and an external-acceptance terminal state. Updated all release-review markers after the 4.161.0 CI run passed 777 tests but found a stale docs/INDEX.md version reference. No self-evolution or promotion authority is enabled.
+
 ## 4.161 — Align the agent instruction version with the product release
 
 Updated the current product-version reference in AGENTS.md and NEXT.md to 4.161.0 after the 4.160.0 exact-SHA run passed 777 tests and exposed the stale 4.159.0 instruction reference. No runtime policy or evolution authority changed.

@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.161.0.
+Updated: 2026-12-22. Product release: 4.162.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -10,7 +10,7 @@ Updated: 2026-12-22. Product release: 4.161.0.
 
 - Reverse author run `51124915483` produced 8 candidates and 0 patches; candidate 0 improved fresh by `+0.016329` but regressed anchor by `-0.000526`, below the unchanged `+0.010104` per-stream threshold. The author prompt now binds each run seed and explicitly requires both streams to clear that threshold, without relaxing acceptance. Genesis author run `51124725703` completed 8 candidates with no accepted candidate.
 
-The 4.160.0 Aether CI run `51143811252` passed 777 tests and failed one documentation version assertion because AGENTS.md still named 4.159.0; the assertion is corrected in 4.161.0.\n\nThis is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
+The 4.160.0 Aether CI run `51143811252` passed 777 tests and failed one documentation version assertion because AGENTS.md still named 4.159.0; the assertion is corrected in 4.161.0.\n\nThe 4.161.0 Aether CI run `51144945803` passed 777 tests and failed the final docs-version assertion because `docs/INDEX.md` still named 4.159.0; the stale marker is aligned in 4.162.0. The new bounded eight-stage lifecycle requires exact-SHA CI before it is considered verified.\n\nThis is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
 ## Current control state
 
