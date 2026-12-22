@@ -235,7 +235,7 @@ CREATE TABLE IF NOT EXISTS evolution_ledger(
 | TR-23 | Scorecard, hypothesis falsification, fallback behavior | MUST | Test: falsified hypothesis disables its corresponding component |
 | TR-24 | "World" mode for legacy binary analysis | MAY (D-4) | T-K8 on ground-truth corpora |
 | TR-25 | Parity and compatibility with nested directories (GROUND, G0-10) | MUST | `**` matcher identical across all three implementations |
-| TR-26 | Documentation, versions, and `AGENTS.md`/`README.md` synchronized | MUST | Structure check; phase completion checklist |
+| TR-26 | Documentation, versions, and `AGENTS.md` synchronized | MUST | Structure check; phase completion checklist |
 
 **Non-Functional Requirements.** TRACE computations are deterministic and do not call LLMs (LLMs are used strictly for explanations and hypothesis generation within existing limits of 8 calls / 12,000 tokens per heartbeat). Heartbeat overhead must not exceed +5 s. Tests are fully offline (no network or live model calls). Zero new npm or Python dependencies are added. State footprint adheres to GROUND §5.4 limits (DB ≤ 8 MiB, graph ≤ 2 MiB).
 
@@ -279,7 +279,7 @@ Hypothesis H-T7 is tested **exclusively** in toy worlds: running unanchored evol
 2. Scorecard targets T-K1…T-K7 and T-K9 are achieved (plus T-K8 if D-4 = yes); sample size, confidence interval, and run ID recorded for each.
 3. Every hypothesis H-T1…H-T7 has a recorded outcome: confirmed, falsified (with fallback behavior applied), or "insufficient data."
 4. Evolution is activated through launch gates; the autonomy ladder reaches the highest level permitted by criteria with zero open incidents; incident log is published.
-5. Documentation is synchronized: `README.md`, `AGENTS.md`, `docs/ROADMAP.md` (Aether stages section), `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/AETHER_EVOLUTION.md`, and `CHANGELOG.md`; versions match.
+5. Documentation is synchronized: `AGENTS.md`, `docs/ROADMAP.md` (Aether stages section), `docs/ARCHITECTURE.md`, `docs/CAPABILITIES.md`, `docs/AETHER_EVOLUTION.md`, and `CHANGELOG.md`; versions match.
 6. Final stage report enumerates boundaries: what was measured and where, what was falsified, and what assumptions remain (specifically residual risk in §13).
 
 ---
