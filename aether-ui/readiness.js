@@ -32,7 +32,7 @@ async function load(){
   const tasks=queue.split("\n").filter(line=>/^- A-\d{2}: /.test(line));
   const first=packages[0]||"No active package found";
   $("readiness-grid").append(
-   card("Active AI task queue",packages.length?"in progress":"failed",first+" · "+tasks.length+" tracked acceptance tasks","Source: NEXT.md"),
+   card("Active AI task queue",packages.length?"in progress":"failed",first+" · "+tasks.slice(0,2).join(" · ")+" · "+tasks.length+" tracked acceptance tasks","Source: NEXT.md"),
    card("Cross-Evolution qualification",queue.includes("qualified_72h=false")?"pending":"unverified",
     queue.includes("qualified_72h=false")?"The 72-hour end-to-end cycle is not qualified.":"Qualification must be verified from current monitor evidence."),
    card("Self-evolution authority",/^\s*evolution_enabled:\s*false\s*$/m.test(settings)&&/^\s*test_evolution_enabled:\s*false\s*$/m.test(settings)?"passed":"failed",
