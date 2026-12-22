@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 from types import SimpleNamespace
@@ -57,6 +58,58 @@ def test_reverse_project_evolution_evaluates_isolated_whole_twin(tmp_path, monke
     assert any(row["accepted"] for row in result["results"])
     assert (twin / "module.py").read_text(encoding="utf-8") == original
 
+
+
+def test_priority_target_above_default_size_cap_is_selected_first(tmp_path, monkeypatch):
+    twin = tmp_path / "twin"
+    target_path = "src/aether_genesis/evolution.py"
+    target = twin / target_path
+    target.parent.mkdir(parents=True)
+    original = "VALUE = 1\n" + "# padding\n" * 6000
+    target.write_text(original, encoding="utf-8")
+    (twin / "small.py").write_text("SMALL = 1\n", encoding="utf-8")
+    files = []
+    for item in sorted(twin.rglob("*.py")):
+        data = item.read_bytes()
+        files.append({
+            "path": item.relative_to(twin).as_posix(),
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        })
+    (twin / "MANIFEST.json").write_text(
+        json.dumps({"files": files, "total_bytes": sum(row["bytes"] for row in files)}),
+        encoding="utf-8",
+    )
+    assert len(original.encode("utf-8")) > 50_000
+
+    def fake_generate(target, hypothesis, source, generate):
+        assert target == target_path
+        updated = source.replace("VALUE = 1\n", "VALUE = 2\n", 1)
+        patch = "".join(difflib.unified_diff(
+            source.splitlines(keepends=True),
+            updated.splitlines(keepends=True),
+            fromfile=f"a/{target_path}",
+            tofile=f"b/{target_path}",
+            n=3,
+        ))
+        return {"patch": patch, "attempts": 1, "repair_categories": []}
+
+    monkeypatch.setattr(evolution, "generate_candidate_patch", fake_generate)
+    result = evolution.run_project_evolution(
+        SimpleNamespace(model_dump=lambda: {"target_component": target_path}),
+        {"approved": True, "approval_score": 1.0},
+        twin,
+        evaluate_tree=lambda tree: {
+            "ok": True,
+            "accepted": (tree / target_path).read_text(encoding="utf-8").startswith("VALUE = 2\n"),
+        },
+        max_files=1,
+    )
+    assert result["status"] == "completed"
+    assert result["candidate_count"] == 1
+    assert result["results"][0]["target"] == target_path
+    assert result["results"][0]["accepted"] is True
+    assert target.read_text(encoding="utf-8") == original
 
 def test_reverse_project_evolution_rejects_non_twin_and_symlink(tmp_path):
     not_twin = tmp_path / "project"

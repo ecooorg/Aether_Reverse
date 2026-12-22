@@ -664,6 +664,8 @@ def run_project_evolution(
     root = supplied.resolve()
     if root == ROOT.resolve():
         return {"status": "rejected_target", "reason": "live Reverse root is not an eligible cross-evolution target"}
+    base_intent = hypothesis.model_dump()
+    priority_target = base_intent.get("target_component")
     source_bytes = 0
     targets = []
     for item in sorted(root.rglob("*")):
@@ -676,13 +678,18 @@ def run_project_evolution(
             source_bytes += item.stat().st_size
             if source_bytes > 20 * 1024 * 1024:
                 return {"status": "rejected_target", "reason": "project_tree_exceeds_20_MiB"}
-            if item.suffix in {".py", ".ts", ".tsx", ".js", ".mjs"} and item.stat().st_size <= 50000:
+            size = item.stat().st_size
+            priority_limit = 80_000 if rel.as_posix() == priority_target else 50_000
+            if item.suffix in {".py", ".ts", ".tsx", ".js", ".mjs"} and size <= priority_limit:
                 targets.append(rel.as_posix())
     if not targets:
         return {"status": "rejected_target", "reason": "no_eligible_source_files"}
     targets.sort(
         key=lambda rel: hashlib.sha256(f"{seed}:{rel}".encode()).digest()
     )
+    if isinstance(priority_target, str) and priority_target in targets:
+        targets.remove(priority_target)
+        targets.insert(0, priority_target)
     manifest_path = root / "MANIFEST.json"
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -704,7 +711,7 @@ def run_project_evolution(
     for index, target in enumerate(targets[:max(1, min(int(max_files), 8))]):
         source = root / target
         source_text = source.read_text(encoding="utf-8")
-        intent = hypothesis.model_dump()
+        intent = dict(base_intent)
         intent["target_component"] = target
         try:
             generation = generate_candidate_patch(target, intent, source_text, generate)

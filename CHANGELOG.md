@@ -1,3 +1,7 @@
+## 4.145 — Prioritize the measured Genesis parent-selector target
+
+Native Arena now prioritizes `src/aether_genesis/evolution.py`, the module containing the Lab-measured `ParentSelector`. The exact priority target may be up to 80 KB; all other candidate files retain the 50 KB limit and the 20 MiB project-tree ceiling is unchanged. Added regression coverage for deterministic target priority and disposable candidate isolation. No publication authority or security gate changed.
+
 ## 4.144 — Restore four-repository documentation parity
 
 Restored the shared self-improvement system specification and traceability matrix to the exact common revisions present in Genesis, Lab and private Aether-data. Removed shared files from Reverse-only documentation assertions; current Reverse queue and local documentation checks remain enforced. No safety or promotion authority changed.
