@@ -6,6 +6,8 @@ or condense older text in the same document (git history is the archive), then r
 import re
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 LIMITS = {
     "AGENTS.md": 100000,
