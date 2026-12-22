@@ -11,7 +11,7 @@ Define one unambiguous architecture connecting model selection, specialist roles
 
 **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are requirements keywords.
 
-Precedence: Owner's current-session instruction (subject to non-waivable security limits) → Shared Core and AGENTS.md → existing security, privacy, authorization, release, stage and launch-gate specifications → current task queue in `NEXT.md` for status and order → specialized documents below. This specification owns the conceptual architecture only. Each specialized document owns its detailed topic. If requirements conflict, follow the higher-precedence source and fail closed for the affected operation. A proposal, model output, green workflow or example never grants permission.
+Precedence: Owner's current-session instruction (subject to non-waivable security limits) → Shared Core and AGENTS.md → existing security, privacy, authorization, release, stage and launch-gate specifications → current roadmap/task ledger for status and order → specialized documents below. This specification owns the conceptual architecture only. Each specialized document owns its detailed topic. If requirements conflict, follow the higher-precedence source and fail closed for the affected operation. A proposal, model output, green workflow or example never grants permission.
 
 ## 3. Definitions
 
@@ -76,7 +76,7 @@ Label mechanisms **implemented and verified**, **implemented, not accepted**, **
 
 ## 11. Adoption sequence
 
-Publish and cross-link docs; validate links/registry/terminology; map each target mechanism to code/tests/workflows/status; record actionable gaps in `NEXT.md`; implement model profiles/routing as a separately scoped change; add capability benchmarks and memory validation; introduce new orchestration in read-only/shadow mode; consider promotion only after exact-revision evidence and existing independent gates pass. This documentation task does not authorize implementation of later steps.
+Publish and cross-link docs; validate links/registry/terminology; map each target mechanism to code/tests/workflows/status; record gaps in the existing roadmap/task ledger; implement model profiles/routing as a separately scoped change; add capability benchmarks and memory validation; introduce new orchestration in read-only/shadow mode; consider promotion only after exact-revision evidence and existing independent gates pass. This documentation task does not authorize implementation of later steps.
 
 ## 12. Successful cycle
 
@@ -97,6 +97,6 @@ These facts describe the current implementation and do not enable new behavior:
 The following are repository-specific facts, not new permissions or status changes:
 
 - Reverse's existing Aether evolution, GROUND and TRACE specifications remain authoritative for the implemented architecture and current gates.
-- The current operational state must be read from code, configuration, workflow definitions and exact-SHA execution evidence. NEXT.md is the task queue only. Self-evolution remains governed by the live settings flags; A2 runtime autonomy does not grant self-evolution authority.
+- The current operational state must be read from docs/ROADMAP.md and NEXT.md. The live evolution pipeline is documented as disabled (evolution_enabled=false); A2 test-evolution behavior and G5 shadow status retain their existing boundaries.
 - This MR0–MR3 router, strategic model roles and agent-level capability suite are target specifications, not implemented runtime components. This documentation does not authorize new provider integrations or a new product track.
-- Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through the `NEXT.md` task queue.
+- Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through the existing roadmap and task queue.

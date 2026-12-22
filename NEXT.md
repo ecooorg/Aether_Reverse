@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.143.0.
+Updated: 2026-12-22. Product release: 4.144.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -20,6 +20,7 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 - Lab Health Check run `50992826386` reported 13 problems in 32 checks. The evidence-ledger hash chain still verified 1,763 records.
 - The private Aether-data root manifest currently totals 222,898,477 bytes (212.53 MiB; 38,423 files), within the Owner-approved 500 MiB Lab store-write and Aether-data source-tree ceilings. ACE Finalize run `50927147010` historically rejected a 207.28 MiB payload under the former 200 MiB limit; the configured current ceiling is 500 MiB. Store writes remain fail-closed above the Owner-approved 500 MiB projected source-payload ceiling; no pruning is authorized.
 - Reverse source-payload guard run `51068868647` verified the private Aether-data tree at 213.884 MiB against the 500 MiB ceiling, with no guard reasons; this confirms `ECOOORG_DATA_TOKEN` can read the private repository API.
+- Four-repository self-improvement documentation parity was rechecked: shared system specification blob `568a3df4a32de11999542456dc7673fb7a5ed93d` and traceability matrix blob `330ae48e8a93293235dd6068915f7a109bb559bb` match Genesis, Lab, Aether-data and Reverse; `SELF_IMPROVEMENT_SYNC.json` is identical across all four (`feee163f2b6f2d8d4aa4d2c2c17d207d440559e4`).
 - Native Cross-Evolution author run `51093853978` completed successfully on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` after the Lab sparse-checkout fix. Lab post-checks used evaluator `fcd478b3581253d59282a42a3397584d78ec3fdf` / `0.14.11`; all 8 candidates were evaluated on anchor and fresh streams, all had zero gain and were rejected, and `patches_written=0`. This verifies evaluator execution, not an accepted evolution.
 - Capabilities run `51093853720` on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` failed three stale documentation/queue assertions: the suite still read retired `docs/ROADMAP.md` and expected the old `NEXT.md` release. The checks and active references are being aligned to `NEXT.md`; exact-SHA rerun remains pending.
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.

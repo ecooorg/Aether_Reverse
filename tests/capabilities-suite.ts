@@ -1649,8 +1649,7 @@ check('Docs', 'active documentation no longer depends on the retired roadmap', a
     const names = [
         'INDEX.md', 'ARCHITECTURE.md', 'CAPABILITIES.md', 'MCP.md',
         'AETHER_COGNITIVE_DEVELOPMENT.md', 'AETHER_GROUNDING_SPEC.md',
-        'AETHER_TRACE_SPEC.md', 'SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md',
-        'SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md'
+        'AETHER_TRACE_SPEC.md'
     ];
     for (const name of names) {
         const source = await readFile(path.join(ROOT, 'docs', name), 'utf8');

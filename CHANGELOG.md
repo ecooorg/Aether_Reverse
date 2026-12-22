@@ -1,3 +1,7 @@
+## 4.144 — Restore four-repository documentation parity
+
+Restored the shared self-improvement system specification and traceability matrix to the exact common revisions present in Genesis, Lab and private Aether-data. Removed shared files from Reverse-only documentation assertions; current Reverse queue and local documentation checks remain enforced. No safety or promotion authority changed.
+
 ## 4.143 — Restore current queue-based capability verification
 
 Replaced capability checks that referenced the retired `docs/ROADMAP.md` with checks against active documentation and `NEXT.md`; synchronized repository guidance, documentation references and release metadata with the current queue. No security gate, self-evolution flag or promotion authority changed.
