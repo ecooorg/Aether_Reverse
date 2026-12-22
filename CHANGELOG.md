@@ -1,3 +1,7 @@
+## 4.152 — Accept Package 1 on exact-SHA private-store verification
+
+Package 1 is accepted on Reverse SHA 447f1b67a9303333add5cb92c074a116add9d257. Aether CI, Capabilities, Structure, Supply chain, source-size guard, measurement and sleep checks passed on that SHA. Both private readers, sparse read-only checkouts, symlink/path containment and the public-artifact boundary were verified. Package 2 is now unblocked; its fresh accepted-round requirement remains open.
+
 ## 4.151 — Restore all documented evolution task IDs to the active ledger
 
 Added explicit pending-verification rows for EV-02, EV-03, EV-06, EV-07 and EV-08 referenced by the evolution contract, preventing documentation from silently implying verified implementation. Added a regression assertion that these items remain open until code, tests and exact-SHA evidence are recorded. Aligned release metadata to 4.151.0.
