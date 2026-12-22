@@ -97,6 +97,6 @@ These facts describe the current implementation and do not enable new behavior:
 The following are repository-specific facts, not new permissions or status changes:
 
 - Reverse's existing Aether evolution, GROUND and TRACE specifications remain authoritative for the implemented architecture and current gates.
-- The current operational state must be read from docs/ROADMAP.md and NEXT.md. The live evolution pipeline is documented as disabled (evolution_enabled=false); A2 test-evolution behavior and G5 shadow status retain their existing boundaries.
+- The current operational state must be read from code, configuration, workflow definitions and exact-SHA execution evidence. NEXT.md is the task queue only. Self-evolution remains governed by the live settings flags; A2 runtime autonomy does not grant self-evolution authority.
 - This MR0–MR3 router, strategic model roles and agent-level capability suite are target specifications, not implemented runtime components. This documentation does not authorize new provider integrations or a new product track.
 - Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through the existing roadmap and task queue.
