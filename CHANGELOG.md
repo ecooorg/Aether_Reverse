@@ -1,3 +1,7 @@
+## 4.142 — Include Lab evaluator version source in Arena checkout
+
+The native Cross-Evolution workflow now checks out Lab's `polygon/` package alongside the Arena runner and configuration. This preserves exact evaluator-version provenance during independent candidate post-checks and prevents false `FileNotFoundError` rejections. No evaluation or security gate is bypassed; production self-evolution remains disabled.
+
 ## 4.141 — Digest-bound cross-arena receipts
 
 Reverse now binds each applied twin patch to exact Lab result and patch bytes, baseline/result tree digests, and Lab evaluator provenance. The receiver workflow attaches the independent post-check receipt to `APPLIED.json`; missing evaluator provenance fails closed. Live core and self-evolution remain untouched.

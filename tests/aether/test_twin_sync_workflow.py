@@ -16,3 +16,9 @@ def test_reverse_twin_apply_rolls_back_the_actual_arena_target() -> None:
     workflow = (ROOT / ".github/workflows/twin-apply.yml").read_text(encoding="utf-8")
     assert 'rollback_tree(Path("/tmp/twin-baseline"), Path("arena_target"))' in workflow
     assert 'rollback_tree(Path("/tmp/twin-baseline"), Path("twin"))' not in workflow
+
+def test_reverse_arena_patch_checkout_includes_lab_version_source() -> None:
+    workflow = (ROOT / ".github/workflows/aether_arena_patch.yml").read_text(encoding="utf-8")
+    lab_checkout = workflow.split("repository: ecooorg/Aether_Lab", 1)[1].split("persist-credentials:", 1)[0]
+    assert "sparse-checkout:" in lab_checkout
+    assert "            polygon\n" in lab_checkout
