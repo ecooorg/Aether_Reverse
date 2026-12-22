@@ -31,8 +31,8 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Aether architecture, operations and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_OPERATIONS.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether-api/README.md |
 | Aether evolution pipeline and gates | docs/AETHER_EVOLUTION.md |
 | Motivation and cognitive development | docs/AETHER_MOTIVATION.md, docs/AETHER_COGNITIVE_DEVELOPMENT.md |
-| GROUND specification, roadmap and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_ROADMAP.md, docs/AETHER_GROUNDING_DECISIONS.md |
-| TRACE specification, roadmap, decisions and scorecard | docs/AETHER_TRACE_SPEC.md, docs/AETHER_TRACE_ROADMAP.md, docs/AETHER_TRACE_DECISIONS.md, docs/AETHER_TRACE_SCORECARD.md |
+| GROUND technical contract and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_DECISIONS.md |
+| TRACE technical contract, decisions and scorecard | docs/AETHER_TRACE_SPEC.md, docs/AETHER_TRACE_DECISIONS.md, docs/AETHER_TRACE_SCORECARD.md |
 | Autonomous execution policy and readiness | docs/AI_EXECUTION_POLICY.md, docs/ITERATION_READINESS.md, NEXT.md |
 | Self-improvement specifications and registry | docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md, docs/AI_MODEL_ORCHESTRATION.md, docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md, docs/SELF_IMPROVEMENT_LIFECYCLE.md, docs/CAPABILITY_EVALUATION.md, docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md, docs/DOCUMENTATION_COMPLIANCE.md, docs/SELF_IMPROVEMENT_REQUIREMENTS.json |
 | Self-improvement traceability and four-repository synchronization | docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md, docs/SELF_IMPROVEMENT_SYNC.md, docs/SELF_IMPROVEMENT_SYNC.json |
