@@ -171,6 +171,7 @@ def _fetch_lab(name: str) -> bytes | None:
     try:
         base = Path(root).resolve()
         candidate = (base / name).resolve()
+        # Resolve symlinks before containment validation so a ledger link cannot escape the private mount.
         candidate.relative_to(base)
         return candidate.read_bytes() if candidate.is_file() else None
     except (OSError, RuntimeError, ValueError, TypeError):
