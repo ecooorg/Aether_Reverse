@@ -33,7 +33,7 @@ The current execution queue is [root NEXT.md](../NEXT.md): four packages, mandat
 1. Code and automated tests (`tests/aether/`, and `tests/reverse/` if needed).
 2. Green `Aether CI`, `Capabilities`, `Structure`, and `Supply chain` checks on the final SHA; run the workflows themselves if they were changed; record run IDs.
 3. Synchronize the version (`package.json`, `package-lock.json`, `src/core-version.ts`, `server.json`, `docs/ROADMAP.md`, hard-coded values in `tests/capabilities-suite.ts`); add an entry to `CHANGELOG.md`.
-4. Update `docs/ROADMAP.md` (Aether stage section), `docs/ARCHITECTURE.md` (“planned” → “implemented”), `docs/CAPABILITIES.md` (including new limitations), `docs/AETHER_*.md`, and, if needed, `README.md` and `AGENTS.md`.
+4. Update `docs/ROADMAP.md` (Aether stage section), `docs/ARCHITECTURE.md` (“planned” → “implemented”), `docs/CAPABILITIES.md` (including new limitations), `docs/AETHER_*.md`, and `AGENTS.md`; root README is prohibited.
 5. Measure phase metrics and hypotheses or mark them as “insufficient data”; apply fallback behavior when a hypothesis is falsified (specification §12.2).
 6. Describe and verify the phase rollback plan (the “Rollback” column).
 7. For phases involving evolution: no incident `I1…I5` may remain open without investigation.
@@ -121,7 +121,7 @@ The `--mode launch-gate` script (T3-01) evaluates the gates and outputs evidence
 | ELG-6 | A1 shadow acceptance: ≥ 14 unique verification iterations across distinct candidate SHAs, ≥ 10 candidates, 0 gate bypasses, ≥ 1 candidate passes all gates; rejection reasons recorded | Per-iteration reports |
 | ELG-7 | Budget: `verification_runs_per_week` is set (D-5), candidate cost is measured, pace limit ≥ 1, Gemini quota consumption during the shadow period ≤ 70% of limits | Usage report |
 | ELG-8 | T-K7 baseline values measured (safety envelope) | Scorecard |
-| ELG-9 | `/evolution off` tested in the live environment (triggers within one heartbeat tick); `AGENTS.md`, `README.md`, `ROADMAP.md`, and `CAPABILITIES.md` are synchronized; D-6 recorded with an owner quote | Run ID, log entry |
+| ELG-9 | `/evolution off` tested in the live environment (triggers within one heartbeat tick); `AGENTS.md`, `ROADMAP.md`, and `CAPABILITIES.md` are synchronized; D-6 recorded with an owner quote | Run ID, log entry |
 
 ### 3.2. Autonomy Ladder (Summary; Full Conditions in Specification §5.8)
 
