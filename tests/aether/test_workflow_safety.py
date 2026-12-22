@@ -156,7 +156,9 @@ def test_readiness_dashboard_harness_is_in_preflight_and_ci_syntax_checks():
 
 def test_readiness_dashboard_does_not_grant_promotion_authority():
     readiness = (ROOT / "aether-ui/readiness.html").read_text(encoding="utf-8").lower()
-    assert "manual pwa acceptance grants no authority" in readiness
+    assert "owner requirements and permissions are communicated only through ai chat" in readiness
+    assert "diagnostic only" in readiness
+    assert "does not authorize execution, promotion or configuration changes" in readiness
     assert "promotion" in readiness
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     assert "G6-05" not in queue
