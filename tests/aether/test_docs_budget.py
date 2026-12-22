@@ -259,4 +259,6 @@ def test_roadmap_does_not_claim_disabled_test_evolution_is_running():
     assert "test_evolution_enabled=false" in roadmap
     assert "controlled test evolution is also disabled" in roadmap
     assert "A2 is runtime autonomy and does not enable self-evolution" in roadmap
+    assert "evolution_authority=false" in roadmap
+    assert "No `aether_test_evolution.yml` workflow exists" in roadmap
     assert "Controlled test evolution runs continuously" not in roadmap

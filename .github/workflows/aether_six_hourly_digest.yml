@@ -4,9 +4,9 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   # GitHub skips scheduled runs of this repository for many hours (no digest ran from 2026-12-11 09:13 to 2026-12-12);
-  # a finished controlled attempt or nightly sleep also refreshes the digest, at most once per five hours.
+  # the nightly sleep also refreshes the digest, at most once per five hours.
   workflow_run:
-    workflows: ["Aether sleep", "Aether controlled test evolution"]
+    workflows: ["Aether sleep"]
     types: [completed]
     branches: [main]
   workflow_dispatch:

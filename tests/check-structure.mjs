@@ -124,7 +124,7 @@ for (let index = 1; index <= 6; index += 1) {
     errors.push(`NEXT.md is missing Package ${index}`);
   }
 }
-if (!nextPlan.includes('Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_history_2026-12-22.md`')) {
+if (!nextPlan.includes('Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`')) {
   errors.push('NEXT.md must point to the privately archived historical execution notes');
 }
 if (!nextPlan.includes('evolution_enabled=false')) {

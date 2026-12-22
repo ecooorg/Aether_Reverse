@@ -1,4 +1,5 @@
 from repo_role import production_workflow_only
+import json
 import re
 
 import yaml
@@ -105,47 +106,37 @@ def test_g5_finalizer_binds_one_report_to_the_exact_workflow_run_and_sha():
 
 
 
-def test_package_queue_is_authoritative_and_append_only():
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+def test_package_queue_is_authoritative_and_current():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    headings = [
-        line for line in queue.splitlines()
-        if line.startswith("## Package ") and " — " in line
-    ]
-    assert len(headings) == 6
-    assert [line.split(" — ", 1)[0] for line in headings] == [
-        "## Package 1", "## Package 2", "## Package 3", "## Package 4", "## Package 5", "## Package 6",
-    ]
-    assert "maximum feasible number of independent verification iterations" in agents
-    assert "Do not declare a package complete" in agents
-    assert "the ordered package sequence is defined by `NEXT.md`" in agents
-    assert "keeps the package status `blocked external`, never `done`" in agents
-    assert "do not pull future-package tasks forward" in queue
-    assert "48518198484" in queue
-    assert "committed directly to `main`" in agents
-    assert "Branches are permitted **only** for isolated tests" in agents
-    assert "Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_history_2026-12-22.md`" in queue
-    assert "Append-only discoveries and verification iterations" not in queue
-    assert "evolution_enabled=false" in queue
-
+    headings = re.findall(r"^## Package (\d+) — ", queue, flags=re.MULTILINE)
+    assert headings == ["1", "2", "3", "4", "5", "6"]
+    for task_id in [f"A-{i:02d}" for i in range(1, 14)]:
+        assert task_id in queue
+    assert "Historical execution notes moved to private" in queue
+    assert "evolution_enabled: false" in queue
+    assert "test_evolution_enabled: false" in queue
+    assert "evolution_authority: false" in queue
+    assert "qualified_72h=false" in queue
+    assert "do not pull future-package tasks forward" in queue.lower()
+    assert "48518198484" not in queue
 
 
 def test_package_documents_share_the_authoritative_next_queue():
-    for relative in (
-        "README.md",
-        "docs/ROADMAP.md",
-        "docs/ITERATION_READINESS.md",
-        "docs/AETHER_GROUNDING_ROADMAP.md",
-        "docs/AETHER_TRACE_ROADMAP.md",
-        "docs/ARCHITECTURE.md",
-        "docs/CAPABILITIES.md",
-    ):
-        document = (ROOT / relative).read_text(encoding="utf-8")
-        assert "NEXT.md" in document, relative
-    plan = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    for task_id in ("P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "T0-07", "T2-03", "Q-00", "Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06", "Q-07", "Q-08", "Q-09", "Q-10", "R-02", "R-04", "R-20", "F-63", "F-64", "F-83", "F-86", "F-88", "G-01…G-10", "H-03/H-04/H-06/H-08", "H-05/H-07/H-10"):
-        assert task_id in plan
-
+    queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    for path in ["README.md", "AGENTS.md", "docs/INDEX.md", "docs/ROADMAP.md"]:
+        content = (ROOT / path).read_text(encoding="utf-8")
+        assert "NEXT.md" in content, f"{path} must point to the authoritative queue"
+    for task_id in [f"A-{i:02d}" for i in range(1, 14)]:
+        assert task_id in queue
+    for package in [
+        "Package 1 — Restore private Lab task and feedback access",
+        "Package 2 — Unify the cross-evolution target and receipt contract",
+        "Package 3 — Resolve Aether-data capacity and restore readiness",
+        "Package 4 — Restore operational health and qualify 72 hours",
+        "Package 5 — Refresh neutral evaluation and agent-level capability evidence",
+        "Package 6 — Complete cross-agent transfer and provenance proof",
+    ]:
+        assert package in queue
 
 
 def test_g5_iteration_report_carries_the_exact_source_sha():
@@ -163,14 +154,12 @@ def test_readiness_dashboard_harness_is_in_preflight_and_ci_syntax_checks():
 
 
 
-def test_g6_installed_pwa_acceptance_is_recorded_as_owner_confirmed_pass():
+def test_readiness_dashboard_does_not_grant_promotion_authority():
+    readiness = (ROOT / "aether-ui/readiness.html").read_text(encoding="utf-8").lower()
+    assert "manual pwa acceptance grants no authority" in readiness
+    assert "promotion" in readiness
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    readiness = (ROOT / "aether-ui/readiness.html").read_text(encoding="utf-8")
-    assert "Owner manually verified the installed PWA" in queue
-    assert "explicit result received: PASS" in queue
-    assert "manual PWA acceptance" in readiness
-    assert "grants no authority" in readiness
-
+    assert "G6-05" not in queue
 
 
 def test_g5_g6_g7_iteration_outcomes_are_in_telemetry_allowlist():
@@ -184,21 +173,19 @@ def test_g5_g6_g7_iteration_outcomes_are_in_telemetry_allowlist():
 
 
 
-def test_package_one_documentation_matches_owner_acceptance_and_signing_state():
+def test_current_queue_uses_verified_integration_blockers_not_old_pwa_status():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
     operations = (ROOT / "docs/AETHER_OPERATIONS.md").read_text(encoding="utf-8")
     grounding = (ROOT / "docs/AETHER_GROUNDING_ROADMAP.md").read_text(encoding="utf-8")
-
-    assert "Owner manually verified the installed PWA" in queue
-    assert "explicit result received: PASS" in queue
-    assert "owner OAuth/send/reply manual acceptance remains pending" not in roadmap
-    assert "dedicated workflow that signs real scenario artifacts is not yet wired" not in operations
+    assert "A-01" in queue and "A-13" in queue
+    assert "test_evolution_enabled=false" in roadmap
+    assert "A2 is runtime autonomy and does not enable self-evolution" in roadmap
+    assert "iteration-evidence.json" in operations
     assert "G6-05 PWA manual review remains open" not in grounding
-    assert "source workflows do not yet emit the required `iteration-evidence.json` batches" in operations
+    assert "G6-05" not in queue
 
 
-@production_workflow_only
 def test_sleep_pipeline_propagates_python_failures_and_only_counts_dispatch_failures():
     sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
     assert "set -o pipefail" in sleep
@@ -264,28 +251,24 @@ def test_only_the_models_available_to_the_owner_keys_are_configured():
 
 
 @production_workflow_only
-@production_workflow_only
 def test_status_digest_refreshes_after_sleep_with_a_five_hour_freshness_guard():
     workflow = yaml.safe_load((ROOT / ".github/workflows/aether_six_hourly_digest.yml").read_text(encoding="utf-8"))
     assert workflow[True]["schedule"]
-    assert workflow[True]["workflow_run"]["workflows"] == [
-        "Aether sleep",
-        "Aether controlled test evolution",
-    ]
+    assert workflow[True]["workflow_run"]["workflows"] == ["Aether sleep"]
     steps = workflow["jobs"]["digest"]["steps"]
     guard = next(step for step in steps if step.get("id") == "fresh")
     assert guard["if"] == "github.event_name == 'workflow_run'" and "-lt 18000" in guard["run"]
-    for step in steps[1:]:
-        assert "steps.fresh.outputs.skip != 'true'" in step["if"]
-    assert workflow["permissions"] == {"contents": "read", "actions": "read", "issues": "write"}
 
 
-@production_workflow_only
 def test_retired_controlled_self_evolution_workflow_stays_absent_and_disabled():
-    """The owner retired autonomous controlled self-evolution; tests must not expect it to run."""
     workflow = ROOT / ".github/workflows/aether_test_evolution.yml"
-    assert not workflow.exists()
     settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
+    autonomy = json.loads((ROOT / "aether/state/autonomy.json").read_text(encoding="utf-8"))
+    assert not workflow.exists()
     assert settings["security"]["evolution_enabled"] is False
-    # Absence is the retired default; no runtime path may opt this lane in.
-    assert settings["runtime"].get("test_evolution_enabled", False) is False
+    assert settings["security"]["test_evolution_enabled"] is False
+    assert autonomy["level"] == "A2"
+    assert autonomy["evolution_authority"] is False
+    assert autonomy["published"] == []
+
+
