@@ -252,3 +252,11 @@ def test_reverse_arena_target_only_accepts_opposite_agent_patches():
     assert "only Genesis-originated patches" in agents
     assert "only target for Reverse-originated cross-evolution proposals is Genesis's isolated" in agents
     assert "Reverse self-target mutations" in agents
+
+
+def test_roadmap_does_not_claim_disabled_test_evolution_is_running():
+    roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
+    assert "test_evolution_enabled=false" in roadmap
+    assert "controlled test evolution is also disabled" in roadmap
+    assert "A2 is runtime autonomy and does not enable self-evolution" in roadmap
+    assert "Controlled test evolution runs continuously" not in roadmap
