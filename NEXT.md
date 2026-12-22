@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.152.0.
+Updated: 2026-12-22. Product release: 4.153.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -22,14 +22,14 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 - Reverse source-payload guard run `51068868647` verified the private Aether-data tree at 213.884 MiB against the 500 MiB ceiling, with no guard reasons; this confirms `ECOOORG_DATA_TOKEN` can read the private repository API.
 - Four-repository self-improvement documentation parity was rechecked: shared system specification blob `568a3df4a32de11999542456dc7673fb7a5ed93d` and traceability matrix blob `330ae48e8a93293235dd6068915f7a109bb559bb` match Genesis, Lab, Aether-data and Reverse; `SELF_IMPROVEMENT_SYNC.json` is identical across all four (`feee163f2b6f2d8d4aa4d2c2c17d207d440559e4`).
 - Cross-Evolution target selection audit found that the measured `ParentSelector` lives in `src/aether_genesis/evolution.py` (68,257 bytes), but the previous generic 50,000-byte per-file filter excluded it. Native Arena now prioritizes that exact target and permits it up to 80,000 bytes; all other source targets retain the 50,000-byte cap and the 20 MiB whole-tree ceiling is unchanged.
-- Genesis extracted the Lab-measured `ParentSelector` and `NoveltySearch` into `src/aether_genesis/parent_selection.py` (source commit `cdb567b19dbff41bdb13335b02c34a8fe2e7b9e7`); Reverse now prioritizes that small module while retaining the 50,000-byte per-file cap. Genesis version-cycle CI passed on source SHA `99f34a543cb599304c35a73f40884b2ad1364acc` and released version `0.12.10`; regeneration of `arena_target/` with a manifest bound to that verified source commit remains pending.
+- Genesis extracted the Lab-measured `ParentSelector` and `NoveltySearch` into `src/aether_genesis/parent_selection.py` (source commit `cdb567b19dbff41bdb13335b02c34a8fe2e7b9e7`); Reverse now prioritizes that small module while retaining the 50,000-byte per-file cap. Genesis version-cycle CI passed on source SHA `99f34a543cb599304c35a73f40884b2ad1364acc` and released version `0.12.10`; `arena_target/` was synchronized on commit `aa5884f61212f5994962b50657dbd325c446fa14`, with manifest bound to source commit `60217cde43d924767882bb9d8b052fcb78b2d3e0`; Genesis CI `51114059140` passed.
 - Reverse Capabilities run `51097646707` passed on SHA `2142de4121a55fe362adec19dc7532ba51c11320`; the Aether CI run for that same code SHA was queued at last check. The current `main` also contains a later state-only self-heal commit.
 - Native Cross-Evolution author run `51093853978` completed successfully on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` after the Lab sparse-checkout fix. Lab post-checks used evaluator `fcd478b3581253d59282a42a3397584d78ec3fdf` / `0.14.11`; all 8 candidates were evaluated on anchor and fresh streams, all had zero gain and were rejected, and `patches_written=0`. This verifies evaluator execution, not an accepted evolution.
 - Capabilities run `51093853720` on Reverse SHA `a9995c4aa1dc6894716576999a64bfcfa51ba5fe` failed three stale documentation/queue assertions: the suite still read retired `docs/ROADMAP.md` and expected the old `NEXT.md` release. The checks and active references are being aligned to `NEXT.md`; exact-SHA rerun remains pending.
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.
 - Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed. Aether CI run `51113045764` passed on exact product SHA `447f1b67a9303333add5cb92c074a116add9d257`. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
 - A full Aether-data restore rehearsal has not been recorded.
-- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.12, so the report is stale.
+- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.17, so the report is stale.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ## Safety baseline
@@ -48,12 +48,12 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 2 — Unify the cross-evolution target and receipt contract
 
-**Priority:** P0. **Status:** implementation and regression tests committed; Lab evaluator checkout defect fixed; exact-SHA CI and an accepted fresh round remain pending.
+**Priority:** P0. **Status:** implementation and regression tests committed; Genesis `arena_target` synchronized; Lab read-only receipt continuity verifier and phase-0 check are live; exact-SHA Lab CI and a fresh accepted round remain pending.
 
-- A-04: Genesis and Reverse receiver sync/rollback workflows now use isolated `arena_target/` copies; Lab's `config/arena.json` twin paths are aligned to `arena_target/`.
+- A-04: Genesis and Reverse receiver sync/rollback workflows use isolated `arena_target/` copies; Genesis manifest is bound to source SHA `60217cde43d924767882bb9d8b052fcb78b2d3e0` via sync commit `aa5884f61212f5994962b50657dbd325c446fa14`; Genesis CI `51114059140` passed; Lab twin paths are aligned.
 - A-05: Lab result and post-check reports now carry exact evaluator revision/version; the shared target-tree digest excludes `APPLIED.json` to avoid self-reference.
 - A-06: implemented in both receivers — `APPLIED.json` records exact patch and Lab-result SHA-256, baseline/result tree SHA-256, round identity and evaluator provenance; missing provenance and unsafe patch names fail closed.
-- A-07: implemented — both receiver workflows attach the independent Lab post-check report and canonical report digest to `APPLIED.json`; the continuity monitor recomputes patch/result/report hashes and verifies both tree digests and evaluator revision. The Reverse author workflow includes Lab `polygon/` in sparse checkout so evaluator provenance is available. Run `51093853978` evaluated 8 candidates with exact Lab provenance; all were rejected for zero gain. The native search now prioritizes the extracted `parent_selection.py` module while preserving the default 50 KB per-file limit. The Genesis `arena_target/` snapshot must be synchronized before a fresh accepted round can be evaluated; exact-SHA CI and accepted-round evidence remain pending.
+- A-07: implemented — both receiver workflows attach the independent Lab post-check report and canonical report digest to `APPLIED.json`; Lab's read-only `ops/arena/receipt_continuity.py` verifies target manifests/current tree digests, APPLIED chains, private patch/result hashes, evaluator provenance and post-check digest. Lab Arena run `51117067400` on SHA `9a146e8479d1c9342b3f01c10d046a9862df9946` emitted a GREEN hash-only report (two legacy non-applied Genesis receipts; zero applied receipts). The existing `ops/continuity_monitor.py` continues to verify workflow freshness and 72-hour qualification. Exact-SHA Lab CI and fresh accepted-round/both-direction post-check evidence remain pending.
 
 **Acceptance:** both directions resolve the same documented path contract; manifests and application receipts verify; no `twin/` versus `arena_target/` mismatch remains; no live `main` tree is modified.
 
