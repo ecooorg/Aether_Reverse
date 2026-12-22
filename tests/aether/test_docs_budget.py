@@ -238,3 +238,10 @@ def test_reverse_lab_adapter_path_defect_is_not_described_as_operational():
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     assert "retired public URL" in agents
     assert "Reverse-to-Lab task/feedback reads are not operational" in next_doc
+
+
+def test_reverse_trial_targets_use_arena_target_not_twin_directory():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "Aether_Genesis/arena_target/" in agents
+    assert "Aether_Genesis/twin/" not in agents
+    assert "Reverse `arena_target/`" in agents
