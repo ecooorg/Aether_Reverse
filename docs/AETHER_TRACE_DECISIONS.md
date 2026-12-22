@@ -5,7 +5,7 @@
 | Document | `docs/AETHER_TRACE_DECISIONS.md` |
 | Status | T0 technical decisions recorded against the already-approved specification and actual implementation; owner decisions are not substituted |
 | Recorded | 2026-12-09 |
-| Normative sources | `AETHER_TRACE_SPEC.md` §§3–4, 5, 15; `AETHER_TRACE_ROADMAP.md` §4 |
+| Normative sources | `AETHER_TRACE_SPEC.md` §§3–4, 5, 15; current implementation in code/configuration |
 
 This ADR closes a documentation gap: TRACE T1 implementation had advanced ahead of the T0 decision record. It adds no features, changes no Critic thresholds or access rights, and does not authorize autonomous evolution.
 
