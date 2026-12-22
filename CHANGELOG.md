@@ -1,3 +1,7 @@
+## 4.156 — Bind both native author reports to source and evaluator provenance
+
+Both Genesis and Reverse native Arena author reports now include the exact workflow source commit and Lab evaluator revision/version. Missing or malformed provenance fails closed. Added regression tests for valid and missing provenance; no acceptance threshold, Critic gate or promotion authority changed.
+
 ## 4.155 — Restore the complete Arena author workflow
 
 The 4.154.0 workflow-file trigger was malformed and failed before job execution; no candidate was generated or applied by that run. Restored the full author workflow and retriggered it through its documented push path. This release changes no candidate gates, evaluation thresholds or promotion authority.
