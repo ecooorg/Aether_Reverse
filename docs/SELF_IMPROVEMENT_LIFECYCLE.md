@@ -26,7 +26,7 @@ This conceptual contract maps to each repository's native state machine. Do not 
 | Independent evaluation | Candidate, baseline, suite, policy | Evaluator | Comparison report | Pass, no protected-floor violation |
 | Capability assessment | Baseline/candidate agent reports | Evaluator | Per-capability deltas, uncertainty, regressions | Preregistered gain supported |
 | Knowledge retention | Lifecycle and evidence | Coordinator/store | Immutable outcome and lessons | Provenance validates |
-| Governed promotion | Dossier and existing authorization | Existing trusted gate/operator | Decision and rollback reference | All repository gates pass |
+| Governed promotion | Dossier and current authorization | Existing code gate plus Owner decision communicated through AI chat | Decision and rollback reference | All repository gates pass |
 
 ## 3. Hypothesis record
 
