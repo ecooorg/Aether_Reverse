@@ -83,5 +83,7 @@ def test_private_lab_initiative_fetch_fails_closed_on_permission_error(tmp_path,
 
 
 def test_private_lab_initiative_has_no_public_ledger_url_fallback():
-    source = (ROOT / "aether" / "core" / "initiative.py").read_text(encoding="utf-8")
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[2] / "aether" / "core" / "initiative.py").read_text(encoding="utf-8")
     assert "raw.githubusercontent.com/ecooorg/Aether_Lab" not in source
