@@ -1,12 +1,12 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.157.0.
+Updated: 2026-12-22. Product release: 4.158.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
 - Both native author reports now bind the workflow source SHA and Lab evaluator revision/version; missing provenance fails closed. Last completed candidate runs: Reverse `51121113336` (8 candidates, 0 patches; one fresh-set gain was rejected for a small anchor regression) and Genesis `51121231450` (8 candidates, 0 patches). New provenance-bound runs are pending.
 
-- Genesis author run `51123234128` (source `6c0d18d1e62591163d388863bb594aa33c4f3449`, Lab evaluator `f09cf3f3148cb43ab50bc63ad9aae3c96f8c4101` / `0.14.18`) scored one candidate above the two-stream threshold (minimum gain `+0.106575` vs threshold `0.006802`) but emitted zero patches because its find context was not unique. Both author patch extractors now expand context until unique, retain the 16 KiB bound, and report extraction failures; exact-SHA CI and new author runs pending.
+- Genesis author run `51123234128` (source `6c0d18d1e62591163d388863bb594aa33c4f3449`, Lab evaluator `f09cf3f3148cb43ab50bc63ad9aae3c96f8c4101` / `0.14.18`) scored one candidate above the two-stream threshold (minimum gain `+0.106575` vs threshold `0.006802`) but emitted zero patches because its find context was not unique. Both author patch extractors now expand context until unique, retain the 16 KiB bound, and report extraction failures; exact-SHA CI and new author runs pending; the 4.157 CI lint finding in the failure-reason expression was corrected in 4.158.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 

@@ -1,3 +1,7 @@
+## 4.158 — Correct patch-extraction lint and retain failure reasons
+
+Split the patch-extraction reason expression flagged by Ruff while preserving the unique-context algorithm, 16 KiB edit limit and explicit failure reporting. No candidate acceptance threshold or promotion gate changed.
+
 ## 4.157 — Preserve unique patch context and report extraction failures
 
 Fixed both native Arena author paths to expand the find context until it is unique within the target file, subject to the existing 16 KiB edit bound. Patch extraction failures are now recorded in the author report instead of silently dropping an accepted candidate. Acceptance thresholds, Critic gates and promotion authority are unchanged.
