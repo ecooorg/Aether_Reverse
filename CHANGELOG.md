@@ -1,3 +1,7 @@
+## 4.169 — Fix twin-apply CLI package resolution
+
+Made the twin-apply entry point resolve the repository package when executed directly, added a subprocess regression test without `PYTHONPATH`, and trigger the receiver workflow when its implementation changes. The live core remains untouched.
+
 ## 4.168 — Correct model-profile manifest conformance test
 
 Corrected the Reverse conformance test to validate canonical manifest-field coverage against the runtime model profile while allowing its additional exact-revision field. No routing behavior or authority changed.

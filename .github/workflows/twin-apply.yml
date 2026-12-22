@@ -6,6 +6,11 @@ name: Twin apply
 # Note: twin-sync.yml rebuilds arena_target/ from the live core and would drop applied patches; it runs only by hand.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/twin_apply.py"
+      - ".github/workflows/twin-apply.yml"
   schedule:
     - cron: "47 */2 * * *"
   workflow_dispatch:

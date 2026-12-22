@@ -1,5 +1,8 @@
 import hashlib
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 from scripts import twin_apply
@@ -101,3 +104,19 @@ def test_workflow_binds_lab_postcheck_to_applied_receipt():
     assert 'lab_postcheck_sha256' in workflow
     assert 'pyproject.toml' in workflow
     assert 'polygon/__init__.py' in workflow
+
+
+def test_twin_apply_script_entrypoint_imports_repository_package() -> None:
+    root = Path(__file__).resolve().parents[2]
+    env = os.environ.copy()
+    env.pop("PYTHONPATH", None)
+    completed = subprocess.run(
+        [sys.executable, str(root / "scripts" / "twin_apply.py"), "--help"],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "--family" in completed.stdout

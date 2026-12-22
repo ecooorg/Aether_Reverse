@@ -2,6 +2,11 @@
 from __future__ import annotations
 import argparse, hashlib, json, py_compile, sys, tempfile
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from aether.core.source_size_guard import check
 
 MAX_EDITS, MAX_EDIT_BYTES = 8, 16 * 1024
