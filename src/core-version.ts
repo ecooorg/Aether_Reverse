@@ -1,3 +1,3 @@
 // Single source of truth for the product version. Keep in sync with package.json
 // (the capability suite checks that they match).
-export const VERSION = '4.167.0';
+export const VERSION = '4.168.0';

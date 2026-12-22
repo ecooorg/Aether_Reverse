@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.167.0.
+Updated: 2026-12-22. Product release: 4.168.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -40,6 +40,8 @@ Added `config/agent-contract-manifest.json` defining common role IDs and tier fl
 
 ## Verified operational evidence
 
+- Lab CI run `51151604493` passed on exact Lab SHA `53b0fee80d43e1831df10569ed280249d1acfff7`. Lab Arena run `51151858935` completed on that SHA; its fresh Genesis and Reverse round results (`round-genesis-20261222T194107Z.json`, `round-reverse-20261222T194107Z.json`) both contain empty patch sets, so no accepted candidate or receiver post-check exists yet.
+- Reverse Aether CI run `51152275426` on source SHA `ea1a98dfc024bd2b3219d69f6aa94e467841a30a` reported 792 passed, 1 failed and 1 skipped. The sole failure was an over-strict shared-manifest test that required the canonical field map to equal every runtime dataclass field; Reverse's `ModelProfile` also has a runtime `revision` field. Release 4.168.0 changes the assertion to verify canonical-field coverage and valid runtime mappings while retaining the explicit `revision` field; exact-SHA CI rerun is pending.
 - Exact-SHA workflow verification remains required before describing private-store integration as operational; the accepted CI run must name the current product SHA.\n- Reverse task/feedback readers use the mounted private `Aether-data/lab/lab-ledger/` store; public raw-URL fallback is removed. Submission run `51091870112` completed successfully at source SHA `938fc020b9f5f7e2f81b0676e3f03cc25939decc`, including the authenticated private-store checkout step; full CI on the current product SHA remains pending.
 - The prior Lab Arena run `50996662738` failed with `manifest_unreadable` for the retired `reverse/twin/MANIFEST.json` path. The receiver sync workflow now populates `arena_target/` and regenerates its manifest; exact-SHA Arena verification remains pending.
 - Cross-arena continuity run `50967815421` returned HTTP 404 / `UNKNOWN`, with `green_checks=0`, `continuous_seconds=0` and `qualified_72h=false`.
@@ -74,7 +76,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 2 — Unify the cross-evolution target and receipt contract
 
-**Priority:** P0. **Status:** implementation and regression tests committed; Genesis `arena_target` synchronized; Lab read-only receipt continuity verifier and phase-0 check are live; exact-SHA Lab CI and a fresh accepted round remain pending.
+**Priority:** P0. **Status:** implementation and regression tests committed; Genesis `arena_target` synchronized; Lab read-only receipt continuity verifier and phase-0 check are live; Lab CI passed on exact SHA `53b0fee80d43e1831df10569ed280249d1acfff7` (run `51151604493`); Reverse Aether CI failure on `ea1a98dfc024bd2b3219d69f6aa94e467841a30a` is corrected in 4.168.0 pending exact-SHA rerun; a fresh accepted round and both-direction post-check evidence remain pending.
 
 - A-04: Genesis and Reverse receiver sync/rollback workflows use isolated `arena_target/` copies; Genesis manifest is bound to source SHA `60217cde43d924767882bb9d8b052fcb78b2d3e0` via sync commit `aa5884f61212f5994962b50657dbd325c446fa14`; Genesis CI `51114059140` passed; Lab twin paths are aligned.
 - A-05: Lab result and post-check reports now carry exact evaluator revision/version; the shared target-tree digest excludes `APPLIED.json` to avoid self-reference.

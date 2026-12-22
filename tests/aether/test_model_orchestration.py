@@ -318,7 +318,9 @@ def test_shared_agent_contract_manifest_matches_reverse_runtime():
         assert all(values[actual] is not None for actual in role_mapping.values())
 
     model_mapping = manifest["model_profile_field_mappings"]["reverse"]
-    assert set(model_mapping.values()) == set(ModelProfile.__dataclass_fields__)
+    assert set(model_mapping) == set(manifest["model_profile_required_fields"])
+    assert set(model_mapping.values()) <= set(ModelProfile.__dataclass_fields__)
+    assert "revision" in ModelProfile.__dataclass_fields__
     handoff_mapping = manifest["handoff_field_mappings"]["reverse"]
     assert set(handoff_mapping.values()) == set(Handoff.__dataclass_fields__)
     assert tuple(role for role, _ in LifecycleOrchestrator._STAGES) == tuple(

@@ -1,3 +1,7 @@
+## 4.168 — Correct model-profile manifest conformance test
+
+Corrected the Reverse conformance test to validate canonical manifest-field coverage against the runtime model profile while allowing its additional exact-revision field. No routing behavior or authority changed.
+
 ## 4.167 — Add common agent contract manifest and runtime conformance test
 
 Added the canonical Genesis/Reverse agent contract manifest and a test that verifies the Reverse role, model-profile, handoff and lifecycle runtime maps to the shared schema. The implementation remains architecturally independent from Genesis.
