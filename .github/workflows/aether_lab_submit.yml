@@ -40,6 +40,17 @@ jobs:
         with:
           ref: ${{ github.sha }}  # the code that runs is the code named by --project-sha
           persist-credentials: false
+      - name: Read the private Lab task and feedback store
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether-data
+          ref: main
+          token: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          path: .private-data
+          sparse-checkout: |
+            lab/lab-ledger
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -73,6 +84,7 @@ jobs:
           GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
           MODEL_CASCADE_LIGHT: ${{ vars.MODEL_CASCADE_LIGHT || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite' }}
           PYTHONPATH: ${{ github.workspace }}
+          AETHER_LAB_LEDGER_DIR: ${{ github.workspace }}/.private-data/lab/lab-ledger
         # a failure here is a real defect and must turn the run red (it was hidden by `|| echo` until 4.89)
         run: python scripts/lab_submit.py --out out --project-sha "$GITHUB_SHA" --count 6  # 6 per hour = the lab intake per session; 3 could never reach C5.1's 100 judged attempts
       - name: Hand the submissions to the lab (artifact; the lab pulls it read-only, Core C2)
