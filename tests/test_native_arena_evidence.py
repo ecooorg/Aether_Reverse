@@ -55,3 +55,12 @@ def test_single_edit_fails_closed_when_unique_context_exceeds_limit():
     before = "a" * 20000
     after = "b" + "a" * 19999
     assert native_arena._single_edit(before, after) is None
+
+
+def test_cross_evolution_objective_binds_seed_and_two_stream_threshold():
+    expected_effect, risks = native_arena._cross_evolution_objective(0.005052, 12345)
+    assert "hidden-anchor" in expected_effect
+    assert "fresh-set" in expected_effect
+    assert "0.010104" in expected_effect
+    assert "12345" in expected_effect
+    assert "per-stream minimum gain threshold: 0.010104" in risks

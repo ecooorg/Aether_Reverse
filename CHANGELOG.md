@@ -1,3 +1,7 @@
+## 4.159 — Make the two-stream objective explicit and diversify author prompts
+
+The Reverse author prompt now includes its run seed and the calibrated per-stream minimum gain threshold, explicitly forbidding a fresh-set gain that regresses the hidden-anchor stream. The acceptance threshold remains unchanged; the Critic and receiver gates remain authoritative.
+
 ## 4.158 — Correct patch-extraction lint and retain failure reasons
 
 Split the patch-extraction reason expression flagged by Ruff while preserving the unique-context algorithm, 16 KiB edit limit and explicit failure reporting. No candidate acceptance threshold or promotion gate changed.

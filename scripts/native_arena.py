@@ -62,6 +62,24 @@ def _single_edit(before: str, after: str) -> dict[str, str] | None:
             return None
 
 
+
+def _cross_evolution_objective(noise: float, seed: int) -> tuple[str, list[str]]:
+    """Make the independent two-stream acceptance rule explicit in each author prompt."""
+    threshold = 2 * noise
+    expected_effect = (
+        f"Search seed {seed}. Improve both Lab hidden-anchor and fresh-set parent-selection "
+        f"scores by more than {threshold:.6f} on each stream. Never trade a gain on one stream "
+        "for a regression on the other; introduce no new failures."
+    )
+    risk_factors = [
+        "behavioral regression",
+        "compatibility",
+        "security",
+        f"per-stream minimum gain threshold: {threshold:.6f}",
+    ]
+    return expected_effect, risk_factors
+
+
 def _evaluator_evidence(runner: Any) -> dict[str, str]:
     """Bind candidate-evaluation evidence to the exact source and Lab evaluator revisions."""
     source_commit = os.environ.get("GITHUB_SHA", "")
@@ -146,11 +164,13 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     seed = runner.anchor.derive_seed(token)
 
+    search_seed = args.search_seed if args.search_seed is not None else args.round_id
+    expected_effect, risk_factors = _cross_evolution_objective(float(noise), search_seed)
     hypothesis = ConsciousHypothesis(
         target_component="src/aether_genesis/parent_selection.py",
         intervention="improve the measured Genesis ParentSelector using bounded changes to its implementation",
-        expected_effect="improve both Lab hidden-anchor and fresh-set parent-selection performance without new failures",
-        risk_factors=["behavioral regression", "compatibility", "security"],
+        expected_effect=expected_effect,
+        risk_factors=risk_factors,
         stop_rule="reject any candidate that fails Lab post-check or source integrity",
     )
     critic_settings = copy.deepcopy(load_settings())
@@ -183,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
         evaluate_tree=evaluate_tree,
         max_files=args.max_files,
         candidate_output_dir=candidate_dir,
-        seed=args.search_seed if args.search_seed is not None else args.round_id,
+        seed=search_seed,
     )
     patches_dir = args.out / "patches"
     patches_dir.mkdir(exist_ok=True)
