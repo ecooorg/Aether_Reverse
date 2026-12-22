@@ -235,7 +235,7 @@ Runs during the nightly cycle (`aether_sleep.yml`) or on the owner's `/experimen
 
 ## 9. Documentation and acceptance criteria (Definition of Done)
 
-The AI assistant must create all documentation in `docs/` (`AETHER_ARCHITECTURE.md`, `AETHER_EVOLUTION.md`, `AETHER_CHAT_GUIDE.md`, `AETHER_OPERATIONS.md`), update the root `README.md` and confirm readiness with these checks:
+AI agents maintain only unique, implementation-backed machine-readable specifications. `AGENTS.md` is the sole agent instruction entry point; do not create or update a root `README.md`. Confirm readiness with these checks:
 
 1. Successful local execution of `python -m aether.main --mode status` and `--mode pulse --dry-run --stimulus "/status"`.
 2. All tests in `tests/aether/` pass (including tests prohibiting self-modification of protected paths and requiring rollback after a failed experiment), as do all tests in `tests/reverse/` (including a basic `Reverse` smoke test if the repository did not already have one).
