@@ -1,3 +1,7 @@
+## 4.160 — Add independent model-routing and role contracts
+
+Added an Aether-specific evidence-backed model registry and fail-closed MR0–MR3 router, seven distinct least-authority role contracts and execution adapters, and digest-bound receiver-verified handoffs. No provider integration, model qualification, self-evolution or promotion authority is enabled by this contract alone.
+
 ## 4.159 — Make the two-stream objective explicit and diversify author prompts
 
 The Reverse author prompt now includes its run seed and the calibrated per-stream minimum gain threshold, explicitly forbidding a fresh-set gain that regresses the hidden-anchor stream. The acceptance threshold remains unchanged; the Critic and receiver gates remain authoritative.

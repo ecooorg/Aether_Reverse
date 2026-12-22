@@ -348,7 +348,19 @@ def make_handoff(
         "created_at": instant.isoformat(), "validation_state": validation_state,
         "evidence_ids": evidence_ids,
     }
-    return Handoff(**body, record_sha256=_hash(body))
+    return Handoff(
+        task_id=task_id,
+        sender_role=sender_role,
+        receiver_role=receiver_role,
+        input_sha256=input_sha256,
+        output_sha256=output_sha256,
+        model_profile=model_profile,
+        model_revision=model_revision,
+        created_at=instant,
+        validation_state=validation_state,
+        evidence_ids=evidence_ids,
+        record_sha256=_hash(body),
+    )
 
 
 def verify_handoff(handoff: Handoff, expected_input_sha256: str) -> bool:
