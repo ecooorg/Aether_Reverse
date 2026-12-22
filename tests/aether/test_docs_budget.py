@@ -220,11 +220,12 @@ def test_historical_documents_are_not_kept_in_the_public_repository():
     assert "private Aether-data" in index
 
 
-def test_reverse_lab_adapter_path_defect_is_not_described_as_operational():
+def test_reverse_lab_adapter_uses_private_store_and_reports_verification_state():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    assert "retired public URL" in agents
-    assert "Reverse-to-Lab task/feedback reads are not operational" in next_doc
+    assert "AETHER_LAB_LEDGER_DIR" in agents
+    assert "no public raw-URL fallback exists" in agents
+    assert "Exact-SHA workflow verification" in next_doc
 
 
 def test_reverse_trial_targets_use_arena_target_not_twin_directory():
