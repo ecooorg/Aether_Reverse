@@ -162,7 +162,7 @@ The owner command `/evolution off` (via chat or Issues) resets `evolution_enable
 
 ## 6. Retrodiction of Own History
 
-GROUND ledger (observations, baselines, evidence), `evolution_ledger`, commit history (`git log`, including `evo(reverse):` and human commits), `CHANGELOG.md`, reflections, and graph snapshots. Anything not explicitly recorded is reconstructed from the aggregate of these traces; for everything else, the valid output is `undetermined`.
+GROUND ledger (observations, baselines, evidence), `evolution_ledger`, commit history (`git log`, including `evo(reverse):` and AI-agent commits), `CHANGELOG.md`, reflections, and graph snapshots. Anything not explicitly recorded is reconstructed from the aggregate of these traces; for everything else, the valid output is `undetermined`.
 
 Hypothesis space: commits in the interval `(last_good, first_bad]` plus the null hypothesis `h₀` ("no regression occurred; observed shift is noise").
 
