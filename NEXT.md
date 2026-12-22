@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.138.0.
+Updated: 2026-12-22. Product release: 4.140.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -14,13 +14,13 @@ This is the active queue, rebuilt from current code, settings, workflows, tests 
 
 ## Verified operational evidence
 
-- Reverse-to-Lab task/feedback reads remain broken: `scripts/lab_submit.py` and `aether/core/initiative.py` still request the retired public `Aether_Lab/data/lab-ledger/` URL; the canonical store is private at `Aether-data/lab/lab-ledger/`.
+- Reverse task/feedback readers now use the mounted private `Aether-data/lab/lab-ledger/` store; public raw-URL fallback was removed. Exact-SHA workflow verification of the new checkout is pending.
 - The prior Lab Arena run `50996662738` failed with `manifest_unreadable` for the retired `reverse/twin/MANIFEST.json` path. The receiver sync workflow now populates `arena_target/` and regenerates its manifest; exact-SHA Arena verification remains pending.
 - Cross-arena continuity run `50967815421` returned HTTP 404 / `UNKNOWN`, with `green_checks=0`, `continuous_seconds=0` and `qualified_72h=false`.
 - Lab Health Check run `50992826386` reported 13 problems in 32 checks. The evidence-ledger hash chain still verified 1,763 records.
-- The private Aether-data root manifest currently totals 222,898,477 bytes (212.53 MiB; 38,423 files), within the Owner-approved 500 MiB Lab store-write and Aether-data source-tree ceilings. ACE Finalize run `50927147010` also rejected a 207.28 MiB source payload against the 200 MiB limit. Store writes remain fail-closed above the Owner-approved 500 MiB projected source-payload ceiling; no pruning is authorized.
+- The private Aether-data root manifest currently totals 222,898,477 bytes (212.53 MiB; 38,423 files), within the Owner-approved 500 MiB Lab store-write and Aether-data source-tree ceilings. ACE Finalize run `50927147010` historically rejected a 207.28 MiB payload under the former 200 MiB limit; the configured current ceiling is 500 MiB. Store writes remain fail-closed above the Owner-approved 500 MiB projected source-payload ceiling; no pruning is authorized.
 - A full Aether-data restore rehearsal has not been recorded.
-- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.8, so the report is stale.
+- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.9, so the report is stale.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ## Safety baseline
@@ -29,11 +29,11 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 ## Package 1 — Restore private Lab task and feedback access
 
-**Priority:** P0. **Status:** blocked external.
+**Priority:** P0. **Status:** in progress — private path migration and regression tests committed; exact-SHA workflow verification pending.
 
-- A-01: replace the retired public raw-URL reads in `scripts/lab_submit.py` and `aether/core/initiative.py` with authenticated, read-only access to the private Aether-data task contract and feedback store.
-- A-02: provide only the required scoped credential to the relevant Reverse workflows; keep secrets out of files, logs and public artifacts.
-- A-03: add regression tests for private path resolution, permission denial, missing records and fail-closed behavior.
+- A-01: completed in code — both readers use `AETHER_LAB_LEDGER_DIR` mounted from private Aether-data; absent store, path escape and read errors fail closed.
+- A-02: completed in workflow configuration — both submission and pulse workflows use the existing `ECOOORG_DATA_TOKEN` secret for sparse, read-only checkout; runtime credential acceptance remains pending exact-SHA workflow execution.
+- A-03: regression tests cover private path resolution, permission denial, missing records, path escape and fail-closed behavior.
 
 **Acceptance:** no code path requests `Aether_Lab/data/lab-ledger/`; task and feedback reads use the documented private store; exact-SHA CI passes; private content never enters public artifacts.
 
@@ -52,8 +52,8 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 **Priority:** P0. **Status:** in progress — owner capacity decision received.
 
-- A-08: apply the Owner-approved 500 MiB ceiling to `ops/store.py` and Reverse's Aether-data source-tree guard. Do not prune evidence or move private data to public storage.
-- A-09: after the capacity decision, run and record a full restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence-chain checkpoints.
+- A-08: implemented — Lab `ops/store.py`, Reverse source-tree guard and `size_limits.json` now enforce 500 MiB. Do not prune evidence or move private data to public storage.
+- A-09: run and record a full restore rehearsal for Lab/ACE ledgers, Reverse memory, manifests and evidence-chain checkpoints.
 
 **Acceptance:** authorized writes succeed without weakening fail-closed checks; manifests and hash chains verify; a restore rehearsal is reproducible and recorded.
 
@@ -70,7 +70,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 **Priority:** P1. **Status:** not started.
 
-- A-12: regenerate the Lab evaluation report against the current Lab 0.14.7 code and current evidence; do not reuse the 0.14.3 snapshot as current.
+- A-12: regenerate the Lab evaluation report against the current Lab 0.14.9 code and current evidence; do not reuse the 0.14.3 snapshot as current.
 - A-13: add agent-level capability evaluation, model-routing coverage, no-silent-downgrade checks and a calibrated Evolution Capability Index. Keep implementation claims evidence-backed in the requirements matrix.
 
 **Acceptance:** a current signed report is reproducible from current evidence; capability comparisons are calibrated and cover the agent, not only candidate code or benchmark outcomes.
