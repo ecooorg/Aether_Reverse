@@ -21,7 +21,7 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 |---|---|
 | Assistant rules | AGENTS.md |
 | Task queue and evidence | NEXT.md |
-| Product status, patches and debts | docs/ROADMAP.md |
+| Historical product status snapshot (non-authoritative; verify code and exact-SHA evidence) | docs/ROADMAP.md |
 | Release history | CHANGELOG.md |
 | Reverse architecture and implemented/planned capabilities | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
 | Security, benchmarks and TRACE | docs/SECURITY.md, docs/BENCHMARKS.md, docs/TRACE.md |
