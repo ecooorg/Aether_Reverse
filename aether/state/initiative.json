@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-22T02:15:58.484018+00:00",
+  "at": "2026-12-22T02:46:17.085107+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "candidates": 12,
@@ -41,7 +41,7 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "ca2605f9579930f0b08218b6c253c5d0158fa3cd6fca67190e59313159ed3bdb",
+    "trace_sha256": "6f8250f77d04f964293f150d57f0b789db955b12ea6d2eabdc992631a66065a0",
     "winner": "evo:M-04:src/analysis-binary-parse.ts"
   },
   "focus": {
