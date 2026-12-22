@@ -177,7 +177,7 @@ Repository identity: this checkout is production `ecooorg/Aether_Reverse`; lab c
 2. Then read what your task touches:
    - Reverse code: `docs/ARCHITECTURE.md` (implemented versus planned), `docs/CAPABILITIES.md` (what really works), `docs/MCP.md`, `docs/SECURITY.md`, and the newest audit at the top of `docs/AUDIT.md`.
    - Aether code: `docs/AETHER_ARCHITECTURE.md`, `docs/AETHER_EVOLUTION.md`, `docs/AETHER_OPERATIONS.md`, `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`.
-   - Stage work: the stage specification and roadmap named in section 11.
+   - GROUND/TRACE technical contracts only where a code change requires them; dated phase roadmaps are archived and are never active instructions.
 3. The approved product tracks remain Reverse maintenance/Q-residual deepening, GROUND and TRACE. These are scope boundaries; the ordered package sequence is defined by `NEXT.md`. Within the active package, assistants must maintain a broad, dependency-aware parallel work plan and implement independent modules, tools, interfaces, fixtures and stage components concurrently. Do not pull tasks forward from a future package or invent unapproved product tracks or patch families.
 4. If the owner's request is not covered by an approved plan, add a clearly scoped proposal to the roadmap and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
 5. Audit findings are project tasks. The *Approved audit backlog* in the roadmap lists each finding and its owner patch; close the matching entries in `docs/AUDIT.md` (`Status: closed in <version>, <patch or phase>`). A new audit goes at the top of `docs/AUDIT.md` and its IDs are appended to the backlog in the same change. Documentation-only maintenance is not a product patch: it gets an audit entry but no patch letter.
@@ -192,7 +192,7 @@ Development of R&A is delivered in **packages**. The root [`NEXT.md`](NEXT.md) i
 
 #### 2.1 Package protocol
 
-1. Read `NEXT.md`, `docs/ROADMAP.md`, the relevant GROUND/TRACE specifications and roadmaps, this file, and the current code/tests.
+1. Read this `AGENTS.md`, then inspect current code/configuration/workflows/tests. Read `NEXT.md` only for task order; consult a technical specification only for a unique contract. Never use archived phase roadmaps or status snapshots as current state.
 2. A package is a complete set of product-code changes, regression tests, verification iterations, documentation, version metadata and CI evidence. Package tasks are not separate assistant sessions or isolated serial tickets.
 3. Within the active package, execute **all planned product-code changes in parallel where dependencies permit**, and run the maximum feasible number of independent verification iterations in parallel. Add tests and fixtures alongside each implementation.
 4. Continue selecting the next unblocked task from the same package while checks run. A pending or failing check does not justify stopping unrelated safe work in that package.
@@ -396,7 +396,7 @@ Full text, binding in the same way: [`docs/AI_EXECUTION_POLICY.md`](docs/AI_EXEC
 
 | Need | Where |
 |---|---|
-| Project status and next step | `docs/ROADMAP.md` → *Status at a glance* |
+| Active task order | `NEXT.md` (task queue only; verify all claims against code and exact-SHA evidence) |
 | What really works / known limits | `docs/CAPABILITIES.md` |
 | MCP tool contract | `docs/MCP.md` (generated table; `npm run docs:mcp:write`) |
 | Security model | `docs/SECURITY.md` |
