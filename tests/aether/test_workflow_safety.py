@@ -274,7 +274,7 @@ def test_retired_controlled_self_evolution_workflow_stays_absent_and_disabled():
     assert settings["security"]["evolution_enabled"] is False
     assert settings["security"]["test_evolution_enabled"] is False
     assert autonomy["level"] == "A2"
-    assert autonomy["evolution_authority"] is False
+    assert autonomy["elg6"]["evolution_authority"] is False
     assert autonomy["published"] == []
 
 
