@@ -19,7 +19,7 @@ Every delivered main increment must be checked on its exact commit SHA by:
 - Structure — nested source/import and Markdown-link integrity.
 - Supply chain — production dependency audit, npm signatures and SBOM.
 
-Record each run ID in docs/ROADMAP.md and the relevant phase journal. A green run on another SHA is not evidence for the current commit.
+Record run IDs and exact source SHAs in CHANGELOG.md for releases and in NEXT.md only when they change an active task's acceptance evidence. A green run on another SHA is not evidence for the current commit.
 
 Capabilities push runs use the Linux Node 22 job to keep routine verification inexpensive. The manual workflow_dispatch matrix can run os: all for Linux, macOS and Windows on Node 22/24 when cross-platform coverage is needed. Structure also supports a manual OS matrix. Do not infer Windows/macOS results from Linux-only runs.
 
