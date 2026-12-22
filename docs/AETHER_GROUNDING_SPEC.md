@@ -6,8 +6,8 @@
 | Document Version | 1.2 (profiles verified against real CLI samples from G0-01; see §16) |
 | Date | 2026-12-07 |
 | Base Product Version | Reverse / Aether **2.0.45** (Q partial; `evolution_enabled: false`) |
-| Target Versions | **2.1.x – 2.3.x** (see `AETHER_GROUNDING_ROADMAP.md`) |
-| Companion Document | `docs/AETHER_GROUNDING_ROADMAP.md` |
+| Target Versions | Historical design baseline only; not a current release target |
+| Companion Document | None; current implementation is determined from code, tests and exact-SHA CI |
 | Status | G0 and G1 done; G2 in progress (G2-06 delivery pending exact-SHA CI); G3 in progress (7 registered graph-verification scenario iterations pending); G4 in progress (E3 provenance and GR-16 compaction implementation pending exact-SHA CI); G5 in progress (G5-01/G5-10 shadow foundations delivered); G6 in progress; G7 in progress (G7-03 read-only storage telemetry foundation delivered; 9 registered retention/recovery scenario iterations remain to be evidenced). Everything below specifies normative requirements and design decisions; phase status lives in `ROADMAP.md` |
 
 > **Numbering.** In the repository, `R-xx` denotes audit finding IDs (e.g., R-21) and `A–Q` denotes product patches. To avoid collision, this stage is named **GROUND**, requirements are **GR-xx**, and phases are **G0–G7**.
@@ -16,7 +16,7 @@
 
 ## 1. Context and Problem Statement
 
-**Important:** Table B-1…B-8 captures the initial design baseline of GROUND, not Aether's current state. Current implementation status and subsequent verification evidence reside in `docs/ROADMAP.md` and the `docs/AETHER_GROUNDING_ROADMAP.md` log.
+**Important:** Table B-1…B-8 captures the initial design baseline of GROUND, not Aether's current state. Current implementation status must be derived from current code, configuration, tests and exact-SHA CI; this specification is a technical contract, not a status record.
 
 Currently, Aether knows nothing about Reverse beyond whether it starts up. The knowledge graph, drives, Critic, and future evolution rest on empty structures or hardcoded constants. Enabling evolution in this state would yield a safe yet pointless modification loop: there is no way to measure improvement and no basis for inferring risk.
 
@@ -61,7 +61,7 @@ Transform Aether from "a chat interface with memory and a `doctor` wrapper" into
 
 ## 2.2. Development Model: Parallel Implementation, Selective Wiring
 
-GROUND/TRACE implementation is not a serial queue where the next task waits for all prior tests to finish. Assistants must plan all independent components across eligible phases upfront and develop them in parallel. Checks run continuously in the background and act as integration readiness signals: a component is wired into the next runtime tier once its contract and affected integration/safety checks pass. Until then, it remains isolated, disabled, or in shadow/proposal-only mode. A failing test blocks wiring of the affected component without halting independent workstreams. Upon starting, each assistant forms a broad dependency-aware plan with multiple active workstreams and next actions, advancing to the next unblocked item after each increment. Detailed operational rules are in [AGENTS.md §2](../AGENTS.md) and [GROUND roadmap §18](AETHER_GROUNDING_ROADMAP.md).
+GROUND/TRACE implementation is not a serial queue where the next task waits for all prior tests to finish. Assistants must plan all independent components across eligible phases upfront and develop them in parallel. Checks run continuously in the background and act as integration readiness signals: a component is wired into the next runtime tier once its contract and affected integration/safety checks pass. Until then, it remains isolated, disabled, or in shadow/proposal-only mode. A failing test blocks wiring of the affected component without halting independent workstreams. Upon starting, each assistant forms a broad dependency-aware plan with multiple active workstreams and next actions, advancing to the next unblocked item after each increment. Detailed operational rules are in [AGENTS.md](../AGENTS.md).
 
 (Condensed in 4.20; full section: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/docs/AETHER_GROUNDING_SPEC_arch.md`.)
 
