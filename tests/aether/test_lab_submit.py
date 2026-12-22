@@ -188,3 +188,12 @@ def test_private_lab_fetch_fails_closed_on_permission_error(tmp_path, monkeypatc
 def test_private_lab_adapter_has_no_public_ledger_url_fallback():
     source = (ROOT / "scripts" / "lab_submit.py").read_text(encoding="utf-8")
     assert "raw.githubusercontent.com/ecooorg/Aether_Lab" not in source
+
+def test_private_lab_fetch_rejects_symlink_escape(tmp_path, monkeypatch):
+    store = tmp_path / "private-store"
+    store.mkdir()
+    outside = tmp_path / "outside.json"
+    outside.write_bytes(b"private")
+    (store / "escape.json").symlink_to(outside)
+    monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(store))
+    assert lab.fetch("escape.json") is None
