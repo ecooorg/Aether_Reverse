@@ -10,6 +10,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 TIERS = frozenset({0, 1, 2, 3})
@@ -106,6 +107,43 @@ class ModelRegistry:
         self._profiles: dict[str, ModelProfile] = {}
         for item in profiles:
             self.add(item)
+
+    @classmethod
+    def from_file(cls, path: Path) -> ModelRegistry:
+        """Load only committed, provenance-qualified profiles; empty registry blocks routing."""
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ModelRoutingError("model profile registry could not be read") from exc
+        if (
+            not isinstance(document, dict)
+            or document.get("schema_version") != "model-profile-registry@1"
+            or not isinstance(document.get("profiles"), list)
+        ):
+            raise ModelRoutingError("unsupported model profile registry schema")
+        profiles: list[ModelProfile] = []
+        tuple_fields = (
+            "task_families", "capabilities", "modalities", "tools",
+            "data_classes", "evidence_ids",
+        )
+        for item in document["profiles"]:
+            if not isinstance(item, dict):
+                raise ModelRoutingError("model profile entry must be an object")
+            values = dict(item)
+            for field in tuple_fields:
+                if not isinstance(values.get(field), list):
+                    raise ModelRoutingError(f"model profile {field} must be a list")
+                values[field] = tuple(values[field])
+            for field in ("evaluated_at", "expires_at"):
+                try:
+                    values[field] = datetime.fromisoformat(values[field])
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise ModelRoutingError(f"model profile {field} must be ISO-8601") from exc
+            try:
+                profiles.append(ModelProfile(**values))
+            except TypeError as exc:
+                raise ModelRoutingError("model profile fields do not match registry schema") from exc
+        return cls(tuple(profiles))
 
     def add(self, profile: ModelProfile) -> None:
         profile.validate()

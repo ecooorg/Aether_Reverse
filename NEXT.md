@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.165.0.
+Updated: 2026-12-22. Product release: 4.166.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -21,6 +21,10 @@ The 4.163.0 exact-SHA run failed seven transfer-ledger tests because rollback re
 
 - `aether/llm/gemini_client.py` now exposes `generate_routed`, which sends requests only to the exact model selected by the evidence-backed router while permitting key rotation without model downgrade. `GeminiRoleAdapter` binds one of seven role contracts to JSON-only untrusted provider output, and `build_gemini_role_handlers` creates seven distinct adapters. The router still blocks when no measured profile is available; no production qualification profiles are fabricated.
 - Exact-SHA Aether CI run `51149114247` passed on `51c6d0fc07e2a7c1df8dd0a0fab290013acf9469` before this provider adapter addition. New exact-SHA CI is required for 4.165.0.
+
+## Persistent model-profile registry
+
+Added `config/model_profiles.json` and `ModelRegistry.from_file` to load only committed, provenance-qualified model profiles. The committed registry is deliberately empty until independent measurement records exist, so the MR router blocks all live model selection rather than using unverified model cascades. The exact-model Gemini adapter is available for qualified profiles; no unmeasured profile is fabricated.
 
 ## Current control state
 

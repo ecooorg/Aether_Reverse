@@ -1,3 +1,7 @@
+## 4.166 — Add committed model-profile registry
+
+Added a strict read-only loader for the committed MR0–MR3 profile registry, including schema validation, immutable model revisions, provenance digests and expiry fields. The registry remains empty until independently measured profiles are committed, so live routing fails closed rather than using unqualified fallback models.
+
 ## 4.165 — Bind Aether role adapters to exact qualified Gemini models
 
 Added a routed Gemini API entry point that retries configured credentials only for the exact model selected by evidence-backed routing, without model-cascade downgrade. Added seven distinct role adapters that bind role contracts to JSON-only untrusted outputs. No unmeasured profile is automatically qualified.
