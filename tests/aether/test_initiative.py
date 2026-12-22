@@ -56,3 +56,12 @@ def test_the_pulse_snapshot_names_one_focus_and_survives_a_missing_lab(monkeypat
     report = initiative.snapshot(fetch=lambda name: None, now=NOW)
     assert report["lab"]["winner"] is None and report["goals"]
     assert report["focus"] is None or report["focus"]["id"].startswith("evo:")
+
+def test_private_lab_fetch_requires_mounted_store_and_rejects_path_escape(tmp_path, monkeypatch):
+    monkeypatch.delenv("AETHER_LAB_LEDGER_DIR", raising=False)
+    assert initiative._fetch_lab("tasks.json") is None
+
+    (tmp_path / "tasks.json").write_bytes(b'{"tasks": {}}')
+    monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(tmp_path))
+    assert initiative._fetch_lab("tasks.json") == b'{"tasks": {}}'
+    assert initiative._fetch_lab("../outside.json") is None
