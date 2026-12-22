@@ -26,7 +26,7 @@ def test_six_hourly_digest_never_queries_the_private_evolution_repository():
     assert "ecooorg/Evolution_Lab" not in digest
     assert 'repo = "ecooorg/Aether_Reverse"' in digest
     assert "repos = [" not in digest
-    assert "docs/ROADMAP.md" in digest
+    assert "NEXT.md" in digest
     assert "pull_request:" in digest
     assert "if: github.event_name != 'pull_request'" in digest
 
@@ -123,7 +123,7 @@ def test_package_queue_is_authoritative_and_current():
 
 def test_package_documents_share_the_authoritative_next_queue():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    for path in ["AGENTS.md", "docs/INDEX.md", "docs/ROADMAP.md"]:
+    for path in ["AGENTS.md", "docs/INDEX.md"]:
         content = (ROOT / path).read_text(encoding="utf-8")
         assert "NEXT.md" in content, f"{path} must point to the authoritative queue"
     for task_id in [f"A-{i:02d}" for i in range(1, 14)]:
