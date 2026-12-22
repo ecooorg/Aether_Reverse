@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -135,6 +135,7 @@ class TaskRequest:
     cost_budget_per_1k: float
     quality_floor: float
     reliability_floor: float
+    excluded_profile_ids: tuple[str, ...] = ()
 
     def validate(self) -> None:
         if not self.task_id or not self.family or self.role not in ROLES:
@@ -153,6 +154,8 @@ class TaskRequest:
             raise ModelRoutingError("cost budget cannot be negative")
         if not 0 <= self.quality_floor <= 1 or not 0 <= self.reliability_floor <= 1:
             raise ModelRoutingError("quality and reliability floors must be in [0, 1]")
+        if len(set(self.excluded_profile_ids)) != len(self.excluded_profile_ids):
+            raise ModelRoutingError("excluded profile IDs must be unique")
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,6 +213,8 @@ class ModelRouter:
     def _reason(
         profile: ModelProfile, request: TaskRequest, now: datetime
     ) -> str | None:
+        if profile.key in request.excluded_profile_ids:
+            return "profile_excluded_for_independent_review"
         if not profile.available:
             return "unavailable"
         if profile.tier < request.required_tier:
@@ -368,7 +373,7 @@ def verify_handoff(handoff: Handoff, expected_input_sha256: str) -> bool:
         handoff.sender_role not in ROLES
         or handoff.receiver_role not in ROLES
         or handoff.sender_role == handoff.receiver_role
-        or handoff.input_sha256 != expected_input_sha256
+        or handoff.output_sha256 != expected_input_sha256
         or not _sha(handoff.input_sha256)
         or not _sha(handoff.output_sha256)
     ):
@@ -413,6 +418,7 @@ class RoleRuntime:
     def execute(
         self, role: str, request: TaskRequest, payload: Mapping[str, Any],
         *, now: datetime | None = None,
+        exclude_profile_ids: tuple[str, ...] = (),
     ) -> RoleExecution:
         if role not in self.contracts or request.role != role:
             raise ModelRoutingError("task and role identity mismatch")
@@ -421,7 +427,8 @@ class RoleRuntime:
             raise ModelRoutingError("task tier is below role minimum")
         instant = _utc(now or datetime.now(UTC))
         input_sha = _hash(dict(payload))
-        decision = self.router.route(request, now=instant)
+        routed_request = replace(request, excluded_profile_ids=exclude_profile_ids)
+        decision = self.router.route(routed_request, now=instant)
         if decision.profile_key is None:
             return RoleExecution(
                 role, "BLOCKED_MODEL_CAPABILITY", None, input_sha, None, None,
@@ -447,3 +454,218 @@ class RoleRuntime:
                 role, "FAILED", profile.key, input_sha, None, None,
                 decision.decision_sha256, type(exc).__name__,
             )
+
+
+
+@dataclass(frozen=True, slots=True)
+class LifecycleEvent:
+    stage: str
+    role_id: str
+    status: str
+    model_profile: str | None
+    input_sha256: str
+    output_sha256: str | None
+    route_sha256: str
+    verdict: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class LifecycleResult:
+    task_id: str
+    status: str
+    events: tuple[LifecycleEvent, ...]
+    handoffs: tuple[Handoff, ...]
+    rework_count: int
+    final_output: dict[str, Any] | None
+    external_acceptance_required: bool
+    report_sha256: str
+
+
+class LifecycleOrchestrator:
+    """Run the bounded role lifecycle; receiver checks every transfer and Coordinator cannot self-certify."""
+
+    _STAGES = (
+        ("coordinator", "coordinator"),
+        ("researcher", "researcher"),
+        ("strategic_architect", "architect"),
+        ("critic", "critic_pre"),
+        ("engineer", "engineer"),
+        ("evaluator", "evaluator"),
+        ("critic", "critic_post"),
+        ("coordinator", "coordinator_final"),
+    )
+
+    def __init__(self, runtime: RoleRuntime, *, max_rework_cycles: int = 2) -> None:
+        if not 0 <= max_rework_cycles <= 3:
+            raise ModelRoutingError("max_rework_cycles must be between zero and three")
+        self.runtime = runtime
+        self.max_rework_cycles = max_rework_cycles
+
+    def _result(
+        self,
+        task_id: str,
+        status: str,
+        events: list[LifecycleEvent],
+        handoffs: list[Handoff],
+        rework_count: int,
+        output: dict[str, Any] | None,
+    ) -> LifecycleResult:
+        body = {
+            "task_id": task_id,
+            "status": status,
+            "events": [asdict(item) for item in events],
+            "handoffs": [
+                {**asdict(item), "created_at": item.created_at.isoformat()}
+                for item in handoffs
+            ],
+            "rework_count": rework_count,
+            "final_output": output,
+            "external_acceptance_required": True,
+        }
+        return LifecycleResult(
+            task_id=task_id,
+            status=status,
+            events=tuple(events),
+            handoffs=tuple(handoffs),
+            rework_count=rework_count,
+            final_output=output,
+            external_acceptance_required=True,
+            report_sha256=_hash(body),
+        )
+
+    def run(
+        self,
+        task_id: str,
+        base_request: TaskRequest,
+        initial_payload: dict[str, Any],
+        *,
+        now: datetime | None = None,
+    ) -> LifecycleResult:
+        if task_id != base_request.task_id:
+            raise ModelRoutingError("lifecycle task identity mismatch")
+        instant = _utc(now or datetime.now(UTC))
+        events: list[LifecycleEvent] = []
+        handoffs: list[Handoff] = []
+        payload = dict(initial_payload)
+        stage_index = 0
+        rework_count = 0
+        engineer_profile: str | None = None
+        evaluator_profile: str | None = None
+
+        while stage_index < len(self._STAGES):
+            role, stage = self._STAGES[stage_index]
+            if handoffs and not verify_handoff(
+                handoffs[-1], expected_input_sha256=_hash(payload)
+            ):
+                return self._result(
+                    task_id, "BLOCKED_INVALID_HANDOFF", events, handoffs,
+                    rework_count, None,
+                )
+            contract = self.runtime.contracts[role]
+            excluded: tuple[str, ...] = ()
+            if stage == "evaluator" and engineer_profile:
+                excluded = (engineer_profile,)
+            elif stage == "critic_post":
+                excluded = tuple(
+                    item for item in (engineer_profile, evaluator_profile) if item
+                )
+            request = replace(
+                base_request,
+                role=role,
+                family=role,
+                required_tier=max(base_request.required_tier, contract.minimum_tier),
+                capabilities=(role,),
+                task_sha256=_hash({
+                    "task_id": task_id,
+                    "stage": stage,
+                    "input_sha256": _hash(payload),
+                }),
+            )
+            execution = self.runtime.execute(
+                role, request, payload, now=instant, exclude_profile_ids=excluded
+            )
+            verdict = None
+            if execution.output is not None:
+                raw = execution.output.get("verdict")
+                if isinstance(raw, str):
+                    verdict = raw.casefold()
+                elif execution.output.get("approved") is True:
+                    verdict = "approved"
+                elif execution.output.get("passed") is True:
+                    verdict = "passed"
+            events.append(
+                LifecycleEvent(
+                    stage, role, execution.status, execution.model_profile,
+                    execution.input_sha256, execution.output_sha256,
+                    execution.route_sha256, verdict,
+                )
+            )
+            if execution.status != "UNTRUSTED_OUTPUT" or execution.output is None:
+                return self._result(
+                    task_id, execution.status, events, handoffs, rework_count, None
+                )
+            if role == "critic" and verdict not in {"approved", "accept", "pass"}:
+                if rework_count >= self.max_rework_cycles:
+                    return self._result(
+                        task_id, "BLOCKED_CRITIC", events, handoffs,
+                        rework_count, execution.output,
+                    )
+                rework_count += 1
+                next_index = 2 if stage == "critic_pre" else 4
+            elif role == "evaluator" and verdict not in {"passed", "accepted"}:
+                if rework_count >= self.max_rework_cycles:
+                    return self._result(
+                        task_id, "BLOCKED_EVALUATION", events, handoffs,
+                        rework_count, execution.output,
+                    )
+                rework_count += 1
+                next_index = 4
+            else:
+                next_index = stage_index + 1
+            if role == "engineer":
+                engineer_profile = execution.model_profile
+            elif role == "evaluator":
+                evaluator_profile = execution.model_profile
+            if next_index >= len(self._STAGES):
+                return self._result(
+                    task_id, "AWAITING_EXTERNAL_ACCEPTANCE", events, handoffs,
+                    rework_count, execution.output,
+                )
+            receiver_role = self._STAGES[next_index][0]
+            model_profile = next(
+                (item for item in self.runtime.router.registry.values()
+                 if item.key == execution.model_profile),
+                None,
+            )
+            if model_profile is None or execution.output_sha256 is None:
+                return self._result(
+                    task_id, "BLOCKED_INVALID_HANDOFF", events, handoffs,
+                    rework_count, None,
+                )
+            handoff = make_handoff(
+                task_id=task_id,
+                sender_role=role,
+                receiver_role=receiver_role,
+                input_sha256=execution.input_sha256,
+                output_sha256=execution.output_sha256,
+                model_profile=model_profile.key,
+                model_revision=model_profile.revision,
+                created_at=instant,
+                validation_state="pending",
+                evidence_ids=tuple(
+                    str(item) for item in execution.output.get("evidence_refs", [])
+                    if isinstance(item, str)
+                ),
+            )
+            if not verify_handoff(handoff, execution.output_sha256):
+                return self._result(
+                    task_id, "BLOCKED_INVALID_HANDOFF", events, handoffs,
+                    rework_count, None,
+                )
+            handoffs.append(handoff)
+            payload = execution.output
+            stage_index = next_index
+        return self._result(
+            task_id, "BLOCKED_INVALID_LIFECYCLE", events, handoffs,
+            rework_count, None,
+        )
