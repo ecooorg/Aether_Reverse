@@ -113,7 +113,7 @@ After Aether has had sufficient opportunity to process a package, the Owner may 
 
 ## Non-goals
 
-This protocol does not enable live self-modification, alter the current cross-evolution trial scope, create a scheduled process, weaken security gates, grant Lab promotion authority, or require either agent to accept any proposal. It defines a repeatable human-directed path for importing stronger external engineering ideas and learning from their measured outcomes.
+This protocol does not enable live self-modification, alter the current cross-evolution trial scope, create a scheduled process, weaken security gates, grant Lab promotion authority, or require either agent to accept any proposal. It defines a repeatable Owner-directed path, with all requirements and decisions communicated through AI chat, for importing stronger external engineering ideas and learning from their measured outcomes.
 
 
 ## Automatic bidirectional execution lane
