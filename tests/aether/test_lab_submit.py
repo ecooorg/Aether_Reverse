@@ -158,3 +158,13 @@ def test_a_saturated_task_returns_after_a_day():
     assert "unique_sorted" not in lab._open_tasks(TASKS["tasks"], fresh, frozenset(), now)
     old = [stamped(25)] * lab.SATURATION
     assert "unique_sorted" in lab._open_tasks(TASKS["tasks"], old, frozenset(), now)
+
+def test_private_lab_fetch_requires_mounted_store_and_rejects_path_escape(tmp_path, monkeypatch):
+    monkeypatch.delenv("AETHER_LAB_LEDGER_DIR", raising=False)
+    assert lab.fetch("tasks.json") is None
+
+    (tmp_path / "tasks.json").write_bytes(b'{"tasks": {}}')
+    monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(tmp_path))
+    assert lab.fetch("tasks.json") == b'{"tasks": {}}'
+    assert lab.fetch("../outside.json") is None
+    assert lab.fetch("missing.json") is None
