@@ -12,7 +12,9 @@ def test_reverse_separates_validation_failures_and_rollbacks() -> None:
     result = summarize_reverse(trial, "evolution_enabled: false\ntest_evolution_enabled: false\n")
     assert (result["attempts"], result["validated"], result["failed"], result["rolled_back"]) == (4, 2, 1, 1)
     assert result["unique_candidates"] == 1
-    assert result["warnings"] == ["Test-evolution flag differs between settings and trial state."]
+    assert result["test_evolution_enabled"] is False
+    assert result["trial_test_evolution_enabled"] is True
+    assert result["warnings"] == ["Test-evolution flag differs between settings and trial state; settings are authoritative."]
 
 def test_genesis_marks_a_long_window_without_improvements_as_stagnation() -> None:
     rows = [{"generation": index, "solved": 10, "total_correct": 400, "improvements": [],
