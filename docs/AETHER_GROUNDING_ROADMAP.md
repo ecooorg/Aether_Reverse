@@ -42,7 +42,7 @@ The current execution queue is [root NEXT.md](../NEXT.md): four packages requiri
 2. Green runs: **Aether CI**, **Capabilities** (Linux), **Structure**, **Supply chain**; for modified workflows, their own workflow run.
 3. Run ID of every green run recorded in `ROADMAP.md` (*Status at a glance* block) and in the phase log (§9).
 4. Synchronized versions: `package.json`, `package-lock.json`, `src/core-version.ts`, `server.json`, `docs/ROADMAP.md`; entry added to `CHANGELOG.md`.
-5. Updated documentation: `docs/ARCHITECTURE.md` ("planned" → "implemented"), `docs/CAPABILITIES.md`, `README.md`, `docs/AETHER_*`.
+5. Updated documentation: `docs/ARCHITECTURE.md` ("planned" → "implemented"), `docs/CAPABILITIES.md`, `docs/AETHER_*`; root README is prohibited.
 6. Passed "no self-modification of protected paths" check (existing tests remain green).
 7. Phase limitations (what is **not** proven) recorded in `CAPABILITIES.md`.
 8. Phase rollback plan documented and verified (§2, "Rollback" column).
