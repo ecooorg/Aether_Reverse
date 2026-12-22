@@ -127,4 +127,4 @@ EV-02 (4.23): with `grounding.admission_prefilter: test_lane` the test-lane plan
 
 ## Relationship to the self-improvement system specification
 
-The shared conceptual distinction between Code Evolution and Learning Evolution, model roles and lifecycle stages is defined in docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md. This document remains authoritative for Reverse/Aether's actual evolution architecture and operational gates. The new role and lifecycle vocabulary does not replace GROUND/TRACE, existing Critics, Safety Ledger, A2, test-evolution controls or the current live switch. Read the exact current state from ROADMAP.md and NEXT.md.
+The shared conceptual distinction between Code Evolution and Learning Evolution, model roles and lifecycle stages is defined in docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md. This document remains authoritative for Reverse/Aether's actual evolution architecture and operational gates. The new role and lifecycle vocabulary does not replace GROUND/TRACE, existing Critics, Safety Ledger, A2, test-evolution controls or the current live switch. Read the exact current state from the authoritative NEXT.md queue.
