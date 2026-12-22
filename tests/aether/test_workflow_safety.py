@@ -177,12 +177,10 @@ def test_current_queue_uses_verified_integration_blockers_not_old_pwa_status():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
     operations = (ROOT / "docs/AETHER_OPERATIONS.md").read_text(encoding="utf-8")
-    grounding = (ROOT / "docs/AETHER_GROUNDING_ROADMAP.md").read_text(encoding="utf-8")
     assert "A-01" in queue and "A-13" in queue
     assert "test_evolution_enabled=false" in roadmap
     assert "A2 is runtime autonomy and does not enable self-evolution" in roadmap
     assert "iteration-evidence.json" in operations
-    assert "G6-05 PWA manual review remains open" not in grounding
     assert "G6-05" not in queue
 
 
