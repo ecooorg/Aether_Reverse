@@ -87,3 +87,13 @@ def test_private_lab_initiative_has_no_public_ledger_url_fallback():
 
     source = (Path(__file__).resolve().parents[2] / "aether" / "core" / "initiative.py").read_text(encoding="utf-8")
     assert "raw.githubusercontent.com/ecooorg/Aether_Lab" not in source
+
+
+def test_private_lab_initiative_fetch_rejects_symlink_escape(tmp_path, monkeypatch):
+    store = tmp_path / "private-store"
+    store.mkdir()
+    outside = tmp_path / "outside.json"
+    outside.write_bytes(b"private")
+    (store / "escape.json").symlink_to(outside)
+    monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(store))
+    assert initiative._fetch_lab("escape.json") is None

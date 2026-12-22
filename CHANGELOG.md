@@ -1,3 +1,7 @@
+## 4.147 — Verify private Lab symlink containment in both readers
+
+Added a regression test proving the initiative reader rejects a symlink that resolves outside the mounted private Lab ledger, matching the existing submission-reader containment test. No access fallback, credential scope, data path, or evolution authority changed.
+
 ## 4.146 — Target the isolated Genesis parent selector without widening limits
 
 Native Cross-Evolution now prioritizes `src/aether_genesis/parent_selection.py`, a focused module extracted from the larger Genesis evolution engine. The default 50 KB per-file candidate cap and 20 MiB whole-tree ceiling remain unchanged. Added regression coverage proving priority selection while excluding oversized non-priority files. The receiver snapshot must be synchronized before the next acceptance round. No security gate or promotion authority changed.
