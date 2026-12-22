@@ -65,3 +65,23 @@ def test_private_lab_fetch_requires_mounted_store_and_rejects_path_escape(tmp_pa
     monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(tmp_path))
     assert initiative._fetch_lab("tasks.json") == b'{"tasks": {}}'
     assert initiative._fetch_lab("../outside.json") is None
+
+def test_private_lab_initiative_fetch_fails_closed_on_permission_error(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    (tmp_path / "tasks.json").write_bytes(b"{}")
+    monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(tmp_path))
+    original = Path.read_bytes
+
+    def denied(path):
+        if path.name == "tasks.json":
+            raise PermissionError("denied")
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", denied)
+    assert initiative._fetch_lab("tasks.json") is None
+
+
+def test_private_lab_initiative_has_no_public_ledger_url_fallback():
+    source = (ROOT / "aether" / "core" / "initiative.py").read_text(encoding="utf-8")
+    assert "raw.githubusercontent.com/ecooorg/Aether_Lab" not in source
