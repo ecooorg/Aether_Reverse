@@ -73,9 +73,25 @@ def test_accepts_receiver_validated_transfer_and_persists_with_hash_chain(tmp_pa
     assert decision.status == "ACCEPTED"
     monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(tmp_path))
     first = persist_transfer_decision(decision)
-    second = persist_transfer_decision(replace(decision, status="ACCEPTED_WITH_LIMITATIONS"))
+    limited = TransferValidator().validate(
+        envelope(limitations=("human review required for semantics",)), policy(), now=NOW
+    )
+    second = persist_transfer_decision(limited)
     assert first["seq"] == 1
     assert second["seq"] == 2
+    rejected = TransferValidator().validate(envelope(test_verdict="failed"), policy(), now=NOW)
+    review = TransferValidator().validate(envelope(evidence_refs=()), policy(), now=NOW)
+    rolled = TransferValidator().record_rollback(
+        decision,
+        RollbackReceipt(
+            transfer_id="transfer-1", rollback_snapshot_sha256=ROLLBACK,
+            rollback_result_sha256="e" * 64, verifier_id="independent-rollback-verifier",
+            evidence_refs=("rollback-evidence://1",), occurred_at=NOW,
+        ),
+    )
+    assert persist_transfer_decision(rejected)["seq"] == 3
+    assert persist_transfer_decision(review)["seq"] == 4
+    assert persist_transfer_decision(rolled)["seq"] == 5
     assert verify_transfer_ledger(tmp_path / "reverse-transfer-decisions.sqlite3") == []
 
 

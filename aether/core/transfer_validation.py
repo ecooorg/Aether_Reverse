@@ -202,6 +202,7 @@ class TransferValidator:
             "evaluator_not_independent", "rollback_snapshot_missing_or_invalid", "tests_not_passed",
             "dependency_not_allowlisted", "unsafe_or_invalid_path", "invalid_artifact_format",
             "untrusted_improvement_claim", "artifact_has_no_files", "invalid_file_content",
+            "invalid_file_record", "duplicate_path", "future_transfer_timestamp",
         }
         if any(reason in critical for reason in reasons):
             status = "REJECTED"
@@ -228,6 +229,8 @@ class TransferValidator:
             "evidence_refs": envelope.evidence_refs,
             "rollback_required": status not in {"ACCEPTED", "ACCEPTED_WITH_LIMITATIONS"},
             "decided_at": instant.isoformat(),
+            "rollback_result_sha256": None,
+            "rollback_verifier_id": None,
         }
         return TransferDecision(
             transfer_id=envelope.transfer_id,
@@ -245,11 +248,15 @@ class TransferValidator:
             rollback_required=body["rollback_required"],
             decided_at=instant,
             decision_sha256=_digest(body),
+            rollback_result_sha256=None,
+            rollback_verifier_id=None,
         )
 
     def record_rollback(
         self, decision: TransferDecision, receipt: RollbackReceipt
     ) -> TransferDecision:
+        if _digest(_decision_payload(decision)) != decision.decision_sha256:
+            raise TransferValidationError("transfer decision digest is invalid")
         if decision.status not in {"ACCEPTED", "ACCEPTED_WITH_LIMITATIONS"}:
             raise TransferValidationError("only an accepted transfer can be rolled back")
         if receipt.transfer_id != decision.transfer_id:
@@ -258,7 +265,9 @@ class TransferValidator:
             raise TransferValidationError("rollback snapshot identity mismatch")
         if not _sha(receipt.rollback_result_sha256):
             raise TransferValidationError("rollback result digest is invalid")
-        if receipt.verifier_id in {decision.sender_repo, decision.evaluator_id}:
+        if receipt.verifier_id in {
+            decision.sender_repo, decision.evaluator_id, decision.receiver_repo
+        }:
             raise TransferValidationError("rollback verifier must be independent")
         if not receipt.evidence_refs:
             raise TransferValidationError("rollback evidence references are required")
@@ -297,7 +306,16 @@ class TransferValidator:
             rollback_required=False,
             decided_at=instant,
             decision_sha256=_digest(body),
+            rollback_result_sha256=receipt.rollback_result_sha256,
+            rollback_verifier_id=receipt.verifier_id,
         )
+
+
+def _decision_payload(decision: TransferDecision) -> dict[str, Any]:
+    payload = asdict(decision)
+    payload.pop("decision_sha256")
+    payload["decided_at"] = decision.decided_at.isoformat()
+    return payload
 
 
 def persist_transfer_decision(
@@ -314,8 +332,12 @@ def persist_transfer_decision(
     database = target_root / "reverse-transfer-decisions.sqlite3"
     if database.is_symlink():
         raise PermissionError("private transfer ledger cannot be a symlink")
-    payload = asdict(decision)
-    payload["decided_at"] = decision.decided_at.isoformat()
+    if decision.status not in DECISION_STATES:
+        raise TransferValidationError("unknown transfer decision state")
+    payload = _decision_payload(decision)
+    if _digest(payload) != decision.decision_sha256:
+        raise TransferValidationError("transfer decision digest is invalid")
+    payload["decision_sha256"] = decision.decision_sha256
     encoded = _canonical(payload)
     with sqlite3.connect(database, timeout=15) as connection:
         connection.execute("PRAGMA synchronous=FULL")

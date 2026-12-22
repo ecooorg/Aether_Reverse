@@ -1,3 +1,7 @@
+## 4.163 — Add receiver-side transfer validation and private decision ledger
+
+Added independent transfer identity, provenance, schema, dependency, path-safety, baseline, environment, test, evaluator and rollback-snapshot checks. Persisted all five decision states in a private Aether-data SQLite ledger with append-only triggers and a SHA-256 hash chain; no public fallback or candidate execution. Updated release review markers.
+
 ## 4.162 — Add bounded lifecycle orchestration and align release markers
 
 Added the bounded Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator lifecycle with receiver-verified handoffs, bounded rework, independent Evaluator/final Critic model-profile exclusion and an external-acceptance terminal state. Updated all release-review markers after the 4.161.0 CI run passed 777 tests but found a stale docs/INDEX.md version reference. No self-evolution or promotion authority is enabled.
