@@ -1,3 +1,7 @@
+## 4.155 — Restore the complete Arena author workflow
+
+The 4.154.0 workflow-file trigger was malformed and failed before job execution; no candidate was generated or applied by that run. Restored the full author workflow and retriggered it through its documented push path. This release changes no candidate gates, evaluation thresholds or promotion authority.
+
 ## 4.154 — Refresh bounded cross-evolution candidate generation
 
 Triggered the existing read-only Arena author workflow through its documented workflow-file push path after Package 2 receiver/evaluator verification. No candidate was applied to either live tree; acceptance remains subject to Lab evaluation and receiver-side post-check.

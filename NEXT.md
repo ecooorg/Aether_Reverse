@@ -1,6 +1,8 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.154.0.
+Updated: 2026-12-22. Product release: 4.155.0.
+
+- The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
