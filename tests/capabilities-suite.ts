@@ -2863,12 +2863,11 @@ check('Legacy Mac', 'works/fails matrix reports unsupported without operator ROM
             process.env.REVERSE_MAC_ROM = prev;
     }
 });
-check('Roadmap', 'README Project status matches ROADMAP finished/partial wording', () => {
-    const readme = readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-    const roadmap = readFileSync(path.join(ROOT, 'docs/ROADMAP.md'), 'utf8');
-    assert.match(readme, /docs\/ROADMAP\.md/);
-    assert.match(readme, /NEXT\.md/);
-    assert.match(roadmap, /Q partial|partial.*Q/i);
+check('Documentation', 'root README is absent and AGENTS is the only agent entry point', () => {
+    assert.equal(existsSync(path.join(ROOT, 'README.md')), false);
+    const agents = readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8');
+    assert.match(agents, /AI-only development and documentation contract/);
+    assert.match(agents, /AGENTS\.md is the first and sole authoritative entry point/);
 });
 check('Roadmap', 'product version follows decimal 4.x release policy', () => {
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
