@@ -28,7 +28,7 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Audit history | docs/AUDIT.md |
 | Strategic proposal evidence (non-normative) | docs/STRATEGIC_EVOLUTION_INJECTIONS.md |
 | Delivery and verification | docs/GITHUB.md |
-| Aether architecture, operations and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_OPERATIONS.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether/AETHER.md, aether-api/README.md |
+| Aether architecture, operations and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_OPERATIONS.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether-api/README.md |
 | Aether evolution pipeline and gates | docs/AETHER_EVOLUTION.md |
 | Motivation and cognitive development | docs/AETHER_MOTIVATION.md, docs/AETHER_COGNITIVE_DEVELOPMENT.md |
 | GROUND specification, roadmap and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_ROADMAP.md, docs/AETHER_GROUNDING_DECISIONS.md |
