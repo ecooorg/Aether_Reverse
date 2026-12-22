@@ -245,3 +245,10 @@ def test_reverse_trial_targets_use_arena_target_not_twin_directory():
     assert "Aether_Genesis/arena_target/" in agents
     assert "Aether_Genesis/twin/" not in agents
     assert "Reverse `arena_target/`" in agents
+
+
+def test_reverse_arena_target_only_accepts_opposite_agent_patches():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "only Genesis-originated patches" in agents
+    assert "only target for Reverse-originated cross-evolution proposals is Genesis's isolated" in agents
+    assert "Reverse self-target mutations" in agents
