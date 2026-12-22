@@ -1,3 +1,7 @@
+## 4.149 — Restore CG-13 task traceability and enforce active documentation budget
+
+Added the existing host-side TypeScript pre-sandbox type-check and bounded diagnostics-repair implementation to the active task ledger with implementation-pending-CI status. Removed two superseded architecture sections whose full historical text is retained in private Aether-data. No runtime behavior, safety gate, or authority changed.
+
 ## 4.148 — Repair documentation ledger assertions and align release metadata
 
 Restored the active task-ledger entries and exact-SHA verification marker required by repository checks, and reduced the Owner Console contract below its enforced documentation budget without changing runtime behavior. Aligned all version carriers to 4.148.0. No security gate, private-data boundary, or evolution authority changed.
