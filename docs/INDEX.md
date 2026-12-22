@@ -41,4 +41,4 @@ working · implemented, not accepted · planned · experimental · blocked. Curr
 | Current session checkpoint (handoff only; status is in ROADMAP.md and NEXT.md) | docs/EXECUTION_STATE.md |
 | Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` |
 
-Last reviewed against product version **4.135.0**.
+Last reviewed against product version **4.136.0**.

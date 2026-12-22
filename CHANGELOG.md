@@ -1,3 +1,6 @@
+## 4.136 — Documentation source-of-truth and archive cleanup
+Docs only: aligned Shared Core v7 with current data-retention code; corrected private Aether-data storage and current-version references; moved 54 frozen Reverse documents to private Aether-data; removed the obsolete local archive generator and tests that required historical files in the public repository. No runtime behavior, autonomy setting or promotion gate changed.
+
 ## 4.135 — Diagnostics freshness and workflow signal quality
 The collector now flags stale private Lab status snapshots, ignores skipped self-heal runs and its own collector run when identifying current activity, and only raises workflow warnings for actionable failures.
 

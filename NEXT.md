@@ -320,29 +320,29 @@ New tasks discovered during execution are appended below with a stable ID, packa
 - [ ] P1.5 — Finish the line-by-line stale-claim audit and documentation acceptance checks; reconcile every version/status carrier against the final exact SHA.
 - [ ] P1.6/G3/G5/G7 — Produce distinct registered scenario and independent Critic runs, sign complete exact-SHA manifests, and verify signatures. Do not count aggregate accelerated checks as scenario iterations.
 
-- [ ] T0-07 — attempts 8–11 diagnostics (image without pytest, missing M-03 baseline, `__pycache__` at the worktree guard) were fixed in 3.1.37–3.1.40; full text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Superseded by A5 (done, attempt 71).
+- [ ] T0-07 — attempts 8–11 diagnostics (image without pytest, missing M-03 baseline, `__pycache__` at the worktree guard) were fixed in 3.1.37–3.1.40; full text in `ecooorg/Aether-data/ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Superseded by A5 (done, attempt 71).
 
 ### Candidate-generation hardening (CG-01…CG-10)
 
-Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05…CG-08 as B2–B5, CG-09 as B1, CG-10 not feasible, CG-12 as B6, CG-13 added in 4.25). Original list: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`.
+Status of each CG item lives in the Wave A/B tables above (CG-01/02 done, CG-05…CG-08 as B2–B5, CG-09 as B1, CG-10 not feasible, CG-12 as B6, CG-13 added in 4.25). Original list: `ecooorg/Aether-data/ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`.
 
 ### NEXT.md rewrite and two-stage T2-03 gate — 2026-12-11 (4.6.0)
 
-Condensed in 4.56; full verbatim text in `archive/NEXT_rewrite_4.6_arch.md`. Outcome: `admission_decision` (PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5) is used by both Critics; `publication_gate.py` fails closed before `commit_evolution`; the test lane publishes only a disposable test ref; Critic threshold, allowlist, protected paths and remote checks were not weakened. `test_trace_critic.py` now names `admission_psi_or_robustness_gate` for the same weak-evidence fixture (still rejected).
+Condensed in 4.56; full verbatim text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_rewrite_4.6_arch.md`. Outcome: `admission_decision` (PSI ≤ 0.30, robustness ≥ 0.90, confidence > 0.5) is used by both Critics; `publication_gate.py` fails closed before `commit_evolution`; the test lane publishes only a disposable test ref; Critic threshold, allowlist, protected paths and remote checks were not weakened. `test_trace_critic.py` now names `admission_psi_or_robustness_gate` for the same weak-evidence fixture (still rejected).
 
 ### Condensed history (4.22)
 
-Attempts 1–52 (the bounded 7/14/21-attempt tranches, Gemini key carousel wiring, formatting and sandbox diagnostics, and the T2-03 reachability reproduction) are summarized by `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Outcome carried forward: no candidate has passed all gates; the ceiling and the two-stage T2-03 gate (4.6.0) govern further attempts.
+Attempts 1–52 (the bounded 7/14/21-attempt tranches, Gemini key carousel wiring, formatting and sandbox diagnostics, and the T2-03 reachability reproduction) are summarized by `ecooorg/Aether-data/ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/superseded-docs/Aether_Reverse/archive/NEXT_pre_4.22_arch.md`. Outcome carried forward: no candidate has passed all gates; the ceiling and the two-stage T2-03 gate (4.6.0) govern further attempts.
 
-## Attempt log 54–64 (condensed; full text in `archive/NEXT_attempt_log_54-64_arch.md`)
+## Attempt log 54–64 (condensed; full text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_attempt_log_54-64_arch.md`)
 
 Causes fixed 4.8–4.15: shared lock cancelling measurements (WF-01), `format_check` completeness, noexec `/tmp`, sandbox output cap, `ulimit -n`, missing capability suite in the sandbox. Attempts 58, 62, 64 were legitimate T2-03 admission rejections; 59 was the first full isolated cycle. Live counts: `aether/state/test_evolution_trial.json`.
 
-## Evolution lane 4.23–4.31 (condensed in 4.32; full text in `archive/NEXT_evolution_lane_4.23-4.31_arch.md`)
+## Evolution lane 4.23–4.31 (condensed in 4.32; full text in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_evolution_lane_4.23-4.31_arch.md`)
 
 - Done: EV-02 prefilter, G4-FLAKE control, B1 E4 sandbox measurement, CG-13 host type check, EV-03, EV-04, EV-05, EV-06, B3 pre-screen.
 - A5/P6-10: first `test_validated` is attempt 71 (`48796095314`, base `778a157`, `src/analysis-binary.ts`, M-01); remote checks `48796638079`, `48796642189`, `48796646063`, `48796649592` success; ref deleted; main unchanged. D-5 cost: cycle 217 s, one model call.
-- Attempts 71-107 (verbatim in `archive/NEXT_attempts_71-107_arch.md`): attempt 90 (`48855923817`, 4.41.0) gave the first exact-count E4 evidence (M-05 `analysis-source.ts`, `read_file_direct`, ops effect 0.475, 7/7, p 0.0078, floor 0, remote checks success on a test ref); later attempts repeat it. Shadow, test ref only, no proven speedup. A push during a run rolls it back: batch pushes.
+- Attempts 71-107 (verbatim in `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/NEXT_attempts_71-107_arch.md`): attempt 90 (`48855923817`, 4.41.0) gave the first exact-count E4 evidence (M-05 `analysis-source.ts`, `read_file_direct`, ops effect 0.475, 7/7, p 0.0078, floor 0, remote checks success on a test ref); later attempts repeat it. Shadow, test ref only, no proven speedup. A push during a run rolls it back: batch pushes.
 
 ## Owner package 7 — Aether Control Center v1
 - [ ] CC-01: deliver owner-authenticated read-only diagnostics for Reverse, Genesis and private Lab; evidence: exact-SHA CI, Worker/Pages deploy and live owner-session test; safety: no agent execution, configuration writes or candidate promotion.
