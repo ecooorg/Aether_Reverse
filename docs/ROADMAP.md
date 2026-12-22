@@ -2,7 +2,7 @@
 
 Production repository: `ecooorg/Aether_Reverse`. Isolated evolution research and experiment repository: `ecooorg/Evolution_Lab`. Older repository names in historical CI/run links below are retained as provenance for those past runs.
 
-The design behind each item is described in [ARCHITECTURE.md](ARCHITECTURE.md). Rules for assistants are in [AGENTS.md](../AGENTS.md); the reasons behind accepted tasks are in [AUDIT.md](AUDIT.md). The target self-improvement architecture is specified in [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md); it is documentation, not a claim of implementation or a new product track.
+The design behind each item is described in [ARCHITECTURE.md](ARCHITECTURE.md). Rules for assistants are in [AGENTS.md](../AGENTS.md); the active task queue is [NEXT.md](../NEXT.md). Superseded audit history is archived in private Aether-data and is not an active task source. The target self-improvement architecture is specified in [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md); it is documentation, not a claim of implementation or a new product track.
 
 Aether technical references: [GROUND specification](AETHER_GROUNDING_SPEC.md), [TRACE concept](TRACE.md), [TRACE specification](AETHER_TRACE_SPEC.md), [TRACE decisions](AETHER_TRACE_DECISIONS.md), and [motivation/Research Goals specification](AETHER_MOTIVATION.md). The dated GROUND/TRACE phase roadmaps are historical snapshots archived in private Aether-data and are not current status sources.
 
@@ -14,11 +14,11 @@ This file is the single source of truth for **what is done, what is not done and
 2. [Delivery plan](#delivery-plan-foundation-al-and-product-patches-mq): the one ordered table of all patches A–Q, how progress is measured and what "done" means.
 3. [Active work: product patches M–Q](#active-work-product-patches-mq): the scope and delivery rules, historical M–P checklists (closed) and the [Q plan](#detailed-plans-for-patches-n-o-p-and-q) (partial). New product work is maintenance or scoped Q residual deepening.
 4. [Carry-over debt register](#carry-over-debt-register): approved tasks that are still open although their patch is closed or that have no recorded closure, and the [debt closure schedule](#debt-closure-schedule) that fixes when each one must be closed (none may remain open past Q).
-5. Reference material, in this order: [completed foundation A–L](#completed-foundation-patches-al) (historical records, do not re-open), [approved audit backlog](#approved-audit-backlog-audit-1-approved-2026-11-09) (every finding and recommendation with its status), [coverage table](#coverage-of-the-roadmap), [release history](#release-history) and the original [core readiness criteria](#core-development-order-and-completion-criteria).
+5. Reference material, in this order: [completed foundation A–L](#completed-foundation-patches-al) (historical records, do not re-open), [historical audit provenance](#approved-audit-backlog-audit-1-approved-2026-11-09) (every finding and recommendation with its status), [coverage table](#coverage-of-the-roadmap), [release history](#release-history) and the original [core readiness criteria](#core-development-order-and-completion-criteria).
 
 **Status vocabulary** used everywhere in this file: **done** (code, automated check and documentation are in place, and the capability gate was run), **in progress** (some items delivered, acceptance criteria still open), **not started**, **open** (an approved task without delivery), **partial** (delivered in part; the remainder is named), **pending verification** (delivered and tested locally, but a run that only GitHub Actions can provide is not recorded). Checkboxes: `[x]` delivered and proven, `[ ]` not delivered. Nothing is marked done without code and a passing check (AGENTS.md section 5).
 
-**When you finish work, update in the same change:** the [status dashboard](#status-at-a-glance), the checklist of the patch, the [version index](#version-index), the affected backlog rows here and in AUDIT.md, the [debt register](#carry-over-debt-register), `ARCHITECTURE.md` (*planned* to *implemented*), `CAPABILITIES.md` and `MCP.md`.
+**When you finish work, update in the same change:** the [status dashboard](#status-at-a-glance), the checklist of the patch, the [version index](#version-index), the affected task state in NEXT.md, the [debt register](#carry-over-debt-register), `ARCHITECTURE.md` (*planned* to *implemented*), `CAPABILITIES.md` and `MCP.md`.
 
 ## Development execution policy — parallel by default
 
@@ -68,7 +68,7 @@ The capability verification workflow (`.github/workflows/capabilities.yml`, loca
 3. No ⚠️ drift remains for the area it touches, and no ❌ appears anywhere.
 4. Existing MCP tools and CLI commands keep working (backward compatible); new tools are listed in [MCP.md](MCP.md) and the tool table matches `tools/list`.
 5. [ARCHITECTURE.md](ARCHITECTURE.md) marks the section as implemented instead of planned.
-6. Every row of the [approved audit backlog](#approved-audit-backlog-audit-1-approved-2026-11-09) assigned to the patch is closed, and the matching findings in [AUDIT.md](AUDIT.md) say `Status: closed in <version>`.
+6. Every row of the [approved audit backlog](#approved-audit-backlog-audit-1-approved-2026-11-09) assigned to the patch is closed, and the the corresponding task in NEXT.md is closed with code and exact-SHA evidence.
 
 Version 1.0 is reached when patches A–K are done and the capability matrix contains no 🚧 for an in-scope capability.
 
@@ -292,7 +292,7 @@ Closes audit tasks R-08 and R-18 (core) and quality debts R-03 / F-16 / R-05 (pa
 
 ## Approved audit backlog (Audit 1, approved 2026-11-09)
 
-Every finding (F-xx) and recommendation (R-xx) of [Audit 1](AUDIT.md) is an **approved project task**. Each belongs to exactly one patch (or is already closed). A patch is not done until its rows here are closed and the matching findings in [AUDIT.md](AUDIT.md) carry `Status: closed in <version>`. The capability suite checks that every ID of the audit appears in this table. New audits append their IDs here in the same way. In rows and audits written before the consolidation, the label **M1** is a historical name for the early increments of Patch M (1.1.0-beta.1 and .2); it is not a separate patch.
+Historical Audit 1 findings and recommendation IDs are preserved in private Aether-data for provenance only. They are not active instructions or an alternate task queue. Current work is tracked in NEXT.md and is complete only when current code, tests and exact-SHA evidence demonstrate the acceptance criteria. In rows and audits written before the consolidation, the label **M1** is a historical name for the early increments of Patch M (1.1.0-beta.1 and .2); it is not a separate patch.
 
 ### Findings (Audit 1, approved 2026-11-09, plus the later findings F-50 to F-88; sorted by ID — F-18 to F-41 follow in the tables of Audits 4 to 6)
 
