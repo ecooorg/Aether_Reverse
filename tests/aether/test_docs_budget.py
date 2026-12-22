@@ -241,14 +241,15 @@ def test_reverse_arena_target_only_accepts_opposite_agent_patches():
     assert "Reverse self-target mutations" in agents
 
 
-def test_roadmap_does_not_claim_disabled_test_evolution_is_running():
-    roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
-    assert "test_evolution_enabled=false" in roadmap
-    assert "controlled test evolution is also disabled" in roadmap
-    assert "A2 is runtime autonomy and does not enable self-evolution" in roadmap
-    assert "evolution_authority=false" in roadmap
-    assert "No `aether_test_evolution.yml` workflow exists" in roadmap
-    assert "Controlled test evolution runs continuously" not in roadmap
+def test_current_evolution_authority_is_derived_from_runtime_files():
+    settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
+    autonomy = json.loads((ROOT / "aether/state/autonomy.json").read_text(encoding="utf-8"))
+    assert settings["security"]["evolution_enabled"] is False
+    assert settings["security"]["test_evolution_enabled"] is False
+    assert autonomy["level"] == "A2"
+    assert autonomy["elg6"]["evolution_authority"] is False
+    assert autonomy["published"] == []
+    assert not (ROOT / ".github/workflows/aether_test_evolution.yml").exists()
 
 
 def test_ai_only_documentation_contract_is_authoritative():
