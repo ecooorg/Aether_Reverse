@@ -1,6 +1,6 @@
 # Aether Reverse — current execution queue
 
-Updated: 2026-12-22. Product release: 4.148.0.
+Updated: 2026-12-22. Product release: 4.149.0.
 
 This is the active queue, rebuilt from current code, settings, workflows, tests and the latest available run evidence. The previous package plan, owner authorizations and attempt history are preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`; they are not current instructions.
 
@@ -79,6 +79,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 | Task | Scope | Status |
 | --- | --- | --- |
 | CG-09 | `aether/core/e4_producer.py` deterministic E4 evidence producer; shadow-only, no publication or execution authority | implemented_shadow_only |
+| CG-13 | Host-side TypeScript `tsc --noEmit` gate before sandbox execution, with bounded diagnostics repair | implemented_pending_ci |
 
 **Priority:** P1. **Status:** not started.
 
