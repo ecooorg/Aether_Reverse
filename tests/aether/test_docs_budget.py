@@ -123,6 +123,13 @@ def test_task_ids_have_one_ledger_in_next_md():
             assert found in status, f"{relative} cites {found}, which has no row or Done line in NEXT.md"
 
 
+
+def test_package_lock_root_version_matches_package_version():
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
+    assert lock["version"] == package["version"]
+    assert lock["packages"][""]["version"] == package["version"]
+
 def test_review_versions_match_package_version():
     """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. The review line of each map must equal package.json."""
     import json
