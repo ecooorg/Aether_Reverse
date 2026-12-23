@@ -1,5 +1,6 @@
 name: Strategic injection intake
 # Controlled canary: one explicit task per workflow run; queue chaining is opt-in.
+# Source-size gate uses the latest compact twin pair before candidate synthesis.
 on:
   push:
     branches: [main]
