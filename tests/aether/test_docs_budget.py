@@ -136,7 +136,8 @@ def test_cg13_type_check_stays_pending_until_full_evidence():
     next_text = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     rows = [line for line in next_text.splitlines() if line.startswith("| CG-13 |")]
     assert len(rows) == 1
-    assert rows[0].endswith("| implemented_pending_ci |")
+    assert rows[0].endswith("| implemented_verified_pending_package_order |")
+    assert "Keep the task in progress until Package 5 is reached under the required Package 1–4 execution order." in next_text
 
 def test_review_versions_match_package_version():
     """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. The review line of each map must equal package.json."""
