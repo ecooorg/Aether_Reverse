@@ -1,9 +1,21 @@
-# Reverse Arena target snapshot
+# Retired legacy target: arena_target
 
-This directory is the **legacy Arena evaluation target snapshot** for Aether_Reverse. It is not the live source tree and must never be treated as the authoritative implementation.
+**Status: RETIRED — DO NOT USE.**
 
-The canonical isolated project snapshots used by strategic evolution are:
-- `twin_genesis/` — pinned source snapshot of Aether_Genesis.
-- `twin_revers/` — pinned source snapshot of Aether_Reverse.
+`arena_target/` is a historical compatibility artifact from the previous
+one-opponent-copy Arena workflow. It is not a canonical target, is not synchronized,
+and must not receive new proposals or accepted changes.
 
-This directory is retained only for the older Lab Arena patch/apply workflow (`twin-sync.yml`, `twin-apply.yml`, and `scripts/twin_apply.py`). Those workflows explicitly target `arena_target/`. Candidate execution must occur in disposable workspaces and pass Lab validation; do not edit the live source tree through this snapshot.
+The only canonical experimental snapshots are:
+
+- `twin_genesis/` — pinned source copy of Aether_Genesis.
+- `twin_revers/` — pinned source copy of Aether_Reverse.
+
+Both Genesis and Reverse process the same strategic packages against both twins.
+This produces four independent executor/target lanes. See
+`docs/STRATEGIC_EVOLUTION_INJECTIONS.md` and the canonical Aether
+`docs/SIIE_FOUR_LANE_EVOLUTION.md`.
+
+This directory is retained temporarily for historical traceability only. Legacy
+sync/apply workflows are disabled. Do not restore them or redirect them to live
+source trees.
