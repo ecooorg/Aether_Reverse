@@ -2,6 +2,8 @@
 
 ## 1. Strategic alignment
 
+- Consolidated cross-project task/status register: [AETHER_EXECUTION_REGISTER.md](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.md). This is the single ecosystem-wide status view; this file remains the detailed local execution record.
+
 - Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
 - Reverse's mission, independent architecture, authority and safety boundaries: this repository's `AGENTS.md`.
 - Genesis and Reverse share the objective of developing mechanisms for AI-system self-improvement from different architectural foundations. Reverse's program/code-analysis capabilities are additional properties of its foundation, not a separate strategic mission.
