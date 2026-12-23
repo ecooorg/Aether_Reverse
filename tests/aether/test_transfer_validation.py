@@ -74,7 +74,7 @@ def test_accepts_receiver_validated_transfer_and_persists_with_hash_chain(tmp_pa
     monkeypatch.setenv("AETHER_LAB_LEDGER_DIR", str(tmp_path))
     first = persist_transfer_decision(decision)
     limited = TransferValidator().validate(
-        envelope(limitations=("human review required for semantics",)), policy(), now=NOW
+        envelope(limitations=("independent semantic review required",)), policy(), now=NOW
     )
     second = persist_transfer_decision(limited)
     assert first["seq"] == 1
@@ -142,7 +142,7 @@ def test_missing_evidence_requires_review_and_limitations_are_explicit():
     validator = TransferValidator()
     review = validator.validate(envelope(evidence_refs=()), policy(), now=NOW)
     limited = validator.validate(
-        envelope(limitations=("source semantics require additional human review",)),
+        envelope(limitations=("source semantics require additional independent review",)),
         policy(),
         now=NOW,
     )
