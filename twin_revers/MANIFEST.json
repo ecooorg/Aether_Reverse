@@ -686,9 +686,9 @@
       "sha256": "50032f886d61c4dec9aa8ed94dd3d6259b0921b335d7004b199147a52bcab7af"
     },
     {
-      "bytes": 15572,
+      "bytes": 13957,
       "path": "docs/STRATEGIC_EVOLUTION_INJECTIONS.md",
-      "sha256": "2140b761c2d288a505d151e0dcfc7de9d93defac1075b0d752b35d645e66e8ec"
+      "sha256": "0aa438365f172a6bea82a6605bacf207defc1e3c558862f012088bc73cd9684c"
     },
     {
       "bytes": 14052,
@@ -1506,9 +1506,9 @@
       "sha256": "72966f37714079b945d0a4e8bcd0185e299d95630229fb7e1f2c0b1efbeb7e1d"
     },
     {
-      "bytes": 12466,
+      "bytes": 12615,
       "path": "tests/aether/test_docs_budget.py",
-      "sha256": "78d625add372d134bb662638d1e8e2d9908edd83fa348411dfe985e759b94555"
+      "sha256": "03c39a702442ad94ad51d3fdc537adb3126781927b5c3669f4b52da8cb66d5fb"
     },
     {
       "bytes": 5972,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "5914347a59689e159e2b455cef153818a720a091",
-  "total_bytes": 4244934
+  "source_commit": "c732fa859b4c88c957036e5fa53d6882bea5406d",
+  "total_bytes": 4243468
 }
