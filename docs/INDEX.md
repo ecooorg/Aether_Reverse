@@ -19,21 +19,22 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 
 | Need | Read |
 |---|---|
-| Assistant rules | AGENTS.md |
-| Task queue and evidence | NEXT.md |
-| Release history | CHANGELOG.md |
-| Reverse TypeScript core architecture, capability boundaries and MCP wire/tool contract | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
-| Security, benchmarks and TRACE | AGENTS.md (security rules), docs/BENCHMARKS.md, docs/TRACE.md |
-| Strategic proposal evidence (non-normative) | docs/STRATEGIC_EVOLUTION_INJECTIONS.md |
-| Delivery and verification | docs/GITHUB.md |
-| Optional Python cognitive subsystem architecture and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether-api/README.md |
-| Aether evolution pipeline and gates | docs/AETHER_EVOLUTION.md |
-| Motivation and Research Goals design | docs/AETHER_MOTIVATION.md |
-| GROUND technical contract and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_DECISIONS.md |
-| TRACE technical contract, decisions and scorecard | docs/AETHER_TRACE_SPEC.md, docs/AETHER_TRACE_DECISIONS.md, docs/AETHER_TRACE_SCORECARD.md |
-| Self-improvement specifications and registry | docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md, docs/AI_MODEL_ORCHESTRATION.md, docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md, docs/SELF_IMPROVEMENT_LIFECYCLE.md, docs/CAPABILITY_EVALUATION.md, docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md, docs/DOCUMENTATION_COMPLIANCE.md, docs/SELF_IMPROVEMENT_REQUIREMENTS.json |
-| Self-improvement traceability and four-repository synchronization | docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md, docs/SELF_IMPROVEMENT_SYNC.md, docs/SELF_IMPROVEMENT_SYNC.json |
-| Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |
-| Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` |
+| Assistant rules | [AGENTS.md](../AGENTS.md) |
+| Task queue and current execution evidence | [NEXT.md](../NEXT.md) |
+| Release history | [CHANGELOG.md](../CHANGELOG.md) |
+| Reverse TypeScript core architecture, capability boundaries and MCP wire/tool contract | [ARCHITECTURE.md](ARCHITECTURE.md), [CAPABILITIES.md](CAPABILITIES.md), [MCP.md](MCP.md) |
+| Security, benchmarks and TRACE concept | [AGENTS.md](../AGENTS.md) (security rules), [BENCHMARKS.md](BENCHMARKS.md), [TRACE.md](TRACE.md) |
+| Strategic proposal evidence (non-normative) | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
+| Delivery and verification | [GITHUB.md](GITHUB.md) |
+| Optional Python cognitive subsystem architecture and chat/UI | [AETHER_ARCHITECTURE.md](AETHER_ARCHITECTURE.md), [AETHER_CHAT_GUIDE.md](AETHER_CHAT_GUIDE.md), [AETHER_UI.md](AETHER_UI.md), [aether-api/README.md](../aether-api/README.md) |
+| Aether evolution pipeline and gates | [AETHER_EVOLUTION.md](AETHER_EVOLUTION.md) |
+| Motivation and Research Goals design | [AETHER_MOTIVATION.md](AETHER_MOTIVATION.md) |
+| GROUND technical contract and decisions | [AETHER_GROUNDING_SPEC.md](AETHER_GROUNDING_SPEC.md), [AETHER_GROUNDING_DECISIONS.md](AETHER_GROUNDING_DECISIONS.md) |
+| TRACE technical contract, decisions and scorecard | [AETHER_TRACE_SPEC.md](AETHER_TRACE_SPEC.md), [AETHER_TRACE_DECISIONS.md](AETHER_TRACE_DECISIONS.md), [AETHER_TRACE_SCORECARD.md](AETHER_TRACE_SCORECARD.md) |
+| Self-improvement specifications and registry | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md), [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md), [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md), [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md), [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md), [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md), [DOCUMENTATION_COMPLIANCE.md](DOCUMENTATION_COMPLIANCE.md), [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json) |
+| Self-improvement traceability and four-repository synchronization | [SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md](SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md), [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
+| Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | [SEI-BIDIRECTIONAL-2026-12-21-TEST02.md](strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md), [SEI-REVERSE-2026-12-21-TEST01.md](strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md) |
+| Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` — non-authoritative archive |
+
 
 Last reviewed against product version **4.174.0**.
