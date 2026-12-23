@@ -19,7 +19,7 @@ A batch may be prepared by one strong assistant or by several independent strong
 ## Required research before drafting
 
 1. Read this protocol and the relevant instructions in the target repository's `AGENTS.md`.
-2. Inspect the current architecture, roadmap, capability/status documents, safety and evaluation contracts, and relevant implementation/tests in both agents.
+2. Read each target project's `AGENTS.md` for mission, authority and safety boundaries; read its root `NEXT.md` for local task order; use Aether's `AETHER_DEVELOPMENT_ROADMAP.md` only for cross-project milestone sequence. Derive implementation/runtime status from current code, configuration, workflows, tests and exact-SHA evidence. Consult capability or architecture documents only for unique technical context, never as status authority.
 3. Review recent cross-evolution and self-evolution evidence available in Aether_Lab, including rejected candidates, failure reasons, baselines, accepted changes, regressions, and open limitations. Use the latest verifiable state, not stale summaries.
 4. Identify bottlenecks that explain low-value or repetitive mutations. Distinguish a measured problem from a hypothesis.
 5. Consider opportunities at multiple levels: algorithms, representations, memory and retrieval, planning, search, evaluation, causal diagnosis, experiment design, robustness, observability, resource efficiency, and entirely new capabilities.
