@@ -1,6 +1,6 @@
 # Documentation map
 
-Read AGENTS.md first. It is the sole agent instruction entry point and defines precedence, safety, repository boundaries and workflow. This file is a subordinate path index only; it does not define authority or status. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; historical launch plans and snapshots are archived in private Aether-data.
+Read AGENTS.md first. It is the sole agent instruction entry point and defines precedence, safety, repository boundaries and workflow. This is a subordinate documentation map and records the local documentation conventions enforced by tests; it does not define project authority or runtime status. The synchronized self-improvement specification set is the sole normative source for self-improvement architecture; historical launch plans and snapshots are archived in private Aether-data.
 
 ## Rules (enforced by tests/aether/test_docs_budget.py)
 
