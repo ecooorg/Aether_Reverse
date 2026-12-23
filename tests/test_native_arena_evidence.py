@@ -74,7 +74,7 @@ def test_cross_evolution_intervention_is_target_causal():
 
 
 def test_author_report_target_label_uses_exact_receiver_path():
-    assert native_arena._target_label(Path("genesis/arena_target")) == "genesis/arena_target"
+    assert native_arena._target_label(Path("twin_genesis")) == "twin_genesis"
 
 
 
