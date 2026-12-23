@@ -145,3 +145,42 @@ internals; only the package content and task identifiers are common.
 ## Relationship to the self-improvement lifecycle
 
 A strategic injection enters the generic lifecycle at Intake; it does not bypass hypothesis review, bounded implementation, technical verification, independent evaluation or promotion gates. See docs/SELF_IMPROVEMENT_LIFECYCLE.md. Existing package schema, target routing, task limits, append-only result state and fail-closed behavior remain unchanged. A green intake workflow is not evidence of capability gain.
+
+
+## Owner architecture decision — four-lane twin evolution (2026-12-23)
+
+This section supersedes all earlier manual-only and `arena_target/` target instructions.
+`arena_target/` is retired and must not be synchronized, mutated, or used for new
+candidate generation or application. Historical run records may retain the name
+as provenance only.
+
+Both agents receive the same strategic package and each processes every applicable
+item against both canonical snapshots:
+
+1. Genesis → `twin_genesis/` (own Genesis copy).
+2. Genesis → `twin_revers/` (competing Reverse copy).
+3. Reverse → `twin_genesis/` (competing Genesis copy).
+4. Reverse → `twin_revers/` (own Reverse copy).
+
+The executor must never infer the target from its own identity. The task's explicit
+target and the twin manifest determine the target. A `both` task fans out to both
+twins. Each lane has a distinct execution ID and immutable provenance/receipt.
+The two agents retain independent algorithms and model adapters.
+
+Within a twin, agents may explore broad multi-file and architectural changes.
+Candidate trees must be immutable snapshots until receiver validation; the apply
+mechanism must support atomic full-tree replacement/patching with strict path
+containment, symlink rejection, source-manifest validation, resource ceilings,
+pre-apply snapshot, rollback and independent tests in disposable sandboxes.
+Untrusted candidate code is never executed on the trusted GitHub runner.
+
+The strategic injection intake currently creates inert proposals. It does not yet
+prove that all four lanes have a production-ready apply pipeline. Until receiver
+adapters, cross-repository twin distribution, sandbox execution, independent Lab
+post-checks and rollback are wired and tested, the lane status is proposal-only.
+
+The ultimate goal is to qualify safe self-improvement, not to enable it prematurely.
+Live source trees remain immutable to this mechanism. Permission for agents to
+change their own live code is a separate future gate requiring repeated replicated
+quality gains, security/privacy regression evidence, adversarial testing, reliable
+rollback/recovery, sustained continuity evidence, and explicit Owner authorization.
