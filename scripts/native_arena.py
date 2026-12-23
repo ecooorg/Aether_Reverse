@@ -162,14 +162,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.package is None:
             parser.error("--package is required with --task-id")
         from aether.llm import gemini_client
-        from strategic_task_runner import synthesize_one
+        from strategic_task_runner import synthesize_tree
         before = (gemini_client._CALLS_THIS_PULSE, gemini_client._TOKENS_THIS_PULSE)
         def generate_task(prompt: str):
             answer = gemini_client.generate(prompt, deep=True)
             after = (gemini_client._CALLS_THIS_PULSE, gemini_client._TOKENS_THIS_PULSE)
             return answer, {"requests": after[0] - before[0], "tokens": after[1] - before[1]}
         try:
-            result = synthesize_one(
+            result = synthesize_tree(
                 package_path=args.package.resolve(), twin_root=args.snapshot_root.resolve(),
                 output_root=args.proposals.resolve(), task_id=args.task_id,
                 executor="reverse", generate=generate_task,
