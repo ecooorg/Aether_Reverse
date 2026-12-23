@@ -28,8 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  size:
-    runs-on: ubuntu-24.04
+  size:\n    if: ${{ false }} # RETIRED: arena_target workflow\n    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -47,8 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if python -m aether.core.size_limits; then echo "paused=false" >> "$GITHUB_OUTPUT"; else echo "paused=true" >> "$GITHUB_OUTPUT"; fi
-  author:
-    needs: size
+  author:\n    if: ${{ false }} # RETIRED: arena_target workflow\n    needs: size
     if: github.repository == 'ecooorg/Aether_Reverse' && github.ref == 'refs/heads/main' && needs.size.outputs.paused != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
