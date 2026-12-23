@@ -21,7 +21,6 @@ LIMITS = {
     "docs/AETHER_GROUNDING_SPEC.md": 20000,
     "docs/AETHER_MOTIVATION.md": 19000,
     "docs/AETHER_TRACE_DECISIONS.md": 12000,
-    "docs/AETHER_COGNITIVE_DEVELOPMENT.md": 4000,
     "docs/AETHER_TRACE_SCORECARD.md": 3000,
     "docs/AETHER_TRACE_SPEC.md": 24000,
     "docs/AETHER_UI.md": 3000,
@@ -30,7 +29,6 @@ LIMITS = {
     "docs/CAPABILITIES.md": 35000,
     "docs/GITHUB.md": 10000,
     "docs/INDEX.md": 4000,
-    "docs/ITERATION_READINESS.md": 1000,
     "docs/MCP.md": 25000,
     "docs/SECURITY.md": 13000,
     "docs/STRATEGIC_EVOLUTION_INJECTIONS.md": 14000,
@@ -222,13 +220,12 @@ def test_archived_launch_plans_are_not_live_instructions():
         "docs/EVOLUTION_LAUNCH_PLAN.md",
         "docs/PRODUCT_AND_ITERATION_PLAN.md",
     )
-    for relative in archived:
+    for relative in archived + ("docs/AETHER_COGNITIVE_DEVELOPMENT.md", "docs/ITERATION_READINESS.md"):
         assert not (ROOT / relative).exists(), relative
     for relative in (
         "AGENTS.md",
         "NEXT.md",
         "docs/INDEX.md",
-        "docs/AETHER_COGNITIVE_DEVELOPMENT.md",
     ):
         content = (ROOT / relative).read_text(encoding="utf-8")
         assert "EVOLUTION_LAUNCH_PLAN.md" not in content, relative

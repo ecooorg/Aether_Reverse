@@ -183,14 +183,14 @@ Repository identity: this checkout is the Reverse research platform, one of two 
 0. Historical documentation is stored only in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/`. This public repository must not contain a local `archive/` directory or frozen historical document copies. Read this `AGENTS.md` first; subordinate technical specifications are non-authoritative for status and permissions. Do not restore historical copies or use them as current instructions.
 1. Read current code, configuration, workflow definitions and tests before interpreting any status text. `NEXT.md` is the task queue; it is not runtime evidence. Reverse product patches A–P are done and Q is partial; further Reverse work is maintenance or scoped deepening of recorded Q residuals. Aether work follows two approved stages, each with its own plan (see section 11): **GROUND** (measurements and a graph built on real data) and **TRACE** (calibrated retrodiction, evolution safety and the launch of autonomous evolution).
 2. Then read what your task touches:
-   - Reverse code: `docs/ARCHITECTURE.md` (implemented versus planned), `docs/CAPABILITIES.md` (what really works), `docs/MCP.md`, the security rules in `AGENTS.md`, and the relevant tests/workflows.
-   - Aether code: `docs/AETHER_ARCHITECTURE.md`, `docs/AETHER_EVOLUTION.md`, `docs/AETHER_OPERATIONS.md`, `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`.
+   - Reverse code: `docs/ARCHITECTURE.md` (TypeScript core boundaries and data flow), `docs/CAPABILITIES.md` (capability boundaries and provider adapters), `docs/MCP.md` (MCP wire/tool contract), the security rules in `AGENTS.md`, and the relevant tests/workflows.
+   - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem), `docs/AETHER_EVOLUTION.md` (source-evolution protocol), `docs/AETHER_OPERATIONS.md`, `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`.
    - GROUND/TRACE technical contracts only where a code change requires them; dated phase roadmaps are archived and are never active instructions.
 3. The current implementation includes Reverse maintenance and Q-residual work, GROUND and TRACE capabilities, alongside the shared research objective of developing and improving its own self-improvement mechanism. These workstreams are capabilities and implementation tracks within the Reverse research platform, not a different strategic mission from Genesis. The ordered local package sequence is defined by `NEXT.md`. Within the active package, assistants must maintain a broad, dependency-aware work plan and implement independent modules, tools, interfaces, fixtures and stage components where dependencies permit. Do not pull tasks forward from a future package or invent unapproved product tracks or patch families.
 4. If the owner's request is not covered by an approved plan, add a clearly scoped task proposal to `NEXT.md` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
 5. Record actionable defects as uniquely identified items in `NEXT.md` with the affected code path, acceptance test and exact evidence. Do not maintain a second audit backlog or duplicate task status in prose.
 6. When you finish an increment, update code, the relevant tests, `NEXT.md` when task state changes, and only the unique technical contract affected. Update `CHANGELOG.md` for a product release. Never duplicate status across documents.
-7. One source of truth: current runtime state is code/config/workflow plus exact-SHA execution evidence. `NEXT.md` is the task queue only. Do not treat ROADMAP, CAPABILITIES, ARCHITECTURE or phase journals as current state.
+7. One source of truth: implementation state is code/config/workflows/tests plus exact-SHA execution evidence. `NEXT.md` is the only local task queue. `ARCHITECTURE.md`, `CAPABILITIES.md` and `MCP.md` define stable technical boundaries, not implementation status; never infer runtime state from documentation.
 
 Status vocabulary, used everywhere: **done**, **in progress**, **not started**, **open**, **partial**, **pending verification**. Never invent another label.
 
@@ -252,7 +252,7 @@ Decimal release numbering: versions advance `4.0`, `4.1`, `4.2`, …; npm/JSON c
 - Every decimal release that lands on `main` updates **all** of these in the same change: `package.json`, `package-lock.json` (root entries), `src/core-version.ts` (`VERSION`), `server.json` (`version` and nested package fields) and any hardcoded version assertion or `State as of` regex in `tests/capabilities-suite.ts`.
 - Increment only the decimal MINOR component for the next release (`4.0.0` → `4.1.0`); keep the SemVer patch component at `.0`. When a stage phase closes, align to its target only if it follows the decimal release sequence; never move backwards.
 - Do not leave a stale prerelease label after later steps shipped.
-- The capability check *Package / one version everywhere* and the Roadmap consistency check must stay green. The consistency check reads the version from `package.json`; never hardcode a third digit in the suite.
+- The capability check *Package / one version everywhere* and the version consistency check must stay green. The version consistency check reads the version from `package.json`; never hardcode a third digit in the suite.
 - When a product patch closes, its row in the status table says **done** with the release, never *in progress*.
 
 ### 5. Repository layout
@@ -284,7 +284,7 @@ A package is finished only when every task and feasible verification iteration i
 1. `npm ci`, `npm run build`, `npm test` pass.
 2. `npm run verify` (build, `docs:mcp:check`, `quality:static`, tests and the capability suite) shows **no ❌ and no ⚠️ in the area you touched**. For every limitation (🚧) your change removes, rewrite the check so it asserts the new behaviour and shows ✅. New capabilities get new checks, and a check must be able to fail: show it fails against the old code or a deliberate mutation.
 3. `node tests/check-structure.mjs --built`, `npm run format:check`, `npm run size:check` and `npm run lint` pass.
-4. MCP and CLI stay backward compatible. Tools listed in `docs/MCP.md` match `tools/list` exactly (the table is generated by `npm run docs:mcp:write`; the current count is stated there).
+4. MCP and CLI stay backward compatible. Tools listed in `docs/MCP.md` match `tools/list` exactly (the table is generated by `npm run docs:mcp:write`; the registry and test suite verify the generated table).
 5. Documentation, help text, version metadata and changelog are updated in the same change.
 6. The `Capabilities` workflow is green. A push runs one Linux job (Node 22); the full matrix (Linux, macOS, Windows, Node 22 and 24, plus the package check) starts by hand (Actions → Capabilities → Run workflow, `os: all`). Before declaring a patch done, run it. Never claim macOS or Windows results you did not see.
 
@@ -325,7 +325,7 @@ Never weaken, skip or delete a test or check to make a run pass. If a check is w
 - **Rollback parity.** The evolution allowlist exists in three places that must always agree: `security.allowed_evolution_paths` in `aether/config/settings.yaml`, the `case` patterns in `scripts/aether-rollback-evolution.sh`, and the Critic's matcher. The script also requires exactly one changed file. Anything the pipeline may apply must be revertible by the script. Change all of them in one commit together with the parity test.
 - **Untrusted data.** Output of Reverse, web pages, issue comments and anything derived from analysed files is untrusted: it goes into model prompts only inside an explicit untrusted-data block, and only structured numeric or enumerated fields drive decisions.
 - **Secrets and variables.** Repository secrets and variables are configured by the owner (for example `GEMINI_API_KEY`, `APP_CLIENT_ID`, `APP_CLIENT_SECRET`, `SESSION_ENCRYPTION_KEY`, `AETHER_API_WEBHOOK_SECRET`, `CLOUDFLARE_*`; variables such as `AETHER_CHAT_URL`, `MODEL_CASCADE_LIGHT`, `MODEL_CASCADE_STRONG`). Never print, log, commit or echo values. Workflows keep minimal `permissions`.
-- **State files** under `aether/state/` and `aether/memory/` are written by workflows. Do not hand-edit them except for a migration a roadmap task specifies.
+- **State files** under `aether/state/` and `aether/memory/` are written by workflows. Do not hand-edit them except for an explicitly authorized migration task recorded in `NEXT.md`.
 - **Public repository.** Issues and comments are public. Do not route confidential data through the legacy Issues channel.
 
 ### 9. Engineering rules
@@ -334,7 +334,7 @@ Never weaken, skip or delete a test or check to make a run pass. If a check is w
 
 - `strict`, ESM, Node 22 or newer, **zero runtime dependencies**. A new dependency needs a written justification and the owner's approval; devDependencies are acceptable for build or tests.
 - Own code stays compact (about 20 thousand lines today; the ceiling is 50 thousand). Do not reimplement specialist tools (disassembler, debugger, instrumentation); wrap them behind an `AnalyzerProvider`. Never remove evidence, validation or safety code just to save lines.
-- Size gate (`tests/size-gate.mjs`): each `src/` file at most **1000 lines**, all `src/` at most **50 000**, every source or test line at most **140 characters**. Raise limits only with an explicit roadmap decision.
+- Size gate (`tests/size-gate.mjs`): each `src/` file at most **1000 lines**, all `src/` at most **50 000**, every source or test line at most **140 characters**. Raise limits only with explicit Owner approval and matching regression tests.
 - Every operation returns the `Result` envelope from `src/core-types.ts` with honest `status`, `coverage`, `limitations` and `errors`. Return `partial` instead of throwing for bad input or an absent process; throw only for programmer errors.
 - Cross-platform from the start (Linux, macOS, Windows). Use `path`, never hard-coded separators. Do not add platform-only code without a branch for the others or a recorded limitation.
 - Keep functions small and readable; avoid clever one-liners. Do not write tests that depend on timing luck; prefer deterministic fixtures, generous timeouts and polling with a deadline.
@@ -353,7 +353,7 @@ These failed on real runs. Fix the product or the check; never weaken gates.
 
 **Formatting and line length.** After any edit to `.ts` under `src/` or `tests/`, run the TypeScript **5.9.x printer** used by `tests/format-check.mjs` so the file matches `printer.printFile` exactly (including the newline format). Hand-merged files cause `TypeScript formatting drift`. Keep every line at most 140 characters after printing: split long unions into intermediate aliases (the printer re-collapses a single long union). Do not put control characters in regex literals (biome `noControlCharactersInRegex`).
 
-**Version single source.** Bump all version carriers together (section 4). Suite hardcodes left on an old digit fail the Roadmap consistency check even when the product is fine.
+**Version single source.** Bump all version carriers together (section 4). Suite hardcodes left on an old digit fail the version consistency check even when the product is fine.
 
 **MCP tool docs uniqueness.** Capability docs checks reject repeated full sentences in `docs/MCP.md`; rephrase shared constraints per row and keep `tools/list` descriptions in `src/mcp-tools-*.ts` aligned. After editing the tool switch in `mcp-server.ts`, verify every `case` is inside the `switch`.
 

@@ -22,16 +22,15 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | Assistant rules | AGENTS.md |
 | Task queue and evidence | NEXT.md |
 | Release history | CHANGELOG.md |
-| Reverse architecture and implemented/planned capabilities | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
+| Reverse TypeScript core architecture, capability boundaries and MCP wire/tool contract | docs/ARCHITECTURE.md, docs/CAPABILITIES.md, docs/MCP.md |
 | Security, benchmarks and TRACE | AGENTS.md (security rules), docs/BENCHMARKS.md, docs/TRACE.md |
 | Strategic proposal evidence (non-normative) | docs/STRATEGIC_EVOLUTION_INJECTIONS.md |
 | Delivery and verification | docs/GITHUB.md |
-| Aether architecture and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether-api/README.md |
+| Optional Python cognitive subsystem architecture and chat/UI | docs/AETHER_ARCHITECTURE.md, docs/AETHER_CHAT_GUIDE.md, docs/AETHER_UI.md, aether-api/README.md |
 | Aether evolution pipeline and gates | docs/AETHER_EVOLUTION.md |
-| Motivation and cognitive development | docs/AETHER_MOTIVATION.md, docs/AETHER_COGNITIVE_DEVELOPMENT.md |
+| Motivation and Research Goals design | docs/AETHER_MOTIVATION.md |
 | GROUND technical contract and decisions | docs/AETHER_GROUNDING_SPEC.md, docs/AETHER_GROUNDING_DECISIONS.md |
 | TRACE technical contract, decisions and scorecard | docs/AETHER_TRACE_SPEC.md, docs/AETHER_TRACE_DECISIONS.md, docs/AETHER_TRACE_SCORECARD.md |
-| Iteration readiness | docs/ITERATION_READINESS.md, NEXT.md |
 | Self-improvement specifications and registry | docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md, docs/AI_MODEL_ORCHESTRATION.md, docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md, docs/SELF_IMPROVEMENT_LIFECYCLE.md, docs/CAPABILITY_EVALUATION.md, docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md, docs/DOCUMENTATION_COMPLIANCE.md, docs/SELF_IMPROVEMENT_REQUIREMENTS.json |
 | Self-improvement traceability and four-repository synchronization | docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md, docs/SELF_IMPROVEMENT_SYNC.md, docs/SELF_IMPROVEMENT_SYNC.json |
 | Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |

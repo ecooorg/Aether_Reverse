@@ -1648,7 +1648,7 @@ check('Docs', 'architecture and MCP reference contracts remain internally valid'
 check('Docs', 'active documentation no longer depends on the retired roadmap', async () => {
     const names = [
         'INDEX.md', 'ARCHITECTURE.md', 'CAPABILITIES.md', 'MCP.md',
-        'AETHER_COGNITIVE_DEVELOPMENT.md', 'AETHER_GROUNDING_SPEC.md',
+        'AETHER_ARCHITECTURE.md', 'AETHER_EVOLUTION.md', 'AETHER_GROUNDING_SPEC.md',
         'AETHER_TRACE_SPEC.md'
     ];
     for (const name of names) {
@@ -2187,11 +2187,11 @@ check('Docs', 'extension points in docs/CAPABILITIES.md match listProviders()', 
     }
     const text = readFileSync(doc, 'utf8');
     const liveExt = (listProviders() as any[]).filter(p => p.state === 'extension-point').map(p => p.name);
-    // Every live extension-point must be named in the Provider status section
-    const section = text.split('## Provider status')[1]?.split('##')[0] ?? '';
+    // Every live extension-point and required registered adapter must be named in the provider contract section.
+    const section = text.split('## Provider adapters and extension points')[1]?.split('##')[0] ?? '';
     for (const n of liveExt) {
         if (!section.includes('`' + n + '`') && !section.includes(n))
-            c.drift(`extension-point ${n} not documented in Provider status`);
+            c.drift(`extension-point ${n} not documented in Provider adapters and extension points`);
     }
     // Registered adapters from Patch F should also be mentioned
     for (const n of ['ghidra', 'rizin', 'jadx', 'apktool']) {

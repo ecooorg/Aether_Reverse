@@ -1,11 +1,11 @@
-The server exposes **78 tools** (regenerate with `docs:mcp:write` if the table drifts). Sections: core tools, optimization (J), runtime analyzers (K), optional HTTP (K), prompts/resources (L), legacy Windows (M, delivered), legacy Linux (N, delivered), classic Mac / early macOS (O, delivered), legacy Android (P, delivered), and Patch Q unified/newer-gen tools (partial).
+This document defines the MCP wire protocol and tool interface for the Reverse TypeScript core. The tool table is generated from the source registry; it is not an implementation-status ledger or task queue. Runtime behavior is established by code and exact-SHA tests; local work order is in `NEXT.md`.
 
 Transport: newline-delimited JSON-RPC 2.0 over stdin/stdout (MCP stdio). Two protocol eras are supported:
 
 - Legacy handshake revisions: `2024-11-05`, `2025-03-26`, `2025-06-18` and `2025-11-25` using `initialize` / `notifications/initialized`.
 - MCP `2026-07-28` stateless core over stdio: each request carries `params._meta["io.modelcontextprotocol/protocolVersion"] = "2026-07-28"`; clients can call `server/discover` instead of `initialize`. Responses include `resultType: "complete"` and `_meta["io.modelcontextprotocol/serverInfo"]`. Discovery reports `supportedVersions`, tools/prompts/resources capabilities, and `ttlMs: 0` / `cacheScope: "private"`. Modern `tools/list`, `prompts/list`, `resources/list` and `resources/read` also use conservative private/no-cache hints.
 
-This is a bounded stateless-core implementation, not full 2026 protocol support. The current official specification was re-checked against the 2026-07-28 release. Streamable HTTP and its required `Mcp-Method` / `Mcp-Name` headers, Multi Round-Trip Requests (MRTR), Tasks, subscriptions, pagination, completions and extension negotiation are not implemented. The server does not claim these capabilities. A modern request using `initialize` is rejected; a legacy request continues to use the negotiated handshake. Unsupported declared protocol versions fail closed with `-32022`. Unsupported modern methods such as `tasks/get`, `subscriptions/listen` and `completion/complete` return method-not-found rather than being advertised or simulated.
+This is a bounded stateless-core implementation, not full 2026 protocol support. The implementation deliberately supports only the bounded subset described here. Streamable HTTP and its required `Mcp-Method` / `Mcp-Name` headers, Multi Round-Trip Requests (MRTR), Tasks, subscriptions, pagination, completions and extension negotiation are not implemented. The server does not claim these capabilities. A modern request using `initialize` is rejected; a legacy request continues to use the negotiated handshake. Unsupported declared protocol versions fail closed with `-32022`. Unsupported modern methods such as `tasks/get`, `subscriptions/listen` and `completion/complete` return method-not-found rather than being advertised or simulated.
 
 Each tool returns its result as JSON text in `content[0].text` and as the same data in `structuredContent` (an array result is wrapped as `{ "items": [...] }`, because `structuredContent` must be an object). Protocol problems are JSON-RPC errors: `-32700` for a line that is not JSON (`id: null`), `-32600` invalid request, `-32601` unknown method, `-32602` unknown tool or missing tool name. A tool that fails while running (missing file, invalid PID, rejected argument) returns a normal result with `isError: true` and the message in `content[0].text`. Every result also carries an `untrustedContent` field { notice, maxStringLength, truncatedStrings } (inside `structuredContent`; for object results also in the text): strings from analyzed targets are untrusted data, and strings longer than 4096 characters are truncated with a `…[truncated N chars]` suffix. Total tool responses are capped at 1 MiB; oversized `findings` arrays are truncated, marked `partial`, and include `responseBudget` metadata.
 
@@ -107,7 +107,7 @@ Tool argument schemas are intentionally compact. Validate all paths, PIDs, and c
 Long-running `profile_process` and `monitor_process` calls accept MCP `notifications/cancelled` for their request ID. Cancellation returns a `partial` result and persists the samples collected so far. The library API also accepts an `AbortSignal`.
 
 
-## Optimization loop tools (patch J, completed in 0.5.0-beta.2)
+## Optimization loop tools
 
 | Tool | Role |
 |---|---|
@@ -125,9 +125,9 @@ Long-running `profile_process` and `monitor_process` calls accept MCP `notificat
 | `remove_git_worktree` | Remove git worktree |
 | `create_git_worktree` | Git worktree workspace |
 
-Device-preparation tools (`adb_install`, `adb_pm_clear`, `adb_emu_snapshot_load`) require `confirm` and `CONTROLLED_EXECUTION` and target a test device only (0.5.0-beta.2). `create_git_worktree` and `remove_git_worktree` provide the git worktree alternative to the directory-copy workspace. `run_optimization_trial` and `run_all_reference_trials` run the fixture-based end-to-end loop for the three reference shapes.
+Device-preparation tools (`adb_install`, `adb_pm_clear`, `adb_emu_snapshot_load`) require `confirm` and `CONTROLLED_EXECUTION` and target a test device only. `create_git_worktree` and `remove_git_worktree` provide the git worktree alternative to the directory-copy workspace. `run_optimization_trial` and `run_all_reference_trials` run the fixture-based end-to-end loop for the three reference shapes.
 
-## Runtime analyzer tools (patch K)
+## Runtime analyzer tools
 
 | Tool | Purpose |
 |---|---|
@@ -135,14 +135,14 @@ Device-preparation tools (`adb_install`, `adb_pm_clear`, `adb_emu_snapshot_load`
 | `analyze_dotnet` | .NET CLI header detection on PE |
 | `analyze_wasm` | WebAssembly section inventory |
 
-## Optional HTTP transport (patch K)
+## Optional HTTP transport
 
 Enabled only when `REVERSE_MCP_HTTP=1` and `REVERSE_MCP_TOKEN` (min 8 chars) are set.
 POST `/rpc` with `Authorization: Bearer <token>` and JSON `{ "method": "<tool>", "params": {...} }`.
-Default bind `127.0.0.1:7331`. Not full MCP Streamable HTTP.
+Default bind `127.0.0.1:7331`. This is a narrow authenticated subset of stdio tools, not full MCP Streamable HTTP.
 
 
-## Prompts and resources (patch L)
+## Prompts and resources
 
 | Method | Role |
 |---|---|
@@ -152,7 +152,7 @@ Default bind `127.0.0.1:7331`. Not full MCP Streamable HTTP.
 | `resources/read` | Read local JSON artifact by URI |
 
 
-## Legacy Windows tools (patch M, closed at 1.2.0)
+## Legacy Windows analysis
 
 1. Call `create_research_session` with the target identifier.
 2. Call `declare_legacy_authorization` with `basis` (`open_source` or `written_consent`), a human-readable `license_or_consent_reference`, and `declared_by`. This records the operator's declaration; Reverse does not validate the legal basis.
@@ -161,28 +161,21 @@ Default bind `127.0.0.1:7331`. Not full MCP Streamable HTTP.
 The analyzer recognizes DOS MZ, Windows NE/LE/LX and PE headers, and scans at most 8 MiB for selected legacy toolchain/graphics strings. It does not execute the file, perform structural VB6/Delphi/MFC analysis, or provide a complete compatibility diagnosis.
 
 
-## Product delivery status (keep in sync with CAPABILITIES.md and NEXT.md)
-
-- **M–P delivered** through family analyzers and Android observation/preservation tools in the table above.
-- **Q partial:** `build_unified_compatibility_report`, `query_compatibility_knowledge`, `inventory_newer_generation` (and CLI mirrors). The remaining Q limitations are listed in CAPABILITIES.md; current execution order is in NEXT.md.
-- Binary AXML/ARSC/DEX and Android UI/seeded replay tools in the table are **implemented**; do not treat older “planned” notes as current.
-
-
-## Legacy Mac tools (patch O, closed at 1.4.0; matrix green on 1.4.2)
+## Legacy Mac analysis
 
 1. Open a research session and call `declare_legacy_authorization` with an open-source or written-consent basis.
 2. Call `analyze_legacy_mac` with the file path and that `session_id`. Without a prior declaration the tool refuses the call.
 3. Results carry Mac Target Profile fields (`codeModel`, `endianness`, `resourceInventory`, `creatorType`, `bundleLayout`, `rosettaOr32BitDependence`) and format recognition for Mach-O, fat, PEF/CFM and AppleDouble. Deep 68k/PEF/resource-fork/bundle parsers remain later O steps.
 
 
-## Legacy Android tools (patch P steps 0–1 and 6, 1.5.0–1.5.7)
+## Legacy Android analysis
 
 1. `declare_legacy_authorization` on a research session.
 2. Call `analyze_legacy_android` with the file path and that `session_id`.
 3. Binary AXML/ARSC/DEX parsers are delivered (P); minSdk/targetSdk come from the AXML walk when the manifest is present.
 
 
-### Bounded device observations (Patch P, 1.5.7)
+### Bounded device observations
 
 After declaring authorization in a research session, call `collect_android_device_observations`
 with `session_id` and `confirm: true`. The server must be started with
@@ -195,23 +188,17 @@ output is untrusted and may include sensitive diagnostics. UI hierarchy,
 screenshots and input replay remain planned.
 
 
-## Legacy Linux (patch N, delivered)
+## Legacy Linux analysis
 
 Linux analysis is exposed as `analyze_legacy_linux` (authorization-gated). Behavior, preservation and package helpers are library exports; not every Linux helper is duplicated as its own MCP tool (see CAPABILITIES residual for MCP parity).
 
 
 
-## Patch Q (partial)
+## Unified compatibility tools
 
 | Tool | Role |
 |---|---|
 | `build_unified_compatibility_report` | Envelope over one family Target Profile |
 | `query_compatibility_knowledge` | In-tree multi-family knowledge facts |
 | `inventory_newer_generation` | Bounded PE/ELF/Mach-O/AAB/MSIX markers |
-
-Residual Q checklist (full KB contradictions, environment registry, Merkle/Ed25519 export-verify, harness, single-binary) is **not** claimed here.
-
-## Optional HTTP transport (tool subset)
-
-When `REVERSE_MCP_HTTP=1` and `REVERSE_MCP_TOKEN` are set, `reverse mcp-http` serves authenticated POST `/rpc`. **Not every stdio tool is exposed over HTTP.** The HTTP handler accepts tool names the stdio server accepts, but operators should treat HTTP as a narrow remote surface: prefer stdio locally. If a deployment restricts HTTP to a fixed allowlist, document that allowlist in operator notes; this repository does not ship a separate five-tool-only table in code — any “5 tools” observation from an older build must be re-checked against the current `mcp-http` handler.
 
