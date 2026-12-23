@@ -49,8 +49,12 @@ jobs:
         run: node --check aether-api/worker.js && node --check aether-ui/app.js && node --check aether-ui/readiness.js && node --check aether-ui/diagnostics.js && node --check aether-ui/sw.js
       - name: Validate Python and YAML
         run: |
-          python -m compileall -q aether tests/aether tests/reverse scripts/native_arena.py scripts/twin_apply.py
+          python -m compileall -q aether tests/aether tests/reverse scripts/native_arena.py scripts/twin_apply.py scripts/strategic_task_runner.py
           python -c "import yaml; [yaml.safe_load(open(p, encoding='utf-8')) for p in ['aether/config/settings.yaml', '.github/workflows/aether_pulse.yml', '.github/workflows/aether_sleep.yml', '.github/workflows/aether_ci.yml', '.github/workflows/aether_rollback.yml', '.github/workflows/aether_pages.yml', '.github/workflows/aether_api_deploy.yml', '.github/workflows/aether_gemini_smoke.yml', '.github/workflows/aether_dispatch_probe.yml', '.github/workflows/aether_remote_dispatch_test.yml', '.github/workflows/aether_rollback_guard_test.yml', '.github/workflows/aether_measure.yml', '.github/workflows/twin-apply.yml']]"
+      - name: Run Gemini and SIIE regression tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/aether/test_gemini_client.py tests/test_strategic_task_runner.py
       - name: Build credential-free Aether evolution sandbox image
         run: |
           context_dir="$(mktemp -d)"
