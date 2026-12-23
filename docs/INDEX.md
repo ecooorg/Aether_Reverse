@@ -6,7 +6,7 @@ Read AGENTS.md first. It is the sole agent instruction entry point and defines p
 
 1. Every live docs/*.md file is listed below and has a size limit. Prefer editing an existing topic document.
 2. One topic, one authoritative document. Task status lives only in NEXT.md; other files link task IDs without duplicating status.
-3. Every release has one CHANGELOG.md entry (max 2500 characters; 4.x only). Run IDs/evidence belong in NEXT.md or workflow state, not duplicated across docs.
+3. Every release has one CHANGELOG.md entry (max 2500 characters; 4.x only). Project-local run IDs/evidence belong in NEXT.md or workflow state, not duplicated across local docs. Cross-project requirement snapshots belong only in Aether's canonical `SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md`; shared-publication digests and verification runs belong only in Aether's `SYNC_EVIDENCE.json`.
 4. Superseded full documents are moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` before removal from this repository. Never keep local historical copies under `archive/`; do not use private historical copies as current instructions.
 5. Do not paste logs or long evidence into docs; record run ID and SHA.
 6. Keep links valid, documents within budget, and task state consistent with NEXT.md and exact-SHA evidence.
