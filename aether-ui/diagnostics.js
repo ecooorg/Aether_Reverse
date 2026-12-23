@@ -19,3 +19,36 @@ async function loadSnapshot(){const data=await api("/api/diagnostics");if(data.s
 async function requestRefresh(){const result=await api("/api/diagnostics/refresh",{method:"POST",body:"{}"});if(result.dispatched)text("control-notice","Diagnostic collection started. The first snapshot will appear when GitHub Actions finishes.")}
 async function tick(force=false){if(busy||document.hidden)return;busy=true;try{const has=await loadSnapshot();const stale=!has||!snapshot||Date.now()-Date.parse(snapshot.generated_at)>60000;if(force||stale)await requestRefresh()}catch(error){if(error.status===401){text("connection-state","SIGN-IN REQUIRED");$("live-dot").style.background="var(--cc-yellow)";$("sign-in").href=API+"/auth/login";$("sign-in").hidden=false;text("control-notice","Sign in with the owner GitHub account to open the private diagnostics dashboard.");$("control-notice").classList.add("error")}else{text("connection-state","API UNAVAILABLE");text("control-notice","Diagnostics API unavailable: "+error.message);$("control-notice").classList.add("error")}}finally{busy=false}}
 $("refresh-diagnostics").addEventListener("click",()=>tick(true));$("timeline-filters").addEventListener("click",event=>{const button=event.target.closest("button[data-filter]");if(!button)return;filter=button.dataset.filter;for(const item of $("timeline-filters").querySelectorAll("button"))item.classList.toggle("selected",item===button);renderTimeline(snapshot?.timeline||[])});document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});tick(true);setInterval(()=>tick(),15000);
+
+/* Canonical, read-only ecosystem execution register */
+let registerItems=[],registerStatus="ALL",registerQuery="";
+const registerStatusLabel={completed:"Completed",in_progress:"In progress",queued:"Queued"};
+async function loadExecutionRegister(){
+ const host=$("register-list");if(!host)return;
+ try{
+  const response=await fetch("./execution-register.json",{cache:"no-cache"});
+  if(!response.ok)throw Error("Register data unavailable ("+response.status+")");
+  const data=await response.json();registerItems=Array.isArray(data.items)?data.items:[];
+  text("register-date",data.snapshotDate||"—");
+  const stats=[["Total",data.counts?.total??registerItems.length,""],["Completed",data.counts?.completed??0,"completed"],["In progress",data.counts?.in_progress??0,"in_progress"],["Queued",data.counts?.queued??0,"queued"]];
+  const summary=$("register-summary");summary.replaceChildren();
+  for(const [label,value,key] of stats){const card=document.createElement("div");card.className="register-stat";const caption=document.createElement("small"),numberNode=document.createElement("b");caption.textContent=label;numberNode.textContent=number(value);if(key)numberNode.className="register-"+key;card.append(caption,numberNode);summary.append(card)}
+  renderExecutionRegister();
+ }catch(error){host.replaceChildren();const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Could not load the canonical execution register: "+error.message;host.append(empty)}
+}
+function renderExecutionRegister(){
+ const host=$("register-list");if(!host)return;host.replaceChildren();
+ const rows=registerItems.filter(item=>(registerStatus==="ALL"||item.status===registerStatus)&&(!registerQuery||((item.projectId+" "+item.task).toLowerCase().includes(registerQuery))));
+ if(!rows.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="No tasks match this filter.";host.append(empty);return}
+ for(const item of rows){
+  const row=document.createElement("article");row.className="register-item";
+  const n=document.createElement("span"),content=document.createElement("div"),id=document.createElement("div"),task=document.createElement("div"),status=document.createElement("span");
+  n.className="register-number";n.textContent=String(item.number);
+  content.className="register-content";id.className="register-id";id.textContent=item.projectId;task.className="register-task";task.textContent=item.task;content.append(id,task);
+  status.className="register-status "+item.status;status.textContent=registerStatusLabel[item.status]||"Unknown";
+  row.append(n,content,status);host.append(row);
+ }
+}
+$("register-search")?.addEventListener("input",event=>{registerQuery=event.target.value.trim().toLowerCase();renderExecutionRegister()});
+$("register-filters")?.addEventListener("click",event=>{const button=event.target.closest("button[data-status]");if(!button)return;registerStatus=button.dataset.status;for(const item of $("register-filters").querySelectorAll("button"))item.classList.toggle("selected",item===button);renderExecutionRegister()});
+loadExecutionRegister();
