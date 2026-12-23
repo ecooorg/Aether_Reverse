@@ -437,9 +437,7 @@ Connectors the AI assistant should have enabled for this project:
 
 - **github**: commit directly to main (rule 0), read workflow runs and files
 - **Cloudflare**: Worker `aether-chat-api` and the scheduler Worker `ecooorg-scheduler`: deployments, cron schedules, logs
-- **Render**: only when a Render service is part of the task: deploy status and logs
 
-Check what is actually connected with `ListConnectors` at the start of a session; if a needed connector is missing, say which one in one line instead of asking the owner to edit files. Bright Data is not a connector here: its key is a Worker secret (`BRIGHTDATA_API_KEY`) and it is reached only through the Mosaic Worker. Secret values are never printed or committed.
 ## Owner architecture decision — cross-evolution trial
 
 - Reverse has exactly one project-specific evolution mechanism. Its canonical implementation is the Reverse evolution engine in `aether/core/evolution.py`; no separate arena proposer may remain an independent evolution engine.
