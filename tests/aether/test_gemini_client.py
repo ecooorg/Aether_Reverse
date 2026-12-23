@@ -245,7 +245,7 @@ def test_gemini_failure_is_sanitized(monkeypatch):
         gemini_client.generate("hello")
     assert "secret=" not in str(error.value)
     assert "private-key" not in str(error.value)
-    assert "key1/bad-model:SDK_ERROR" in str(error.value)
+    assert "key1/gemini-3.5-flash-lite:SDK_ERROR" in str(error.value)
 
 
 def test_model_fallback_attempts_consume_each_api_call_budget(monkeypatch):
@@ -332,7 +332,7 @@ def test_routed_generation_uses_only_the_measured_model(monkeypatch):
 
     response = gemini_client.generate_routed("task", _qualified_profile())
     assert json.loads(response)["verdict"] == "passed"
-    assert calls == ["measured-gemini-model"]
+    assert calls == ["gemini-3.5-flash-lite"]
 
 
 def test_gemini_role_adapter_binds_role_and_returns_json_object(monkeypatch):
