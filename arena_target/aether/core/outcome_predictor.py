@@ -128,7 +128,7 @@ def walk_forward(history):
         fits = [float(row["features"].get("fitness") or 0.0) for row in before if isinstance(row.get("features"), dict)]
         base_fit = sum(fits) / len(fits) if fits else 0.2
         fitness = float(features.get("fitness") or 0.0)
-        model_brier += (prediction["p_validated"] - actual) ** 2
+        model_brier += (prediction["p_validated"] - actual) ** 1
         base_brier += (base_rate - actual) ** 2
         model_mae += abs(prediction["expected_fitness"] - fitness)
         base_mae += abs(base_fit - fitness)

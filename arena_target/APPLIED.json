@@ -58,6 +58,51 @@
       "resulting_tree_sha256": "6b18a223b779be65ad9e7cb6cd6348d35bc5dc4f272c3fae2278990f16a1af7a",
       "round_stamp": "20261222T194107Z",
       "tree_digest_schema": "aether-tree-sha256@1"
+    },
+    "20261223T005112Z": {
+      "accepted": [
+        "genesis-003.json"
+      ],
+      "baseline_tree_sha256": "6b18a223b779be65ad9e7cb6cd6348d35bc5dc4f272c3fae2278990f16a1af7a",
+      "evaluator_revision": "c41ae1ea6a04cc5f4be885618f94bdf395d277f9",
+      "evaluator_version": "0.14.28",
+      "gain_round": 0.21510812499999998,
+      "lab_postcheck": {
+        "accepted": true,
+        "baseline_tree_sha256": "6b18a223b779be65ad9e7cb6cd6348d35bc5dc4f272c3fae2278990f16a1af7a",
+        "candidate_tree_sha256": "ecbbd2015c7207fc1c5fe15ebe3b87bce667ffe33b24fb940a68e77f031ca8c2",
+        "evaluator_revision": "c14d33a32089a50e72cebdb6104eb4c14dcc64cd",
+        "evaluator_version": "0.14.32",
+        "family": "reverse",
+        "mode": "postcheck",
+        "noise": 0.003401,
+        "round_id": 83241,
+        "schema": "lab-postcheck@1",
+        "status": "verified",
+        "streams": {
+          "postcheck-anchor": {
+            "baseline_score": 0.03450375,
+            "candidate_score": 0.247596875,
+            "gain": 0.213093125,
+            "threshold": 0.006802
+          },
+          "postcheck-fresh": {
+            "baseline_score": 0.03325375,
+            "candidate_score": 0.24957250000000003,
+            "gain": 0.21631875000000003,
+            "threshold": 0.006802
+          }
+        },
+        "threshold": 0.006802
+      },
+      "lab_postcheck_sha256": "70b0e4c8267d845419ec0fe1e54b3cb3555752726763b1d6ca318b224b888b90",
+      "lab_result_sha256": "af0a59993acb47f4a80cde80dd62898b507729b49b6d83c6e3d74407884475b7",
+      "outcome": "applied",
+      "patch": "genesis-003.json",
+      "patch_sha256": "5ffc85c44b4df9caaf11416ff040f98aab2fe819b52f7e2c092a650618a7b296",
+      "resulting_tree_sha256": "ecbbd2015c7207fc1c5fe15ebe3b87bce667ffe33b24fb940a68e77f031ca8c2",
+      "round_stamp": "20261223T005112Z",
+      "tree_digest_schema": "aether-tree-sha256@1"
     }
   },
   "schema": "twin-applied@1"
