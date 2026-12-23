@@ -1,4 +1,4 @@
-This document defines the MCP wire protocol and tool interface for the Reverse TypeScript core. The tool table is generated from the source registry; it is not an implementation-status ledger or task queue. Runtime behavior is established by code and exact-SHA tests; local work order is in `NEXT.md`.
+The server exposes **78 tools** (generated from the source registry; run `npm run docs:mcp:write` if the table drifts). This document defines the MCP wire protocol and tool interface for the Reverse TypeScript core. The tool table is generated from the source registry; it is not an implementation-status ledger or task queue. Runtime behavior is established by code and exact-SHA tests; local work order is in `NEXT.md`.
 
 Transport: newline-delimited JSON-RPC 2.0 over stdin/stdout (MCP stdio). Two protocol eras are supported:
 

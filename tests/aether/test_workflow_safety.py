@@ -108,7 +108,7 @@ def test_g5_finalizer_binds_one_report_to_the_exact_workflow_run_and_sha():
 
 def test_package_queue_is_authoritative_and_current():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    headings = re.findall(r"^## Package (\d+) — ", queue, flags=re.MULTILINE)
+    headings = re.findall(r"^### Package (\d+) — ", queue, flags=re.MULTILINE)
     assert headings == ["1", "2", "3", "4", "5", "6"]
     for task_id in [f"A-{i:02d}" for i in range(1, 14)]:
         assert task_id in queue
