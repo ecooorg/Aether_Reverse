@@ -10,7 +10,7 @@
 
 ## 2. Current state
 
-Updated: 2026-12-23. Product release: 4.174.0.
+Updated: 2026-12-23. Product release: 4.174.0. Run-by-run entries below are historical evidence snapshots, not live state; current behavior must be checked against current main source and fresh exact-SHA workflows.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
@@ -69,7 +69,7 @@ Added `config/agent-contract-manifest.json` defining common role IDs and tier fl
 - The prior Lab Arena run `50996662738` failed with `manifest_unreadable` for the retired `reverse/twin/MANIFEST.json` path. The receiver sync workflow now populates `arena_target/` and regenerates its manifest; exact-SHA Arena verification remains pending.
 - Cross-arena continuity run `50967815421` returned HTTP 404 / `UNKNOWN`, with `green_checks=0`, `continuous_seconds=0` and `qualified_72h=false`.
 - Lab Health Check run `50992826386` reported 13 problems in 32 checks. The evidence-ledger hash chain still verified 1,763 records.
-- The private Aether-data root manifest currently totals 248,877,283 bytes (237.35 MiB; 43,254 files), within the Owner-approved 500 MiB Lab store-write and Aether-data source-tree ceilings. ACE Finalize run `50927147010` historically rejected a 207.28 MiB payload under the former 200 MiB limit; the configured current ceiling is 500 MiB. Store writes remain fail-closed above the Owner-approved 500 MiB projected source-payload ceiling; no pruning is authorized.
+- The private Aether-data root manifest currently totals 248,894,298 bytes (237.35 MiB; 43,268 files), within the Owner-approved 500 MiB Lab store-write and Aether-data source-tree ceilings. ACE Finalize run `50927147010` historically rejected a 207.28 MiB payload under the former 200 MiB limit; the configured current ceiling is 500 MiB. Store writes remain fail-closed above the Owner-approved 500 MiB projected source-payload ceiling; no pruning is authorized.
 - Reverse source-payload guard run `51068868647` verified the private Aether-data tree at 213.884 MiB against the 500 MiB ceiling, with no guard reasons; this confirms `ECOOORG_DATA_TOKEN` can read the private repository API.
 - Four-repository self-improvement documentation parity was rechecked: shared system specification blob `f78330a6af0b0de0e16a1448231dedb61f9b5a13` and traceability matrix blob `9657bc583c5a4a4297b4beae58ccbc9c9c717992` match Genesis, Lab, Aether-data and Reverse; `SELF_IMPROVEMENT_SYNC.json` blob `5d5010d9c80483c4a26c3aee1301000af28a253b` is identical across all four mirrors. Canonical publication commit: Aether `ae5202fed7dbf3099ffbf21a0f69ab28de56851d`.
 - Cross-Evolution target selection audit found that the measured `ParentSelector` lives in `src/aether_genesis/evolution.py` (68,257 bytes), but the previous generic 50,000-byte per-file filter excluded it. Native Arena now prioritizes that exact target and permits it up to 80,000 bytes; all other source targets retain the 50,000-byte cap and the 20 MiB whole-tree ceiling is unchanged.
@@ -80,7 +80,7 @@ Added `config/agent-contract-manifest.json` defining common role IDs and tier fl
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.
 - Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed. Aether CI run `51113045764` passed on exact product SHA `447f1b67a9303333add5cb92c074a116add9d257`. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
 - A full Aether-data restore rehearsal has not been recorded.
-- The Lab evaluation report dated 2026-12-21 at version 0.14.3 is a historical snapshot, not current evaluation evidence. Lab source has since advanced to version 0.14.31; regenerate the report against current code and evidence before using it as a current evaluation.
+- The Lab evaluation report dated 2026-12-21 at version 0.14.3 is a historical snapshot, not current evaluation evidence. Lab source has since advanced to version 0.14.32; regenerate the report against current code and evidence before using it as a current evaluation.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ### Safety baseline
