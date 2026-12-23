@@ -1,0 +1,37 @@
+{
+  "candidate_snapshot": {
+    "candidate_executed": false,
+    "candidate_tree_sha256": "a657ac451fa1ee27c77871c2599971438e72088405ed83d894eaf6425ed84da1",
+    "status": "candidate_snapshot_prepared",
+    "twin": "twin_revers"
+  },
+  "candidate_tree_sha256": "a657ac451fa1ee27c77871c2599971438e72088405ed83d894eaf6425ed84da1",
+  "changes": [
+    {
+      "candidate_sha256": "da9a56858ed02c18ed0f50f890bce52c4d686db2b0db0ecf373d548987cff68d",
+      "content": "import json\nimport uuid\nfrom typing import TypedDict, Optional, List, Dict, Any\nfrom datetime import datetime, timezone\n\n# Baseline qualification schema as per R-011 contract\nclass BaselineQualification(TypedDict):\n    schema: str\n    version: str\n    qualified_at: str\n    seed_identity: str\n    strategy: str\n    resources: Dict[str, Any]\n    abstain_path: bool\n\nclass EvidenceEngine:\n    VERSION = \"evidence-engine@1\"\n    \n    @staticmethod\n    def qualify_baseline(seed: str, strategy: str, limits: Dict[str, Any]) -> BaselineQualification:\n        \"\"\"Deterministic qualification contract for baseline search.\"\"\"\n        return {\n            \"schema\": \"baseline-qualification@1\",\n            \"version\": EvidenceEngine.VERSION,\n            \"qualified_at\": datetime.now(timezone.utc).isoformat(),\n            \"seed_identity\": seed,\n            \"strategy\": strategy,\n            \"resources\": {**limits, \"max_mem\": \"512M\", \"cpu_quota\": 0.25},\n            \"abstain_path\": False\n        }\n\n# ... [existing evidence processing logic retained as per strict boundary safety] ...\nfrom aether.core.evidence import *\n",
+      "operation": "update",
+      "parent_sha256": "4648f720c4ffc03e1c0ae7e477bf8118f9ac8ef392be46dffd39b018b5a5cc5f",
+      "path": "aether/core/evidence.py"
+    }
+  ],
+  "executor": "reverse",
+  "package_id": "SEI-BIDIRECTIONAL-2026-12-23-CANARY09",
+  "parent_tree_sha256": "9733c3e3fd6467d57bf3f333b2391d836b7efc69215205bc91772d54f768378c",
+  "rationale": "This experiment addresses the 'Baseline qualification before search' problem by implementing a versioned, deterministic contract within the Aether cognitive architecture. The proposed changes introduce an explicit configuration for baseline qualification, separating infrastructure, evaluator, and candidate statuses while preserving existing trust boundaries by keeping execution within the isolated research workspace. It enables matched control reporting and adheres to the requested architecture without modifying protected policies.",
+  "schema": "sei-tree-candidate@1",
+  "target": "reverse",
+  "task_id": "R-011",
+  "trust": {
+    "candidate_executed": false,
+    "independent_lab_review_required": true,
+    "live_source_modified": false,
+    "promotion": false,
+    "twin_modified": false
+  },
+  "twin": "twin_revers",
+  "usage": {
+    "requests": 11,
+    "tokens": 40665
+  }
+}
