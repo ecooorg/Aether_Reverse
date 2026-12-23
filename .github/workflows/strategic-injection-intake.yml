@@ -6,16 +6,6 @@ on:
     branches: [main]
     paths:
       - "docs/strategic-injections/SEI-BIDIRECTIONAL-*.json"
-      - "scripts/native_arena.py"
-      - "scripts/arena_patch.py"
-      - "scripts/strategic_injections.py"
-      - "scripts/strategic_task_runner.py"
-      - "aether/llm/gemini_client.py"
-      - "aether/config/settings.yaml"
-      - "tests/aether/test_gemini_client.py"
-      - "AGENTS.md"
-      - "scripts/refresh_snapshot_manifest.py"
-      - ".github/workflows/strategic-injection-intake.yml"
   workflow_dispatch:
     inputs:
       package:
