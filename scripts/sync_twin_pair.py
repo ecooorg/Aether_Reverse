@@ -29,7 +29,13 @@ def safe_relative(value: str) -> PurePosixPath:
     return path
 
 
-def publish_snapshot(name: str, repository: str, commit: str, files: list[tuple[str, Path]], destination: Path) -> None:
+def publish_snapshot(
+    name: str,
+    repository: str,
+    commit: str,
+    files: list[tuple[str, Path]],
+    destination: Path,
+) -> None:
     temporary = Path(tempfile.mkdtemp(prefix=f".{name}-", dir=destination.parent))
     backup = destination.with_name(destination.name + ".previous")
     try:
@@ -43,17 +49,23 @@ def publish_snapshot(name: str, repository: str, commit: str, files: list[tuple[
             shutil.copyfile(source, target)
             data = target.read_bytes()
             total += len(data)
-            rows.append({"path": rel.as_posix(), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+            rows.append({
+                "path": rel.as_posix(),
+                "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            })
         if not rows or total > MAX_TWIN_BYTES:
             raise ValueError("empty_or_oversized_twin")
         manifest = {
             "schema": "arena-twin-manifest@1", "repository": repository,
             "source_commit": commit, "snapshot": name, "total_bytes": total, "files": rows,
         }
-        (temporary / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        manifest_text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        (temporary / "MANIFEST.json").write_text(manifest_text, encoding="utf-8")
         (temporary / "README.md").write_text(
             f"# {name}\n\nPinned source-only snapshot of {repository} at {commit}. "
-            "No Git history, CI, credentials, or private data. Candidate execution must use disposable sandboxes.\n",
+            "No Git history, CI, credentials, or private data. "
+            "Candidate execution must use disposable sandboxes.\n",
             encoding="utf-8",
         )
         if backup.exists():
@@ -78,7 +90,12 @@ def copy_peer(peer_root: Path, destination: Path) -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     repository = manifest.get("repository")
     commit = manifest.get("source_commit")
-    if repository != "ecooorg/Aether_Genesis" or manifest.get("snapshot") != "twin_genesis":
+    manifest_repository = manifest.get("repository") or manifest.get("source_repository")
+    if (
+        manifest.get("schema") != "arena-twin-manifest@1"
+        or manifest_repository != "ecooorg/Aether_Genesis"
+        or manifest.get("snapshot", "twin_genesis") != "twin_genesis"
+    ):
         raise ValueError("peer_manifest_identity_mismatch")
     if not isinstance(commit, str) or len(commit) != 40:
         raise ValueError("peer_source_commit_invalid")
@@ -86,7 +103,12 @@ def copy_peer(peer_root: Path, destination: Path) -> None:
     for row in manifest.get("files", []):
         rel = safe_relative(str(row.get("path", "")))
         src = source.joinpath(*rel.parts)
-        if src.is_symlink() or not src.is_file() or src.stat().st_size != row.get("bytes") or sha256(src) != row.get("sha256"):
+        if (
+            src.is_symlink()
+            or not src.is_file()
+            or src.stat().st_size != row.get("bytes")
+            or sha256(src) != row.get("sha256")
+        ):
             raise ValueError(f"peer_file_integrity_failure:{rel}")
         files.append((rel.as_posix(), src))
     publish_snapshot("twin_genesis", repository, commit, files, destination)
@@ -100,7 +122,10 @@ def sync(root: Path, peer_root: Path) -> None:
     for source in sorted((root / "aether").rglob("*.py")):
         if "__pycache__" not in source.parts:
             own_files.append((source.relative_to(root).as_posix(), source))
-    publish_snapshot("twin_revers", "ecooorg/Aether_Reverse", commit, own_files, root / "twin_revers")
+    publish_snapshot(
+        "twin_revers", "ecooorg/Aether_Reverse", commit, own_files,
+        root / "twin_revers",
+    )
     copy_peer(peer_root, root / "twin_genesis")
 
 
@@ -110,7 +135,10 @@ def main() -> int:
     parser.add_argument("--peer-root", type=Path, required=True)
     args = parser.parse_args()
     sync(args.root.resolve(), args.peer_root.resolve())
-    print(json.dumps({"status": "synced", "twins": ["twin_genesis", "twin_revers"]}, sort_keys=True))
+    print(json.dumps(
+        {"status": "synced", "twins": ["twin_genesis", "twin_revers"]},
+        sort_keys=True,
+    ))
     return 0
 
 
