@@ -1,7 +1,7 @@
 """Fail-closed source-code growth guard for Aether_Reverse.
 
 Counts tracked and non-ignored untracked working-tree file bytes, excluding .git.
-The main tree (excluding twin_genesis/ and twin_revers/) and twin_genesis/ and twin_revers/ are measured separately; their combined
+The main tree (excluding both canonical twins) and the aggregate twin payload are measured separately; their combined
 tracked source payload must remain below the 20 MiB hard cap. Aether-data is
 measured from its default-branch Git tree, never from GitHub's repository-size
 metadata. Missing remote evidence fails closed.
@@ -39,7 +39,12 @@ def _bytes(root: Path, paths: list[str]) -> int:
 
 def local_sizes(root: Path = ROOT) -> dict[str, int]:
     paths = _tracked_paths(root)
-    twin_paths = [\n        p for p in paths\n        if p == "twin_genesis" or p.startswith("twin_genesis/")\n        or p == "twin_revers" or p.startswith("twin_revers/")\n    ]\n    main_paths = [p for p in paths if p not in twin_paths]
+    twin_paths = [
+        p for p in paths
+        if p == "twin_genesis" or p.startswith("twin_genesis/")
+        or p == "twin_revers" or p.startswith("twin_revers/")
+    ]
+    main_paths = [p for p in paths if p not in twin_paths]
     return {
         "main_bytes": _bytes(root, main_paths),
         "twin_bytes": _bytes(root, twin_paths),
