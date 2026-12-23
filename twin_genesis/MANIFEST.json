@@ -1376,6 +1376,11 @@
       "sha256": "a86834ac2c899bd08e74b1e73be7b195cf34d31ab4d154c2163232d1beb39341"
     },
     {
+      "bytes": 8808,
+      "path": "scripts/siie/apply_tree_candidate.py",
+      "sha256": "daeb0adfbe9cb7944af7fedfb3f4f0950b6c7faa92d7fd649d40902a34f7a127"
+    },
+    {
       "bytes": 2735,
       "path": "scripts/size_limits.py",
       "sha256": "4a06681a304dd36327b10dc3b3e529a0ee50bd3e9181c14ada410345bc27d7c9"
@@ -1604,6 +1609,11 @@
       "bytes": 1679,
       "path": "tests/test_ai_proposal_review.py",
       "sha256": "8b3c8ef372d67d3ebbb629022edf84d949c142693ed5e20fd739d2e67340fb18"
+    },
+    {
+      "bytes": 2066,
+      "path": "tests/test_apply_tree_candidate.py",
+      "sha256": "f362f1c9a6d07c50216e33efc8e04be4dc7f5caccf7465cd1aedcbd26ffc2a74"
     },
     {
       "bytes": 2802,
@@ -1904,6 +1914,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "71f1e25981659f8a338809e3c9e5af42f7c211c9",
-  "total_bytes": 4889665
+  "source_commit": "a993825ab1fb4e6feb7705e6168c367ba741705d",
+  "total_bytes": 4900539
 }
