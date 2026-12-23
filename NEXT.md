@@ -142,7 +142,7 @@ Keep both evolution flags false. Do not run the legacy test-evolution runner, en
 
 **Priority:** P1. **Status:** not started.
 
-- [ ] A-12: regenerate the Lab evaluation report against the current Lab 0.14.11 code and current evidence; do not reuse the 0.14.3 snapshot as current.
+- [ ] A-12: regenerate the Lab evaluation report against the current Lab 0.14.31 code and current evidence; do not reuse the 0.14.3 snapshot as current.
 - [ ] A-13: add agent-level capability evaluation, model-routing coverage, no-silent-downgrade checks and a calibrated Evolution Capability Index. Keep implementation claims evidence-backed in the requirements matrix.
 
 **Acceptance:** a current signed report is reproducible from current evidence; capability comparisons are calibrated and cover the agent, not only candidate code or benchmark outcomes.
