@@ -185,7 +185,7 @@ only reads bounded `adb logcat` and `dumpsys activity activities` output.
 It does not install, launch, clear, tap or otherwise change the device.
 Missing/invalid serial returns `unsupported` without invoking adb. Device
 output is untrusted and may include sensitive diagnostics. UI hierarchy,
-screenshots and input replay remain planned.
+screenshots and input replay are outside this bounded read-only device-observation contract.
 
 
 ## Legacy Linux analysis
