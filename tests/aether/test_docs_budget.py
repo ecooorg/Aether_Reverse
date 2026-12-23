@@ -248,18 +248,13 @@ def test_reverse_lab_adapter_uses_private_store_and_reports_verification_state()
     assert "Exact-SHA workflow verification" in next_doc
 
 
-def test_reverse_trial_targets_use_arena_target_not_twin_directory():
+def test_four_lane_twin_evolution_is_the_only_current_target_model():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "Aether_Genesis/arena_target/" in agents
-    assert "Aether_Genesis/twin/" not in agents
-    assert "Reverse `arena_target/`" in agents
+    assert "twin_genesis/" in agents
+    assert "twin_revers/" in agents
+    assert "four independent lanes" in agents
+    assert "arena_target" not in agents
 
-
-def test_reverse_arena_target_only_accepts_opposite_agent_patches():
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "only Genesis-originated patches" in agents
-    assert "only target for Reverse-originated cross-evolution proposals is Genesis's isolated" in agents
-    assert "Reverse self-target mutations" in agents
 
 
 def test_current_evolution_authority_is_derived_from_runtime_files():
