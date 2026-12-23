@@ -356,9 +356,9 @@
       "sha256": "a86834ac2c899bd08e74b1e73be7b195cf34d31ab4d154c2163232d1beb39341"
     },
     {
-      "bytes": 8934,
+      "bytes": 8970,
       "path": "scripts/siie/apply_tree_candidate.py",
-      "sha256": "cf0ae60188e1b6e0f595e3115bcd7a5b0f0d238def58df5af258f7894edc01d6"
+      "sha256": "bc06b360352c9654c7c95dd31ea9c225b506942b7adb6275849e11b935480de6"
     },
     {
       "bytes": 2735,
@@ -531,9 +531,9 @@
       "sha256": "484b803e011bdbb51bfd4bdc1420cf2b261fb79c827e8234b2d876a251acb664"
     },
     {
-      "bytes": 19734,
+      "bytes": 19886,
       "path": "src/aether_genesis/providers/gemini.py",
-      "sha256": "c9145985709a39519aa1e15f862a7e57162cfa8ffa8609888da9a670b045c8f0"
+      "sha256": "e7181ecf93b0bf1d2d74fdc6e5863e1d87e5c1b82153e968e557e7ed7a6d9839"
     },
     {
       "bytes": 7813,
@@ -746,9 +746,9 @@
       "sha256": "75f813fd1ff936cd290aeec45dfcf65916d46d7ac7db2c83c9409e6f9f8c946d"
     },
     {
-      "bytes": 3283,
+      "bytes": 3613,
       "path": "tests/test_native_arena_evidence.py",
-      "sha256": "1da2f13dc7f000a187407532831a2ad5d614aa419b7764c520ba5a197303d5ce"
+      "sha256": "0e70118d53a3ba72cb84059db4825d356a2337133e60c183fca61506132a1b3d"
     },
     {
       "bytes": 1441,
@@ -871,9 +871,9 @@
       "sha256": "d6628681b2b96b63687f36accc2024fbad950b6d62b83a2a8f3dc26b0714af55"
     },
     {
-      "bytes": 4512,
+      "bytes": 4505,
       "path": "tests/test_twin_apply.py",
-      "sha256": "82b5a2a5b4f139ce638292f1f2c752d92790db22031195b31f45735a052f83c2"
+      "sha256": "e90065a17d7d3713aabb747a286871e2f996976d264098d5ab61be7186cfcab9"
     },
     {
       "bytes": 2305,
@@ -886,14 +886,14 @@
       "sha256": "96f6474852dcbea9798f2179cc1d69c3c4c953bef5412593ce207fd79b48a0cb"
     },
     {
-      "bytes": 1075,
+      "bytes": 1123,
       "path": "tests/test_twin_sync_workflow.py",
-      "sha256": "e24e65e12dea76acea06c0b320282cb55742f425d65b6e87efef026088ce0b35"
+      "sha256": "ba25122a7555bf210b8709e4ebbea0edc569f449464bf511038d5bfaee0b5c42"
     }
   ],
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "5e4d8e997b665b8d72db1a6ed0b6bc9812e6f637",
-  "total_bytes": 1435202
+  "source_commit": "8aa7522c68bc99bb4a3790e7a7b5ef16f5f9b29e",
+  "total_bytes": 1435761
 }
