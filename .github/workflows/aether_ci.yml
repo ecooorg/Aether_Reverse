@@ -54,7 +54,7 @@ jobs:
       - name: Run Gemini and SIIE regression tests
         env:
           PYTHONPATH: .
-        run: python -m pytest -q tests/aether/test_gemini_client.py tests/aether/test_candidate_generation.py tests/test_strategic_task_runner.py
+        run: python -m pytest -q tests/aether/test_gemini_client.py tests/aether/test_candidate_generation.py tests/test_twin_pair_sync.py tests/test_strategic_task_runner.py
       - name: Build credential-free Aether evolution sandbox image
         run: |
           context_dir="$(mktemp -d)"
