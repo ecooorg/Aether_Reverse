@@ -1,15 +1,11 @@
 # Aether Owner Console
 
-The mobile-first PWA is served from the authenticated Cloudflare Worker origin. It contains the private Aether chat, the evidence-backed Evolution Readiness view, and the read-only Aether Control Center.
+The mobile-first PWA in this repository contains the private Aether chat and evidence-backed Evolution Readiness view.
 
 ## Control Center
 
-Open \`./diagnostics.html\` after signing in with the owner GitHub account. The dashboard shows Reverse trial-state metrics, Genesis population/generation metrics, private Lab evidence aggregates, recent GitHub Actions runs, consistency warnings, a combined experiment timeline, and the canonical read-only Execution Register (81 cross-project task rows).
+The canonical ecosystem Control Center has moved to the Aether repository and is served at https://cc.ecooorg.workers.dev. Its source, dedicated Worker, read-only diagnostics collector, and execution register are maintained in `ecooorg/Aether`.
 
-The browser calls only owner-authenticated Worker endpoints. A read-only GitHub Actions collector is dispatched on demand when the cached snapshot is older than 60 seconds. It reads Reverse state, public Genesis population history, and the private Aether-data Lab ledger; it publishes a compact derived snapshot to the Worker. Private ledger rows and credentials are never sent to the browser. The collector does not start experiments, modify agent state, or promote candidates.
+## Chat and Evolution Readiness
 
-The UI polls every 15 seconds; the collector is rate-limited to one run per minute. The Cloudflare KV value is an encrypted runtime cache, not the source of truth. Source evidence remains in the owning GitHub repositories.
-
-## Chat
-
-The composer uses the authenticated private Worker chat and never falls back to public GitHub Issues. The service worker caches only static application assets; API responses are not cached.
+The authenticated chat Worker and Evolution Readiness interface remain in this repository. They are independent of the Control Center runtime. The chat service stores encrypted private conversation data; the Control Center does not access or modify that data.
