@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 44834,
+      "bytes": 44683,
       "path": "AGENTS.md",
-      "sha256": "895761bc8724c70cf45741944e40d5bca4ead5902b734d96abe4d66c7e23cf04"
+      "sha256": "e553fbe3f94e10d426da193795103f89fc827ed5984158f05c026497bd6fa953"
     },
     {
       "bytes": 8950,
@@ -591,9 +591,9 @@
       "sha256": "8b3c8ef372d67d3ebbb629022edf84d949c142693ed5e20fd739d2e67340fb18"
     },
     {
-      "bytes": 2128,
+      "bytes": 2114,
       "path": "tests/test_apply_tree_candidate.py",
-      "sha256": "11ff40b056407dc3400705f974bab45c51f37ab42db1883712a022f5ebc57531"
+      "sha256": "507a475704eb3aa4394fd5f1150abc4086b594732bf1b621897faedd938a5d99"
     },
     {
       "bytes": 2802,
@@ -681,9 +681,9 @@
       "sha256": "bb8799304965a32ab682bcd619282a09b95615ce702d6eeb3ba66abef0cfd2e3"
     },
     {
-      "bytes": 17364,
+      "bytes": 17354,
       "path": "tests/test_gemini_provider.py",
-      "sha256": "91eab260e2af45f4adafccfe537b2da4ce4cd7f29b0d4df0f814aa891c79f680"
+      "sha256": "867cac0eb5a2710020faec75719e399ff4d97ec96b70125094095a1c5b420c5d"
     },
     {
       "bytes": 5340,
@@ -821,9 +821,9 @@
       "sha256": "d4e28b2d9e85e26e808607c148e36e129ab5cf94c8919ce97b68068bafaf904a"
     },
     {
-      "bytes": 5644,
+      "bytes": 5583,
       "path": "tests/test_self_improvement_docs.py",
-      "sha256": "2e1f20c4ce75523b30a28c3d3364d91f96936c498cc15de7d93ad60ed585ca94"
+      "sha256": "7288c7ee5a2cf082d25418f056661f152c8d20a7bddd7d13f9034b8ae36ffeb3"
     },
     {
       "bytes": 6777,
@@ -881,19 +881,19 @@
       "sha256": "0541b907c0d9e3e5b8175ec8e027e42911c030aa0368ae3ccc1d8c304534ac9d"
     },
     {
-      "bytes": 1025,
+      "bytes": 1416,
       "path": "tests/test_twin_pair_sync.py",
-      "sha256": "1ff389d192428307bdad00cd025843d8fe20e0d34d4a38a1dba86c269da7a0be"
+      "sha256": "96f6474852dcbea9798f2179cc1d69c3c4c953bef5412593ce207fd79b48a0cb"
     },
     {
-      "bytes": 851,
+      "bytes": 1075,
       "path": "tests/test_twin_sync_workflow.py",
-      "sha256": "0bdf2bafaba5986e0cb021783f1e4f964dd7a89e5accb8c508fcdedb8b03933f"
+      "sha256": "e24e65e12dea76acea06c0b320282cb55742f425d65b6e87efef026088ce0b35"
     }
   ],
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "c6cf398072b82db8dccf17eac7b2ea2191f6ca60",
-  "total_bytes": 1431396
+  "source_commit": "e75b6fc5c6a239d2149d5c4d75b155f7e920398c",
+  "total_bytes": 1431775
 }
