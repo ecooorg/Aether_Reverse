@@ -67,7 +67,7 @@ Conceptual model:
 
 This specifies factors; it is **not an approved numerical formula**. G5 must define normalization, weights, source trust, calibration and deterministic tie-breaks. Until then, any aggregate score remains shadow-only. Incomparable quantities must not be summed without normalization.
 
-G5-10 implemented a preliminary `motivation@1` version: positive weights — Knowledge Gap 0.14, Information Gain 0.14, Prediction Error 0.10, Novelty 0.08, Goal Relevance 0.18, Actionability 0.16, Evidence Quality 0.20; Resource Cost and Risk penalties — 0.10 each. This is an initial hypothesis for shadow evaluation, not an approved policy or reward. It does not control live attention selection or authorize actions. Weights may be revised only against a pre-labelled dataset and pre-established G5/G7 criteria.
+No numerical coefficient set is normative. Any candidate weights are experimental parameters only and MUST remain shadow-only until validated against a pre-labelled dataset and pre-established G5/G7 criteria. This specification does not record which coefficient set is currently implemented.
 
 - **Knowledge Gap:** importance of the gap, not merely the absence of a node.
 - **Information Gain:** expected reduction in uncertainty from a specific permitted observation.
@@ -82,7 +82,7 @@ G5-10 implemented a preliminary `motivation@1` version: positive weights — Kno
 
 Simulations, LLM reasoning and counterfactual scenarios do not raise evidence levels and cannot independently confirm an improvement.
 
-**G5-11 implementation (3.1.6, exact-SHA CI pending).** Before each planned M-05 source-inventory measurement, Aether stores the predicted duration, code fingerprint and noise model in `prediction_records`. With at least seven same-host/repository/code-fingerprint samples, sigma uses robust MAD; otherwise the metric registry noise floor is used. After measurement, Prediction Error is normalized by the larger of sigma and the noise floor and clipped to `[0,1]`. Repeated target/metric pairs decay novelty geometrically (`0.5^repeat_count`, floor `0.05`). Predictions are immutable once registered; results do not raise evidence quality or authorize actions.
+**Required prediction contract (G5-11).** Before each planned M-05 source-inventory measurement, persist the predicted duration, code fingerprint and noise model in `prediction_records`. With at least seven same-host/repository/code-fingerprint samples, estimate sigma using robust MAD; otherwise use the metric-registry noise floor. After measurement, normalize Prediction Error by the larger of sigma and the noise floor and clip it to `[0,1]`. Repeated target/metric pairs decay novelty geometrically (`0.5^repeat_count`, floor `0.05`). Prediction fields are immutable after registration; observed results do not raise evidence quality or authorize actions.
 
 ## 4. Goal hierarchy
 
@@ -200,17 +200,10 @@ Numerical thresholds are approved in the corresponding G5/G6/G7 and T0/T1/T2 tas
 
 These links identify researched sources; they do not confirm implementation quality, freshness or production suitability.
 
-**G5-12 implementation (3.1.7, exact-SHA CI pending).** Goal records persist the hierarchy Owner > System > Development > Research. Owner/System goal creation requires owner authorization; Development Goals must descend from Owner/System; Research Goals must descend from a higher-level goal and are created as proposals. Owner approval changes proposal status to `accepted` but never grants execution authority. Every goal requires rationale, expected value, uncertainty, budget, safe method and stop condition. Ranking is deterministic and hierarchy-first; score only breaks ties within a level.
+**Goal lifecycle contract (G5-12).** Goal records MUST persist the hierarchy Owner > System > Development > Research. Owner/System goal creation requires owner authorization; Development Goals descend from Owner/System; Research Goals descend from a higher-level goal and are proposals. Owner approval changes proposal status to `accepted` but never grants execution authority. Every goal requires rationale, expected value, uncertainty, budget, safe method and stop condition. Ranking is deterministic and hierarchy-first; score only breaks ties within a level.
 
-**G6-09 structured Reflexion (3.1.8, exact-SHA CI pending).** `reflexion@1` records prediction, observed result, cause hypothesis and uncertainty, lesson, applicability, evidence IDs, outcome and expiry. Records require existing E1+ evidence. Critic retrieves only active, unexpired lessons for the exact component/metric with cause uncertainty ≤0.5; mismatched applicability, missing evidence or high uncertainty is ignored. Any open graph contradiction is a hard Critic rejection. A lesson informs review; it does not itself execute a plan or alter source.
+**Structured Reflexion contract (G6-09).** `reflexion@1` records prediction, observed result, cause hypothesis and uncertainty, lesson, applicability, evidence IDs, outcome and expiry. Records require existing E1+ evidence. Critic retrieves only active, unexpired lessons for the exact component/metric with cause uncertainty ≤0.5; mismatched applicability, missing evidence or high uncertainty is ignored. Any open graph contradiction is a hard Critic rejection. A lesson informs review; it does not itself execute a plan or alter source.
 
-## 13. Audit 2 (owner, 2026-12-12): decisions
+## 13. Historical decision record
 
-Source: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/AUDIT2_MOTIVATION_AND_SELF_IMPROVEMENT_arch.md`. Task ledger: NEXT.md (AD-1 to AD-3).
-
-- **Already here, not new work:** Global Workspace, Homeostasis, Codelets, Hypergraph, Reflexion lessons, `goals.py` (hierarchy by `parent_goal_ids`, stop condition, budget, evidence, Research Goals as proposals), `motivation@1` (the audit's weighted score, shadow, section 4), the closed loop (section 5), the acceptance criteria (section 10) and the Evolution safety chain.
-- **Apply now:** a read-only deterministic Self-Model snapshot from measurements (AD-1); EV-11 already scores Aether's own prediction quality.
-- **Plan:** goal lifecycle (AD-2); audit experiments A, B, C as G7 soak criteria (AD-3); capability self-assessment only from measured test sets, never from model statements.
-- **Do not apply:** six new engines (IME, AGG, LTPE, MCE, ELE, SME) as an "ADI" layer: they duplicate the modules above and section 11 forbids replacing them; the fixed 7-term formula M(g) (section 4: weights need a labelled set, incomparable terms are not summed); the stage names M1 to M6 (they collide with metric ids M-03 to M-06 and patches M to Q); motivation before evolution as a strict order (both stay in shadow or the test lane; the owner's goal is evolution); open-ended change of the goal-selection method itself (raises autonomy; owner decision).
-
-**G6-10…G6-13 (4.119, shadow; owner 2026-12-19: GO for shadow tasks).** `aether/core/initiative_trace.py`: `no_action` share, reproducible pulse trace, continuity (`streak`), prediction before outcome (`brier`). No live choice changes; thresholds still unapproved.
+The 2026-12-12 Audit 2 decision record is preserved in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/AUDIT2_MOTIVATION_AND_SELF_IMPROVEMENT_arch.md`. It is historical evidence, not a current task list or implementation-status source. Active work belongs only in root `NEXT.md`.

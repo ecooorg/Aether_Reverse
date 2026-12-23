@@ -9,7 +9,7 @@
 | Preceding Stage | GROUND technical contract: `docs/AETHER_GROUNDING_SPEC.md` (historical phase roadmaps are archived) |
 | Companion Document | None; current behavior and authority are defined by code/configuration and `AGENTS.md` |
 | Product Versions | **2.3.x → 2.11.x** (post-GROUND acceptance; the listed versions are historical design targets; current releases follow `AGENTS.md` §4) |
-| Status | Normative requirements; T1 provenance/prior-family/PSI foundations are implemented in shadow, and T0 decisions are recorded in `AETHER_TRACE_DECISIONS.md`. Acceptance status is determined by current code, tests and exact-SHA CI evidence |
+| Status | Normative technical requirements only. This specification does not record implementation status; verify current behavior from code, tests and exact-SHA CI/evidence. Local execution tasks belong only in root `NEXT.md`. |
 
 > **Notation.** `TR-xx` — requirements, `T-Kx` — scorecard metrics, `H-Tx` — falsifiable hypotheses, `D-n` — owner decisions, `RT-n` — risks, `QT-n` — open questions, `PV-n`/`RP-n`/`PR-n` — invariants. Identifiers `R-xx` and `F-xx` in the repository belong to audits and are unrelated to this stage.
 
@@ -57,7 +57,7 @@ For attribution tasks (§6), `PSI` is the maximum total variation distance betwe
 
 ## 5. Self-Modification Safety and Evolution Launch
 
-This section is critical: it defines what Aether may modify in its own source code and under what conditions. The base pipeline is already implemented and disabled (`docs/AETHER_EVOLUTION.md`): hypothesis → Critic → isolated worktree → networkless/secretless Docker sandbox → fast-forward push → explicit remote checks on exact SHA → automatic rollback. TRACE adds the remaining safety layers.
+This section defines the required launch and rollback gates for any permitted source evolution. It does not assert that any stage is currently implemented, qualified or enabled. The source-evolution protocol is specified in `docs/AETHER_EVOLUTION.md`; current implementation and enablement must be verified independently from code, configuration, tests and exact-SHA CI evidence.
 
 ### 5.1. Roles
 

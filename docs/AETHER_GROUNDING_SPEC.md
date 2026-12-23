@@ -208,9 +208,5 @@ The stage is complete when all of the following are satisfied simultaneously:
 
 ## 16. Document Revision History
 
-**3.1.5 owner-command dispatch fix.** Explicit slash commands (`/ledger`, `/graph`, `/sleep`, `/experiment`, `/status`) now take precedence over the CLI's default `--mode status`. This is required for authenticated `/ledger resolve` to reach the owner-authorization gate rather than falling through to the status response. Exact-SHA verification pending.
-
-**G5-11 prediction ledger (schema v3, 3.1.6; exact-SHA CI pending).** `prediction_records` stores a forecast before a measurement begins, its source fingerprint and noise model, then the observed value, normalized error and evidence references. Records are immutable in their prediction fields; only outcome fields are resolved. Repeated targets are novelty-decayed, and surprise is not evidence.
-
-(Condensed in 4.20; full section: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/docs/AETHER_GROUNDING_SPEC_arch.md`.)
+Revision history is preserved in Git. This technical contract does not carry implementation-status notes or exact-SHA verification claims.
 
