@@ -38,7 +38,3 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` |
 
 Last reviewed against product version **4.174.0**.
-
-## Cross-project strategy
-
-- [Aether Development Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) — canonical cross-project milestones and dependencies.
