@@ -75,7 +75,7 @@ jobs:
         id: next
         env:
           PACKAGE: ${{ inputs.package || 'docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-23-CANARY09.json' }}
-          TASK_ID: ${{ inputs.task_id || 'G-001' }}
+          TASK_ID: ${{ inputs.task_id || '' }}
         run: |
           STATE="docs/strategic-injections/state/$(basename "$PACKAGE" .json).reverse.json"
           mkdir -p docs/strategic-injections/state
