@@ -2,6 +2,11 @@
 
 ## 1. Strategic alignment
 
+## Current Owner decision — four-lane twin trial (2026-12-23)
+
+The legacy `arena_target/` model and its scheduled sync/apply/author workflows are retired. Reverse and Genesis each process the same strategic packages against both `twin_genesis/` and `twin_revers/`. Reverse twin-pair sync rebuilds its own snapshot and verifies/copies Genesis's pinned snapshot. Historical run records below may mention `arena_target/`; they are provenance only, not current targets. Candidate generation remains proposal-only until the full sandbox/apply/rollback/Lab loop is wired. Live source code remains protected.
+
+
 - Consolidated cross-project task/status register: [AETHER_EXECUTION_REGISTER.md](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.md). This is the single ecosystem-wide status view; this file remains the detailed local execution record.
 
 - Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
