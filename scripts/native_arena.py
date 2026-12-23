@@ -1,4 +1,4 @@
-"""Run Reverse's native evolution mechanism against the complete Genesis arena_target."""
+"""Run Reverse's native evolution mechanism against either canonical project twin."""
 # Native arena entry point with task-aware SEI candidate synthesis.
 from __future__ import annotations
 
