@@ -536,9 +536,9 @@
       "sha256": "c532a4980571278e384c552959222f068e23e778fe0e816780ac4a8471afcb2d"
     },
     {
-      "bytes": 671,
+      "bytes": 672,
       "path": "biome.json",
-      "sha256": "0e45f2634d70c81da840a44da1565214a09907b0edc8df3ee54ee39ddc249913"
+      "sha256": "c275211b31a717b3843354104de97ec8803af4fd361566cb5377962a3be5a203"
     },
     {
       "bytes": 6505,
@@ -791,9 +791,9 @@
       "sha256": "9c6651907593292975f3daebda4d9fe31728ae72fb15d34123de2e857c373df6"
     },
     {
-      "bytes": 6575,
+      "bytes": 7174,
       "path": "scripts/sync_twin_pair.py",
-      "sha256": "ec9ce07ae292049b89763a97cf05d677c7785ce4220207c732574f28400c5a54"
+      "sha256": "e20232dbc87e3db75e7e94043bf909fd183f8813628a6afe5e441742bcbe91d8"
     },
     {
       "bytes": 8181,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "5b27eccee23c92e11cd1d60593ed760134441d88",
-  "total_bytes": 4243922
+  "source_commit": "74b571f658d245a091c72db636746a87836b203f",
+  "total_bytes": 4244522
 }
