@@ -77,7 +77,7 @@ def _require_ten_distinct_keys(keys):
 
 def _safe_error_detail(exc, keys):
     """Expose provider status/message for diagnosis while redacting credentials."""
-    value = getattr(exc, "message", None) or str(exc)
+    value = getattr(exc, "message", None) or type(exc).__name__
     response = getattr(exc, "response", None)
     if response is not None:
         try:
