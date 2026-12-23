@@ -16,8 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
-    if: ${{ false }} # RETIRED: arena_target is no longer an evolution target.
+  sync:\n    if: ${{ false }} # RETIRED: arena_target workflow\n    if: ${{ false }} # RETIRED: arena_target is no longer an evolution target.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
