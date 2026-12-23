@@ -113,7 +113,7 @@ jobs:
           python scripts/siie/apply_tree_candidate.py --proposal "out/sei-proposals/${{ steps.next.outputs.task }}.json" --snapshot-root . --candidate-root "artifacts/siie-candidates/${{ steps.next.outputs.task }}" --executor reverse
       - name: Upload inert candidate snapshot for independent Lab evaluation
         if: steps.candidate.outcome == 'success'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: siie-${{ github.run_id }}-reverse-${{ steps.next.outputs.task }}
           path: |
