@@ -190,7 +190,7 @@ screenshots and input replay remain planned.
 
 ## Legacy Linux analysis
 
-Linux analysis is exposed as `analyze_legacy_linux` (authorization-gated). Behavior, preservation and package helpers are library exports; not every Linux helper is duplicated as its own MCP tool (see CAPABILITIES residual for MCP parity).
+Linux analysis is exposed as `analyze_legacy_linux` (authorization-gated). Behavior, preservation and package helpers are library exports; not every Linux helper is duplicated as its own MCP tool the complete set of library exports is documented separately in `CAPABILITIES.md`.
 
 
 
