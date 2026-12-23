@@ -61,7 +61,7 @@ Transform Aether from "a chat interface with memory and a `doctor` wrapper" into
 
 ## 2.2. Development Model: Parallel Implementation, Selective Wiring
 
-GROUND/TRACE implementation is not a serial queue where the next task waits for all prior tests to finish. Assistants must plan all independent components across eligible phases upfront and develop them in parallel. Checks run continuously in the background and act as integration readiness signals: a component is wired into the next runtime tier once its contract and affected integration/safety checks pass. Until then, it remains isolated, disabled, or in shadow/proposal-only mode. A failing test blocks wiring of the affected component without halting independent workstreams. Upon starting, each assistant forms a broad dependency-aware plan with multiple active workstreams and next actions, advancing to the next unblocked item after each increment. Detailed operational rules are in [AGENTS.md](../AGENTS.md).
+GROUND/TRACE development uses dependency-aware work and selective wiring. The repository-root `NEXT.md` is the sole local execution queue; `AGENTS.md` defines the permitted workflow and parallelism. This specification does not create a second task sequence. A component enters the next runtime tier only after its contract and affected integration/safety checks pass. Until then it remains isolated, disabled or in shadow/proposal-only mode. A failing test blocks wiring of the affected component without halting independent workstreams.
 
 (Condensed in 4.20; full section: `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/archive/docs/AETHER_GROUNDING_SPEC_arch.md`.)
 

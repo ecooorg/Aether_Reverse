@@ -97,6 +97,8 @@ Upon applying an evolution commit, the record receives `probation_until`:
 - only upon completing the window without incident does the record transition to `accepted`;
 - files currently on probation are published as a list (`/evolution status`) so external assistants do not edit them during observation (preventing rollback merge conflicts).
 
+This is the internal per-commit TRACE probation interval. It is independent of the Lab cross-evolution qualification interval defined exclusively in [Aether Lab CONTINUITY.md](https://github.com/ecooorg/Aether_Lab/blob/main/docs/CONTINUITY.md); neither interval satisfies or substitutes for the other.
+
 ### 5.4. Pace Limit
 
 ```
