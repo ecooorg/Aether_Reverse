@@ -148,7 +148,7 @@
     {
       "bytes": 1419,
       "path": "aether/config/settings.yaml",
-      "sha256": "46b2fabd64d7d46c7917ead54a33f4917ab6b8d4bbc8639336448105f83d5153"
+      "sha256": "4d66b42e850a0205e9d58fadb03d7d85465bac0619f4709274cc81c42b17825c"
     },
     {
       "bytes": 209,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "64b8b8c6d5b76eae4cce942bcc87b70ffb94c728",
+  "source_commit": "b2e397eaa9eb6f0cf794b6d49cf748361b664b11",
   "total_bytes": 4229993
 }
