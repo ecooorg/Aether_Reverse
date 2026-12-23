@@ -73,7 +73,7 @@ Added `config/agent-contract-manifest.json` defining common role IDs and tier fl
 - Lab CI run `51068538063` completed successfully, including pytest and ACE lint/tests. Genesis CI run `51069382318` and its signed security-evidence attestation completed successfully; Genesis source-size guard run `51069382238` also passed at the 500 MiB limit.
 - Reverse Aether CI run `51068408154` passed npm tests, Docker sandbox build, benchmark acceptance and isolated-candidate sandbox, then failed preflight on an undefined `yaml` import in `tests/aether/test_docs_budget.py`. The missing import is fixed. Aether CI run `51113045764` passed on exact product SHA `447f1b67a9303333add5cb92c074a116add9d257`. The 500 MiB value is an application-level source-payload ceiling, not a change to GitHub's physical storage quota.
 - A full Aether-data restore rehearsal has not been recorded.
-- The latest available Lab evaluation report is version 0.14.3 (2026-12-21); the Lab code is now 0.14.31, so the report is stale.
+- The Lab evaluation report dated 2026-12-21 at version 0.14.3 is a historical snapshot, not current evaluation evidence. Lab source has since advanced to version 0.14.31; regenerate the report against current code and evidence before using it as a current evaluation.
 - The current requirements matrix still marks MR0–MR3 model routing, no-silent-downgrade enforcement, agent-level capability evaluation and Evolution Capability Index as not implemented; provenance-bound knowledge, fair comparison and lifecycle integration remain partial.
 
 ### Safety baseline
