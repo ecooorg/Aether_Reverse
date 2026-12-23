@@ -6,9 +6,9 @@
       "sha256": "4bd8f58e085e3d941e631e685c0769b7f9e83a0d4fcefe906352b98ed7eb203e"
     },
     {
-      "bytes": 70455,
+      "bytes": 70608,
       "path": "AGENTS.md",
-      "sha256": "7b35ee7c2b19752618874c5248690d2969d7f3c968544574a32ad9a2e5da6882"
+      "sha256": "e3eef39de4834894f3b0d9864a191703b01bb1e2dd9402ca51d11c3627642240"
     },
     {
       "bytes": 23021,
@@ -21,9 +21,9 @@
       "sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c"
     },
     {
-      "bytes": 28844,
+      "bytes": 29298,
       "path": "NEXT.md",
-      "sha256": "1f267249559fc66e0959b7a991aab598b48f014928a27a60c276c1f4a321d0f2"
+      "sha256": "1b508ff0e810392bdf73e39e5616b286a36d9e3a49253ba035f8ede79e1550b9"
     },
     {
       "bytes": 5958,
@@ -646,9 +646,9 @@
       "sha256": "4c2cc23fd312d2a519b5f45be5918eb73fe9ee54e6b4e6c11f514a5987c0c1e7"
     },
     {
-      "bytes": 4732,
+      "bytes": 3596,
       "path": "docs/INDEX.md",
-      "sha256": "9094ed8f71349f0d7e3d7baeaf6c8441ee3d4285f0950def49b61379d75a351b"
+      "sha256": "75b80fbae8ed6f1bb0e305da0108950a3958a79e3181575ae7fc42f40f2ba1a4"
     },
     {
       "bytes": 22047,
@@ -1433,7 +1433,7 @@
     {
       "bytes": 5368,
       "path": "tests/aether/test_autonomy.py",
-      "sha256": "4f18656c77a98b99f80235ed6edaeeedbbf6bbee0d77303fe48b0cb1036e02bd"
+      "sha256": "ba3d951f42da44042c3fb04ca02413d4828b5e8a3c4d46e0fa86935510e5b8fd"
     },
     {
       "bytes": 5577,
@@ -1463,7 +1463,7 @@
     {
       "bytes": 8987,
       "path": "tests/aether/test_chat_api_contract.py",
-      "sha256": "b2bc78aa606d63e24b89826ecda3892b9a3d73f16fa0b9e80bd0ca0edea5a4e9"
+      "sha256": "0d22c3e3372a3dc800b5566abc02f6f89aa864acbc47eddf60e968cf69d1ba6e"
     },
     {
       "bytes": 792,
@@ -1506,9 +1506,9 @@
       "sha256": "72966f37714079b945d0a4e8bcd0185e299d95630229fb7e1f2c0b1efbeb7e1d"
     },
     {
-      "bytes": 12277,
+      "bytes": 12466,
       "path": "tests/aether/test_docs_budget.py",
-      "sha256": "7b7735fd02fda0b34b7fcc48a86ec408fc6c1c149d2192b2c9b865e1e40ee4fc"
+      "sha256": "78d625add372d134bb662638d1e8e2d9908edd83fa348411dfe985e759b94555"
     },
     {
       "bytes": 5972,
@@ -1896,9 +1896,9 @@
       "sha256": "16988a2160a464340cdf5ee8e096d4da8af7d363f8464425ec6719c079a4304f"
     },
     {
-      "bytes": 4953,
+      "bytes": 5001,
       "path": "tests/aether/test_twin_apply.py",
-      "sha256": "8ccfc7dd02a77cf8dd85f6671bc4baf83d214a68a89293a680deb6bfefdb644c"
+      "sha256": "c766886638fb9c39220c085fdf3fcbdb3c51719afc14f31ec3749811537bc006"
     },
     {
       "bytes": 2220,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "f559b5cf69ed9951c4df6d8049c1cc76ad6e9dc6",
-  "total_bytes": 4245330
+  "source_commit": "3aa773a8ecca98347476cf8ac02b6030f8541098",
+  "total_bytes": 4245038
 }

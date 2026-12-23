@@ -60,7 +60,7 @@ def test_every_docs_file_is_registered_in_the_index_and_has_a_limit():
     index = (ROOT / "docs/INDEX.md").read_text(encoding="utf-8")
     for path in sorted((ROOT / "docs").glob("*.md")):
         relative = f"docs/{path.name}"
-        assert relative in index or path.name == "INDEX.md", f"{relative} is not listed in docs/INDEX.md"
+        assert path.name in index or path.name == "INDEX.md", f"{relative} is not listed in docs/INDEX.md"
         assert relative in LIMITS or path.name == "INDEX.md", f"{relative} has no size limit in test_docs_budget.py"
     # Large generated strategic-injection records are evidence payloads, not prose documentation;
     # preserve them without applying the prose-document byte budget.
@@ -253,7 +253,9 @@ def test_four_lane_twin_evolution_is_the_only_current_target_model():
     assert "twin_genesis/" in agents
     assert "twin_revers/" in agents
     assert "four independent lanes" in agents
-    assert "arena_target" not in agents
+    assert "`arena_target/` is retired" in agents
+    assert "canonical experimental snapshot directories are `twin_genesis/` and `twin_revers/`" in agents
+    assert "real twin-apply plus Lab post-check workflow" not in agents
 
 
 
