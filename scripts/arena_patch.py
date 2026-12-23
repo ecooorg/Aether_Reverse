@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Aether_Reverse patch author for the cross-arena (Aether_Lab docs/ARENA.md).
 
-Reverse improves the Genesis twin: it reads the parent-selection code in Genesis ``arena_target/`` and asks its Gemini layer for
+Legacy Arena patch authoring is retired. The active strategic workflow uses both canonical twins, ``twin_genesis/`` and ``twin_revers/``, through the native Reverse evolution mechanism.
 small string-replacement edits (schema ``arena-patch@1``). Two separate steps keep the model keys away from any code run:
 
 ``propose``  needs the model layer; only reads text and writes ``proposals/*.json``; executes nothing.
