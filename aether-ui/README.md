@@ -4,7 +4,7 @@ The mobile-first PWA is served from the authenticated Cloudflare Worker origin. 
 
 ## Control Center
 
-Open \`./diagnostics.html\` after signing in with the owner GitHub account. The dashboard shows Reverse trial-state metrics, Genesis population/generation metrics, private Lab evidence aggregates, recent GitHub Actions runs, consistency warnings, and a combined experiment timeline.
+Open \`./diagnostics.html\` after signing in with the owner GitHub account. The dashboard shows Reverse trial-state metrics, Genesis population/generation metrics, private Lab evidence aggregates, recent GitHub Actions runs, consistency warnings, a combined experiment timeline, and the canonical read-only Execution Register (81 cross-project task rows).
 
 The browser calls only owner-authenticated Worker endpoints. A read-only GitHub Actions collector is dispatched on demand when the cached snapshot is older than 60 seconds. It reads Reverse state, public Genesis population history, and the private Aether-data Lab ledger; it publishes a compact derived snapshot to the Worker. Private ledger rows and credentials are never sent to the browser. The collector does not start experiments, modify agent state, or promote candidates.
 
