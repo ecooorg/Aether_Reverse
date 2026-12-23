@@ -42,8 +42,8 @@ LIMITS = {
     "docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md": 10000,
     "docs/DOCUMENTATION_COMPLIANCE.md": 8000,
     "docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md": 8000,
-    "docs/SELF_IMPROVEMENT_SYNC.md": 4000,
-    "docs/SELF_IMPROVEMENT_SYNC.json": 2000,
+    "docs/SELF_IMPROVEMENT_SYNC.md": 6000,
+    "docs/SELF_IMPROVEMENT_SYNC.json": 3000,
 
     "docs/TRACE.md": 15000,
 }
@@ -202,9 +202,12 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
         "ecooorg/Aether_Lab",
         "ecooorg/Aether-data",
     ]
-    assert sync["shared_core"]["version"] == "v7"
+    assert sync["schema_version"] == "1.1.0"
+    assert sync["canonical_source"]["repository"] == "ecooorg/Aether"
+    assert sync["canonical_source"]["mirror_repositories"] == sync["repositories"]
+    assert sync["shared_core"]["version"] == "v8"
     assert sync["shared_core"]["sha256"] == (
-        "e4cfaf9377d2332e521bdeadb17bfdb45d701e73b4e14e0acf5423bc3862c4c8"
+        "2a26cd3db0203d626d01411fb70c38fec1587cde5fc4af7deb93ed9e0fd2be36"
     )
     matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     for requirement in (f"SIS-{number:03d}" for number in range(1, 18)):

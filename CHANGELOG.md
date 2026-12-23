@@ -1,3 +1,7 @@
+## 4.174 — Adopt canonical Aether documentation publication
+
+Updated Shared Core to v8 and replaced the divergent Reverse role/lifecycle copies with the canonical Aether specifications. Reorganized publication ownership around Aether and retained Reverse-specific authority requirements in AGENTS.md. No runtime autonomy or promotion authority changed.
+
 ## 4.173 — Unify the local execution queue structure
 
 Moved the shared cross-project milestone checklist to the canonical Aether Development Roadmap. Reorganized Reverse NEXT into the common ten-section structure while preserving all six ordered packages, task IDs, package evidence, safety flags and blockers. Updated the readiness parser and structure contract for nested package headings. No runtime autonomy or promotion authority changed.

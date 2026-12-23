@@ -37,4 +37,8 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | Generated strategic-injection evidence payloads (not prose docs; excluded from prose byte budget) | docs/strategic-injections/SEI-BIDIRECTIONAL-2026-12-21-TEST02.md, docs/strategic-injections/SEI-REVERSE-2026-12-21-TEST01.md |
 | Historical full documents and frozen originals | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` |
 
-Last reviewed against product version **4.173.0**.
+Last reviewed against product version **4.174.0**.
+
+## Cross-project strategy
+
+- [Aether Development Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) — canonical cross-project milestones and dependencies.

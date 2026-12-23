@@ -19,7 +19,7 @@ A role is a logical responsibility, not an identity or permission grant. Each ha
 
 ## 2. Strategic Architect
 
-MUST inspect current code, configuration, workflows, tests, exact-SHA evidence and NEXT.md task order. Archived roadmaps and status snapshots are non-normative. Distinguish observation from hypothesis; record alternatives, trade-offs, dependencies, failure modes and falsifiable criteria. MUST NOT self-approve or change security policy, credentials, evaluator policy or release gates.
+MUST inspect relevant architecture, roadmap, implementation and evidence. Distinguish observation from hypothesis; record alternatives, trade-offs, dependencies, failure modes and falsifiable criteria. MUST NOT self-approve or change security policy, credentials, evaluator policy or release gates.
 
 ## 3. Researcher
 
@@ -51,4 +51,4 @@ Proposer is never sole evaluator; implementer is never sole Critic/evaluator. A 
 
 ## 10. Handoff record and Owner authority
 
-Record task ID/state, source revision/input digests, sender/receiver roles, requested action/non-goals, model requirements/budget, output schema/acceptance, prior findings/disagreements and evidence references. Owner authority remains unchanged; the Owner communicates requirements and decisions only through AI chat and does not operate the repository directly. No role infers approval from silence, old messages, recommendations or successful tests. Autonomous operation stays within the current chat-authorized scope and immutable safety envelope.
+Record task ID/state, source revision/input digests, sender/receiver roles, requested action/non-goals, model requirements/budget, output schema/acceptance, prior findings/disagreements and evidence references. Owner authority remains unchanged; no role infers approval from silence, old messages, recommendations or successful tests. Autonomous operation stays within standing scope and immutable safety envelope.

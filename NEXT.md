@@ -10,7 +10,7 @@
 
 ## 2. Current state
 
-Updated: 2026-12-23. Product release: 4.173.0.
+Updated: 2026-12-23. Product release: 4.174.0.
 
 - The 4.154.0 author-workflow trigger failed before job execution because the workflow file was truncated; the complete workflow was restored and retriggered in 4.155.0. No candidate was applied by the failed run.
 
