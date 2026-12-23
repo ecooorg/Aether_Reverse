@@ -1,3 +1,7 @@
+## 4.173 — Unify the local execution queue structure
+
+Moved the shared cross-project milestone checklist to the canonical Aether Development Roadmap. Reorganized Reverse NEXT into the common ten-section structure while preserving all six ordered packages, task IDs, package evidence, safety flags and blockers. Updated the readiness parser and structure contract for nested package headings. No runtime autonomy or promotion authority changed.
+
 ## 4.172 — Reconcile verified safety and evaluation status
 
 Updated the active execution checklist only where current source, isolation contracts and exact-SHA evidence support completion. Kept cross-evolution acceptance, operational health, whole-agent evaluation and restore qualification open. No runtime authority or promotion behavior changed.

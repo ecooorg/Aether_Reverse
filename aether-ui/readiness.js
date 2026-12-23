@@ -28,7 +28,7 @@ async function load(){
     run?run.conclusion||run.status:"No run found",
     run?"run #"+run.id+" · "+run.head_sha.slice(0,12):""));
   }
-  const packages=queue.split("\n").filter(line=>/^## Package \d+ — /.test(line));
+  const packages=queue.split("\n").filter(line=>/^### Package \d+ — /.test(line));
   const tasks=queue.split("\n").filter(line=>/^- A-\d{2}: /.test(line));
   const first=packages[0]||"No active package found";
   $("readiness-grid").append(

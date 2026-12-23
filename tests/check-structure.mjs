@@ -115,12 +115,12 @@ try {
 } catch (error) {
   errors.push(`AGENTS.md Shared Core check failed: ${String(error.stderr || error.message).trim()}`);
 }
-const packageHeadings = [...nextPlan.matchAll(/^## Package [1-6] — /gm)];
-if (packageHeadings.length !== 6) {
+const packageHeadings = [...nextPlan.matchAll(/^### Package [1-6] — /gm)];
+if (!nextPlan.includes('## 4. Active work packages')) {\n  errors.push('NEXT.md must group packages under section 4. Active work packages');\n}\nif (packageHeadings.length !== 6) {
   errors.push(`NEXT.md must define exactly six ordered packages (found ${packageHeadings.length})`);
 }
 for (let index = 1; index <= 6; index += 1) {
-  if (!nextPlan.includes(`## Package ${index} —`)) {
+  if (!nextPlan.includes(`### Package ${index} —`)) {
     errors.push(`NEXT.md is missing Package ${index}`);
   }
 }
