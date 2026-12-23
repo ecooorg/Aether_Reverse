@@ -1,3 +1,7 @@
+## 4.175 — Adopt four-lane twin evolution
+
+Retired the arena_target sync/apply lane, added verified twin-pair synchronization for Genesis and Reverse snapshots, and aligned the four executor/target lanes. Live-source self-evolution remains disabled.
+
 ## 4.174 — Adopt canonical Aether documentation publication
 
 Updated Shared Core to v8 and replaced the divergent Reverse role/lifecycle copies with the canonical Aether specifications. Reorganized publication ownership around Aether and retained Reverse-specific authority requirements in AGENTS.md. No runtime autonomy or promotion authority changed.
