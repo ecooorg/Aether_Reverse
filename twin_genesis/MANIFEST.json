@@ -1276,9 +1276,9 @@
       "sha256": "1746fab0e392c55c1b394baa57ce607893ffe73f9c4123cb74a93cc34875a3c1"
     },
     {
-      "bytes": 2984,
+      "bytes": 3163,
       "path": "scripts/check_english_artifacts.py",
-      "sha256": "01d74f3b43b13f9aa678331d41fcc2ef0b0ee3b6dada14bb87aa07985eb3abd5"
+      "sha256": "6914e8daa93f1a1d8b8ebe8991573d1d6e3723ec843a1a79631b3bc0f52bf66f"
     },
     {
       "bytes": 15094,
@@ -1396,9 +1396,9 @@
       "sha256": "1388302db837915e268c866a1f1546c196fe57f2c881faace5b81953c78aed2d"
     },
     {
-      "bytes": 13769,
+      "bytes": 13823,
       "path": "scripts/strategic_injections.py",
-      "sha256": "ff556dc0f6b34b57c8fee030b699e28a129b139e6923a47b950cc18b6dde23b0"
+      "sha256": "4f2351c202398343086080ed6feb7d18e4bc63ce2e80b072bd9b0ac0dafd816a"
     },
     {
       "bytes": 19197,
@@ -1914,6 +1914,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "0727cd6bddfdf0a7edbe6e24307dc7aa72ca6079",
-  "total_bytes": 4901079
+  "source_commit": "59072b1895dabb1ea6936d3fd1abce17e4a4f901",
+  "total_bytes": 4901312
 }
