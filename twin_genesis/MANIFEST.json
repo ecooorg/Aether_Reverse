@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 15841,
+      "bytes": 15843,
       "path": "scripts/native_arena.py",
-      "sha256": "5c0a6424705a2be2b6f9e03519f49ba79b1dec3f617c53c2f63836ba0fa4747e"
+      "sha256": "71dc80ec848fce5d52c777a5919eb88dbd8b87238c3cafe03ed1440829ed3363"
     },
     {
       "bytes": 8645,
@@ -194,6 +194,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "67361ede9a189288b0921ecb9905dff6c9be4fb0",
-  "total_bytes": 424388
+  "source_commit": "316b5b6e7de9302ca19bc88e1b6436d99e219b02",
+  "total_bytes": 424390
 }
