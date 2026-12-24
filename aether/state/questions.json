@@ -1,16 +1,38 @@
 {
-  "answered": [],
+  "answered": [
+    {
+      "asked_at": "2026-12-19T20:15:00Z",
+      "expected": true,
+      "family": "drops_by",
+      "forecast": 0.3122,
+      "id": "q-19d59d92c79e",
+      "probe_task": "drops_by_l0",
+      "source_task": "drops_by_l3",
+      "status": "repeated",
+      "text": "drops_by_l3 passed although I forecast 0.31 for acceptance. Is that true of the whole family drops_by, or only of this task?"
+    }
+  ],
   "arms": {
     "control": {
-      "judged": 0,
-      "surprising": 0
+      "judged": 2,
+      "surprising": 1
     },
     "question": {
-      "judged": 0,
-      "surprising": 0
+      "judged": 2,
+      "surprising": 1
     }
   },
   "open": [
+    {
+      "asked_at": "2026-12-24T21:12:17Z",
+      "expected": false,
+      "family": "few_distinct",
+      "forecast": 0.6849,
+      "id": "q-e01af1cedfa8",
+      "source_task": "few_distinct_l1",
+      "status": "open",
+      "text": "few_distinct_l1 failed although I forecast 0.68 for acceptance. Is that true of the whole family few_distinct, or only of this task?"
+    },
     {
       "asked_at": "2026-12-20T23:15:08Z",
       "expected": false,
@@ -60,16 +82,6 @@
       "source_task": "distinct_windows_l3",
       "status": "open",
       "text": "distinct_windows_l3 passed although I forecast 0.38 for acceptance. Is that true of the whole family distinct_windows, or only of this task?"
-    },
-    {
-      "asked_at": "2026-12-19T20:15:00Z",
-      "expected": true,
-      "family": "drops_by",
-      "forecast": 0.3122,
-      "id": "q-19d59d92c79e",
-      "source_task": "drops_by_l3",
-      "status": "open",
-      "text": "drops_by_l3 passed although I forecast 0.31 for acceptance. Is that true of the whole family drops_by, or only of this task?"
     },
     {
       "asked_at": "2026-12-19T12:13:35Z",
