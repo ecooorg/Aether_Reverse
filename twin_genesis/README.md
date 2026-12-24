@@ -1,3 +1,3 @@
 # twin_genesis
 
-Pinned source-only snapshot of ecooorg/Aether_Genesis at 39db1c0ef91d799db089df6cd41e2988de11ca71. No Git history, CI, credentials, or private data. Candidate execution must use disposable sandboxes.
+Pinned source-only snapshot of ecooorg/Aether_Genesis at 6cd0aea8664293c729559c2cabb8561eae57889f. No Git history, CI, credentials, or private data. Candidate execution must use disposable sandboxes.
