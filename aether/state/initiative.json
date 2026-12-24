@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T17:55:23.613695+00:00",
+  "at": "2026-12-24T18:15:52.291451+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,7 +42,7 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "805c83a0635aa8bf920761fca6cd8ef2ecd8cfd95b10dcfa211d33dbbbc0f8be",
+    "trace_sha256": "4e0e5dba24725fb4e8bf6da4df95f88b7042f3bc886f038a56ffd4c67225198a",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
@@ -65,7 +65,7 @@
     "owner-lab-novelty"
   ],
   "lab": {
-    "candidates": 86,
+    "candidates": 88,
     "components": {
       "actionability": 1.0,
       "evidence_quality": 0.3,
@@ -77,7 +77,7 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "eligible": 70,
+    "eligible": 72,
     "mode": "live",
     "ranked": [
       {
@@ -97,7 +97,7 @@
         "score": 0.79
       },
       {
-        "id": "lab:few_distinct_l0",
+        "id": "lab:covered_points_l2",
         "score": 0.79
       }
     ],
@@ -106,7 +106,7 @@
     ],
     "score": 0.79,
     "selection": "motivation@1",
-    "trace_sha256": "1f254447499f6716d647cbb63f84cc052467f3027a09c5a5ad9533c6612329a8",
+    "trace_sha256": "cace4c8e0c9fb3dfcb911364107eba3ee3a599522cf5557065c91eb5b4d87e7b",
     "winner": "lab:clamped_total_l0"
   },
   "mode": "live",
