@@ -1,3 +1,3 @@
 # twin_revers
 
-Pinned source-only snapshot of ecooorg/Aether_Reverse at d4b727927dc93458096f54b88ce6f3292621c34e. No Git history, CI, credentials, or private data. Candidate execution must use disposable sandboxes.
+Pinned source-only snapshot of ecooorg/Aether_Reverse at b40ec8672871799390a64c89d6f8873b0b8432f6. No Git history, CI, credentials, or private data. Candidate execution must use disposable sandboxes.
