@@ -2,6 +2,8 @@
 
 ## Canonical version
 
+The SemVer adoption baseline for Aether_Genesis is `1.0.0` as of 2026-12-24. Earlier cycle records are retained as legacy history and are not retroactively reinterpreted.
+
 The root `VERSION` file is the sole source of the current repository version and follows SemVer 2.0.0. `pyproject.toml`, `src/aether_genesis/__init__.py`, and the final record in `VERSION_CYCLES.json` are derived metadata/history and must match it. Historical records before 2026-12-24 are retained without retroactive reinterpretation.
 
 ## Applying a version cycle
@@ -15,7 +17,7 @@ bump=patch
 
 Allowed bump values are `patch`, `minor`, and `major`. Use MAJOR for incompatible public contracts, MINOR for backward-compatible functionality, and PATCH for backward-compatible behavior fixes. Do not bump for docs-only, test-only, or CI-only changes that do not affect shipped behavior.
 
-A push to `VERSION_CYCLE` runs the verification workflow and, if successful, applies the selected bump to root `VERSION`, `pyproject.toml`, `src/aether_genesis/__init__.py`, and appends a historical record to `VERSION_CYCLES.json`. The workflow does not create Git tags or GitHub Releases. Those require explicit Owner authorization after CI passes.
+A push to `VERSION_CYCLE` runs the verification workflow and, if successful, applies the selected bump to root `VERSION`, `pyproject.toml`, `src/aether_genesis/__init__.py`, and appends a historical record to `VERSION_CYCLES.json`. The workflow does not create Git tags or GitHub Releases. Those require explicit Owner authorization after CI passes. This rule also applies to the 1.0.0 adoption baseline: no historical or release tag is fabricated.
 
 ## Safety and idempotency
 
