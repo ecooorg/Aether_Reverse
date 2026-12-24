@@ -124,8 +124,9 @@ def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: rando
     LAST_CHOICE.clear()
     if not open_tasks:
         return None
-    report = initiative.choose(initiative.lab_task_signals(
-        open_tasks, records, PROJECT, now, relevance=initiative.goal_relevance("owner-lab-novelty")), now=now)
+    report = initiative.choose(initiative.satiate(initiative.lab_task_signals(
+        open_tasks, records, PROJECT, now, relevance=initiative.goal_relevance("owner-lab-novelty")),
+        initiative.history_rows()), now=now)
     winner = report.get("winner")
     if isinstance(winner, str) and winner.startswith("lab:") and winner[4:] in open_tasks:
         LAST_CHOICE.update(report)
