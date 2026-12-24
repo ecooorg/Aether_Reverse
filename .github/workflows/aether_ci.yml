@@ -44,7 +44,7 @@ jobs:
             aether/requirements.lock
             aether/requirements-dev.txt
       - name: Install Aether dependencies
-        run: pip install -r aether/requirements-dev.txt
+        run: pip install -r aether/requirements-dev.txt -r aether/requirements.lock
       - name: Validate Aether chat JavaScript
         run: node --check aether-api/worker.js && node --check aether-ui/app.js && node --check aether-ui/readiness.js && node --check aether-ui/diagnostics.js && node --check aether-ui/sw.js
       - name: Validate Python and YAML
