@@ -54,7 +54,7 @@ jobs:
       - name: Run all Aether and Reverse Python tests
         env:
           PYTHONPATH: .
-        run: python -m pytest -q tests/aether tests/reverse tests/test_twin_pair_sync.py tests/test_strategic_task_runner.py tests/test_apply_tree_candidate.py tests/test_twin_generation.py tests/test_twin_promote.py
+        run: python -m pytest -q tests/aether tests/reverse tests/test_twin_pair_sync.py tests/test_strategic_task_runner.py tests/test_apply_tree_candidate.py tests/test_twin_generation.py tests/test_twin_promote.py tests/test_twin_rollback.py
       - name: Build credential-free Aether evolution sandbox image
         run: |
           context_dir="$(mktemp -d)"
