@@ -4,9 +4,9 @@ name: Aether CI
 
 on:
   push:
-    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", "tests/test_twin_pair_sync.py", "tests/capabilities-suite.ts", "docs/**", ".github/workflows/aether_*.yml", ".github/workflows/twin-apply.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh", "scripts/native_arena.py", "scripts/twin_apply.py", "scripts/strategic_task_runner.py", "scripts/sync_twin_pair.py", "tests/test_strategic_task_runner.py"]
+    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", "tests/test_twin_pair_sync.py", "tests/capabilities-suite.ts", "docs/**", "AGENTS.md", "NEXT.md", "VERSION", "server.json", "AETHER_SYNC_LOCK.json", ".github/workflows/aether_*.yml", ".github/workflows/twin-apply.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh", "scripts/native_arena.py", "scripts/twin_apply.py", "scripts/strategic_task_runner.py", "scripts/sync_twin_pair.py", "tests/test_strategic_task_runner.py"]
   pull_request:
-    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", "tests/test_twin_pair_sync.py", "tests/capabilities-suite.ts", "docs/**", ".github/workflows/aether_*.yml", ".github/workflows/twin-apply.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh"]
+    paths: ["aether/**", "aether-api/**", "tests/aether/**", "tests/reverse/**", "tests/test_twin_pair_sync.py", "tests/capabilities-suite.ts", "docs/**", "AGENTS.md", "NEXT.md", "VERSION", "server.json", "AETHER_SYNC_LOCK.json", ".github/workflows/aether_*.yml", ".github/workflows/twin-apply.yml", "package.json", "package-lock.json", "src/core-version.ts", "src/analysis-*.ts", "src/benchmark-*.ts", "src/providers-*.ts", "src/evidence-engine.ts", "src/evidence-integrity.ts", "tests/evidence.test.ts", "src/unified-compatibility.ts", "tests/unified-compatibility.test.ts", "scripts/preflight.sh"]
   workflow_dispatch:
 
 permissions:
@@ -51,10 +51,10 @@ jobs:
         run: |
           python -m compileall -q aether tests/aether tests/reverse scripts/native_arena.py scripts/twin_apply.py scripts/strategic_task_runner.py
           python -c "import yaml; [yaml.safe_load(open(p, encoding='utf-8')) for p in ['aether/config/settings.yaml', '.github/workflows/aether_pulse.yml', '.github/workflows/aether_sleep.yml', '.github/workflows/aether_ci.yml', '.github/workflows/aether_rollback.yml', '.github/workflows/aether_pages.yml', '.github/workflows/aether_api_deploy.yml', '.github/workflows/aether_gemini_smoke.yml', '.github/workflows/aether_dispatch_probe.yml', '.github/workflows/aether_remote_dispatch_test.yml', '.github/workflows/aether_rollback_guard_test.yml', '.github/workflows/aether_measure.yml', '.github/workflows/twin-apply.yml']]"
-      - name: Run Gemini and SIIE regression tests
+      - name: Run all Aether and Reverse Python tests
         env:
           PYTHONPATH: .
-        run: python -m pytest -q tests/aether/test_gemini_client.py tests/aether/test_candidate_generation.py tests/test_twin_pair_sync.py tests/test_strategic_task_runner.py
+        run: python -m pytest -q tests/aether tests/reverse tests/test_twin_pair_sync.py tests/test_strategic_task_runner.py
       - name: Build credential-free Aether evolution sandbox image
         run: |
           context_dir="$(mktemp -d)"
