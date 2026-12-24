@@ -191,7 +191,6 @@ def main(argv: list[str] | None = None) -> int:
     from aether.config_loader import load_settings  # noqa: E402
     from aether.core.critic import mental_simulation  # noqa: E402
     from aether.core.evolution import run_project_evolution  # noqa: E402
-    from aether.llm.gemini_client import generate  # noqa: E402
     from aether.storage.schemas import ConsciousHypothesis  # noqa: E402
 
     runner.FAMILY = "genesis"

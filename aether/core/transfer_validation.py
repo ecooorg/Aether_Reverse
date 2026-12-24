@@ -247,7 +247,7 @@ class TransferValidator:
             evaluator_sha256=envelope.evaluator_sha256,
             rollback_snapshot_sha256=envelope.rollback_snapshot_sha256,
             evidence_refs=envelope.evidence_refs,
-            rollback_required=body["rollback_required"],
+            rollback_required=bool(body["rollback_required"]),
             decided_at=instant,
             decision_sha256=_digest(body),
             rollback_result_sha256=None,
@@ -374,7 +374,7 @@ def persist_transfer_decision(
                 decision.decided_at.isoformat(),
             ),
         )
-        sequence = int(cursor.lastrowid)
+        sequence = int(cursor.lastrowid or 0)
         connection.commit()
     return {
         "seq": sequence,

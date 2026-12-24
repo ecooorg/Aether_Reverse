@@ -69,7 +69,7 @@ def history_row(report: dict[str, Any], previous: dict[str, Any] | None) -> dict
         "score": score,
         "decision": "act" if acting else "no_action",
         "previous": previous.get("focus") if previous else None,
-        "streak": (previous.get("streak", 1) + 1) if same else 1,
+        "streak": (previous.get("streak", 1) + 1) if same and previous else 1,
         "prediction": {"p": score, "outcome": None} if acting else None,
         "traces": {key: report[key].get("trace_sha256") for key in ("evolution", "lab") if isinstance(report.get(key), dict)},
     }
@@ -108,11 +108,13 @@ def _parsed(text: Any) -> datetime | None:
 
 def resolve_from_records(rows: list[dict[str, Any]], records: list[dict[str, Any]]) -> int:
     """Close each open lab prediction with the first verdict judged after it: true only for accepted and novel."""
-    judged = sorted(
-        ((_parsed(r.get("created_at")), "lab:" + str(r.get("task", {}).get("id")),
-          r.get("verdict") == "accepted" and r.get("novel") is True)
-         for r in records if r.get("verdict") in ("accepted", "rejected", "failed") and _parsed(r.get("created_at"))),
-        key=lambda item: item[0])
+    judged: list[tuple[datetime, str, bool]] = []
+    for r in records:
+        created = _parsed(r.get("created_at"))
+        if created is not None and r.get("verdict") in ("accepted", "rejected", "failed"):
+            judged.append((created, "lab:" + str(r.get("task", {}).get("id")),
+                           r.get("verdict") == "accepted" and r.get("novel") is True))
+    judged.sort(key=lambda item: item[0])
     count = 0
     for row in rows:
         at = _parsed(row.get("at"))

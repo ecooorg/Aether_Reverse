@@ -267,7 +267,7 @@ def build_git_history_report(target_path: str, repo_root=None, limit: int = 32) 
         return {"status": "unavailable", "reason": "git_history_unavailable",
                 "target_path": target_path, "mode": "shadow"}
 
-    commits = []
+    commits: list[dict[str, Any]] = []
     for line in history.stdout.splitlines():
         fields = line.split("\t", 2)
         if len(fields) != 3 or re.fullmatch(r"[0-9a-f]{40}", fields[0]) is None:

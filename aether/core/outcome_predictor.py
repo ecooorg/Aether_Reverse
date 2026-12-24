@@ -66,7 +66,10 @@ def _shrunk(successes, total, parent):
 def predict(history, target, metric_id):
     """Smoothed estimates for one pair: P(test_validated), P(exact-ops E4) and expected fitness."""
     history = [item for item in history if isinstance(item, dict)]
-    validated = lambda item: 1.0 if item.get("status") == "test_validated" else 0.0
+
+    def validated(item):
+        return 1.0 if item.get("status") == "test_validated" else 0.0
+
     rows = [item for item in history if isinstance(item.get("features"), dict)]
     total = len(history)
     global_validated = (sum(validated(item) for item in history) + 1.0) / (total + 2.0)

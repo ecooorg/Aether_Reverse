@@ -1,6 +1,11 @@
 """Apply accepted patches to twin with a hard source-size ceiling and rollback."""
 from __future__ import annotations
-import argparse, hashlib, json, py_compile, sys, tempfile
+import argparse
+import hashlib
+import json
+import py_compile
+import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

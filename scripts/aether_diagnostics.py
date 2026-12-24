@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Build a compact, owner-only diagnostics snapshot from canonical Aether evidence sources."""
 from __future__ import annotations
-import argparse, json, os, re, sys, urllib.error, urllib.request
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path

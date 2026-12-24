@@ -217,9 +217,10 @@ def test_shadow_report_requires_independent_determinism_replay():
     shadow = generate_shadow_codelets(owner_message=True)
     replay_legacy = generate_codelets(owner_message=True)
     replay_shadow = generate_shadow_codelets(owner_message=True)
-    signature = lambda items: [
-        (item.source, item.content, item.salience) for item in items
-    ]
+
+    def signature(items):
+        return [(item.source, item.content, item.salience) for item in items]
+
     replayed = (
         signature(legacy) == signature(replay_legacy)
         and signature(shadow) == signature(replay_shadow)

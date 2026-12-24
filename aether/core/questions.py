@@ -111,8 +111,8 @@ def report(records: list[dict[str, Any]], tasks: dict[str, Any]) -> dict[str, An
     asked = questions(records, tasks)
     arms = {}
     for arm in ("question", "control"):
-        misses = [_miss(r) for r in _mine(records) if _selection(r).get("arm") == arm]
-        misses = [m for m in misses if m is not None]
+        every = [_miss(r) for r in _mine(records) if _selection(r).get("arm") == arm]
+        misses = [m for m in every if m is not None]
         arms[arm] = {"judged": len(misses), "surprising": sum(m >= SURPRISE for m in misses)}
     return {"schema": "reverse-questions@1", "open": [q for q in asked if q["status"] == "open"][:10],
             "open_total": sum(q["status"] == "open" for q in asked),

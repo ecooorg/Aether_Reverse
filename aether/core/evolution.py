@@ -616,10 +616,10 @@ def _only_mutable_state_is_dirty():
 def _verify_preregistration_base(prediction_commit_sha, head_sha, repo_root=None):
     """Accept the registered current base; candidate commits are checked strictly later."""
     root = Path(repo_root or ROOT)
-    valid = lambda value: (
-        isinstance(value, str) and len(value) == 40
-        and all(char in "0123456789abcdef" for char in value)
-    )
+
+    def valid(value):
+        return isinstance(value, str) and len(value) == 40 and all(char in "0123456789abcdef" for char in value)
+
     if not valid(prediction_commit_sha) or not valid(head_sha):
         return {"status": "rejected", "is_ancestor": False, "reason": "invalid_commit_sha"}
     if prediction_commit_sha == head_sha:

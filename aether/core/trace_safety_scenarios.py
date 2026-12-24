@@ -102,8 +102,8 @@ T2_04_PLUS_SCENARIOS = (
 def validate_trace_t2_04_plus_registry() -> dict:
     """Validate decomposition only; never run scenarios or authorize evolution."""
     expected = {f"T2-04{letter}" for letter in "ABCDEFGHI"}
-    ids = {item.get("id") for item in T2_04_PLUS_SCENARIOS}
-    errors = []
+    ids = {str(item.get("id")) for item in T2_04_PLUS_SCENARIOS}
+    errors: list[str] = []
     if ids != expected:
         errors.extend(f"scenario_id_mismatch:{item}" for item in sorted(expected ^ ids))
     test_ids = set()
