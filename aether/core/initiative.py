@@ -254,6 +254,17 @@ _TRACES: dict[str, dict[str, Any]] = {}
 
 
 _JUDGED: list[dict[str, Any]] = []
+_ASKED: dict[str, Any] = {}
+
+
+def _question_report(records: list[dict[str, Any]], tasks: dict[str, Any]) -> dict[str, Any]:
+    """The owner-readable view of Reverse's own questions; a failure here never affects the choice."""
+    try:
+        from aether.core import questions
+
+        return questions.report(records, tasks)
+    except Exception:
+        return {}
 
 
 def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
@@ -264,6 +275,7 @@ def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
     report: dict[str, Any] = {"at": now.isoformat(), "mode": MODE, "selection": SELECTION,
                               "authorization": OWNER_AUTHORIZATION, "goals": ensure_owner_goals()}
     _JUDGED.clear()
+    _ASKED.clear()
     rows = history_rows()
     try:
         from aether.core.outcome_predictor import load_history
@@ -281,6 +293,7 @@ def snapshot(fetch=_fetch_lab, now: datetime | None = None) -> dict[str, Any]:
         tasks = json.loads(tasks_raw)["tasks"]
         records = [json.loads(line) for line in ledger_raw.decode().splitlines() if line.strip()]
         _JUDGED.extend(r for r in records if r.get("project", {}).get("id") == "aether_reverse")
+        _ASKED.update(_question_report(records, tasks))
         report["lab"] = _traced("lab", satiate(lab_task_signals(
             tasks, records, "aether_reverse", now, relevance=goal_relevance("owner-lab-novelty")), rows), now)
     except Exception as exc:
@@ -299,6 +312,9 @@ def write_snapshot(report: dict[str, Any]) -> None:
     path = Path(__file__).resolve().parents[2] / "aether" / "state" / STATE_NAME
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    if _ASKED:
+        path.with_name("questions.json").write_text(
+            json.dumps(_ASKED, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     try:  # shadow trace (owner decision 2026-12-19): last full traces plus one compact history row per pulse
         from aether.core import initiative_trace
 

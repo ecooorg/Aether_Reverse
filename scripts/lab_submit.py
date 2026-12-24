@@ -27,6 +27,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable
 
+from aether.core.questions import family
+
 PROJECT = "aether_reverse"
 FEEDBACK_RECORDS = 4
 SATURATION = 12
@@ -54,13 +56,6 @@ def fetch(name: str) -> bytes | None:
 def own_records(records: list[dict[str, Any]], task_id: str) -> list[dict[str, Any]]:
     return [r for r in records if r["project"]["id"] == PROJECT and r["task"]["id"] == task_id
             and r["verdict"] in ("accepted", "rejected", "failed")]
-
-
-def family(task_id: str, task: dict[str, Any]) -> str:
-    """The predictor's middle level: generated ladder family, else the task kind."""
-    if "_l" in task_id and task_id.rsplit("_l", 1)[1].isdigit():
-        return task_id.rsplit("_l", 1)[0]
-    return str(task.get("kind", "speed"))
 
 
 def history(records: list[dict[str, Any]], tasks: dict[str, Any]) -> list[dict[str, Any]]:
@@ -140,6 +135,28 @@ def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: rando
         scored.append((expected + bonus, rng.random(), task_id))
     LAST_CHOICE.update({"mode": "fallback", "selection": "outcome_predictor", "reasons": report.get("rejected_reasons")})
     return max(scored)[2]
+
+
+def inquiry(tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Random,
+            skip: frozenset[str] = frozenset()) -> list[tuple[str, dict[str, Any]]]:
+    """A probe for one of the newest open questions plus its control (aether/core/questions.py); may be empty.
+
+    The question is drawn, not always the newest, so one whose answer cannot be submitted does not block the rest.
+    """
+    from aether.core import questions
+
+    open_tasks = _open_tasks(tasks, records, skip)
+    waiting = [q for q in questions.questions(records, tasks) if q["status"] == "open"][:10]
+    rng.shuffle(waiting)
+    for question in waiting:
+        probe = questions.probe_task(question, open_tasks, records)
+        others = questions.control_tasks(probe, open_tasks, records) if probe else []
+        if not others:
+            continue
+        mark = {"mode": "live", "selection": "question@1"}
+        return [(probe, {**mark, "arm": "question", "question": question["id"]}),
+                (rng.choice(others), {**mark, "arm": "control"})]
+    return []
 
 
 PROPERTY_TEXT = {
@@ -230,11 +247,15 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
     out.mkdir(parents=True, exist_ok=True)
     written_digests: list[dict[str, str]] = []
     lost: set[str] = set()  # tasks whose answer this run was known or broken: try other tasks
+    planned = inquiry(tasks, records, rng)[:count]
     for index in range(2 * count):  # a slot lost to a known or broken answer is retried on another task
         if len(written) >= count:
             break
-        task_id = choose_task(tasks, records, rng, frozenset(lost))
-        choice = dict(LAST_CHOICE)
+        if planned:
+            task_id, choice = planned.pop(0)
+        else:
+            task_id = choose_task(tasks, records, rng, frozenset(lost))
+            choice = dict(LAST_CHOICE)
         if task_id is None:
             print("every task is saturated for Reverse; idle")
             break
@@ -266,7 +287,8 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
                     "source": source, "prediction": {"p_accept": forecast(records, task_id, tasks)},
                     "generator": {"kind": "model", "name": "aether-reverse-cognitive", "cost": cost,
                                   "critic_revised": revised,
-                                  "selection": {key: choice.get(key) for key in ("mode", "selection", "score")},
+                                  "selection": {key: choice.get(key) for key in ("mode", "selection", "score", "question", "arm")
+                                                if choice.get(key) is not None},
                                   "feedback_records": len(own_records(records, task_id)[-FEEDBACK_RECORDS:])}}
         name = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{index:02d}-{digest[:12]}.json"
         (out / name).write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
