@@ -26,3 +26,5 @@ aether/memory/memory.db
 
 # Created when twin code runs locally; twins hold only manifest files
 twin_*/aether/memory/*.db
+.ruff_cache/
+.mypy_cache/
