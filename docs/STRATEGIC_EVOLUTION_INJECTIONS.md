@@ -160,3 +160,6 @@ Live source trees remain immutable to this mechanism. Permission for agents to
 change their own live code is a separate future gate requiring repeated replicated
 quality gains, security/privacy regression evidence, adversarial testing, reliable
 rollback/recovery, sustained continuity evidence, and explicit Owner authorization.
+
+Finished packages move whole (package, state and results) to `archive/strategic-injections/` in the private
+Aether-data repository; unfinished ones stay here.
