@@ -1,0 +1,10 @@
+{
+  "candidate_tree_sha256": "04626dbdb238ed0401c960ded8682e13a029cd34355f99312f2542015d9b2c52",
+  "package_id": "REVIEWED-PATCH-4d2329780057",
+  "parent_tree_sha256": "078614801dd07a2f59a21cd8065141e17e72c866b4ad73cad4177d98c2931860",
+  "post_check": "pending",
+  "promoted_at": "2026-12-24T19:55:30+00:00",
+  "schema": "twin-promotion-receipt@1",
+  "task_id": "waiting-answers",
+  "twin": "twin_revers"
+}
