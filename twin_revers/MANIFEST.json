@@ -1961,9 +1961,9 @@
       "sha256": "dc4a25c53b0757b81a99d80a97feb8ad585cc20f2c354de344ca1063983ddb7f"
     },
     {
-      "bytes": 149120,
+      "bytes": 148950,
       "path": "tests/capabilities-suite.ts",
-      "sha256": "2551356c649b50cce83d36da1dfea7f899e214d43981538f1b230063099e597f"
+      "sha256": "a316331c9825368cf4087ef932960eeba4200bf43b5bec0d332c4a4986c53123"
     },
     {
       "bytes": 183,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "384873a014a9b3b35b6492d8427182a77e7de33a",
-  "total_bytes": 4244774
+  "source_commit": "eb027c2c42aab4fa5a9a5dc66079502870c26b1a",
+  "total_bytes": 4244604
 }

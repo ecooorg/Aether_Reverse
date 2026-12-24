@@ -336,14 +336,14 @@
       "sha256": "0c9d3e848a98af75f9ea865623eefb260dbe55f6648b1aafd98e16426ff13de5"
     },
     {
-      "bytes": 35244,
+      "bytes": 35241,
       "path": "scripts/run_independent_ai_security_audit.py",
-      "sha256": "83bf21a180a475f99d29e6956bc3055e8eb0531532dc2eda43cc067bf617b0de"
+      "sha256": "c227fc73cdab3dc5c2f35629f3ab566d7a94299034c26a68150378dcfdd773e3"
     },
     {
-      "bytes": 12935,
+      "bytes": 13555,
       "path": "scripts/security_gate.py",
-      "sha256": "a86834ac2c899bd08e74b1e73be7b195cf34d31ab4d154c2163232d1beb39341"
+      "sha256": "4c8f39ee2a0cb02fb6717509ac8cacb0ecf78c3a87381d343cf84ff20008b6e2"
     },
     {
       "bytes": 8970,
@@ -391,9 +391,9 @@
       "sha256": "273e2c090e54fb7c758eef17c5955889577e1f6f96c0e5d3e1ba59a56528c001"
     },
     {
-      "bytes": 1119,
+      "bytes": 1131,
       "path": "scripts/validate_version.py",
-      "sha256": "f261f64b2fc28f0b2fec493288060c1f4c7209c2e55ee2e869e21ab727063715"
+      "sha256": "31ba8de0e9e4ae64e2fc65d3469117dde7eb641ffb8bcf8b361ff6c989e8921b"
     },
     {
       "bytes": 70,
@@ -806,9 +806,9 @@
       "sha256": "d95f9906c459f037cb9bda41178d9d129d9a514883ccbde5d9ba1998ee3f19ca"
     },
     {
-      "bytes": 7408,
+      "bytes": 7326,
       "path": "tests/test_security_gate.py",
-      "sha256": "d4e28b2d9e85e26e808607c148e36e129ab5cf94c8919ce97b68068bafaf904a"
+      "sha256": "1b6383d2c567db9ad13742cdf9d0ed0923d71e1882640f74f9192e41f92607ec"
     },
     {
       "bytes": 6212,
@@ -884,6 +884,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "c2ae35b0ef5e754b20ce1cab45afe34ccef4e847",
-  "total_bytes": 1456813
+  "source_commit": "e5e2008cb4385932ddd5612c6b92e5678f611b2b",
+  "total_bytes": 1457360
 }
