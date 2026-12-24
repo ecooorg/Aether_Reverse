@@ -68,7 +68,11 @@ jobs:
           trap 'rc=$?; [ "$rc" = 0 ] || echo "$rc" > ci-logs/04-generate-cyclonedx-sbom.exit' EXIT
           {
           mkdir -p ci-logs
+          # npm's SBOM generator requires a package version. Materialize it ephemerally from VERSION;
+          # committed package.json and package-lock.json remain version-free.
+          node --input-type=module -e "import fs from 'node:fs'; const version=fs.readFileSync('VERSION','utf8').trim(); const pkg=JSON.parse(fs.readFileSync('package.json','utf8')); const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8')); pkg.version=version; lock.version=version; lock.packages[''].version=version; fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\\n'); fs.writeFileSync('package-lock.json',JSON.stringify(lock,null,2)+'\\n');"
           if npm sbom --sbom-format cyclonedx > reverse.cdx.json 2> ci-logs/04-generate-cyclonedx-sbom.log; then rc=0; else rc=$?; fi
+          git checkout -- package.json package-lock.json
           [ "$rc" = 0 ] || echo "$rc" > ci-logs/04-generate-cyclonedx-sbom.exit
           exit "$rc"
           } > ci-logs/04-generate-cyclonedx-sbom.log 2>&1
@@ -80,7 +84,7 @@ jobs:
           trap 'rc=$?; [ "$rc" = 0 ] || echo "$rc" > ci-logs/05-check-sbom-is-non-empty-and-names-the-pa.exit' EXIT
           {
           mkdir -p ci-logs
-          if node -e "const p=require('./package.json'); const s=require('./reverse.cdx.json'); const expected='pkg:npm/'+p.name+'@'+p.version; if(s.bomFormat!=='CycloneDX'||s.metadata?.component?.purl!==expected) process.exit(1)" > ci-logs/05-check-sbom.log 2>&1; then rc=0; else rc=$?; fi
+          if node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); const v=fs.readFileSync('VERSION','utf8').trim(); const s=JSON.parse(fs.readFileSync('reverse.cdx.json','utf8')); const expected='pkg:npm/'+p.name+'@'+v; if(s.bomFormat!=='CycloneDX'||s.metadata?.component?.purl!==expected) process.exit(1)" > ci-logs/05-check-sbom.log 2>&1; then rc=0; else rc=$?; fi
           [ "$rc" = 0 ] || echo "$rc" > ci-logs/05-check-sbom.exit
           exit "$rc"
           } > ci-logs/05-check-sbom-is-non-empty-and-names-the-pa.log 2>&1
