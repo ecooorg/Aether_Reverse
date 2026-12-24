@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T17:15:53.230706+00:00",
+  "at": "2026-12-24T17:55:23.613695+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,7 +42,7 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "9853adc455117a022409327b6117093213967982c40df3e4347416516c57b6f0",
+    "trace_sha256": "805c83a0635aa8bf920761fca6cd8ef2ecd8cfd95b10dcfa211d33dbbbc0f8be",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
@@ -57,7 +57,7 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "id": "lab:gen_total_div_l1",
+    "id": "lab:clamped_total_l0",
     "score": 0.79
   },
   "goals": [
@@ -65,7 +65,7 @@
     "owner-lab-novelty"
   ],
   "lab": {
-    "candidates": 73,
+    "candidates": 86,
     "components": {
       "actionability": 1.0,
       "evidence_quality": 0.3,
@@ -77,27 +77,27 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "eligible": 57,
+    "eligible": 70,
     "mode": "live",
     "ranked": [
       {
-        "id": "lab:gen_total_div_l1",
+        "id": "lab:clamped_total_l0",
         "score": 0.79
       },
       {
-        "id": "lab:gen_total_div_l2",
+        "id": "lab:clamped_total_l1",
         "score": 0.79
       },
       {
-        "id": "lab:gen_total_div_l3",
+        "id": "lab:covered_points_l0",
         "score": 0.79
       },
       {
-        "id": "lab:local_peaks_l0",
+        "id": "lab:covered_points_l1",
         "score": 0.79
       },
       {
-        "id": "lab:local_peaks_l1",
+        "id": "lab:few_distinct_l0",
         "score": 0.79
       }
     ],
@@ -106,8 +106,8 @@
     ],
     "score": 0.79,
     "selection": "motivation@1",
-    "trace_sha256": "af12bc1b343f46126d3069c1eb914c190aa16bd2d2f297ea96b4b6c7e8864278",
-    "winner": "lab:gen_total_div_l1"
+    "trace_sha256": "1f254447499f6716d647cbb63f84cc052467f3027a09c5a5ad9533c6612329a8",
+    "winner": "lab:clamped_total_l0"
   },
   "mode": "live",
   "selection": "motivation@1"
