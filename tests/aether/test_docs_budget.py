@@ -103,10 +103,14 @@ def test_task_ids_have_one_ledger_in_next_md():
 
 
 def test_package_lock_root_version_matches_package_version():
+    canonical = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
-    assert lock["version"] == package["version"]
-    assert lock["packages"][""]["version"] == package["version"]
+    server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
+    assert package["version"] == canonical
+    assert lock["version"] == canonical
+    assert lock["packages"][""]["version"] == canonical
+    assert server["version"] == canonical
 
 
 def test_cg13_type_check_stays_pending_until_full_evidence():
