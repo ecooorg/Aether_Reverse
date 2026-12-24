@@ -117,7 +117,7 @@ This protocol does not enable self-modification, weaken gates, grant Lab promoti
 
 Package creation remains Owner-directed. Once an Owner-approved package is committed to `docs/strategic-injections/`, bounded intake processes tasks and records append-only results. Genesis and Reverse process the same package independently across `twin_genesis/` and `twin_revers/`; task target, twin manifest, executor identity and per-lane execution ID remain explicit. Invalid, stale, malformed, unsafe or failed proposals fail closed and are never counted as improvements.
 
-Current intake is proposal-only: candidate trees are hash-bound isolated snapshots. No candidate execution, receiver application, promotion or live-source mutation is authorized. A green intake run proves only that a proposal was processed and recorded. Full sandbox execution, receiver apply/rollback and independent Lab post-check remain open.
+Intake only makes proposals: candidate trees are hash-bound isolated snapshots, and a green intake run proves only that a proposal was recorded. Automatic intake is paused; the Owner enables it. Live source is never mutated.
 
 ## Relationship to the self-improvement lifecycle
 
@@ -148,12 +148,10 @@ Candidate trees must be immutable snapshots until receiver validation; the apply
 mechanism must support atomic full-tree replacement/patching with strict path
 containment, symlink rejection, source-manifest validation, resource ceilings,
 pre-apply snapshot, rollback and independent tests in disposable sandboxes.
-Untrusted candidate code is never executed on the trusted GitHub runner.
-
-The strategic injection intake currently creates inert proposals. It does not yet
-prove that all four lanes have a production-ready apply pipeline. Until receiver
-adapters, cross-repository twin distribution, sandbox execution, independent Lab
-post-checks and rollback are wired and tested, the lane status is proposal-only.
+Candidate code is executed only in Aether_Lab's isolated behavior exam (Owner
+decision 2026-12-24). `twin-promote.yml` applies a candidate only with both Lab
+verdicts for the exact trees; `twin-post-check.yml` undoes it unless Lab's
+post-check of the resulting twin passes within 48 hours.
 
 The ultimate goal is to qualify safe self-improvement, not to enable it prematurely.
 Live source trees remain immutable to this mechanism. Permission for agents to

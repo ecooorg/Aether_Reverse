@@ -18,7 +18,8 @@
 Checked against code and live runs on 2026-12-24. Product release: root VERSION.
 
 - Lab submissions run hourly (`scripts/lab_submit.py`). Reverse remembers what it sent, checks the Lab's published rules first, prefers unsolved tasks, counts answers still waiting for a verdict and forecasts from recent verdicts. `choose_task` and `forecast` are entry points of Lab's evolution exam.
-- Two experiments with control arms run inside the submissions: questions about surprising verdicts (`aether/core/questions.py`) and recall of own solutions to similar tasks. Neither has enough verdicts yet.
+- Two experiments with control arms run inside the submissions: questions about surprising verdicts (`aether/core/questions.py`) and recall of own solutions to similar tasks. Neither has enough verdicts yet: compare the arms at about 50 judged attempts each and record the result either way. The mechanism is described in `docs/AETHER_ARCHITECTURE.md`.
+- A promotion of a twin is `pending` until Lab's post-check; `twin-post-check.yml` keeps or undoes it.
 - `aether/core/transfer_validation.py` validates transfers and stores decisions in an append-only hash chain in the private directory named by `AETHER_LAB_LEDGER_DIR`.
 - `aether/llm/gemini_client.py::generate_routed` and `GeminiRoleAdapter` exist, but `config/model_profiles.json` is deliberately empty, so the router blocks every selection until measured profiles exist.
 - `config/agent-contract-manifest.json` defines the role, handoff and lifecycle contract shared with Genesis; it is not an end-to-end integration proof.

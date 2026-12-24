@@ -18,6 +18,18 @@ This document describes the optional Python cognitive subsystem under `aether/` 
 
 Motivation combines evidence-grounded signals such as knowledge gaps, information gain, noise-aware prediction error, novelty, goal relevance, actionability, cost and risk. Research Goals are proposals in an Owner/System/Development/Research hierarchy; they may resolve to `no_action` when no useful safe task exists. Scores and goals do not grant execution or source-mutation authority.
 
+## The loop with the Lab: forecast, surprise, question
+
+This is where motivation meets real outcomes. `scripts/lab_submit.py` runs hourly with six attempts; `aether/core/initiative.py` publishes the same signals for the pulse. The mechanism belongs to Reverse alone; Genesis works on a different principle.
+
+1. **Choose.** Open tasks are ranked by expected novelty plus exploration. A task already chosen again and again loses appeal (satiation), each answer still waiting for its verdict halves it (`WAITING_FADE`), and each accepted answer leaves a fifth (`SOLVED_VALUE`). Before satiation Reverse repeated one goal 193 times in a row; before it counted waiting answers, its choice was slightly worse than chance in a simulated Lab (2026-12-24).
+2. **Forecast.** Before sending, Reverse states its chance of acceptance: rates per task, family and overall, where a verdict counts half after 40 newer ones.
+3. **Be surprised.** A verdict that misses the forecast by 0.6 or more becomes a question (`aether/core/questions.py`): does this hold for the whole family or only for this task? One attempt probes it on a sibling task and one goes to a comparable random task as a control.
+4. **Recall.** Half of the time, by a coin, the prompt shows Reverse's own accepted answers to similar tasks; the other half is the control.
+5. **Implement and check.** Gemini writes the program; that part is the external model's work, not Reverse's. Reverse checks the Lab's published rules and its memory of sent answers before an attempt is spent. A critic's revision is kept only if it breaks no rule.
+
+Questions and answers are in `aether/state/questions.json`. A question is so far one template ("will it happen again?"), and one probe is weak evidence. Neither experiment shows anything until each arm has about 50 judged attempts; if questions surprise no more often than their control, they are decoration and the documents must say so. `choose_task` and `forecast` are measured by the Lab's evolution exam; questions, recall and generation are not.
+
 ## Memory, sleep and reflection
 
 Memory actions are validated against explicit field, size and replacement rules before persistence. Sleep-time consolidation may summarize SQLite history, index Reverse source, checkpoint the WAL and create a reflection. A reflection is an archival hypothesis or lesson, not a verified fact or authorization to change source.

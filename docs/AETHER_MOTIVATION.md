@@ -110,6 +110,8 @@ Every transition must leave a structured trace: input observation/evidence IDs, 
 
 The right to take no action is mandatory behavior. If no significant task exists, data is insufficient, risk/cost is high or the budget is exhausted, the correct result is `no_action` / wait, not artificially generated activity.
 
+The part of this loop that already runs on real outcomes, with its control arms and limits, is described in `docs/AETHER_ARCHITECTURE.md`, "The loop with the Lab".
+
 ## 6. Reflexion and learning from experience
 
 For significant actions, failed hypotheses, unexpected results and rollbacks, create a structured lesson:
