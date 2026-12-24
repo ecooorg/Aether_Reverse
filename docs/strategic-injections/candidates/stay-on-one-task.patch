@@ -1,0 +1,15 @@
+diff --git a/scripts/lab_submit.py b/scripts/lab_submit.py
+index 151125f..3b44074 100644
+--- a/scripts/lab_submit.py
++++ b/scripts/lab_submit.py
+@@ -41,8 +41,8 @@ SATURATION = 12
+ PARK_HOURS = 24
+ EXPLORATION = 0.3
+ RECALLED = 2
+-WAITING_LIMIT = 3  # unjudged submissions per task; more would be written without having seen any verdict
+-WIDE_CHOICE = 1 / 6  # share of choices over all open tasks; the others go to tasks Reverse has not solved
++WAITING_LIMIT = 12  # unjudged submissions per task; more would be written without having seen any verdict
++WIDE_CHOICE = 1.0  # share of choices over all open tasks; the others go to tasks Reverse has not solved
+ 
+ 
+ def fetch(name: str) -> bytes | None:
