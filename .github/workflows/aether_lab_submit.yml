@@ -70,6 +70,15 @@ jobs:
                   time.sleep(min(wait, 60))
           PY
       - run: pip install -r aether/requirements.lock
+      - name: Read what the newest runs already sent (the lab pulls the same 24 runs; verdicts can lag)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p queue
+          for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/aether_lab_submit.yml/runs?status=success&per_page=24" --jq '.workflow_runs[].id'); do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n lab-submissions -D "queue/$run" 2>/dev/null || echo "run $run has no readable submissions"
+          done
+          echo "$(find queue -name '*.json' | wc -l) submissions of earlier runs"
       - name: Propose candidates for the lab
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -86,7 +95,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
           AETHER_LAB_LEDGER_DIR: ${{ github.workspace }}/.private-data/lab/lab-ledger
         # a failure here is a real defect and must turn the run red (it was hidden by `|| echo` until 4.89)
-        run: python scripts/lab_submit.py --out out --project-sha "$GITHUB_SHA" --count 6  # 6 per hour = the lab intake per session; 3 could never reach C5.1's 100 judged attempts
+        run: python scripts/lab_submit.py --out out --queue queue --project-sha "$GITHUB_SHA" --count 6  # 6 per hour = the lab intake per session; 3 could never reach C5.1's 100 judged attempts
       - name: Hand the submissions to the lab (artifact; the lab pulls it read-only, Core C2)
         if: ${{ hashFiles('out/*.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

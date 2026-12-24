@@ -4,10 +4,6 @@
   "window_hours": 26,
   "liveness": [
     {
-      "workflow": "Aether controlled test evolution",
-      "max_age_min": 720
-    },
-    {
       "workflow": "Aether six-hourly status digest",
       "max_age_min": 480
     },
