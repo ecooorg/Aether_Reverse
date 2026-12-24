@@ -41,8 +41,6 @@ SATURATION = 12
 PARK_HOURS = 24
 EXPLORATION = 0.3
 RECALLED = 2
-FORECAST_HALF_LIFE = 40
-FORECAST_PRIOR = 2.0
 WAITING_LIMIT = 3  # unjudged submissions per task; more would be written without having seen any verdict
 WIDE_CHOICE = 1 / 6  # share of choices over all open tasks; the others go to tasks Reverse has not solved
 
@@ -204,19 +202,14 @@ def choose_task(tasks: dict[str, Any], records: list[dict[str, Any]], rng: rando
     LAST_CHOICE.clear()
     if not open_tasks:
         return None
-    rows = history(records, tasks)
-    counts = {verdict: Counter(r["task"]["id"] for r in records if r["project"]["id"] == PROJECT
-                               and r["verdict"] == verdict) for verdict in ("pending", "accepted")}
-    signals = initiative.satiate(initiative.lab_task_signals(
+    report = initiative.choose(initiative.satiate(initiative.lab_task_signals(
         open_tasks, records, PROJECT, now, relevance=initiative.goal_relevance("owner-lab-novelty")),
-        initiative.history_rows())
-    report = initiative.choose(initiative.expect_answers(
-        signals, counts["pending"], counts["accepted"],
-        {task_id: float(_predict(rows, tasks, task_id)["p_validated"]) for task_id in open_tasks}), now=now)
+        initiative.history_rows()), now=now)
     winner = report.get("winner")
     if isinstance(winner, str) and winner.startswith("lab:") and winner[4:] in open_tasks:
         LAST_CHOICE.update({**report, "pool": pool})
         return winner[4:]
+    rows = history(records, tasks)
     scored = []
     for task_id in open_tasks:
         mine = own_records(records, task_id)
@@ -342,26 +335,9 @@ def clean(text: str) -> str:
 
 
 def forecast(records: list[dict[str, Any]], task_id: str, tasks: dict[str, Any] | None = None) -> float:
-    """Acceptance forecast sent to the lab: Reverse's acceptance rate on this task, shrunk to its family and to all
-    tasks, where a verdict counts half after ``FORECAST_HALF_LIFE`` newer ones. The generator, its prompt and the
-    rules change, so old verdicts describe another agent: on 855 real records this cut the squared error of the
-    later half from 0.144 to 0.122 with the half-life chosen on the earlier half."""
+    """Reverse's self-model forecast for the lab: the outcome predictor's p_validated for this task."""
     tasks = tasks or {}
-    judged = [r for r in records if r["project"]["id"] == PROJECT and r["verdict"] in ("accepted", "rejected", "failed")]
-    here = family(task_id, tasks.get(task_id, {}))
-    sums = {"all": [1.0, 2.0], "family": [0.0, 0.0], "task": [0.0, 0.0]}  # weighted accepted, weighted all
-    for age, r in enumerate(reversed(judged)):
-        weight, hit = 0.5 ** (age / FORECAST_HALF_LIFE), r["verdict"] == "accepted"
-        other = r["task"]["id"]
-        for name, belongs in (("all", True), ("family", family(other, tasks.get(other, {})) == here),
-                              ("task", other == task_id)):
-            if belongs:
-                sums[name][0] += weight * hit
-                sums[name][1] += weight
-    p = sums["all"][0] / sums["all"][1]
-    for name in ("family", "task"):
-        p = (sums[name][0] + FORECAST_PRIOR * p) / (sums[name][1] + FORECAST_PRIOR)
-    return round(p, 4)
+    return float(_predict(history(records, tasks), tasks, task_id)["p_validated"])
 
 
 def critique(source: str, task: dict[str, Any], generate: Callable[..., str]) -> tuple[str, bool]:
