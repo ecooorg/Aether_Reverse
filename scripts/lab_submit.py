@@ -5,6 +5,8 @@ Reverse brings its own cognitive mechanisms to the lab (4.85):
 - goal choice with Reverse's outcome predictor (``aether.core.outcome_predictor.predict``: Beta-style shrinkage from task
   to family to global), ranking open tasks by expected novelty plus an exploration bonus;
 - its self-model forecast: the predictor's ``p_validated`` is sent as the acceptance forecast;
+- recall by analogy: half of the time the prompt shows Reverse's own accepted answers to similar tasks, the other
+  half is the control;
 - generation with its own Gemini layer (model cascade, per-pulse budgets) and Reflexion-style lessons: the judge's
   verdicts on Reverse's earlier candidates for the task are in the prompt;
 - an independent critic pass (the strong cascade) that checks the candidate against the rules and examples and may
@@ -22,6 +24,7 @@ import json
 import math
 import os
 import random
+import re
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,6 +37,7 @@ FEEDBACK_RECORDS = 4
 SATURATION = 12
 PARK_HOURS = 24
 EXPLORATION = 0.3
+RECALLED = 2
 
 
 def fetch(name: str) -> bytes | None:
@@ -159,6 +163,45 @@ def inquiry(tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Ra
     return []
 
 
+def _words(task: dict[str, Any]) -> set[str]:
+    return set(re.findall(r"[a-z]+", str(task.get("description") or "").lower()))
+
+
+def similar_solved(task_id: str, tasks: dict[str, Any], records: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """(task, sha256) of Reverse's own newest accepted answer for the solved tasks whose descriptions share the most
+    words with this one; other tasks only, nothing from other projects."""
+    mine = _words(tasks[task_id])
+    newest = {r["task"]["id"]: r["candidate"]["sha256"] for r in records
+              if r["project"]["id"] == PROJECT and r["verdict"] == "accepted" and r["task"]["id"] != task_id
+              and r["task"]["id"] in tasks and tasks[r["task"]["id"]].get("kind") == tasks[task_id].get("kind")}
+    scored = []
+    for other, digest in newest.items():
+        theirs = _words(tasks[other])
+        overlap = len(mine & theirs) / len(mine | theirs) if mine | theirs else 0.0
+        if overlap > 0:
+            scored.append((-overlap, other, digest))
+    return [(other, digest) for _, other, digest in sorted(scored)[:RECALLED]]
+
+
+def recall(task_id: str, tasks: dict[str, Any], records: list[dict[str, Any]], rng: random.Random,
+           fetcher: Callable[[str], bytes | None]) -> tuple[str, dict[str, Any]]:
+    """Analogy from Reverse's own experience, with a control arm: a coin decides whether the recalled answers are
+    shown, so their effect on the judge's verdicts can be measured. Returns (prompt part, mark); both are empty when
+    there is nothing to recall."""
+    found = []
+    for other, digest in similar_solved(task_id, tasks, records):
+        raw = fetcher(f"candidates/{other}/{digest}.py")
+        if raw:
+            found.append((other, raw.decode()))
+    if not found:
+        return "", {}
+    if rng.random() < 0.5:
+        return "", {"arm": "control", "tasks": [other for other, _ in found]}
+    shown = "\n".join(f"Task: {tasks[other]['description']}\n{source}" for other, source in found)
+    text = ("Your own accepted solutions to related tasks. Reuse an idea only where it fits; this task differs:\n" + shown)
+    return text, {"arm": "recall", "tasks": [other for other, _ in found]}
+
+
 PROPERTY_TEXT = {
     "permutation": "the result must not depend on the order of the values",
     "duplication": "the result must be the same if every value appears twice (values + values)",
@@ -263,7 +306,9 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
         known = [s.decode() for s in (fetcher(f"candidates/{task_id}/{d}.py") for d in accepted[:4]) if s]
         calls_before, tokens_before = usage()
         started = time.monotonic()
-        source = clean(generate(build_prompt(task_id, tasks[task_id], records, known)))
+        prompt = build_prompt(task_id, tasks[task_id], records, known)
+        recalled, recall_mark = recall(task_id, tasks, records, rng, fetcher)
+        source = clean(generate(f"{prompt}\n\n{recalled}" if recalled else prompt))
         source, revised = critique(source, tasks[task_id], generate)
         calls_after, tokens_after = usage()
         cost = {"requests": calls_after - calls_before, "tokens": tokens_after - tokens_before,
@@ -286,6 +331,7 @@ def run(out: Path, project_sha: str, count: int, generate: Callable[[str], str],
         document = {"schema": "lab-submission@1", "project": PROJECT, "project_sha": project_sha, "task": task_id,
                     "source": source, "prediction": {"p_accept": forecast(records, task_id, tasks)},
                     "generator": {"kind": "model", "name": "aether-reverse-cognitive", "cost": cost,
+                                  **({"recall": recall_mark} if recall_mark else {}),
                                   "critic_revised": revised,
                                   "selection": {key: choice.get(key) for key in ("mode", "selection", "score", "question", "arm")
                                                 if choice.get(key) is not None},
