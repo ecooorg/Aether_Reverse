@@ -16,9 +16,9 @@
       "sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c"
     },
     {
-      "bytes": 30361,
+      "bytes": 30368,
       "path": "NEXT.md",
-      "sha256": "56a60b3e1d43626ea16d6c08d8919fcc9f9bfa3be6eb625ca62aa5699dc99b8a"
+      "sha256": "47141f176100d5acf0bf4da070000b1ab06d007495ea5d79d4bf471c76fdd9d1"
     },
     {
       "bytes": 5958,
@@ -796,9 +796,9 @@
       "sha256": "e52e28f56a697dcd6291b9191c40654a377bbb2dcc54a3b67ed75c4de466fdca"
     },
     {
-      "bytes": 1290,
+      "bytes": 1107,
       "path": "scripts/validate_version.py",
-      "sha256": "03a997b723ec4386c0daeb44b3ddea91a5e1fa953c49ba91301418255c96b97c"
+      "sha256": "992d4d983a1f376665127c074dfda957b5f5d895c8005198699ed51ca9db59df"
     },
     {
       "bytes": 190,
@@ -1961,9 +1961,9 @@
       "sha256": "dc4a25c53b0757b81a99d80a97feb8ad585cc20f2c354de344ca1063983ddb7f"
     },
     {
-      "bytes": 149237,
+      "bytes": 149120,
       "path": "tests/capabilities-suite.ts",
-      "sha256": "3160791efd52b27961d8a1a4ec22862450d4b89372862f100cb91bd0aed1610c"
+      "sha256": "2551356c649b50cce83d36da1dfea7f899e214d43981538f1b230063099e597f"
     },
     {
       "bytes": 183,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "35f675a8613b0288470f5682d7b1c9cb41aa8990",
-  "total_bytes": 4246064
+  "source_commit": "96a3f8dcd32ea6fa10e63c737fa0028ab238bb4a",
+  "total_bytes": 4245771
 }
