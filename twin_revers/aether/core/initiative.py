@@ -39,6 +39,8 @@ OWNER_GOALS = (
          safe_method="submissions only; the lab executes candidates in its own sandbox"),
 )
 GOAL_IDS = {goal.id for goal in OWNER_GOALS}
+WAITING_FADE = 0.5  # what is left of a task's appeal per submission still waiting for its verdict
+SOLVED_VALUE = 0.2  # and per accepted answer
 
 
 def ensure_owner_goals() -> list[str]:
@@ -161,6 +163,25 @@ def satiate(signals: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[d
         faded.append({**signal, "novelty": signal["novelty"] * factor,
                       "information_gain": signal["information_gain"] * factor})
     return faded
+
+
+def expect_answers(signals: list[dict[str, Any]], waiting: dict[str, int], accepted: dict[str, int],
+                   chance: dict[str, float]) -> list[dict[str, Any]]:
+    """Value one more submission by what it can still add.
+
+    An answer already on its way will teach most of what the next one could, so each one halves the gap, the
+    information gain and the novelty. Actionability is the chance that this submission brings the first accepted
+    answer: likely to be accepted, while none of those on their way is; a solved task rarely yields a new answer.
+    Without this the same task won every slot until ``WAITING_LIMIT`` answers were out.
+    """
+    valued = []
+    for signal in signals:
+        task_id = signal["id"].removeprefix("lab:")
+        sent, p = waiting.get(task_id, 0), _clip(chance.get(task_id, 0.5))
+        fade = WAITING_FADE ** sent
+        valued.append({**signal, **{key: signal[key] * fade for key in ("knowledge_gap", "information_gain", "novelty")},
+                       "actionability": _clip(p * (1.0 - p) ** sent * SOLVED_VALUE ** accepted.get(task_id, 0))})
+    return valued
 
 
 def history_rows() -> list[dict[str, Any]]:
