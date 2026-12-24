@@ -20,3 +20,6 @@ __pycache__/
 
 # Live memory database: kept in the private ecooorg/Aether-data (scripts/memory_store.py), never in main
 aether/memory/memory.db
+
+# Generated npm package artifacts
+/dist-packages/
