@@ -1,0 +1,27 @@
+name: Validate version metadata
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+      - package.json
+      - package-lock.json
+      - server.json
+      - src/core-version.ts
+      - scripts/validate_version.py
+      - .github/workflows/versioning.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: version-validation
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python3 scripts/validate_version.py
