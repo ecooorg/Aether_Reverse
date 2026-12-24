@@ -1,0 +1,117 @@
+{
+  "answered": [],
+  "arms": {
+    "control": {
+      "judged": 0,
+      "surprising": 0
+    },
+    "question": {
+      "judged": 0,
+      "surprising": 0
+    }
+  },
+  "open": [
+    {
+      "asked_at": "2026-12-20T23:15:08Z",
+      "expected": false,
+      "family": "drops_by",
+      "forecast": 0.8619,
+      "id": "q-fc1da25ade4f",
+      "source_task": "drops_by_l3",
+      "status": "open",
+      "text": "drops_by_l3 failed although I forecast 0.86 for acceptance. Is that true of the whole family drops_by, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-20T15:14:12Z",
+      "expected": true,
+      "family": "balanced_mod",
+      "forecast": 0.3564,
+      "id": "q-a6ebfa7e35c0",
+      "source_task": "balanced_mod_l0",
+      "status": "open",
+      "text": "balanced_mod_l0 passed although I forecast 0.36 for acceptance. Is that true of the whole family balanced_mod, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-20T14:14:11Z",
+      "expected": false,
+      "family": "pairs_summing",
+      "forecast": 0.7744,
+      "id": "q-dd19c3d978c8",
+      "source_task": "pairs_summing_l2",
+      "status": "open",
+      "text": "pairs_summing_l2 failed although I forecast 0.77 for acceptance. Is that true of the whole family pairs_summing, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-20T14:14:11Z",
+      "expected": true,
+      "family": "subarrays_to",
+      "forecast": 0.2382,
+      "id": "q-bc6da44041a7",
+      "source_task": "subarrays_to_l0",
+      "status": "open",
+      "text": "subarrays_to_l0 passed although I forecast 0.24 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-20T04:13:45Z",
+      "expected": true,
+      "family": "distinct_windows",
+      "forecast": 0.3808,
+      "id": "q-e70f43306c7d",
+      "source_task": "distinct_windows_l3",
+      "status": "open",
+      "text": "distinct_windows_l3 passed although I forecast 0.38 for acceptance. Is that true of the whole family distinct_windows, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-19T20:15:00Z",
+      "expected": true,
+      "family": "drops_by",
+      "forecast": 0.3122,
+      "id": "q-19d59d92c79e",
+      "source_task": "drops_by_l3",
+      "status": "open",
+      "text": "drops_by_l3 passed although I forecast 0.31 for acceptance. Is that true of the whole family drops_by, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-19T12:13:35Z",
+      "expected": false,
+      "family": "distinct_windows",
+      "forecast": 0.6291,
+      "id": "q-c17db520efcd",
+      "source_task": "distinct_windows_l3",
+      "status": "open",
+      "text": "distinct_windows_l3 failed although I forecast 0.63 for acceptance. Is that true of the whole family distinct_windows, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-19T09:13:51Z",
+      "expected": false,
+      "family": "balanced_mod",
+      "forecast": 0.7029,
+      "id": "q-384a9c7ffa60",
+      "source_task": "balanced_mod_l1",
+      "status": "open",
+      "text": "balanced_mod_l1 failed although I forecast 0.70 for acceptance. Is that true of the whole family balanced_mod, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-19T00:12:55Z",
+      "expected": false,
+      "family": "lis_gap",
+      "forecast": 0.7,
+      "id": "q-afd609969c94",
+      "source_task": "lis_gap_l3",
+      "status": "open",
+      "text": "lis_gap_l3 failed although I forecast 0.70 for acceptance. Is that true of the whole family lis_gap, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-18T18:13:37Z",
+      "expected": false,
+      "family": "subarrays_to",
+      "forecast": 0.714,
+      "id": "q-f1f1c0d2da21",
+      "source_task": "subarrays_to_l1",
+      "status": "open",
+      "text": "subarrays_to_l1 failed although I forecast 0.71 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
+    }
+  ],
+  "open_total": 20,
+  "schema": "reverse-questions@1"
+}
