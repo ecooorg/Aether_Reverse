@@ -614,9 +614,13 @@ jobs:
           python3 scripts/memory_store.py stage
           if ! git diff --cached --quiet; then
             git commit -m "chore(aether): finalize G5 iteration evidence"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
+            for attempt in 1 2 3 4; do  # another push can land between the rebase and this one
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then break; fi
+              if [ "$attempt" = 4 ]; then echo "main kept moving; nothing was pushed" >&2; exit 1; fi
+              sleep $((attempt * 3))
+            done
           fi
       - name: Verify G5 owner authorization permalink
         id: g5-owner-authorization
@@ -682,9 +686,13 @@ jobs:
             git config merge.aether-sqlite.driver "python3 scripts/merge_memory_db.py %O %A %B"  # row-level merge of memory.db on rebase
             git add aether/state/g5_codelet_activation.json
             git commit -m "chore(aether): persist guarded G5 mode transition"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
+            for attempt in 1 2 3 4; do  # another push can land between the rebase and this one
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then break; fi
+              if [ "$attempt" = 4 ]; then echo "main kept moving; nothing was pushed" >&2; exit 1; fi
+              sleep $((attempt * 3))
+            done
           fi
       - name: Notify owner about G5 activation or rollback
         if: always() && steps.g5-activation.outcome == 'success' && (steps.g5-activation.outputs.action == 'activate' || steps.g5-activation.outputs.action == 'rollback')
