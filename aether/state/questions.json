@@ -14,24 +14,34 @@
   ],
   "arms": {
     "control": {
-      "judged": 2,
+      "judged": 3,
       "surprising": 1
     },
     "question": {
-      "judged": 2,
+      "judged": 3,
       "surprising": 1
     }
   },
   "open": [
     {
-      "asked_at": "2026-12-24T21:12:17Z",
+      "asked_at": "2026-12-24T22:12:31Z",
       "expected": false,
       "family": "few_distinct",
       "forecast": 0.6849,
-      "id": "q-e01af1cedfa8",
-      "source_task": "few_distinct_l1",
+      "id": "q-432adf51726f",
+      "source_task": "few_distinct_l0",
       "status": "open",
-      "text": "few_distinct_l1 failed although I forecast 0.68 for acceptance. Is that true of the whole family few_distinct, or only of this task?"
+      "text": "few_distinct_l0 failed although I forecast 0.68 for acceptance. Is that true of the whole family few_distinct, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-24T22:12:30Z",
+      "expected": false,
+      "family": "longest_sum_at_most",
+      "forecast": 0.9378,
+      "id": "q-a7785fa23966",
+      "source_task": "longest_sum_at_most_l0",
+      "status": "open",
+      "text": "longest_sum_at_most_l0 failed although I forecast 0.94 for acceptance. Is that true of the whole family longest_sum_at_most, or only of this task?"
     },
     {
       "asked_at": "2026-12-20T23:15:08Z",
@@ -112,18 +122,8 @@
       "source_task": "lis_gap_l3",
       "status": "open",
       "text": "lis_gap_l3 failed although I forecast 0.70 for acceptance. Is that true of the whole family lis_gap, or only of this task?"
-    },
-    {
-      "asked_at": "2026-12-18T18:13:37Z",
-      "expected": false,
-      "family": "subarrays_to",
-      "forecast": 0.714,
-      "id": "q-f1f1c0d2da21",
-      "source_task": "subarrays_to_l1",
-      "status": "open",
-      "text": "subarrays_to_l1 failed although I forecast 0.71 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
     }
   ],
-  "open_total": 20,
+  "open_total": 21,
   "schema": "reverse-questions@1"
 }

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T21:45:50.397004+00:00",
+  "at": "2026-12-24T22:15:55.648259+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,72 +42,72 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "c0f80de8dbf83db92d17c3d12527e9b8528f2bf3b90ad4c6625a6539d83289bc",
+    "trace_sha256": "6d25cee182c4b5df7f21176e9ae420c0393b8d0abee3f792c2fb8749057f6321",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.3,
+      "evidence_quality": 0.35,
       "goal_relevance": 1.0,
-      "information_gain": 1.0,
+      "information_gain": 0.75,
       "knowledge_gap": 1.0,
-      "novelty": 1.0,
-      "prediction_error": 0.5,
-      "resource_cost": 0.2,
+      "novelty": 0.7071067811865475,
+      "prediction_error": 0.9378,
+      "resource_cost": 0.0914,
       "risk": 0.0
     },
-    "id": "lab:covered_points_l0",
-    "score": 0.79
+    "id": "lab:longest_sum_at_most_l0",
+    "score": 0.796209
   },
   "goals": [
     "owner-evolution-lineage",
     "owner-lab-novelty"
   ],
   "lab": {
-    "candidates": 95,
+    "candidates": 98,
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.3,
+      "evidence_quality": 0.35,
       "goal_relevance": 1.0,
-      "information_gain": 1.0,
+      "information_gain": 0.75,
       "knowledge_gap": 1.0,
-      "novelty": 1.0,
-      "prediction_error": 0.5,
-      "resource_cost": 0.2,
+      "novelty": 0.7071067811865475,
+      "prediction_error": 0.9378,
+      "resource_cost": 0.0914,
       "risk": 0.0
     },
-    "eligible": 78,
+    "eligible": 81,
     "mode": "live",
     "ranked": [
       {
-        "id": "lab:covered_points_l0",
-        "score": 0.79
-      },
-      {
-        "id": "lab:covered_points_l1",
-        "score": 0.79
-      },
-      {
-        "id": "lab:covered_points_l2",
-        "score": 0.79
-      },
-      {
-        "id": "lab:covered_points_l3",
-        "score": 0.79
+        "id": "lab:longest_sum_at_most_l0",
+        "score": 0.796209
       },
       {
         "id": "lab:few_distinct_l3",
+        "score": 0.79
+      },
+      {
+        "id": "lab:gen_total_div_l2",
+        "score": 0.79
+      },
+      {
+        "id": "lab:gen_total_div_l3",
+        "score": 0.79
+      },
+      {
+        "id": "lab:last_left_l1",
         "score": 0.79
       }
     ],
     "rejected_reasons": [
       "expired_evidence"
     ],
-    "score": 0.79,
+    "score": 0.796209,
     "selection": "motivation@1",
-    "trace_sha256": "2ecb04079b781cd41f78ecb372f2ac5da8b98e805b453bfa0deeda47b1828a76",
-    "winner": "lab:covered_points_l0"
+    "trace_sha256": "03d9c1eb527b91cad07d262d0207e1dbef826883d0dcaf73af82705e250b873a",
+    "winner": "lab:longest_sum_at_most_l0"
   },
   "mode": "live",
   "selection": "motivation@1"
