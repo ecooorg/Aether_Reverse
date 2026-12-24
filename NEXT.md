@@ -157,6 +157,7 @@ The actionable backlog is the set of task IDs and checkboxes inside Packages 1â€
 ## 9. Evidence and verification
 
 - Rehearsal of 2026-12-24: exam runs `51654648507` and `51655566645` (helpful, `IMPROVED`), `51655742287` and `51655885716` (harmful, `NOT_IMPROVED`), `51656383259` (second exam refused); promotion `51656548154`, rollback `51656750678`, promotion again `51656848565`, two refusals `51656588324` and `51656629097`.
+- First post-checks, 2026-12-24: `twin_genesis` run `51665653464` passed, but its gain did not repeat clearly (`solving` +0.029, below significance); `twin_revers` run `51666288811` passed and its gain repeated (`choice` +0.053 and +0.061). Undoing a failed post-check is covered by tests, not yet by a live run.
 - Run IDs and exact SHAs belong here only when they change an active task's acceptance evidence; do not paste full logs.
 - CG-13 (host-side `tsc --noEmit`) passed on source SHA `f559b5cf69ed9951c4df6d8049c1cc76ad6e9dc6`. Keep the task in progress until Package 5 is reached under the required Package 1â€“4 execution order.
 - Earlier run-by-run entries are in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_2026-12-24.md`. They are history, not instructions.
