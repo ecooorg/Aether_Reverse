@@ -4,10 +4,7 @@ on:
     branches: [main]
     paths:
       - VERSION
-      - package.json
-      - package-lock.json
-      - server.json
-      - src/core-version.ts
+      - src/version.ts
       - scripts/validate_version.py
       - .github/workflows/versioning.yml
   workflow_dispatch:
