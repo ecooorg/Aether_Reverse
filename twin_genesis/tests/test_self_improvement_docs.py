@@ -60,7 +60,7 @@ def test_four_repository_sync_manifest_and_matrix() -> None:
     assert manifest["canonical_source"]["mirror_repositories"] == manifest["repositories"]
     assert manifest["shared_core"]["version"] == "v8"
     assert manifest["shared_core"]["sha256"] == (
-        "8c63eabaf12f9c6eafa923f11054312d68edf72ae1a7fbcd3326d4265fb73fcc"
+        "2464dfbdd8c65bb384f90728278bb1712d0a750bd7dbd77c2b45207cbd78ac82"
     )
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
@@ -143,3 +143,15 @@ def test_retired_arena_target_metadata_is_archived() -> None:
 
 def test_release_notes_are_not_active_documents() -> None:
     assert not (ROOT / "CHANGELOG.md").exists()
+
+def test_version_workflow_is_read_only_and_uses_root_version() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "versioning.yml").read_text(encoding="utf-8")
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert "python scripts/validate_version.py" in workflow
+    assert "contents: read" in workflow
+    assert 'dynamic = ["version"]' in project
+    assert '[tool.hatch.version]' in project and 'path = "VERSION"' in project
+    for forbidden in ("contents: write", "git push", "git tag", "gh release", "release_version.py", "VERSION_CYCLE"):
+        assert forbidden not in workflow
+    for retired in ("VERSION_CYCLE", "VERSION_CYCLES.json", "scripts/release_version.py"):
+        assert not (ROOT / retired).exists()
