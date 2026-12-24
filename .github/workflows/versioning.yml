@@ -3,12 +3,14 @@ on:
   push:
     branches: [main]
     paths:
+      - VERSION
       - package.json
       - package-lock.json
       - server.json
       - src/version.ts
       - tests/capabilities-suite.ts
       - scripts/validate_version.py
+      - .github/workflows/versioning.yml
   workflow_dispatch:
 permissions:
   contents: read
