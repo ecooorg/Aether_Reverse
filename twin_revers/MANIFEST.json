@@ -6,9 +6,9 @@
       "sha256": "4bd8f58e085e3d941e631e685c0769b7f9e83a0d4fcefe906352b98ed7eb203e"
     },
     {
-      "bytes": 73131,
+      "bytes": 73225,
       "path": "AGENTS.md",
-      "sha256": "7b5ec64a6ddacd68f86378d96c68241f7501e0b868c43180695242f6dd149f95"
+      "sha256": "abee6dd775c8a1bc0182f50a3f5d5de5980ab2addd01ed42cfe6c097c24a8e47"
     },
     {
       "bytes": 1060,
@@ -16,9 +16,9 @@
       "sha256": "0cf518624b1b1cb477aa2c515ccfeca21249cd2ba51456e380d70f38e2efa11c"
     },
     {
-      "bytes": 30363,
+      "bytes": 30361,
       "path": "NEXT.md",
-      "sha256": "6f333af571f30bfd938eeec093fa1dab859570c0ed76e5391c5faad584956131"
+      "sha256": "56a60b3e1d43626ea16d6c08d8919fcc9f9bfa3be6eb625ca62aa5699dc99b8a"
     },
     {
       "bytes": 5958,
@@ -2329,6 +2329,6 @@
   "repository": "ecooorg/Aether_Reverse",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
-  "source_commit": "f938728a6cb5974d56cbe994d8476d58242668a8",
-  "total_bytes": 4245626
+  "source_commit": "ec2a90a338cb69e8f07cd53105f769bec80ab65e",
+  "total_bytes": 4245718
 }
