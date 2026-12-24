@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 44955,
+      "bytes": 45510,
       "path": "AGENTS.md",
-      "sha256": "8b91e8ae2016a768d1957705c7e4e914ed04324f0aa4182f37d47665da5acff9"
+      "sha256": "7d49963fe8585e9dfa1ec105cd7535c05bf0bf6678dc45df62f85511d3a66f9b"
     },
     {
       "bytes": 8950,
@@ -209,6 +209,11 @@
       "bytes": 2135,
       "path": "docs/decisions/0002-rootless-worker.md",
       "sha256": "40f1cebde6c81a70109759472abfcf109e958235b949898afc4a99d7c2be288d"
+    },
+    {
+      "bytes": 18284,
+      "path": "execution-register.json",
+      "sha256": "629feddda619ba436822cc4286e3c693f25f82ecda3713dff8a0aff50fbb32de"
     },
     {
       "bytes": 962,
@@ -894,6 +899,6 @@
   "repository": "ecooorg/Aether_Genesis",
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_genesis",
-  "source_commit": "5ccf58942f1fe5a12c12133e4f1b53084ef9d2b5",
-  "total_bytes": 1441799
+  "source_commit": "9a66fc50b0a362e05fd898fbf6f647252ea51612",
+  "total_bytes": 1460638
 }
