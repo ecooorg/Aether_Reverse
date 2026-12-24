@@ -1,6 +1,17 @@
 {
   "answered": [
     {
+      "asked_at": "2026-12-20T14:14:11Z",
+      "expected": true,
+      "family": "subarrays_to",
+      "forecast": 0.2382,
+      "id": "q-bc6da44041a7",
+      "probe_task": "subarrays_to_l1",
+      "source_task": "subarrays_to_l0",
+      "status": "repeated",
+      "text": "subarrays_to_l0 passed although I forecast 0.24 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
+    },
+    {
       "asked_at": "2026-12-19T20:15:00Z",
       "expected": true,
       "family": "drops_by",
@@ -14,11 +25,11 @@
   ],
   "arms": {
     "control": {
-      "judged": 3,
+      "judged": 5,
       "surprising": 1
     },
     "question": {
-      "judged": 3,
+      "judged": 4,
       "surprising": 1
     }
   },
@@ -74,16 +85,6 @@
       "text": "pairs_summing_l2 failed although I forecast 0.77 for acceptance. Is that true of the whole family pairs_summing, or only of this task?"
     },
     {
-      "asked_at": "2026-12-20T14:14:11Z",
-      "expected": true,
-      "family": "subarrays_to",
-      "forecast": 0.2382,
-      "id": "q-bc6da44041a7",
-      "source_task": "subarrays_to_l0",
-      "status": "open",
-      "text": "subarrays_to_l0 passed although I forecast 0.24 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
-    },
-    {
       "asked_at": "2026-12-20T04:13:45Z",
       "expected": true,
       "family": "distinct_windows",
@@ -122,8 +123,18 @@
       "source_task": "lis_gap_l3",
       "status": "open",
       "text": "lis_gap_l3 failed although I forecast 0.70 for acceptance. Is that true of the whole family lis_gap, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-18T18:13:37Z",
+      "expected": false,
+      "family": "subarrays_to",
+      "forecast": 0.714,
+      "id": "q-f1f1c0d2da21",
+      "source_task": "subarrays_to_l1",
+      "status": "open",
+      "text": "subarrays_to_l1 failed although I forecast 0.71 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
     }
   ],
-  "open_total": 21,
+  "open_total": 20,
   "schema": "reverse-questions@1"
 }
