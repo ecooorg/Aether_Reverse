@@ -17,7 +17,7 @@ lock.version = version;
 lock.packages[''].version = version;
 
 const stage = await mkdtemp(path.join(os.tmpdir(), 'reverse-npm-pack-'));
-const destination = path.resolve(root, process.argv[2] ?? 'dist/packages');
+const destination = path.resolve(root, process.argv[2] ?? 'dist-packages');
 try {
     await mkdir(destination, { recursive: true });
     await writeFile(path.join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
