@@ -75,6 +75,11 @@ jobs:
           git checkout -- package.json package-lock.json
           [ "$rc" = 0 ] || echo "$rc" > ci-logs/04-generate-cyclonedx-sbom.exit
           exit "$rc"
+      - name: Pack npm artifact from canonical VERSION
+        run: |
+          set -euo pipefail
+          npm run pack
+          node --input-type=module -e "import fs from 'node:fs'; import path from 'node:path'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); const v=fs.readFileSync('VERSION','utf8').trim(); const file=path.join('dist','packages',p.name.replace(/^@/,'').replaceAll('/','-')+'-'+v+'.tgz'); if(!fs.existsSync(file)) throw new Error('VERSION-derived npm artifact missing: '+file);"
           } > ci-logs/04-generate-cyclonedx-sbom.log 2>&1
       - name: Check SBOM is non-empty and names the package
         if: always() && hashFiles('reverse.cdx.json') != ''
