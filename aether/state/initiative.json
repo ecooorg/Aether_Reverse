@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T10:16:05.572985+00:00",
+  "at": "2026-12-24T10:46:10.447347+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "candidates": 12,
@@ -41,7 +41,7 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "eca716264eb6f0820911cdcc7f7c967a6c00ba5ab54e9dff7ae8edc86d30af9b",
+    "trace_sha256": "a709f6e9d9bb7410567371d6a660143069ded7d93d112b7f9e24ef11fd40c923",
     "winner": "evo:M-04:src/analysis-binary-parse.ts"
   },
   "focus": {
@@ -76,7 +76,7 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "eligible": 60,
+    "eligible": 59,
     "mode": "live",
     "ranked": [
       {
@@ -105,7 +105,7 @@
     ],
     "score": 0.79,
     "selection": "motivation@1",
-    "trace_sha256": "2763cc1842b2e0f87e89188108a38689c6e8d2b6924addf618f6e45a5454fb8c",
+    "trace_sha256": "a2578876a8924ab74882d6e6baa49308dde6b0f48ed25039f531ee2544f9b5df",
     "winner": "lab:gen_longest_div_l2"
   },
   "mode": "live",
