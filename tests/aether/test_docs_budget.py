@@ -271,3 +271,7 @@ def test_retired_arena_target_metadata_is_archived():
 
 def test_root_changelog_is_not_an_active_document():
     assert not (ROOT / "CHANGELOG.md").exists()
+
+
+def test_root_changelog_is_not_an_active_document():
+    assert not (ROOT / "CHANGELOG.md").exists()
