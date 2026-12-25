@@ -24,19 +24,19 @@
    "p": 0.12004999999999996,
    "score": 0.2325,
    "surprise": 0.17149999999999996,
-   "tried": 2
+   "tried": 3
   },
   "history": {
-   "judged": 3,
+   "judged": 4,
    "last": {
     "gain": 0,
-    "p": 0.26704999999999995,
-    "why": "Previous adjustments to forecast or task selection did not move any scores because they didn't directly affect the primary prediction output or were untouched d"
+    "p": 0.18693499999999996,
+    "why": "Previous adjustments didn't affect execution paths that produced or modified candidate source code or answers directly. Modify the clean() function to make a de"
    },
    "moved": 2,
-   "p": 0.18693499999999996,
+   "p": 0.13085449999999996,
    "score": -0.1022,
-   "surprise": 0.26704999999999995,
+   "surprise": 0.18693499999999996,
    "tried": 4
   }
  },
@@ -96,13 +96,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "aether/core/outcome_predictor.py",
    "what": "The calibration gate in select_pairs requires walk_forward calibration to hold (better_than_base and MIN_SCORED attempts), which keeps the predictor in shadow m"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous adjustments didn't affect execution paths that produced or modified candidate source code or answers directly. Modify the clean() function to make a de"
   }
  ],
- "number": 10,
+ "number": 11,
  "open": {
-  "component": "history",
-  "id": "r10",
-  "p": 0.18693499999999996
+  "component": "choice",
+  "id": "r11",
+  "p": 0.12004999999999996
  },
  "outside_used": [
   "inj-experts-1",
