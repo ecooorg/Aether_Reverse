@@ -28,6 +28,10 @@ WHOLE_FILE_LIMIT = 32 * 1024
 MAX_EDITS = 5
 MAX_EDIT_BYTES = 6000
 LEDGER = "twin_generations/ideas.json"
+NO_EFFECT = (
+    "Your previous change left every score exactly as before, so the new code was probably never "
+    "reached. Make sure this change runs when the existing public functions are called."
+)
 SCHEMA: dict[str, Any] = {
     "type": "OBJECT",
     "properties": {
@@ -69,16 +73,18 @@ def read_sources(twin: Path) -> dict[str, str]:
     return {path: (twin / path).read_text(encoding="utf-8") for path, _ in twin_ideas.surfaces() if path in listed}
 
 
-def build_prompt(idea: dict[str, Any], shown: dict[str, str]) -> str:
+def build_prompt(idea: dict[str, Any], shown: dict[str, str], hint: str = "") -> str:
     files = "\n\n".join(f"FILE {path}\n{text}\nEND FILE" for path, text in shown.items())
     return (
         "You write code for an idea that another program (an agent) thought of. "
         "Stay with that idea: do not replace it with a better one of your own. "
         "The change is tested on tasks you never see.\n"
         f"IDEA: {idea['text']}\n"
-        "Rules: answer as JSON {rationale, edits:[{path, find, replace}]}. At most "
+        + (f"{hint}\n" if hint else "")
+        + "Rules: answer as JSON {rationale, edits:[{path, find, replace}]}. At most "
         f"{MAX_EDITS} edits. Each find is copied exactly from the file shown "
         "and occurs there once. "
+        "New code must be called from the existing public functions, or it changes nothing. "
         "Keep every public name, signature and return shape. Standard library only, deterministic, "
         "no network, no files, no secrets.\n\n" + files
     )
@@ -169,12 +175,13 @@ def run_round(agent: str, round_id: str, feedback: dict[str, Any] | None, root: 
     ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.is_file() else {}
     if feedback:
         twin_ideas.learn(ledger, feedback)
+        ledger["hint"] = NO_EFFECT if feedback.get("status") == "NO_EFFECT" else ""
     sources = read_sources(twin)
     idea = twin_ideas.propose(ledger, sources)
     report: dict[str, Any] = {"round_id": round_id, "agent": agent, "idea": idea}
     try:
         shown = {path: excerpt(sources[path], symbols) for path, symbols in twin_ideas.surfaces() if path == idea["path"]}
-        why, changed = write_code(build_prompt(idea, shown), {idea["path"]: sources[idea["path"]]}, generate, report)
+        why, changed = write_code(build_prompt(idea, shown, ledger.get("hint", "")), {idea["path"]: sources[idea["path"]]}, generate, report)
         task_id = f"{agent[0].upper()}-{round_id}"
         made = proposal(agent, task_id, twin, changed, why)
         folder = root / "out" / "sei-proposals"
