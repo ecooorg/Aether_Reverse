@@ -14,16 +14,16 @@
    "tried": 7
   },
   "choice": {
-   "judged": 4,
+   "judged": 5,
    "last": {
     "gain": 0,
-    "p": 0.08403499999999997,
-    "why": "Previous adjustments changed selection logic, forecasting, or helper functions that were not directly modifying the generated source or answers submitted by run"
+    "p": 0.058824499999999974,
+    "why": "Previous adjustments modified selection logic, forecasting, or helper functions that did not directly alter the generated source or answers submitted by run(). "
    },
    "moved": 1,
-   "p": 0.058824499999999974,
-   "score": 0.2575,
-   "surprise": 0.08403499999999997,
+   "p": 0.05,
+   "score": 0.2363,
+   "surprise": 0.058824499999999974,
    "tried": 5
   },
   "history": {
@@ -37,7 +37,7 @@
    "p": 0.06411870499999997,
    "score": -0.1022,
    "surprise": 0.09159814999999996,
-   "tried": 6
+   "tried": 7
   }
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
@@ -136,13 +136,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "aether/core/outcome_predictor.py",
    "what": "Previous trials showed that the calibration gate in select_pairs (requiring better_than_base and MIN_SCORED attempts) never opens, so select_pairs always return"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous adjustments modified selection logic, forecasting, or helper functions that did not directly alter the generated source or answers submitted by run(). "
   }
  ],
- "number": 18,
+ "number": 19,
  "open": {
-  "component": "choice",
-  "id": "r18",
-  "p": 0.058824499999999974
+  "component": "history",
+  "id": "r19",
+  "p": 0.06411870499999997
  },
  "outside_used": [
   "inj-experts-1",
