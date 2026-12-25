@@ -1,16 +1,16 @@
 {
  "beliefs": {
   "archives": {
-   "judged": 7,
+   "judged": 8,
    "last": {
     "gain": 0,
-    "p": 0.14850184999999994,
-    "why": "The calibration gate in select_pairs checks better_than_base, which currently requires walking through the history and meeting strict criteria that never unlock"
+    "p": 0.10395129499999994,
+    "why": "Previous trials showed that the calibration gate in select_pairs (requiring better_than_base and MIN_SCORED attempts) never opens, so select_pairs always return"
    },
    "moved": 2,
-   "p": 0.10395129499999994,
-   "score": -0.3645,
-   "surprise": 0.14850184999999994,
+   "p": 0.07276590649999995,
+   "score": -0.3606,
+   "surprise": 0.10395129499999994,
    "tried": 7
   },
   "choice": {
@@ -24,7 +24,7 @@
    "p": 0.058824499999999974,
    "score": 0.2575,
    "surprise": 0.08403499999999997,
-   "tried": 4
+   "tried": 5
   },
   "history": {
    "judged": 6,
@@ -131,13 +131,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous adjustments modified helper functions or non-writing parts of the pipeline, which resulted in zero code change in what run() writes to disk. To directl"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "Previous trials showed that the calibration gate in select_pairs (requiring better_than_base and MIN_SCORED attempts) never opens, so select_pairs always return"
   }
  ],
- "number": 17,
+ "number": 18,
  "open": {
-  "component": "archives",
-  "id": "r17",
-  "p": 0.10395129499999994
+  "component": "choice",
+  "id": "r18",
+  "p": 0.058824499999999974
  },
  "outside_used": [
   "inj-experts-1",
