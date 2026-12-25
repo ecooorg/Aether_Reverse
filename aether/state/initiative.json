@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T04:45:58.180376+00:00",
+  "at": "2026-12-25T05:16:00.173646+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,7 +42,7 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "14de63b30a8ae748284993b8a51ad44201f6ca76e3e0b96117bbec5f8bcd2fdc",
+    "trace_sha256": "8b3714df0b65a24b9b5c606c12fecdb5de31366ae20c0e328bf4a5a55e77e55e",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
@@ -57,7 +57,7 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "id": "lab:longest_sum_at_most_l3",
+    "id": "lab:triples_summing_l2",
     "score": 0.79
   },
   "goals": [
@@ -65,7 +65,7 @@
     "owner-lab-novelty"
   ],
   "lab": {
-    "candidates": 112,
+    "candidates": 113,
     "components": {
       "actionability": 1.0,
       "evidence_quality": 0.3,
@@ -77,28 +77,28 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "eligible": 94,
+    "eligible": 95,
     "mode": "live",
     "ranked": [
       {
-        "id": "lab:longest_sum_at_most_l3",
+        "id": "lab:triples_summing_l2",
         "score": 0.79
-      },
-      {
-        "id": "lab:triples_summing_l1",
-        "score": 0.79
-      },
-      {
-        "id": "lab:widest_rise_l3",
-        "score": 0.79
-      },
-      {
-        "id": "lab:longest_sum_at_most_l2",
-        "score": 0.749319
       },
       {
         "id": "lab:triples_summing_l0",
         "score": 0.736158
+      },
+      {
+        "id": "lab:drops_by_l2",
+        "score": 0.72969
+      },
+      {
+        "id": "lab:pairs_summing_l2",
+        "score": 0.727498
+      },
+      {
+        "id": "lab:distinct_windows_l3",
+        "score": 0.719852
       }
     ],
     "rejected_reasons": [
@@ -106,8 +106,8 @@
     ],
     "score": 0.79,
     "selection": "motivation@1",
-    "trace_sha256": "78b93517e5fec0f7d14264b1625337ef93236151c6df66ce43c5eafabfb2ce74",
-    "winner": "lab:longest_sum_at_most_l3"
+    "trace_sha256": "af2df65dd41b125ca3b44fe2ff0db74e7f24c4d00eee41db228bacf8ed362279",
+    "winner": "lab:triples_summing_l2"
   },
   "mode": "live",
   "selection": "motivation@1"
