@@ -20,6 +20,8 @@ Motivation combines evidence-grounded signals such as knowledge gaps, informatio
 
 ## The loop with the Lab: forecast, surprise, question
 
+**Not running since 2026-12-25** (Owner decision): the pulse and Lab submission that drove this loop are retired. The code stays; its place in the [twin experiment](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md) is not built yet.
+
 This is where motivation meets real outcomes. `scripts/lab_submit.py` runs hourly with six attempts; `aether/core/initiative.py` publishes the same signals for the pulse. The mechanism belongs to Reverse alone; Genesis works on a different principle.
 
 1. **Choose.** Open tasks are ranked by expected novelty plus exploration. A task already chosen again and again loses appeal (satiation), each answer still waiting for its verdict halves it (`WAITING_FADE`), and each accepted answer leaves a fifth (`SOLVED_VALUE`). Before satiation Reverse repeated one goal 193 times in a row; before it counted waiting answers, its choice was slightly worse than chance in a simulated Lab (2026-12-24).
