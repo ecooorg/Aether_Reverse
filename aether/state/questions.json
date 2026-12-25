@@ -80,11 +80,11 @@
   ],
   "arms": {
     "control": {
-      "judged": 10,
+      "judged": 12,
       "surprising": 1
     },
     "question": {
-      "judged": 10,
+      "judged": 12,
       "surprising": 2
     }
   },
