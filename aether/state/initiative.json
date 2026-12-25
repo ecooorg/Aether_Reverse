@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T02:16:01.679163+00:00",
+  "at": "2026-12-25T02:46:07.154472+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,7 +42,7 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "77eb513500ce4279b7f938319ec14749ea145fc14748d9acc06c8914e2741980",
+    "trace_sha256": "ce338546a17020327321bd03de7a409a18b20965022ce0d5a4f3940381034c0d",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
@@ -57,7 +57,7 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "id": "lab:local_peaks_l0",
+    "id": "lab:longest_sum_at_most_l2",
     "score": 0.79
   },
   "goals": [
@@ -77,13 +77,9 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "eligible": 92,
+    "eligible": 91,
     "mode": "live",
     "ranked": [
-      {
-        "id": "lab:local_peaks_l0",
-        "score": 0.79
-      },
       {
         "id": "lab:longest_sum_at_most_l2",
         "score": 0.79
@@ -99,6 +95,10 @@
       {
         "id": "lab:widest_rise_l2",
         "score": 0.79
+      },
+      {
+        "id": "lab:longest_sum_at_most_l1",
+        "score": 0.778004
       }
     ],
     "rejected_reasons": [
@@ -106,8 +106,8 @@
     ],
     "score": 0.79,
     "selection": "motivation@1",
-    "trace_sha256": "9f92e211a636c7d70d658167aa4063294e7b35c0b13010744c4f924ceb67fc3e",
-    "winner": "lab:local_peaks_l0"
+    "trace_sha256": "8786a35757fbe056e18bebd90a3f84fbbe13ea6d2019582819e0a0cfc9b99c54",
+    "winner": "lab:longest_sum_at_most_l2"
   },
   "mode": "live",
   "selection": "motivation@1"
