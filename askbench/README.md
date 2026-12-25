@@ -48,3 +48,21 @@ Share of rules solved, 300 worlds:
 | 10000 | 94.0% | 97.5% |
 
 Without the list, choosing the question adds only a few points. What limits the agent is inventing the right guess at all. More tries fix that here only because the space is small enough to be nearly searched through, which real tasks do not allow.
+
+## Remembering pieces of its own answers (`memory.py`)
+
+30 mysteries one after another, 4 questions each, 300 tries per answer. After each mystery the agent takes the pairs of neighbouring steps from the rule it came to believe, and builds half of its new guesses around pairs seen more than once. It is never told whether the belief was right. In the "shared" worlds 80% of the hidden rules are built around one of four pairs. Run: `python3 memory.py FIRST_SEED WORLDS`.
+
+Share of rules solved, 200 worlds:
+
+| Worlds | Mysteries | No memory | Random pairs | Own pairs | Given the true pairs |
+| --- | --- | --- | --- | --- | --- |
+| Shared pieces | all | 58.4% | 57.3% | 67.7% | 88.2% |
+| Shared pieces | first ten | 59.4% | 57.0% | 61.3% | 88.0% |
+| Shared pieces | last ten | 57.7% | 58.4% | 75.5% | 88.5% |
+| No shared pieces | all | 75.7% | 74.5% | 75.1% | 73.3% |
+
+- Where the world has repeating pieces, the agent learns them from its own answers and improves as it goes: 18 points over no memory on the last ten mysteries. Random pairs give nothing, so the content matters.
+- Where there are none, its own pairs cost almost nothing (0.7 points).
+- It reaches only part of what knowing the true pairs would give.
+- Limits: the shared pieces were put into the worlds by us, pairs are the only kind of piece, and remembering parts of solutions is a known technique.

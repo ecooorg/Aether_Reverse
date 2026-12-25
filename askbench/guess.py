@@ -45,6 +45,9 @@ class Thinker:
             steps = [self.rng.choice(STEPS) for _ in range(self.rng.randint(1, 3))]
         return tuple(steps)
 
+    def fresh(self) -> tuple:
+        return tuple(self.rng.choice(STEPS) for _ in range(self.rng.randint(1, 3)))
+
     def invent(self) -> None:
         """Keep what still fits; grow new guesses from the ones that came closest."""
         kept = [g for g in self.guesses if self.fits(g) == len(self.seen)]
@@ -55,7 +58,7 @@ class Thinker:
             if near and self.rng.random() < 0.7:
                 rule = self.variant(self.rng.choice(near + kept))
             else:
-                rule = tuple(self.rng.choice(STEPS) for _ in range(self.rng.randint(1, 3)))
+                rule = self.fresh()
             if rule not in kept and self.fits(rule) == len(self.seen):
                 kept.append(rule)
         self.guesses = kept or near
