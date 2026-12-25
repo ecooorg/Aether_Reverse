@@ -1,0 +1,20 @@
+{
+ "id": "inj-progress-1",
+ "component": "choice",
+ "rationale": "Injected: interest goes to task families where the forecast error is changing fastest.",
+ "changes": [
+  {
+   "path": "aether/core/learning_progress.py",
+   "content": "\"\"\"Motivation by learning progress (after IMGEP, Forestier and Oudeyer). Injected by Claude, not Reverse's own work.\n\nInterest goes where Reverse's forecasts are changing: for each task family, the surprise of every verdict is the\nsquared error of the forecast made just before it, and progress is the absolute change of the mean surprise between\nthe older and the newer half of the latest verdicts. A family it has hardly tried is interesting by default.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Any\n\nWINDOW = 24\nUNTRIED = 0.5\nFEWEST = 6\n\n\ndef progress(events: list[tuple[Any, float]]) -> dict[Any, float]:\n    \"\"\"``events`` are (family, verdict 0 or 1) in the order they happened.\"\"\"\n    counts: dict[Any, list[float]] = {}\n    surprises: dict[Any, list[float]] = {}\n    for name, outcome in events:\n        seen = counts.setdefault(name, [1.0, 2.0])\n        surprises.setdefault(name, []).append((outcome - seen[0] / seen[1]) ** 2)\n        seen[0] += outcome\n        seen[1] += 1\n    found = {}\n    for name, values in surprises.items():\n        recent = values[-WINDOW:]\n        if len(recent) < FEWEST:\n            found[name] = UNTRIED\n            continue\n        half = len(recent) // 2\n        older, newer = recent[:half], recent[half:]\n        found[name] = abs(sum(older) / len(older) - sum(newer) / len(newer))\n    return found\n\n\ndef motivate(signals: list[dict[str, Any]], by_task: dict[str, float]) -> list[dict[str, Any]]:\n    \"\"\"Scale what a task promises to teach by the learning progress of its family.\"\"\"\n    return [{**s, **{key: min(1.0, s[key] * (0.5 + 2.0 * by_task.get(s[\"id\"].removeprefix(\"lab:\"), UNTRIED)))\n                     for key in (\"information_gain\", \"novelty\")}} for s in signals]\n"
+  },
+  {
+   "path": "scripts/lab_submit.py",
+   "edits": [
+    {
+     "find": "    report = initiative.choose(initiative.expect_answers(\n",
+     "replace": "    from aether.core import learning_progress\n\n    kinds = {task_id: family(task_id, task) for task_id, task in tasks.items()}\n    learned = learning_progress.progress([\n        (kinds.get(r[\"task\"][\"id\"], family(r[\"task\"][\"id\"], {})), float(r[\"verdict\"] == \"accepted\"))\n        for r in records\n        if r[\"project\"][\"id\"] == PROJECT and r[\"verdict\"] in (\"accepted\", \"rejected\", \"failed\")])\n    signals = learning_progress.motivate(signals, {\n        task_id: learned.get(kinds[task_id], learning_progress.UNTRIED) for task_id in open_tasks})\n    report = initiative.choose(initiative.expect_answers(\n"
+    }
+   ]
+  }
+ ]
+}

@@ -16,6 +16,12 @@
   {
    "component": "choice",
    "from": "Claude",
+   "id": "inj-progress-1",
+   "text": "Ready-made code: interest goes to task families where the forecast error is changing fastest."
+  },
+  {
+   "component": "choice",
+   "from": "Claude",
    "id": "cmy2vkqxc-1",
    "path": "scripts/lab_submit.py",
    "text": "In choose_task, when candidates are compared, use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that shrinks with the number of own attempts on that task, so tasks with a real chance and little evidence are taken first."
