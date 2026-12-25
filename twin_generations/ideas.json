@@ -14,16 +14,16 @@
    "tried": 1
   },
   "choice": {
-   "judged": 1,
+   "judged": 2,
    "last": {
-    "gain": -0.0017,
-    "p": 0.24499999999999997,
-    "why": "Injected: interest goes to task families where the forecast error is changing fastest."
+    "gain": 0,
+    "p": 0.17149999999999996,
+    "why": "In choose_task, replace the fallback task scoring mechanism to use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that s"
    },
    "moved": 1,
-   "p": 0.17149999999999996,
-   "score": 0.2613,
-   "surprise": 0.24499999999999997,
+   "p": 0.12004999999999996,
+   "score": 0.2325,
+   "surprise": 0.17149999999999996,
    "tried": 2
   },
   "history": {
@@ -40,7 +40,7 @@
    "tried": 2
   }
  },
- "hint": "",
+ "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
   {
    "outcome": "made a score worse",
@@ -61,18 +61,24 @@
    "outcome": "made a score worse",
    "path": "scripts/lab_submit.py",
    "what": "Increasing FORECAST_PRIOR from 2.0 to 3.0 places more weight on broader historical trends versus noisy task-specific history when forecasting submission accepta"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "In choose_task, replace the fallback task scoring mechanism to use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that s"
   }
  ],
  "number": 5,
  "open": {
-  "component": "choice",
-  "id": "cmy2vkqxc-1",
-  "p": 0.17149999999999996
+  "component": "archives",
+  "id": "cmy2vkqxc-2",
+  "p": 0.4549999999999999
  },
  "outside_used": [
   "inj-experts-1",
   "inj-experts-2",
   "inj-progress-1",
-  "cmy2vkqxc-1"
+  "cmy2vkqxc-1",
+  "cmy2vkqxc-2"
  ]
 }
