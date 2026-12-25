@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T01:46:04.916932+00:00",
+  "at": "2026-12-25T02:16:01.679163+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,7 +42,7 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "f1fe3317114ec59b767e9c5345b66681556d327c0efd661f9873d6867cdc4143",
+    "trace_sha256": "77eb513500ce4279b7f938319ec14749ea145fc14748d9acc06c8914e2741980",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
@@ -65,7 +65,7 @@
     "owner-lab-novelty"
   ],
   "lab": {
-    "candidates": 105,
+    "candidates": 108,
     "components": {
       "actionability": 1.0,
       "evidence_quality": 0.3,
@@ -77,7 +77,7 @@
       "resource_cost": 0.2,
       "risk": 0.0
     },
-    "eligible": 89,
+    "eligible": 92,
     "mode": "live",
     "ranked": [
       {
@@ -85,19 +85,19 @@
         "score": 0.79
       },
       {
-        "id": "lab:longest_sum_at_most_l1",
+        "id": "lab:longest_sum_at_most_l2",
         "score": 0.79
       },
       {
-        "id": "lab:look_back_l3",
+        "id": "lab:narrow_slices_l3",
         "score": 0.79
       },
       {
-        "id": "lab:narrow_slices_l2",
+        "id": "lab:spaced_choice_l2",
         "score": 0.79
       },
       {
-        "id": "lab:queue_peak_l3",
+        "id": "lab:widest_rise_l2",
         "score": 0.79
       }
     ],
@@ -106,7 +106,7 @@
     ],
     "score": 0.79,
     "selection": "motivation@1",
-    "trace_sha256": "3f572fc1ff1005474c5452de496f3788311b350174774c32c6496a810584cb85",
+    "trace_sha256": "9f92e211a636c7d70d658167aa4063294e7b35c0b13010744c4f924ceb67fc3e",
     "winner": "lab:local_peaks_l0"
   },
   "mode": "live",
