@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T00:27:06.488479+00:00",
+  "at": "2026-12-25T00:45:53.212135+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,23 +42,23 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "b4de43b07ee203d396a0005c92c77aeaecb6fda68f2ec1e83999b9607fd71260",
+    "trace_sha256": "79a531c4f3e91e62034759460e75708b8d1c11094cf2a0e5c1436b9fc2454aa7",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.35,
+      "evidence_quality": 0.3,
       "goal_relevance": 1.0,
-      "information_gain": 0.75,
+      "information_gain": 1.0,
       "knowledge_gap": 1.0,
-      "novelty": 0.7071067811865475,
-      "prediction_error": 0.8955,
-      "resource_cost": 0.10055,
+      "novelty": 1.0,
+      "prediction_error": 0.5,
+      "resource_cost": 0.2,
       "risk": 0.0
     },
-    "id": "lab:triples_summing_l0",
-    "score": 0.791064
+    "id": "lab:gen_total_div_l3",
+    "score": 0.79
   },
   "goals": [
     "owner-evolution-lineage",
@@ -68,22 +68,18 @@
     "candidates": 105,
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.35,
+      "evidence_quality": 0.3,
       "goal_relevance": 1.0,
-      "information_gain": 0.75,
+      "information_gain": 1.0,
       "knowledge_gap": 1.0,
-      "novelty": 0.7071067811865475,
-      "prediction_error": 0.8955,
-      "resource_cost": 0.10055,
+      "novelty": 1.0,
+      "prediction_error": 0.5,
+      "resource_cost": 0.2,
       "risk": 0.0
     },
     "eligible": 88,
     "mode": "live",
     "ranked": [
-      {
-        "id": "lab:triples_summing_l0",
-        "score": 0.791064
-      },
       {
         "id": "lab:gen_total_div_l3",
         "score": 0.79
@@ -99,15 +95,19 @@
       {
         "id": "lab:look_back_l2",
         "score": 0.79
+      },
+      {
+        "id": "lab:look_back_l3",
+        "score": 0.79
       }
     ],
     "rejected_reasons": [
       "expired_evidence"
     ],
-    "score": 0.791064,
+    "score": 0.79,
     "selection": "motivation@1",
-    "trace_sha256": "9136cc7c75164e104ef315e450b018a2f58dfdb9e3c35372473bd7462775a78a",
-    "winner": "lab:triples_summing_l0"
+    "trace_sha256": "b8a745b804002cdc55c62edb22d7eb2c3c7505de04d121f59ed5cab35200d28c",
+    "winner": "lab:gen_total_div_l3"
   },
   "mode": "live",
   "selection": "motivation@1"
