@@ -81,25 +81,6 @@ def test_documents_do_not_state_a_stale_product_version_as_current():
                 assert found in (version, short), f"{relative}:{number} names version {found}, VERSION has {version}"
 
 
-def test_task_ids_have_one_ledger_in_next_md():
-    """Protocol (docs/INDEX.md rule 2): ids cited elsewhere exist in NEXT.md; delivered ids are done there."""
-    task_id = re.compile(r"\b(?:EV|CG|WF)-\d+\b")
-    next_text = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    status = {}
-    for line in next_text.splitlines():
-        if line.startswith("|"):
-            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            for found in task_id.findall(" ".join(cells[:2])):
-                status.setdefault(found, cells[-1])
-        elif line.startswith("- Done:"):
-            for found in task_id.findall(line):
-                status.setdefault(found, "done")
-    for relative in ("docs/AETHER_EVOLUTION.md",):
-        for found in sorted(set(task_id.findall((ROOT / relative).read_text(encoding="utf-8")))):
-            assert found in status, f"{relative} cites {found}, which has no row or Done line in NEXT.md"
-
-    for requirement in ("EV-02", "EV-03", "EV-06", "EV-07", "EV-08"):
-        assert status[requirement] == "documented_pending_verification"
 
 
 
@@ -115,12 +96,6 @@ def test_manifests_do_not_define_a_competing_product_version():
     assert "version" not in server
 
 
-def test_cg13_type_check_stays_pending_until_full_evidence():
-    next_text = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    rows = [line for line in next_text.splitlines() if line.startswith("| CG-13 |")]
-    assert len(rows) == 1
-    assert rows[0].endswith("| implemented_verified_pending_package_order |")
-    assert "Keep the task in progress until Package 5 is reached under the required Package 1–4 execution order." in next_text
 
 def test_review_lines_defer_to_the_version_file():
     """Audit 2026-12-13: docs/INDEX.md claimed 4.18.0 for months. Review lines must point to VERSION, never pin a number."""
@@ -222,12 +197,10 @@ def test_historical_documents_are_not_kept_in_the_public_repository():
     assert "private Aether-data" in index
 
 
-def test_reverse_lab_adapter_uses_private_store_and_reports_verification_state():
+def test_reverse_lab_adapter_uses_private_store():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     assert "AETHER_LAB_LEDGER_DIR" in agents
     assert "no public raw-URL fallback exists" in agents
-    assert "Exact-SHA workflow verification" in next_doc
 
 
 def test_four_lane_twin_evolution_is_the_only_current_target_model():

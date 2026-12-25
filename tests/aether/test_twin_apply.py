@@ -97,16 +97,8 @@ def test_missing_lab_evaluator_provenance_fails_closed(tmp_path):
     assert (twin / "m/a.py").read_text().splitlines() == ["PRIOR = 1"]
 
 
-def test_legacy_twin_apply_workflow_is_retired_and_canonical_twins_are_documented():
-    workflow_path = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "twin-apply.yml"
-    workflow = workflow_path.read_text(encoding="utf-8")
-    assert "RETIRED" in workflow
-    assert "workflow_dispatch:" in workflow
-    assert "twin_genesis/" in workflow
-    assert "twin_revers/" in workflow
-    assert "twin-pair-sync.yml" in workflow
-    assert "APPLIED.json" not in workflow
-
+def test_legacy_twin_apply_workflow_is_archived():
+    assert not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "twin-apply.yml").exists()
 
 def test_twin_apply_script_entrypoint_imports_repository_package() -> None:
     root = Path(__file__).resolve().parents[2]

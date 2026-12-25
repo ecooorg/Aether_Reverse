@@ -155,6 +155,10 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 - Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Reverse implementation status local.
 - Reverse-specific role/lifecycle authority: Strategic Architect MUST inspect current code, configuration, workflows, tests, exact-SHA evidence and NEXT package order. The shared Governed Promotion stage is conceptual only; actual promotion requires the existing trusted Reverse code gate and an explicit Owner decision communicated through AI chat. No role, document, model result or passing test grants promotion authority.
 
+### Current program (Owner decision, 2026-12-25)
+
+The only active program is the twin experiment: [TWIN_EXPERIMENT.md](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md). It overrides any older passage below. All earlier research programs and automatic processes are retired; their workflows and documents are archived in `ecooorg/Aether-data`. Do not restart them.
+
 ## Shared competitive objective
 
 **What is being researched (Owner decision, 2026-12-24).** The subject is motivation, initiative and pseudo-consciousness arising inside the agents: an agent that notices, asks and proposes by itself, an idea generator. Self-improvement is the way to test and develop this: an idea counts when it survives independent evaluation and makes the agent better. The project does not create or train a self-improving language model, and the agents do not compete with external models. Agents propose; external models may implement what they propose. Only functional signs are claimed (choices of the agent's own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an external model or an assistant is labelled as such and is not credited to the agent.
@@ -196,7 +200,7 @@ Repository identity: this checkout is the Reverse research platform, one of two 
 1. Read current code, configuration, workflow definitions and tests before interpreting any status text. `NEXT.md` is the task queue; it is not runtime evidence. Reverse product patches A–P are done and Q is partial; further Reverse work is maintenance or scoped deepening of recorded Q residuals. Aether work follows two approved stages, each with its own plan (see section 11): **GROUND** (measurements and a graph built on real data) and **TRACE** (calibrated retrodiction, evolution safety and the launch of autonomous evolution).
 2. Then read what your task touches:
    - Reverse code: `docs/ARCHITECTURE.md` (TypeScript core boundaries and data flow), `docs/CAPABILITIES.md` (capability boundaries and provider adapters), `docs/MCP.md` (MCP wire/tool contract), the security rules in `AGENTS.md`, and the relevant tests/workflows.
-   - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem), `docs/AETHER_EVOLUTION.md` (source-evolution protocol), `docs/AETHER_CHAT_GUIDE.md`, `docs/AETHER_UI.md`.
+   - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem), the source-evolution, chat and interface documents are retired.
    - GROUND/TRACE technical contracts only where a code change requires them; dated phase roadmaps are archived and are never active instructions.
 3. The current implementation includes Reverse maintenance and Q-residual work, GROUND and TRACE capabilities, alongside the shared research objective of developing and improving its own self-improvement mechanism. These workstreams are capabilities and implementation tracks within the Reverse research platform, not a different strategic mission from Genesis. The ordered local package sequence is defined by `NEXT.md`. Within the active package, assistants must maintain a broad, dependency-aware work plan and implement independent modules, tools, interfaces, fixtures and stage components where dependencies permit. Do not pull tasks forward from a future package or invent unapproved product tracks or patch families.
 4. If the owner's request is not covered by an approved plan, add a clearly scoped task proposal to `NEXT.md` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
@@ -311,7 +315,7 @@ Never weaken, skip or delete a test or check to make a run pass. If a check is w
 
 ### 7. Honesty rules (the most important section)
 
-- Never describe a capability as implemented unless code and a passing check prove it. Planned work stays labelled *planned* in docs, help text, tool descriptions and `limitations` arrays. The GROUND and TRACE documents are plans until their phase journals say otherwise.
+- Never describe a capability as implemented unless code and a passing check prove it. Planned work stays labelled *planned* in docs, help text, tool descriptions and `limitations` arrays. The GROUND and TRACE plans are retired.
 - An external engine (Ghidra, Rizin, Frida, GDB, perf, eBPF, ETW, Instruments, Valgrind) is reported as available only when its executable and runtime are actually detected. Never fake output from an absent tool.
 - Do not invent measurements, benchmarks, versions, hashes or sources. Every finding carries its source, time, coverage and limitations. Keep the four fact categories apart: measured, statically derived, AI hypothesis, confirmed optimization.
 - Analogies, intuition and AI guesses are hypotheses. Never present one as a measured or static fact, never store one as evidence, and never raise a preservation level or a graph confidence because of one.

@@ -3,9 +3,6 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
 WORKER=(ROOT/"aether-api/worker.js").read_text(encoding="utf-8")
-PULSE=(ROOT/".github/workflows/aether_pulse.yml").read_text(encoding="utf-8")
-DEPLOY=(ROOT/".github/workflows/aether_api_deploy.yml").read_text(encoding="utf-8")
-PAGES=(ROOT/".github/workflows/aether_pages.yml").read_text(encoding="utf-8")
 APP=(ROOT/"aether-ui/app.js").read_text(encoding="utf-8")
 
 
@@ -25,24 +22,15 @@ def test_private_messages_are_encrypted_before_workflow_dispatch():
     assert '--conversation-context-file' in (ROOT/'aether/main.py').read_text(encoding='utf-8')
     assert 'conversation_context=fitContext(text,list)' in WORKER and 'items.slice(-10)' in WORKER
     assert 'persist=not private_message' in (ROOT/'aether/core/loop.py').read_text(encoding='utf-8')
-    assert 'encrypted_payload:' in PULSE
-    assert 'createDecipheriv("aes-256-gcm"' in PULSE
-    assert 'AETHER_SESSION_ENCRYPTION_KEY' in PULSE
 
 
 def test_workflow_returns_only_correlated_response_to_worker():
-    assert 'MESSAGE_ID' in PULSE
-    assert '/api/result' in PULSE
-    assert 'AETHER_API_WEBHOOK_SECRET' in PULSE
     assert 'AETHER_WORKFLOW_SECRET' in WORKER
     assert 'target.status=body.status==="failed"?"failed":"completed"' in WORKER
-    assert 'Return private chat failure to owner' in PULSE
     assert '["queued","failed"].includes(message.status)' in APP
 
 
 def test_worker_deploy_serves_pwa_on_same_origin():
-    assert 'directory = "./aether-ui"' in DEPLOY
-    assert 'binding = "ASSETS"' in DEPLOY
     assert 'window.AETHER_API_URL = location.origin' in WORKER
     assert 'location.replace(CHAT_URL)' in APP
 
@@ -52,12 +40,6 @@ def test_browser_never_contains_github_or_gemini_credentials():
     assert "GITHUB_APP_CLIENT_SECRET" not in APP
     assert "GITHUB_APP_CLIENT_ID" not in APP
     assert "SESSION_ENCRYPTION_KEY" not in APP
-
-
-def test_restricted_app_secret_names_and_api_url_fallback():
-    assert 'GITHUB_APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}' in DEPLOY
-    assert 'GITHUB_APP_CLIENT_SECRET: ${{ secrets.APP_CLIENT_SECRET }}' in DEPLOY
-    assert 'vars.AETHER_API_URL || vars.AETHER_CHAT_URL' in PULSE
 
 
 def test_worker_serves_public_pwa_assets_before_session_authentication():
@@ -98,39 +80,9 @@ def test_runtime_config_is_valid_javascript_and_worker_webhook_requires_configur
 
 @production_workflow_only
 def test_pages_console_redirects_to_the_private_worker_by_default():
-    assert 'process.env.AETHER_CHAT_URL || "https://aether-chat-api.ecooorg.workers.dev"' in PAGES
     assert 'location.replace(CHAT_URL)' in APP
 
 
-@production_workflow_only
-def test_worker_deployment_smoke_checks_public_assets_and_protected_api():
-    assert 'html=$(curl --fail --silent --show-error "$url/")' in DEPLOY
-    assert 'config=$(curl --fail --silent --show-error "$url/config.js")' in DEPLOY
-    assert 'test "$api_status" = "401"' in DEPLOY
-    assert "grep -F 'authentication_required'" in DEPLOY
-
-
-@production_workflow_only
-def test_private_chat_workflow_uses_the_deployed_worker_when_no_url_variable_is_set():
-    assert "vars.AETHER_API_URL || vars.AETHER_CHAT_URL || 'https://aether-chat-api.ecooorg.workers.dev'" in PULSE
-
-
-def test_deploy_worker_url_parser_uses_a_single_regex_escape():
-    assert "workers\\\\.dev" not in DEPLOY
-    assert "workers\\.dev" in DEPLOY
-
-
-@production_workflow_only
-def test_worker_smoke_probes_private_messages_endpoint_not_public_session_status():
-    assert '"$url/api/messages"' in DEPLOY
-    assert 'test "$api_status" = "401"' in DEPLOY
-
-
-def test_current_private_lab_package_queue_entry_uses_real_markdown_newlines():
-    queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
-    assert r"\n\n### GROUND verification iterations" not in queue
-    assert "Package 1 — Restore private Lab task and feedback access" in queue
-    assert "A-01" in queue and "A-02" in queue and "A-03" in queue
 
 
 def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_every_poll():
@@ -149,15 +101,13 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'document.addEventListener("visibilitychange"' in APP
 
 
-def test_package_one_records_private_lab_access_and_fail_closed_gates():
+def test_queue_holds_only_the_twin_experiment_and_keeps_the_gates():
     queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
-    assert "Package 1 — Restore private Lab task and feedback access" in queue
-    assert "A-01" in queue and "A-02" in queue and "A-03" in queue
-    assert "ECOOORG_DATA_TOKEN" in queue
-    assert "fail-closed" in queue.lower()
+    assert all(task in queue for task in ("TWIN-01", "TWIN-02", "TWIN-03", "TWIN-04"))
+    assert "Package 1" not in queue
     assert "evolution_enabled: false" in queue
     assert "test_evolution_enabled: false" in queue
-    assert "qualified_72h=false" in queue
+    assert "Stage B stays NO-GO" in queue
 
 
 def test_conversation_context_is_fitted_to_the_github_dispatch_limit():
@@ -180,3 +130,10 @@ console.log(JSON.stringify({n: full.length, size: sealed(text, full), newest: fu
     result = json.loads(out)
     assert 1 <= result["n"] < 10 and result["size"] <= 60000 < 65535 and result["newest"]
     assert result["hugeKept"] == 1 and result["hugeSize"] <= 60000 and result["small"] == 2
+
+
+@production_workflow_only
+def test_owner_console_and_pulse_workflows_are_archived():
+    """Owner decision 2026-12-25: the chat console and the pulse are not part of the twin experiment."""
+    for name in ("aether_pulse", "aether_api_deploy", "aether_pages", "aether_diagnostics"):
+        assert not (ROOT / f".github/workflows/{name}.yml").exists(), name

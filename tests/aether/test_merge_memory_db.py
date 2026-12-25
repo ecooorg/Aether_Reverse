@@ -66,9 +66,6 @@ def test_a_schema_difference_is_a_conflict(tmp_path):
     assert done.returncode == 1 and ours.read_bytes() == before
 
 
-def test_workflows_register_the_driver():
+def test_memory_merge_driver_stays_declared():
     attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
     assert "aether/memory/memory.db merge=aether-sqlite" in attributes
-    for name in ("aether_sleep.yml", "aether_measure.yml"):
-        text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
-        assert "merge.aether-sqlite.driver" in text, name

@@ -76,7 +76,9 @@ def test_the_fingerprint_ignores_the_changing_numbers_in_the_details():
 
 def test_the_configuration_is_valid_and_the_workflow_is_safe():
     config = json.loads((ROOT / ".github/health-check.json").read_text())
-    assert config["repo"].startswith("ecooorg/") and config["liveness"] and config["peers"]
+    assert config["repo"].startswith("ecooorg/")
+    # paused since 2026-12-25 (Owner decision): no process is expected to run by itself
+    assert config["liveness"] == [] and config["peers"] == []
     text = (ROOT / ".github/workflows/health-check.yml").read_text()
     assert "issues: write" in text and "contents: write" not in text and "secrets." not in text
     assert "cancel-in-progress: false" in text and "timeout-minutes" in text

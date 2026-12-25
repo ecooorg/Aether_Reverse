@@ -9,64 +9,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@production_workflow_only
-def test_push_runs_are_non_persistent_for_sleep_and_measurement():
-    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
-    measure = (ROOT / ".github/workflows/aether_measure.yml").read_text(encoding="utf-8")
-
-    assert "github.event_name != 'push'" in sleep
-    assert "github.event_name != 'push'" in measure
-    assert "schedule:" in sleep and "workflow_dispatch:" in sleep
-    assert "schedule:" in measure and "workflow_dispatch:" in measure
+RETIRED = (
+    "aether_accelerated_acceptance", "aether_api_deploy", "aether_arena_patch", "aether_diagnostics",
+    "aether_dispatch_probe", "aether_grounding_probe", "aether_lab_submit", "aether_measure", "aether_pages",
+    "aether_pulse", "aether_remote_dispatch_test", "aether_rollback", "aether_rollback_drill",
+    "aether_rollback_guard_test", "aether_selfheal", "aether_sign_iterations", "aether_six_hourly_digest",
+    "aether_sleep", "twin-apply", "twin-sync",
+)
 
 
 @production_workflow_only
-def test_six_hourly_digest_never_queries_the_private_evolution_repository():
-    digest = (ROOT / ".github/workflows/aether_six_hourly_digest.yml").read_text(encoding="utf-8")
-    assert "ecooorg/Evolution_Lab" not in digest
-    assert 'repo = "ecooorg/Aether_Reverse"' in digest
-    assert "repos = [" not in digest
-    assert "NEXT.md" in digest
-    assert "pull_request:" in digest
-    assert "if: github.event_name != 'pull_request'" in digest
+def test_retired_processes_are_archived_and_the_health_check_is_paused():
+    """Owner decision 2026-12-25: only the twin experiment runs; old workflows live in the private archive."""
+    for name in RETIRED:
+        assert not (ROOT / f".github/workflows/{name}.yml").exists(), name
+    health = yaml.safe_load((ROOT / ".github/workflows/health-check.yml").read_text(encoding="utf-8"))
+    assert set(health[True]) == {"workflow_dispatch"}
 
-
-@production_workflow_only
-def test_g5_activation_waits_for_full_nightly_acceptance_and_has_legacy_rollback():
-    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
-    assert "id: nightly-acceptance" in sleep
-    assert "id: g5-finalize-final" in sleep
-    assert "steps.nightly-acceptance.outcome" in sleep
-    assert "pipeline_failure_runs_same_sha" in sleep
-    assert "g5_iteration_report_for_run_count:" in sleep
-    assert "g5_iteration_report_sha_mismatch" in sleep
-    assert "if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'" in sleep
-    assert "id: g5-activation" in sleep
-    assert "steps.g5-finalize-final.outcome == 'success'" in sleep
-    assert "from aether.core.g5_activation import apply_g5_activation" in sleep
-    assert "chore(aether): persist guarded G5 mode transition" in sleep
-    assert "git add aether/state/g5_codelet_activation.json" in sleep
-    assert "git add aether/config/settings.yaml" not in sleep
+def test_g5_activation_keeps_its_owner_authorization_guard():
     activation = (ROOT / "aether/core/g5_activation.py").read_text(encoding="utf-8")
     assert "owner_authorization_ref" in activation
     assert "_OWNER_REF_RE" in activation
-    assert "verify_owner_authorization_ref" in sleep
-    assert "G5_OWNER_AUTHORIZATION_VERIFIED" in sleep
-
-
-@production_workflow_only
-def test_exact_sha_sleep_acceptance_dispatch_remains_available():
-    ci = (ROOT / ".github/workflows/aether_ci.yml").read_text(encoding="utf-8")
-    assert "sleep acceptance dispatch" in ci
-    assert "full matrix acceptance" in ci
-    assert "aether_sleep.yml/dispatches" in ci
-    assert "Nightly sleep completed successfully for the exact dispatch SHA." in ci
-    planner = (ROOT / "aether/core/planner.py").read_text(encoding="utf-8")
-    assert "_repo_sha(ROOT)" in planner
-    assert "measurement_target = Path(path).parent.as_posix()" in planner
-    assert "target_must_be_directory" not in planner
-
-
 
 @production_workflow_only
 def test_preflight_is_the_aether_ci_python_and_repository_gate():
@@ -93,50 +56,17 @@ def test_candidate_sandbox_excludes_private_state_and_host_dependencies():
 
 
 
-@production_workflow_only
-def test_g5_finalizer_binds_one_report_to_the_exact_workflow_run_and_sha():
-    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
-    assert "RUN_ID: ${{ github.run_id }}" in sleep
-    assert 'run_id = str(os.environ["RUN_ID"])' in sleep
-    assert 'os.environ["GITHUB_SHA"]' in sleep
-    assert 'payload.get("run_id") == run_id' in sleep
-    assert 'payload["pipeline_failure_runs_same_sha"] = failures' in sleep
-    assert 'raise RuntimeError("g5_iteration_report_for_run_missing")' in sleep
-    assert "if: always() && github.event_name != 'push' && steps.install-aether.outcome == 'success'" in sleep
-
-
-
-def test_package_queue_is_authoritative_and_current():
+def test_queue_is_the_twin_experiment_only():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    headings = re.findall(r"^### Package (\d+) — ", queue, flags=re.MULTILINE)
-    assert headings == ["1", "2", "3", "4", "5", "6"]
-    for task_id in [f"A-{i:02d}" for i in range(1, 14)]:
-        assert task_id in queue
-    assert "Historical execution notes moved to private" in queue
+    assert re.findall(r"^- \[.\] (TWIN-\d\d)", queue, flags=re.MULTILINE) == ["TWIN-01", "TWIN-02", "TWIN-03", "TWIN-04"]
     assert "evolution_enabled: false" in queue
     assert "test_evolution_enabled: false" in queue
-    assert "evolution_authority: false" in queue
-    assert "qualified_72h=false" in queue
-    assert "do not pull future-package tasks forward" in queue.lower()
-    assert "48518198484" not in queue
 
 
-def test_package_documents_share_the_authoritative_next_queue():
-    queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+def test_documents_point_at_the_authoritative_next_queue():
     for path in ["AGENTS.md", "docs/INDEX.md"]:
         content = (ROOT / path).read_text(encoding="utf-8")
         assert "NEXT.md" in content, f"{path} must point to the authoritative queue"
-    for task_id in [f"A-{i:02d}" for i in range(1, 14)]:
-        assert task_id in queue
-    for package in [
-        "Package 1 — Restore private Lab task and feedback access",
-        "Package 2 — Unify the cross-evolution target and receipt contract",
-        "Package 3 — Resolve Aether-data capacity and restore readiness",
-        "Package 4 — Restore operational health and qualify 72 hours",
-        "Package 5 — Refresh neutral evaluation and agent-level capability evidence",
-        "Package 6 — Complete cross-agent transfer and provenance proof",
-    ]:
-        assert package in queue
 
 
 def test_g5_iteration_report_carries_the_exact_source_sha():
@@ -175,10 +105,8 @@ def test_g5_g6_g7_iteration_outcomes_are_in_telemetry_allowlist():
 
 
 
-def test_current_queue_uses_verified_integration_blockers_not_old_pwa_status():
-    queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+def test_self_evolution_gates_stay_closed():
     settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
-    assert "A-01" in queue and "A-13" in queue
     assert settings["security"]["evolution_enabled"] is False
     assert settings["security"]["test_evolution_enabled"] is False
     autonomy = json.loads((ROOT / "aether/state/autonomy.json").read_text(encoding="utf-8"))
@@ -186,17 +114,7 @@ def test_current_queue_uses_verified_integration_blockers_not_old_pwa_status():
     assert autonomy["elg6"]["evolution_authority"] is False
     assert autonomy["published"] == []
     signer = (ROOT / "aether/scripts/sign_iteration_artifact.py").read_text(encoding="utf-8")
-    signing_workflow = (ROOT / ".github/workflows/aether_sign_iterations.yml").read_text(encoding="utf-8")
     assert "iteration-evidence.json" in signer
-    assert "scenario_records_missing" in signing_workflow
-    assert "G6-05" not in queue
-
-
-def test_sleep_pipeline_propagates_python_failures_and_only_counts_dispatch_failures():
-    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
-    assert "set -o pipefail" in sleep
-    assert sleep.count('.event == "workflow_dispatch"') == 2
-    assert '.conclusion == "cancelled"' not in sleep
 
 
 def test_evolution_sandbox_runs_build_and_test_suites_in_one_container():
@@ -212,18 +130,9 @@ def test_evolution_sandbox_runs_build_and_test_suites_in_one_container():
 @production_workflow_only
 def test_gemini_workflows_inject_primary_and_all_nine_fallback_secrets():
     smoke = (ROOT / ".github/workflows/aether_gemini_smoke.yml").read_text(encoding="utf-8")
-    pulse = (ROOT / ".github/workflows/aether_pulse.yml").read_text(encoding="utf-8")
-    sleep = (ROOT / ".github/workflows/aether_sleep.yml").read_text(encoding="utf-8")
-    for name in (
-        "GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3",
-        "GEMINI_API_KEY_4", "GEMINI_API_KEY_5", "GEMINI_API_KEY_6", "GEMINI_API_KEY_7",
-        "GEMINI_API_KEY_8", "GEMINI_API_KEY_9",
-    ):
-        mapping = f"{name}: ${{{{ secrets.{name} }}}}"
-        assert mapping in smoke
-        assert mapping in pulse
-        assert mapping in sleep
-
+    for suffix in ("", "_1", "_2", "_3", "_4", "_5", "_6", "_7", "_8", "_9"):
+        name = f"GEMINI_API_KEY{suffix}"
+        assert f"{name}: ${{{{ secrets.{name} }}}}" in smoke
 
 def test_workflows_do_not_pin_reviewed_node20_action_releases():
     """WF-02: these pinned releases declared `using: node20` and were forced onto Node 24 by the runner."""
@@ -256,16 +165,6 @@ def test_only_the_models_available_to_the_owner_keys_are_configured():
             assert names <= available, (workflow.name, line.strip())
 
 
-@production_workflow_only
-def test_status_digest_refreshes_after_sleep_with_a_five_hour_freshness_guard():
-    workflow = yaml.safe_load((ROOT / ".github/workflows/aether_six_hourly_digest.yml").read_text(encoding="utf-8"))
-    assert workflow[True]["schedule"]
-    assert workflow[True]["workflow_run"]["workflows"] == ["Aether sleep"]
-    steps = workflow["jobs"]["digest"]["steps"]
-    guard = next(step for step in steps if step.get("id") == "fresh")
-    assert guard["if"] == "github.event_name == 'workflow_run'" and "-lt 18000" in guard["run"]
-
-
 def test_retired_controlled_self_evolution_workflow_stays_absent_and_disabled():
     workflow = ROOT / ".github/workflows/aether_test_evolution.yml"
     settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
@@ -276,5 +175,3 @@ def test_retired_controlled_self_evolution_workflow_stays_absent_and_disabled():
     assert autonomy["level"] == "A2"
     assert autonomy["elg6"]["evolution_authority"] is False
     assert autonomy["published"] == []
-
-
