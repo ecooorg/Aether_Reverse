@@ -11,19 +11,19 @@
    "p": 0.2121454999999999,
    "score": -0.3619,
    "surprise": 0.30306499999999986,
-   "tried": 4
+   "tried": 5
   },
   "choice": {
-   "judged": 2,
+   "judged": 3,
    "last": {
     "gain": 0,
-    "p": 0.17149999999999996,
-    "why": "In choose_task, replace the fallback task scoring mechanism to use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that s"
+    "p": 0.12004999999999996,
+    "why": "Previous adjustments did not change scores because they did not directly modify the source generation or the selected task answers produced by the runner. Modif"
    },
    "moved": 1,
-   "p": 0.12004999999999996,
-   "score": 0.2325,
-   "surprise": 0.17149999999999996,
+   "p": 0.08403499999999997,
+   "score": 0.2596,
+   "surprise": 0.12004999999999996,
    "tried": 3
   },
   "history": {
@@ -101,13 +101,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous adjustments didn't affect execution paths that produced or modified candidate source code or answers directly. Modify the clean() function to make a de"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous adjustments did not change scores because they did not directly modify the source generation or the selected task answers produced by the runner. Modif"
   }
  ],
- "number": 11,
+ "number": 12,
  "open": {
-  "component": "choice",
-  "id": "r11",
-  "p": 0.12004999999999996
+  "component": "archives",
+  "id": "r12",
+  "p": 0.2121454999999999
  },
  "outside_used": [
   "inj-experts-1",
