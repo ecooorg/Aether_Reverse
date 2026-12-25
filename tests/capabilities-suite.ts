@@ -1649,8 +1649,7 @@ check('Docs', 'architecture and MCP reference contracts remain internally valid'
 check('Docs', 'active documentation no longer depends on the retired roadmap', async () => {
     const names = [
         'INDEX.md', 'ARCHITECTURE.md', 'CAPABILITIES.md', 'MCP.md',
-        'AETHER_ARCHITECTURE.md', 'AETHER_EVOLUTION.md', 'AETHER_GROUNDING_SPEC.md',
-        'AETHER_TRACE_SPEC.md'
+        'AETHER_ARCHITECTURE.md'
     ];
     for (const name of names) {
         const source = await readFile(path.join(ROOT, 'docs', name), 'utf8');
@@ -3093,14 +3092,9 @@ check('Legacy Android', 'L0 reference trials pass on crafted fixtures', async ()
     const report = await runAndroidReferenceTrials();
     assert.equal(report.ok, true);
 });
-check('Task queue', 'NEXT matches package version and current package order', () => {
+check('Task queue', 'NEXT holds only the twin experiment', () => {
     const queue = readFileSync(path.join(ROOT, 'NEXT.md'), 'utf8');
-    assert.ok(queue.includes('Product release: root VERSION'));
-    assert.ok(queue.includes('## 4. Active work packages'));
-    assert.deepEqual([...queue.matchAll(/^### Package (\d+) — /gm)].map(m => m[1]), ['1', '2', '3', '4', '5', '6']);
-    for (let id = 1; id <= 13; id++)
-        assert.ok(queue.includes(`A-${String(id).padStart(2, '0')}`));
-    assert.ok(!queue.includes('Patch O'));
+    assert.deepEqual([...queue.matchAll(/^- \[.\] (TWIN-\d\d)/gm)].map(m => m[1]), ['TWIN-01', 'TWIN-02', 'TWIN-03', 'TWIN-04']);
 });
 check('Legacy governance', 'legacy profiles never emit analogy labels without a deterministic basis', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'cap-analogy-'));

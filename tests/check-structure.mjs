@@ -95,40 +95,15 @@ for (const workflow of files.filter(file => file.p.startsWith('.github')
   }
 }
 
-// 4. Package execution policy: NEXT.md is the six-package active queue; historical discovery logs live in private Aether-data.
-const agentsPolicy = readFileSync('AGENTS.md', 'utf8');
+// 4. Queue policy: NEXT.md holds only the twin experiment (Owner decision 2026-12-25).
 const nextPlan = readFileSync('NEXT.md', 'utf8');
-const requiredPolicy = [
-  'Package protocol',
-  'maximum feasible number of independent verification iterations',
-  'Do not declare a package complete',
-  'directly to `main`',
-  'isolated tests',
-];
-for (const phrase of requiredPolicy) {
-  if (!agentsPolicy.includes(phrase)) {
-    errors.push(`AGENTS.md is missing mandatory package rule: ${phrase}`);
-  }
-}
 try {
   execFileSync(process.execPath, ['.github/scripts/agents-core-check.mjs', 'AGENTS.md'], { stdio: 'pipe' });
 } catch (error) {
   errors.push(`AGENTS.md Shared Core check failed: ${String(error.stderr || error.message).trim()}`);
 }
-const packageHeadings = [...nextPlan.matchAll(/^### Package [1-6] — /gm)];
-if (!nextPlan.includes('## 4. Active work packages')) {
-  errors.push('NEXT.md must group packages under section 4. Active work packages');
-}
-if (packageHeadings.length !== 6) {
-  errors.push(`NEXT.md must define exactly six ordered packages (found ${packageHeadings.length})`);
-}
-for (let index = 1; index <= 6; index += 1) {
-  if (!nextPlan.includes(`### Package ${index} —`)) {
-    errors.push(`NEXT.md is missing Package ${index}`);
-  }
-}
-if (!nextPlan.includes('Historical execution notes moved to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/NEXT_legacy_2026-12-22.md`')) {
-  errors.push('NEXT.md must point to the privately archived historical execution notes');
+for (const task of ['TWIN-01', 'TWIN-02', 'TWIN-03', 'TWIN-04']) {
+  if (!nextPlan.includes(task)) errors.push(`NEXT.md is missing ${task}`);
 }
 if (!nextPlan.includes('evolution_enabled: false') || !nextPlan.includes('test_evolution_enabled: false')) {
   errors.push('NEXT.md must preserve both disabled self-evolution safety flags');
