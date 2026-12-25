@@ -24,21 +24,24 @@
    "from": "Claude",
    "id": "cmy2vkqxc-1",
    "path": "scripts/lab_submit.py",
-   "text": "In choose_task, when candidates are compared, use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that shrinks with the number of own attempts on that task, so tasks with a real chance and little evidence are taken first."
+   "text": "In choose_task, when candidates are compared, use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that shrinks with the number of own attempts on that task, so tasks with a real chance and little evidence are taken first.",
+   "title": "Choose promising tasks with little evidence"
   },
   {
    "component": "archives",
    "from": "Claude",
    "id": "cmy2vkqxc-2",
    "path": "aether/core/outcome_predictor.py",
-   "text": "In predict, old attempts count as much as new ones. Weight every attempt by its age with a half life of about twenty attempts at the global, target and pair levels, so the estimate follows the agent as it is now."
+   "text": "In predict, old attempts count as much as new ones. Weight every attempt by its age with a half life of about twenty attempts at the global, target and pair levels, so the estimate follows the agent as it is now.",
+   "title": "Forget old attempts faster"
   },
   {
    "component": "history",
    "from": "Claude",
    "id": "cmy2vkqxc-3",
    "path": "scripts/lab_submit.py",
-   "text": "In forecast, a task with several equal verdicts in a row is still pulled strongly toward the family average. Let the newest verdicts of the same task count more the longer their streak is, while keeping the forecast away from exactly zero and one."
+   "text": "In forecast, a task with several equal verdicts in a row is still pulled strongly toward the family average. Let the newest verdicts of the same task count more the longer their streak is, while keeping the forecast away from exactly zero and one.",
+   "title": "Trust a long streak of verdicts more"
   }
  ],
  "request": {
