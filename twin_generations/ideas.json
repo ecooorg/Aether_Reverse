@@ -24,13 +24,16 @@
    "tried": 2
   },
   "history": {
+   "judged": 1,
    "last": {
-    "gain": -0.0042,
-    "p": 0.5,
-    "why": "The weakest assumption in forecast() is that historical acceptance rates across tasks and families provide a reliable estimate for future submissions without ac"
+    "gain": 0.0016,
+    "p": 0.35,
+    "why": "Injected, careful version: the mixture of experts changes only the acceptance forecast; the outcome predictor stays as it was."
    },
-   "p": 0.35,
-   "surprise": 0.5,
+   "moved": 1,
+   "p": 0.5449999999999999,
+   "score": -0.1022,
+   "surprise": 0.65,
    "tried": 1
   }
  },
@@ -40,16 +43,22 @@
    "outcome": "made a score worse",
    "path": "aether/core/outcome_predictor.py",
    "what": "Injected: mixture of experts for forecasts and fitness, learning which view of the past predicts best."
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_submit.py",
+   "what": "Injected, careful version: the mixture of experts changes only the acceptance forecast; the outcome predictor stays as it was."
   }
  ],
  "number": 4,
  "open": {
-  "component": "history",
-  "id": "inj-experts-2",
-  "p": 0.35
+  "component": "choice",
+  "id": "inj-progress-1",
+  "p": 0.24499999999999997
  },
  "outside_used": [
   "inj-experts-1",
-  "inj-experts-2"
+  "inj-experts-2",
+  "inj-progress-1"
  ]
 }
