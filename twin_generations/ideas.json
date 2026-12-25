@@ -1,16 +1,16 @@
 {
  "beliefs": {
   "archives": {
-   "judged": 6,
+   "judged": 7,
    "last": {
     "gain": 0,
-    "p": 0.2121454999999999,
-    "why": "To ensure select_pairs actually applies selection and modifies the test-lane pairs rather than getting blocked by the calibration gate, we lower the MIN_SCORED "
+    "p": 0.14850184999999994,
+    "why": "The calibration gate in select_pairs checks better_than_base, which currently requires walking through the history and meeting strict criteria that never unlock"
    },
    "moved": 2,
-   "p": 0.14850184999999994,
-   "score": -0.3552,
-   "surprise": 0.2121454999999999,
+   "p": 0.10395129499999994,
+   "score": -0.3645,
+   "surprise": 0.14850184999999994,
    "tried": 6
   },
   "choice": {
@@ -37,7 +37,7 @@
    "p": 0.09159814999999996,
    "score": -0.1022,
    "surprise": 0.13085449999999996,
-   "tried": 5
+   "tried": 6
   }
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
@@ -121,13 +121,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous adjustments changed selection logic, forecasting, or helper functions that were not directly modifying the generated source or answers submitted by run"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "The calibration gate in select_pairs checks better_than_base, which currently requires walking through the history and meeting strict criteria that never unlock"
   }
  ],
- "number": 15,
+ "number": 16,
  "open": {
-  "component": "archives",
-  "id": "r15",
-  "p": 0.14850184999999994
+  "component": "history",
+  "id": "r16",
+  "p": 0.09159814999999996
  },
  "outside_used": [
   "inj-experts-1",
