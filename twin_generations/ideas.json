@@ -1,13 +1,16 @@
 {
  "beliefs": {
   "archives": {
+   "judged": 1,
    "last": {
-    "gain": 0.0007,
-    "p": 0.5,
-    "why": "Test the assumption that older history is equally relevant as recent history by applying an exponential decay weighting factor to past attempts when computing s"
+    "gain": -0.0292,
+    "p": 0.6499999999999999,
+    "why": "Injected: mixture of experts for forecasts and fitness, learning which view of the past predicts best."
    },
-   "p": 0.6499999999999999,
-   "surprise": 0.5,
+   "moved": 1,
+   "p": 0.4549999999999999,
+   "score": -0.359,
+   "surprise": 0.6499999999999999,
    "tried": 1
   },
   "choice": {
@@ -32,13 +35,21 @@
   }
  },
  "hint": "",
+ "journal": [
+  {
+   "outcome": "made a score worse",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "Injected: mixture of experts for forecasts and fitness, learning which view of the past predicts best."
+  }
+ ],
  "number": 4,
  "open": {
-  "component": "archives",
-  "id": "inj-experts-1",
-  "p": 0.6499999999999999
+  "component": "history",
+  "id": "inj-experts-2",
+  "p": 0.35
  },
  "outside_used": [
-  "inj-experts-1"
+  "inj-experts-1",
+  "inj-experts-2"
  ]
 }
