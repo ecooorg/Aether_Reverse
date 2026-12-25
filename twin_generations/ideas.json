@@ -4,7 +4,7 @@
    "last": null,
    "p": 0.5,
    "surprise": 0.0,
-   "tried": 0
+   "tried": 1
   },
   "choice": {
    "last": {
@@ -17,16 +17,20 @@
    "tried": 1
   },
   "history": {
-   "last": null,
-   "p": 0.5,
-   "surprise": 0.0,
+   "last": {
+    "gain": -0.0042,
+    "p": 0.5,
+    "why": "The weakest assumption in forecast() is that historical acceptance rates across tasks and families provide a reliable estimate for future submissions without ac"
+   },
+   "p": 0.35,
+   "surprise": 0.5,
    "tried": 1
   }
  },
- "number": 2,
+ "number": 3,
  "open": {
-  "component": "history",
-  "id": "r2",
+  "component": "archives",
+  "id": "r3",
   "p": 0.5
  }
 }
