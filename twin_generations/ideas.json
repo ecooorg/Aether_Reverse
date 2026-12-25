@@ -27,16 +27,16 @@
    "tried": 2
   },
   "history": {
-   "judged": 1,
+   "judged": 2,
    "last": {
-    "gain": 0.0016,
-    "p": 0.35,
-    "why": "Injected, careful version: the mixture of experts changes only the acceptance forecast; the outcome predictor stays as it was."
+    "gain": -0.0014,
+    "p": 0.5449999999999999,
+    "why": "Increasing FORECAST_PRIOR from 2.0 to 3.0 places more weight on broader historical trends versus noisy task-specific history when forecasting submission accepta"
    },
-   "moved": 1,
-   "p": 0.5449999999999999,
+   "moved": 2,
+   "p": 0.38149999999999995,
    "score": -0.1022,
-   "surprise": 0.65,
+   "surprise": 0.5449999999999999,
    "tried": 2
   }
  },
@@ -56,17 +56,23 @@
    "outcome": "made a score worse",
    "path": "scripts/lab_submit.py",
    "what": "Injected: interest goes to task families where the forecast error is changing fastest."
+  },
+  {
+   "outcome": "made a score worse",
+   "path": "scripts/lab_submit.py",
+   "what": "Increasing FORECAST_PRIOR from 2.0 to 3.0 places more weight on broader historical trends versus noisy task-specific history when forecasting submission accepta"
   }
  ],
  "number": 5,
  "open": {
-  "component": "history",
-  "id": "r5",
-  "p": 0.5449999999999999
+  "component": "choice",
+  "id": "cmy2vkqxc-1",
+  "p": 0.17149999999999996
  },
  "outside_used": [
   "inj-experts-1",
   "inj-experts-2",
-  "inj-progress-1"
+  "inj-progress-1",
+  "cmy2vkqxc-1"
  ]
 }
