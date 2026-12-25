@@ -11,19 +11,19 @@
    "p": 0.14850184999999994,
    "score": -0.3552,
    "surprise": 0.2121454999999999,
-   "tried": 5
+   "tried": 6
   },
   "choice": {
-   "judged": 3,
+   "judged": 4,
    "last": {
     "gain": 0,
-    "p": 0.12004999999999996,
-    "why": "Previous adjustments did not change scores because they did not directly modify the source generation or the selected task answers produced by the runner. Modif"
+    "p": 0.08403499999999997,
+    "why": "Previous adjustments changed selection logic, forecasting, or helper functions that were not directly modifying the generated source or answers submitted by run"
    },
    "moved": 1,
-   "p": 0.08403499999999997,
-   "score": 0.2596,
-   "surprise": 0.12004999999999996,
+   "p": 0.058824499999999974,
+   "score": 0.2575,
+   "surprise": 0.08403499999999997,
    "tried": 4
   },
   "history": {
@@ -116,13 +116,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous adjustments did not alter the candidate source code directly because they modified helper functions or predictors that didn't change what run() writes."
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous adjustments changed selection logic, forecasting, or helper functions that were not directly modifying the generated source or answers submitted by run"
   }
  ],
- "number": 14,
+ "number": 15,
  "open": {
-  "component": "choice",
-  "id": "r14",
-  "p": 0.08403499999999997
+  "component": "archives",
+  "id": "r15",
+  "p": 0.14850184999999994
  },
  "outside_used": [
   "inj-experts-1",
