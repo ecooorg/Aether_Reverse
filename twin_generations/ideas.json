@@ -11,7 +11,7 @@
    "p": 0.07276590649999995,
    "score": -0.3606,
    "surprise": 0.10395129499999994,
-   "tried": 7
+   "tried": 8
   },
   "choice": {
    "judged": 5,
@@ -27,26 +27,21 @@
    "tried": 5
   },
   "history": {
-   "judged": 6,
+   "judged": 7,
    "last": {
     "gain": 0,
-    "p": 0.09159814999999996,
-    "why": "Previous adjustments modified helper functions or non-writing parts of the pipeline, which resulted in zero code change in what run() writes to disk. To directl"
+    "p": 0.06411870499999997,
+    "why": "Previous adjustments modified helpers or non-writing parts that were bypassed or did not alter the generated source. We modify clean() to directly manipulate th"
    },
    "moved": 2,
-   "p": 0.06411870499999997,
+   "p": 0.05,
    "score": -0.1022,
-   "surprise": 0.09159814999999996,
+   "surprise": 0.06411870499999997,
    "tried": 7
   }
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "made a score worse",
-   "path": "aether/core/outcome_predictor.py",
-   "what": "Injected: mixture of experts for forecasts and fitness, learning which view of the past predicts best."
-  },
   {
    "outcome": "no measurable gain",
    "path": "scripts/lab_submit.py",
@@ -141,13 +136,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous adjustments modified selection logic, forecasting, or helper functions that did not directly alter the generated source or answers submitted by run(). "
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous adjustments modified helpers or non-writing parts that were bypassed or did not alter the generated source. We modify clean() to directly manipulate th"
   }
  ],
- "number": 19,
+ "number": 20,
  "open": {
-  "component": "history",
-  "id": "r19",
-  "p": 0.06411870499999997
+  "component": "archives",
+  "id": "r20",
+  "p": 0.07276590649999995
  },
  "outside_used": [
   "inj-experts-1",
