@@ -47,15 +47,25 @@
   ],
   "arms": {
     "control": {
-      "judged": 6,
+      "judged": 8,
       "surprising": 1
     },
     "question": {
-      "judged": 6,
+      "judged": 7,
       "surprising": 1
     }
   },
   "open": [
+    {
+      "asked_at": "2026-12-25T01:12:31Z",
+      "expected": false,
+      "family": "local_peaks",
+      "forecast": 0.6711,
+      "id": "q-e9f9dad17fb1",
+      "source_task": "local_peaks_l1",
+      "status": "open",
+      "text": "local_peaks_l1 failed although I forecast 0.67 for acceptance. Is that true of the whole family local_peaks, or only of this task?"
+    },
     {
       "asked_at": "2026-12-25T00:12:30Z",
       "expected": false,
@@ -145,18 +155,8 @@
       "source_task": "subarrays_to_l1",
       "status": "open",
       "text": "subarrays_to_l1 failed although I forecast 0.71 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
-    },
-    {
-      "asked_at": "2026-12-18T04:42:06Z",
-      "expected": false,
-      "family": "solve",
-      "forecast": 0.8829,
-      "id": "q-7a867f64ce18",
-      "source_task": "min_coins",
-      "status": "open",
-      "text": "min_coins failed although I forecast 0.88 for acceptance. Would it happen again?"
     }
   ],
-  "open_total": 19,
+  "open_total": 20,
   "schema": "reverse-questions@1"
 }
