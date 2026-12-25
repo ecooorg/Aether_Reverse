@@ -11,7 +11,7 @@
    "p": 0.6184999999999998,
    "score": -0.3586,
    "surprise": 0.5450000000000002,
-   "tried": 1
+   "tried": 2
   },
   "choice": {
    "judged": 2,
@@ -29,14 +29,14 @@
   "history": {
    "judged": 2,
    "last": {
-    "gain": -0.0014,
-    "p": 0.5449999999999999,
-    "why": "Increasing FORECAST_PRIOR from 2.0 to 3.0 places more weight on broader historical trends versus noisy task-specific history when forecasting submission accepta"
+    "gain": null,
+    "p": 0.38149999999999995,
+    "why": "In forecast, a task with several equal verdicts in a row is still pulled strongly toward the family average. Let the newest verdicts of the same task count more"
    },
    "moved": 2,
-   "p": 0.38149999999999995,
+   "p": 0.26704999999999995,
    "score": -0.1022,
-   "surprise": 0.5449999999999999,
+   "surprise": 0.38149999999999995,
    "tried": 2
   }
  },
@@ -71,13 +71,18 @@
    "outcome": "made a score worse",
    "path": "aether/core/outcome_predictor.py",
    "what": "Weight attempts by their age with a half-life of twenty attempts when calculating sums and totals in predict, operating at global, target, and pair levels."
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_submit.py",
+   "what": "In forecast, a task with several equal verdicts in a row is still pulled strongly toward the family average. Let the newest verdicts of the same task count more"
   }
  ],
- "number": 5,
+ "number": 6,
  "open": {
-  "component": "history",
-  "id": "cmy2vkqxc-3",
-  "p": 0.38149999999999995
+  "component": "archives",
+  "id": "r6",
+  "p": 0.6184999999999998
  },
  "outside_used": [
   "inj-experts-1",
