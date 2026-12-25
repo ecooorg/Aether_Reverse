@@ -1,16 +1,16 @@
 {
  "beliefs": {
   "archives": {
-   "judged": 4,
+   "judged": 5,
    "last": {
     "gain": 0,
-    "p": 0.43294999999999983,
-    "why": "Previous adjustments modified internal probability weighting that was either unused or gated off by walk_forward calibration criteria preventing test-lane selec"
+    "p": 0.30306499999999986,
+    "why": "The calibration gate in select_pairs requires walk_forward calibration to hold (better_than_base and MIN_SCORED attempts), which keeps the predictor in shadow m"
    },
    "moved": 2,
-   "p": 0.30306499999999986,
+   "p": 0.2121454999999999,
    "score": -0.3619,
-   "surprise": 0.43294999999999983,
+   "surprise": 0.30306499999999986,
    "tried": 4
   },
   "choice": {
@@ -37,7 +37,7 @@
    "p": 0.18693499999999996,
    "score": -0.1022,
    "surprise": 0.26704999999999995,
-   "tried": 3
+   "tried": 4
   }
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
@@ -91,13 +91,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous adjustments to forecast or task selection did not move any scores because they didn't directly affect the primary prediction output or were untouched d"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "The calibration gate in select_pairs requires walk_forward calibration to hold (better_than_base and MIN_SCORED attempts), which keeps the predictor in shadow m"
   }
  ],
- "number": 9,
+ "number": 10,
  "open": {
-  "component": "archives",
-  "id": "r9",
-  "p": 0.30306499999999986
+  "component": "history",
+  "id": "r10",
+  "p": 0.18693499999999996
  },
  "outside_used": [
   "inj-experts-1",
