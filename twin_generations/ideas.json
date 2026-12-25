@@ -1,16 +1,16 @@
 {
  "beliefs": {
   "archives": {
-   "judged": 1,
+   "judged": 2,
    "last": {
-    "gain": -0.0292,
-    "p": 0.6499999999999999,
-    "why": "Injected: mixture of experts for forecasts and fitness, learning which view of the past predicts best."
+    "gain": 0.0005,
+    "p": 0.4549999999999999,
+    "why": "Weight attempts by their age with a half-life of twenty attempts when calculating sums and totals in predict, operating at global, target, and pair levels."
    },
-   "moved": 1,
-   "p": 0.4549999999999999,
-   "score": -0.359,
-   "surprise": 0.6499999999999999,
+   "moved": 2,
+   "p": 0.6184999999999998,
+   "score": -0.3586,
+   "surprise": 0.5450000000000002,
    "tried": 1
   },
   "choice": {
@@ -40,7 +40,7 @@
    "tried": 2
   }
  },
- "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
+ "hint": "",
  "journal": [
   {
    "outcome": "made a score worse",
@@ -66,19 +66,25 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "In choose_task, replace the fallback task scoring mechanism to use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that s"
+  },
+  {
+   "outcome": "made a score worse",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "Weight attempts by their age with a half-life of twenty attempts when calculating sums and totals in predict, operating at global, target, and pair levels."
   }
  ],
  "number": 5,
  "open": {
-  "component": "archives",
-  "id": "cmy2vkqxc-2",
-  "p": 0.4549999999999999
+  "component": "history",
+  "id": "cmy2vkqxc-3",
+  "p": 0.38149999999999995
  },
  "outside_used": [
   "inj-experts-1",
   "inj-experts-2",
   "inj-progress-1",
   "cmy2vkqxc-1",
-  "cmy2vkqxc-2"
+  "cmy2vkqxc-2",
+  "cmy2vkqxc-3"
  ]
 }
