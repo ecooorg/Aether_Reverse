@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T23:45:54.498202+00:00",
+  "at": "2026-12-25T00:16:10.865132+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,47 +42,47 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "2a647fb158fe853eaf22d336f84a8fb2a3b777527327b3b1b75e206109935e1c",
+    "trace_sha256": "eb6eef2c3903198e3c66a4203540ea52fd62e0871cbeaeb3d70644d5e859c55a",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.3,
+      "evidence_quality": 0.35,
       "goal_relevance": 1.0,
-      "information_gain": 1.0,
+      "information_gain": 0.75,
       "knowledge_gap": 1.0,
-      "novelty": 1.0,
-      "prediction_error": 0.5,
-      "resource_cost": 0.2,
+      "novelty": 0.7071067811865475,
+      "prediction_error": 0.8955,
+      "resource_cost": 0.10055,
       "risk": 0.0
     },
-    "id": "lab:few_distinct_l3",
-    "score": 0.79
+    "id": "lab:triples_summing_l0",
+    "score": 0.791064
   },
   "goals": [
     "owner-evolution-lineage",
     "owner-lab-novelty"
   ],
   "lab": {
-    "candidates": 99,
+    "candidates": 105,
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.3,
+      "evidence_quality": 0.35,
       "goal_relevance": 1.0,
-      "information_gain": 1.0,
+      "information_gain": 0.75,
       "knowledge_gap": 1.0,
-      "novelty": 1.0,
-      "prediction_error": 0.5,
-      "resource_cost": 0.2,
+      "novelty": 0.7071067811865475,
+      "prediction_error": 0.8955,
+      "resource_cost": 0.10055,
       "risk": 0.0
     },
-    "eligible": 81,
+    "eligible": 88,
     "mode": "live",
     "ranked": [
       {
-        "id": "lab:few_distinct_l3",
-        "score": 0.79
+        "id": "lab:triples_summing_l0",
+        "score": 0.791064
       },
       {
         "id": "lab:gen_total_div_l3",
@@ -93,21 +93,21 @@
         "score": 0.79
       },
       {
-        "id": "lab:local_peaks_l1",
+        "id": "lab:longest_sum_at_most_l1",
         "score": 0.79
       },
       {
-        "id": "lab:local_peaks_l2",
+        "id": "lab:look_back_l2",
         "score": 0.79
       }
     ],
     "rejected_reasons": [
       "expired_evidence"
     ],
-    "score": 0.79,
+    "score": 0.791064,
     "selection": "motivation@1",
-    "trace_sha256": "41ccff1231628e9a36e7f630502369c2d2c8029e2cc02bac31931dcbcfeef873",
-    "winner": "lab:few_distinct_l3"
+    "trace_sha256": "5550286882288f96f18098d006a0296b157d8229303861b2d32d506131c3ec22",
+    "winner": "lab:triples_summing_l0"
   },
   "mode": "live",
   "selection": "motivation@1"

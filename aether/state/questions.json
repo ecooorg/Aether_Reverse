@@ -1,6 +1,17 @@
 {
   "answered": [
     {
+      "asked_at": "2026-12-20T15:14:12Z",
+      "expected": true,
+      "family": "balanced_mod",
+      "forecast": 0.3564,
+      "id": "q-a6ebfa7e35c0",
+      "probe_task": "balanced_mod_l1",
+      "source_task": "balanced_mod_l0",
+      "status": "repeated",
+      "text": "balanced_mod_l0 passed although I forecast 0.36 for acceptance. Is that true of the whole family balanced_mod, or only of this task?"
+    },
+    {
       "asked_at": "2026-12-20T14:14:11Z",
       "expected": true,
       "family": "subarrays_to",
@@ -21,19 +32,40 @@
       "source_task": "drops_by_l3",
       "status": "repeated",
       "text": "drops_by_l3 passed although I forecast 0.31 for acceptance. Is that true of the whole family drops_by, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-19T00:12:55Z",
+      "expected": false,
+      "family": "lis_gap",
+      "forecast": 0.7,
+      "id": "q-afd609969c94",
+      "probe_task": "lis_gap_l1",
+      "source_task": "lis_gap_l3",
+      "status": "not_repeated",
+      "text": "lis_gap_l3 failed although I forecast 0.70 for acceptance. Is that true of the whole family lis_gap, or only of this task?"
     }
   ],
   "arms": {
     "control": {
-      "judged": 5,
+      "judged": 6,
       "surprising": 1
     },
     "question": {
-      "judged": 4,
+      "judged": 6,
       "surprising": 1
     }
   },
   "open": [
+    {
+      "asked_at": "2026-12-25T00:12:30Z",
+      "expected": false,
+      "family": "triples_summing",
+      "forecast": 0.8955,
+      "id": "q-637a90afe11a",
+      "source_task": "triples_summing_l0",
+      "status": "open",
+      "text": "triples_summing_l0 failed although I forecast 0.90 for acceptance. Is that true of the whole family triples_summing, or only of this task?"
+    },
     {
       "asked_at": "2026-12-24T22:12:31Z",
       "expected": false,
@@ -63,16 +95,6 @@
       "source_task": "drops_by_l3",
       "status": "open",
       "text": "drops_by_l3 failed although I forecast 0.86 for acceptance. Is that true of the whole family drops_by, or only of this task?"
-    },
-    {
-      "asked_at": "2026-12-20T15:14:12Z",
-      "expected": true,
-      "family": "balanced_mod",
-      "forecast": 0.3564,
-      "id": "q-a6ebfa7e35c0",
-      "source_task": "balanced_mod_l0",
-      "status": "open",
-      "text": "balanced_mod_l0 passed although I forecast 0.36 for acceptance. Is that true of the whole family balanced_mod, or only of this task?"
     },
     {
       "asked_at": "2026-12-20T14:14:11Z",
@@ -115,16 +137,6 @@
       "text": "balanced_mod_l1 failed although I forecast 0.70 for acceptance. Is that true of the whole family balanced_mod, or only of this task?"
     },
     {
-      "asked_at": "2026-12-19T00:12:55Z",
-      "expected": false,
-      "family": "lis_gap",
-      "forecast": 0.7,
-      "id": "q-afd609969c94",
-      "source_task": "lis_gap_l3",
-      "status": "open",
-      "text": "lis_gap_l3 failed although I forecast 0.70 for acceptance. Is that true of the whole family lis_gap, or only of this task?"
-    },
-    {
       "asked_at": "2026-12-18T18:13:37Z",
       "expected": false,
       "family": "subarrays_to",
@@ -133,8 +145,18 @@
       "source_task": "subarrays_to_l1",
       "status": "open",
       "text": "subarrays_to_l1 failed although I forecast 0.71 for acceptance. Is that true of the whole family subarrays_to, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-18T04:42:06Z",
+      "expected": false,
+      "family": "solve",
+      "forecast": 0.8829,
+      "id": "q-7a867f64ce18",
+      "source_task": "min_coins",
+      "status": "open",
+      "text": "min_coins failed although I forecast 0.88 for acceptance. Would it happen again?"
     }
   ],
-  "open_total": 20,
+  "open_total": 19,
   "schema": "reverse-questions@1"
 }
