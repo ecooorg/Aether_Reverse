@@ -7,22 +7,26 @@
    "tried": 0
   },
   "choice": {
-   "last": null,
-   "p": 0.5,
-   "surprise": 0.0,
+   "last": {
+    "gain": null,
+    "p": 0.5,
+    "why": "I have never tested a change of which task I choose to work on next. What is the weakest assumption in scripts/lab_submit.py, and what change would test it?"
+   },
+   "p": 0.35,
+   "surprise": 0.5,
    "tried": 1
   },
   "history": {
    "last": null,
    "p": 0.5,
    "surprise": 0.0,
-   "tried": 0
+   "tried": 1
   }
  },
- "number": 1,
+ "number": 2,
  "open": {
-  "component": "choice",
-  "id": "r1",
+  "component": "history",
+  "id": "r2",
   "p": 0.5
  }
 }
