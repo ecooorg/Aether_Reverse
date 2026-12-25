@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T05:46:01.144901+00:00",
+  "at": "2026-12-25T06:16:02.435687+00:00",
   "authorization": "owner chat 2026-12-18: motivation and goals drive the live loop",
   "evolution": {
     "actionable": false,
@@ -42,23 +42,23 @@
     "rejected_reasons": [],
     "score": 0.83,
     "selection": "motivation@1",
-    "trace_sha256": "29823b1732eab8319cb65ea820988cac9261aa76bb055ae060e416e8e248efa5",
+    "trace_sha256": "de1548fc0c54a963ca99368c803ff11a5bd809884c4ad61308d8004c8628e0a3",
     "winner": "evo:M-06:src/analysis-dependencies.ts"
   },
   "focus": {
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.3,
+      "evidence_quality": 0.44999999999999996,
       "goal_relevance": 1.0,
-      "information_gain": 1.0,
-      "knowledge_gap": 1.0,
-      "novelty": 1.0,
-      "prediction_error": 0.5,
-      "resource_cost": 0.2,
+      "information_gain": 0.9375,
+      "knowledge_gap": 0.5,
+      "novelty": 0.5,
+      "prediction_error": 0.7364333333333333,
+      "resource_cost": 0.10326666666666667,
       "risk": 0.0
     },
-    "id": "lab:triples_summing_l2",
-    "score": 0.79
+    "id": "lab:triples_summing_l0",
+    "score": 0.734567
   },
   "goals": [
     "owner-evolution-lineage",
@@ -68,25 +68,21 @@
     "candidates": 113,
     "components": {
       "actionability": 1.0,
-      "evidence_quality": 0.3,
+      "evidence_quality": 0.44999999999999996,
       "goal_relevance": 1.0,
-      "information_gain": 1.0,
-      "knowledge_gap": 1.0,
-      "novelty": 1.0,
-      "prediction_error": 0.5,
-      "resource_cost": 0.2,
+      "information_gain": 0.9375,
+      "knowledge_gap": 0.5,
+      "novelty": 0.5,
+      "prediction_error": 0.7364333333333333,
+      "resource_cost": 0.10326666666666667,
       "risk": 0.0
     },
     "eligible": 94,
     "mode": "live",
     "ranked": [
       {
-        "id": "lab:triples_summing_l2",
-        "score": 0.79
-      },
-      {
         "id": "lab:triples_summing_l0",
-        "score": 0.736158
+        "score": 0.734567
       },
       {
         "id": "lab:drops_by_l2",
@@ -99,15 +95,19 @@
       {
         "id": "lab:distinct_windows_l3",
         "score": 0.719852
+      },
+      {
+        "id": "lab:balanced_mod_l0",
+        "score": 0.715852
       }
     ],
     "rejected_reasons": [
       "expired_evidence"
     ],
-    "score": 0.79,
+    "score": 0.734567,
     "selection": "motivation@1",
-    "trace_sha256": "57d197085cb01ffe635dd1f6f4233c45f1bb7d5e12936de124190da57bd48520",
-    "winner": "lab:triples_summing_l2"
+    "trace_sha256": "70f5e06a3cd11dceb53daa27ae850366c1ec078744a5274b10066bb07d89b09f",
+    "winner": "lab:triples_summing_l0"
   },
   "mode": "live",
   "selection": "motivation@1"

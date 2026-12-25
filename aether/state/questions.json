@@ -1,17 +1,6 @@
 {
   "answered": [
     {
-      "asked_at": "2026-12-25T00:12:30Z",
-      "expected": false,
-      "family": "triples_summing",
-      "forecast": 0.8955,
-      "id": "q-637a90afe11a",
-      "probe_task": "triples_summing_l1",
-      "source_task": "triples_summing_l0",
-      "status": "not_repeated",
-      "text": "triples_summing_l0 failed although I forecast 0.90 for acceptance. Is that true of the whole family triples_summing, or only of this task?"
-    },
-    {
       "asked_at": "2026-12-24T22:12:30Z",
       "expected": false,
       "family": "longest_sum_at_most",
@@ -102,24 +91,34 @@
   ],
   "arms": {
     "control": {
-      "judged": 14,
+      "judged": 15,
       "surprising": 1
     },
     "question": {
-      "judged": 14,
-      "surprising": 2
+      "judged": 15,
+      "surprising": 3
     }
   },
   "open": [
     {
-      "asked_at": "2026-12-25T05:12:31Z",
+      "asked_at": "2026-12-25T06:12:23Z",
+      "expected": false,
+      "family": "triples_summing",
+      "forecast": 0.8001,
+      "id": "q-988ecab31985",
+      "source_task": "triples_summing_l0",
+      "status": "open",
+      "text": "triples_summing_l0 failed although I forecast 0.80 for acceptance. Is that true of the whole family triples_summing, or only of this task?"
+    },
+    {
+      "asked_at": "2026-12-25T06:12:23Z",
       "expected": true,
       "family": "longest_sum_at_most",
-      "forecast": 0.3124,
-      "id": "q-c6bdcd733bfd",
-      "source_task": "longest_sum_at_most_l3",
+      "forecast": 0.1479,
+      "id": "q-c62bd4790875",
+      "source_task": "longest_sum_at_most_l1",
       "status": "open",
-      "text": "longest_sum_at_most_l3 passed although I forecast 0.31 for acceptance. Is that true of the whole family longest_sum_at_most, or only of this task?"
+      "text": "longest_sum_at_most_l1 passed although I forecast 0.15 for acceptance. Is that true of the whole family longest_sum_at_most, or only of this task?"
     },
     {
       "asked_at": "2026-12-25T03:12:17Z",
@@ -200,18 +199,8 @@
       "source_task": "repeated_in_order",
       "status": "open",
       "text": "repeated_in_order passed although I forecast 0.36 for acceptance. Would it happen again?"
-    },
-    {
-      "asked_at": "2026-12-17T14:42:58Z",
-      "expected": true,
-      "family": "speed",
-      "forecast": 0.3253,
-      "id": "q-87139049525f",
-      "source_task": "singles_sorted",
-      "status": "open",
-      "text": "singles_sorted passed although I forecast 0.33 for acceptance. Would it happen again?"
     }
   ],
-  "open_total": 17,
+  "open_total": 18,
   "schema": "reverse-questions@1"
 }
