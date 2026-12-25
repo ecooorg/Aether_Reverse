@@ -14,13 +14,16 @@
    "tried": 1
   },
   "choice": {
+   "judged": 1,
    "last": {
-    "gain": -0.0038,
-    "p": 0.35,
-    "why": "The recent change to task selection routed most choices through the new initiative mechanism (lab_task_signals and initiative.choose), which returned winner IDs"
+    "gain": -0.0017,
+    "p": 0.24499999999999997,
+    "why": "Injected: interest goes to task families where the forecast error is changing fastest."
    },
-   "p": 0.24499999999999997,
-   "surprise": 0.35,
+   "moved": 1,
+   "p": 0.17149999999999996,
+   "score": 0.2613,
+   "surprise": 0.24499999999999997,
    "tried": 2
   },
   "history": {
@@ -34,7 +37,7 @@
    "p": 0.5449999999999999,
    "score": -0.1022,
    "surprise": 0.65,
-   "tried": 1
+   "tried": 2
   }
  },
  "hint": "",
@@ -48,13 +51,18 @@
    "outcome": "no measurable gain",
    "path": "scripts/lab_submit.py",
    "what": "Injected, careful version: the mixture of experts changes only the acceptance forecast; the outcome predictor stays as it was."
+  },
+  {
+   "outcome": "made a score worse",
+   "path": "scripts/lab_submit.py",
+   "what": "Injected: interest goes to task families where the forecast error is changing fastest."
   }
  ],
- "number": 4,
+ "number": 5,
  "open": {
-  "component": "choice",
-  "id": "inj-progress-1",
-  "p": 0.24499999999999997
+  "component": "history",
+  "id": "r5",
+  "p": 0.5449999999999999
  },
  "outside_used": [
   "inj-experts-1",
