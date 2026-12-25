@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import math
 import random
-import statistics
 import sys
 from collections import Counter
 
