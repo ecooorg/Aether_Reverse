@@ -76,6 +76,12 @@ def propose(ledger: dict[str, Any], sources: dict[str, str]) -> dict[str, Any]:
     return idea
 
 
+def expect(ledger: dict[str, Any], idea: dict[str, Any]) -> None:
+    """Forecast an outside idea too, so its verdict teaches the same beliefs."""
+    name = idea["component"]
+    ledger["open"] = {"id": idea["id"], "component": name, "p": _beliefs(ledger)[name]["p"]}
+
+
 def learn(ledger: dict[str, Any], feedback: dict[str, Any]) -> None:
     asked = ledger.get("open")
     if not asked or asked["id"] != feedback.get("idea_id"):

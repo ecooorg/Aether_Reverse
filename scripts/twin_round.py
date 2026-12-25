@@ -169,7 +169,23 @@ def proposal(agent: str, task_id: str, twin: Path, changed: dict[str, str], why:
     }
 
 
-def run_round(agent: str, round_id: str, feedback: dict[str, Any] | None, root: Path, generate: Generate) -> dict[str, Any]:
+def outside_idea(wanted: dict[str, Any], sources: dict[str, str]) -> dict[str, Any]:
+    """A queued idea from outside, placed in a file that idea may change."""
+    places = twin_ideas.PLACES[wanted["component"]]
+    places = (places,) if isinstance(places, str) else places
+    offered = [path for path in places if path in sources]
+    path = wanted.get("path") if wanted.get("path") in offered else offered[0]
+    return {
+        "id": str(wanted["id"])[:40],
+        "path": path,
+        "component": wanted["component"],
+        "text": str(wanted["text"])[:1000],
+        "source": "outside",
+        "from": str(wanted.get("from", ""))[:60],
+    }
+
+
+def run_round(agent: str, round_id: str, feedback: dict[str, Any] | None, root: Path, generate: Generate, outside: dict[str, Any] | None = None) -> dict[str, Any]:
     twin = root / ("twin_genesis" if agent == "genesis" else "twin_revers")
     ledger_path = root / LEDGER
     ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.is_file() else {}
@@ -177,7 +193,12 @@ def run_round(agent: str, round_id: str, feedback: dict[str, Any] | None, root: 
         twin_ideas.learn(ledger, feedback)
         ledger["hint"] = NO_EFFECT if feedback.get("status") == "NO_EFFECT" else ""
     sources = read_sources(twin)
-    idea = twin_ideas.propose(ledger, sources)
+    if outside:
+        idea = outside_idea(outside, sources)
+        ledger["outside_used"] = [*ledger.get("outside_used", []), idea["id"]][-100:]
+        twin_ideas.expect(ledger, idea)
+    else:
+        idea = twin_ideas.propose(ledger, sources)
     report: dict[str, Any] = {"round_id": round_id, "agent": agent, "idea": idea}
     try:
         shown = {path: excerpt(sources[path], symbols) for path, symbols in twin_ideas.surfaces() if path == idea["path"]}
@@ -208,7 +229,7 @@ def run_round(agent: str, round_id: str, feedback: dict[str, Any] | None, root: 
     return report
 
 
-def model(agent: str) -> Generate:
+def model(agent: str, schema: dict[str, Any] = SCHEMA) -> Generate:
     if agent == "genesis":
         sys.path.insert(0, str(ROOT / "src"))
         from aether_genesis.providers import GeminiClient
@@ -216,7 +237,7 @@ def model(agent: str) -> Generate:
         client = GeminiClient.from_environment()
 
         def ask(prompt: str) -> tuple[str, int]:
-            made = client.generate(prompt, strong=True, response_mime_type="application/json", response_schema=SCHEMA)
+            made = client.generate(prompt, strong=True, response_mime_type="application/json", response_schema=schema)
             return made.text, made.total_tokens
 
         return ask
@@ -225,7 +246,7 @@ def model(agent: str) -> Generate:
 
     def ask_reverse(prompt: str) -> tuple[str, int]:
         before = gemini_client._TOKENS_THIS_PULSE
-        text = gemini_client.generate(prompt, deep=True, response_schema=SCHEMA)
+        text = gemini_client.generate(prompt, deep=True, response_schema=schema)
         return text, gemini_client._TOKENS_THIS_PULSE - before
 
     return ask_reverse
@@ -236,11 +257,13 @@ def main() -> int:
     parser.add_argument("--agent", choices=("genesis", "reverse"), required=True)
     parser.add_argument("--round-id", required=True)
     parser.add_argument("--feedback", default="")
+    parser.add_argument("--outside", default="")
     args = parser.parse_args()
     if not args.round_id.isalnum():
         parser.error("round id must be alphanumeric")
     feedback = json.loads(args.feedback) if args.feedback.strip() else None
-    report = run_round(args.agent, args.round_id, feedback, ROOT, model(args.agent))
+    outside = json.loads(args.outside) if args.outside.strip() else None
+    report = run_round(args.agent, args.round_id, feedback, ROOT, model(args.agent), outside)
     print(json.dumps({key: report.get(key) for key in ("status", "reason", "task_id", "tokens")}))
     return 0
 

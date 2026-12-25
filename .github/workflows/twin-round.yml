@@ -12,6 +12,9 @@ on:
       feedback:
         description: "JSON verdict of the previous round, empty for none"
         required: false
+      outside:
+        description: "JSON of a queued outside idea; empty means the agent's own idea"
+        required: false
 
 permissions:
   contents: write
@@ -41,6 +44,7 @@ jobs:
         env:
           ROUND_ID: ${{ inputs.round_id }}
           FEEDBACK: ${{ inputs.feedback }}
+          OUTSIDE: ${{ inputs.outside }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
@@ -54,7 +58,7 @@ jobs:
           GEMINI_MAX_TOKENS_PER_CYCLE: "60000"
           GEMINI_MAX_OUTPUT_TOKENS: "8192"
           GEMINI_KEY_CURSOR_FILE: "docs/strategic-injections/state/gemini-key-cursor.reverse.json"
-        run: python scripts/twin_round.py --agent reverse --round-id "$ROUND_ID" --feedback "$FEEDBACK"
+        run: python scripts/twin_round.py --agent reverse --round-id "$ROUND_ID" --feedback "$FEEDBACK" --outside "$OUTSIDE"
       - name: Upload the round report
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:

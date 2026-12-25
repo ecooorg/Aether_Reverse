@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import twin_ideas  # noqa: E402
+import twin_outside  # noqa: E402
 import twin_round  # noqa: E402
 
 CODE = "def choose_task(a):\n    return a\n\n\ndef forecast(a):\n    return 0.5\n"
@@ -117,3 +118,21 @@ def test_a_surprising_verdict_becomes_the_next_question() -> None:
     again = twin_ideas.propose(ledger, sources)
     assert again["component"] == part
     assert "-0.0200" in again["text"] and "tried x" in again["text"]
+
+
+def test_a_request_is_answered_and_the_idea_gets_its_own_cycle(tmp_path: Path) -> None:
+    make_twin(tmp_path)
+    component = next(iter(twin_outside.components()))
+    twin_outside.run(AGENT, "ask", tmp_path, "k1", how="chat", context={"weakest": component})
+    assert twin_outside.load(tmp_path)["request"]["status"] == "open"
+    assert "## Code" in (tmp_path / twin_outside.BRIEF).read_text(encoding="utf-8")
+    text = f"{component}: look twice\n\nanother thought"
+    twin_outside.run(AGENT, "add", tmp_path, "k2", text=text, context={"weakest": component})
+    queued = twin_outside.load(tmp_path)["ideas"]
+    assert [row["text"] for row in queued] == ["look twice", "another thought"]
+    report = twin_round.run_round(AGENT, "a9", None, tmp_path, writes, queued[0])
+    assert report["idea"]["source"] == "outside" and report["idea"]["text"] == "look twice"
+    ledger = json.loads((tmp_path / twin_round.LEDGER).read_text(encoding="utf-8"))
+    assert ledger["outside_used"] == [queued[0]["id"]]
+    twin_outside.run(AGENT, "drop", tmp_path, "k3", idea=queued[1]["id"])
+    assert len(twin_outside.load(tmp_path)["ideas"]) == 1
