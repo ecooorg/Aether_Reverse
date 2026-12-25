@@ -1,17 +1,17 @@
 {
  "beliefs": {
   "archives": {
-   "judged": 2,
+   "judged": 3,
    "last": {
-    "gain": 0.0005,
-    "p": 0.4549999999999999,
-    "why": "Weight attempts by their age with a half-life of twenty attempts when calculating sums and totals in predict, operating at global, target, and pair levels."
+    "gain": 0,
+    "p": 0.6184999999999998,
+    "why": "Following the previous direction where weighting recent attempts improved performance slightly, we push further by increasing the recency emphasis (reducing the"
    },
    "moved": 2,
-   "p": 0.6184999999999998,
-   "score": -0.3586,
-   "surprise": 0.5450000000000002,
-   "tried": 2
+   "p": 0.43294999999999983,
+   "score": -0.3694,
+   "surprise": 0.6184999999999998,
+   "tried": 3
   },
   "choice": {
    "judged": 2,
@@ -40,7 +40,7 @@
    "tried": 2
   }
  },
- "hint": "",
+ "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
   {
    "outcome": "made a score worse",
@@ -76,13 +76,18 @@
    "outcome": "no measurable gain",
    "path": "scripts/lab_submit.py",
    "what": "In forecast, a task with several equal verdicts in a row is still pulled strongly toward the family average. Let the newest verdicts of the same task count more"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "Following the previous direction where weighting recent attempts improved performance slightly, we push further by increasing the recency emphasis (reducing the"
   }
  ],
- "number": 6,
+ "number": 7,
  "open": {
   "component": "archives",
-  "id": "r6",
-  "p": 0.6184999999999998
+  "id": "r7",
+  "p": 0.43294999999999983
  },
  "outside_used": [
   "inj-experts-1",
