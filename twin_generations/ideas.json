@@ -11,7 +11,7 @@
    "p": 0.10395129499999994,
    "score": -0.3645,
    "surprise": 0.14850184999999994,
-   "tried": 6
+   "tried": 7
   },
   "choice": {
    "judged": 4,
@@ -27,16 +27,16 @@
    "tried": 4
   },
   "history": {
-   "judged": 5,
+   "judged": 6,
    "last": {
     "gain": 0,
-    "p": 0.13085449999999996,
-    "why": "Previous adjustments did not alter the candidate source code directly because they modified helper functions or predictors that didn't change what run() writes."
+    "p": 0.09159814999999996,
+    "why": "Previous adjustments modified helper functions or non-writing parts of the pipeline, which resulted in zero code change in what run() writes to disk. To directl"
    },
    "moved": 2,
-   "p": 0.09159814999999996,
+   "p": 0.06411870499999997,
    "score": -0.1022,
-   "surprise": 0.13085449999999996,
+   "surprise": 0.09159814999999996,
    "tried": 6
   }
  },
@@ -126,13 +126,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "aether/core/outcome_predictor.py",
    "what": "The calibration gate in select_pairs checks better_than_base, which currently requires walking through the history and meeting strict criteria that never unlock"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous adjustments modified helper functions or non-writing parts of the pipeline, which resulted in zero code change in what run() writes to disk. To directl"
   }
  ],
- "number": 16,
+ "number": 17,
  "open": {
-  "component": "history",
-  "id": "r16",
-  "p": 0.09159814999999996
+  "component": "archives",
+  "id": "r17",
+  "p": 0.10395129499999994
  },
  "outside_used": [
   "inj-experts-1",
