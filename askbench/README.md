@@ -26,3 +26,25 @@ Share of rules solved.
 - The method is a known one (query by committee). The urge to reduce disagreement was written by us; it did not arise in the agent.
 - The agent holds the full list of possible rules and the hidden rule is always on it. Real tasks give neither.
 - Learning which kind of input pays off made things worse than asking ordinary inputs.
+
+## Without the list of rules (`guess.py`)
+
+The agent holds 12 guesses of its own, makes new ones by changing steps of those that came closest, and may try 300 candidates after each answer. There are 2954 possible rules. Run: `python3 guess.py FIRST_SEED WORLDS`, or add `effort` for the second table.
+
+Share of rules solved, 300 worlds:
+
+| Questions per rule | Random ordinary input | Random input of any kind | Argue |
+| --- | --- | --- | --- |
+| 2 | 28.4% | 28.9% | 30.7% |
+| 4 | 40.5% | 41.0% | 43.2% |
+| 6 | 47.7% | 49.9% | 48.5% |
+
+4 questions per rule with more inventing effort, 60 worlds (run after the first table):
+
+| Tries per answer | Random ordinary input | Argue |
+| --- | --- | --- |
+| 300 | 42.4% | 42.2% |
+| 3000 | 84.3% | 87.5% |
+| 10000 | 94.0% | 97.5% |
+
+Without the list, choosing the question adds only a few points. What limits the agent is inventing the right guess at all. More tries fix that here only because the space is small enough to be nearly searched through, which real tasks do not allow.
