@@ -1,0 +1,28 @@
+{
+ "beliefs": {
+  "archives": {
+   "last": null,
+   "p": 0.5,
+   "surprise": 0.0,
+   "tried": 0
+  },
+  "choice": {
+   "last": null,
+   "p": 0.5,
+   "surprise": 0.0,
+   "tried": 1
+  },
+  "history": {
+   "last": null,
+   "p": 0.5,
+   "surprise": 0.0,
+   "tried": 0
+  }
+ },
+ "number": 1,
+ "open": {
+  "component": "choice",
+  "id": "r1",
+  "p": 0.5
+ }
+}
