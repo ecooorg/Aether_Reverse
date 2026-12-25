@@ -166,3 +166,24 @@ def test_injection_becomes_a_candidate_without_the_model(tmp_path: Path) -> None
             {"changes": [{"path": "a.py", "edits": [{"find": "no", "replace": "x"}]}]}, twin
         )
     assert twin_round.injection(tmp_path, "inj-../x") is None
+
+
+def test_refused_changes_are_told_to_the_next_writer() -> None:
+    ledger: dict = {}
+    feedback = {"path": "a.py", "why": "sorted first", "status": "REJECTED"}
+    twin_round.remember(ledger, feedback | {"components": {"choice": {"gain": -0.01}}})
+    assert "'sorted first' -> made a score worse" in twin_round.lessons(ledger, "a.py")
+    assert twin_round.lessons(ledger, "b.py") == ""
+
+
+def test_questions_name_the_weak_spot_and_follow_parts_that_react() -> None:
+    sources = {path: CODE for path, _ in twin_ideas.surfaces()}
+    ledger: dict = {}
+    first = twin_ideas.propose(ledger, sources)
+    name = first["component"]
+    row = {"gain": -0.01, "baseline": 0.25}
+    twin_ideas.learn(ledger, {"idea_id": first["id"], "components": {name: row}})
+    belief = ledger["beliefs"][name]
+    assert twin_ideas.reactivity(belief) > 0.5
+    asked = twin_ideas.question(name, belief)
+    assert "0.2500" in asked and "It did harm" in asked
