@@ -109,6 +109,21 @@ def apply_answer(answer: str, sources: dict[str, str]) -> tuple[str, dict[str, s
     return str(data.get("rationale", ""))[:600], changed
 
 
+def write_code(prompt: str, sources: dict[str, str], generate: Generate, report: dict[str, Any]) -> tuple[str, dict[str, str]]:
+    """The model's code for the idea, with one chance to repair an answer that cannot be applied."""
+    ask = prompt
+    for attempt in (1, 2):
+        answer, tokens = generate(ask)
+        report["tokens"] = report.get("tokens", 0) + tokens
+        try:
+            return apply_answer(answer, sources)
+        except (ValueError, SyntaxError) as error:
+            if attempt == 2:
+                raise
+            ask = f"{prompt}\n\nYour previous answer could not be applied: {error}. Answer again, complete and valid."
+    raise AssertionError("unreachable")
+
+
 def proposal(agent: str, task_id: str, twin: Path, changed: dict[str, str], why: str) -> dict[str, Any]:
     manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
     hashes = {row["path"]: row["sha256"] for row in manifest["files"]}
@@ -159,9 +174,7 @@ def run_round(agent: str, round_id: str, feedback: dict[str, Any] | None, root: 
     report: dict[str, Any] = {"round_id": round_id, "agent": agent, "idea": idea}
     try:
         shown = {path: excerpt(sources[path], symbols) for path, symbols in twin_ideas.surfaces() if path == idea["path"]}
-        answer, tokens = generate(build_prompt(idea, shown))
-        report["tokens"] = tokens
-        why, changed = apply_answer(answer, {idea["path"]: sources[idea["path"]]})
+        why, changed = write_code(build_prompt(idea, shown), {idea["path"]: sources[idea["path"]]}, generate, report)
         task_id = f"{agent[0].upper()}-{round_id}"
         made = proposal(agent, task_id, twin, changed, why)
         folder = root / "out" / "sei-proposals"
