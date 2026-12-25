@@ -415,6 +415,7 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 | `aether_arena_patch.yml`, `twin-apply.yml`, `twin-sync.yml` | Retired and inert legacy `arena_target` workflows; no execution authority |
 | `strategic-injection-intake.yml`, `twin-pair-sync.yml` | SIIE four-lane proposal intake (manual while paused) and weekly twin generations |
 | `twin-candidate.yml`, `twin-promote.yml`, `twin-post-check.yml`, `twin-rollback.yml` | Pack a reviewed patch, apply an accepted candidate to a twin, keep or undo it after Lab's post-check, undo a promotion by hand |
+| `twin-round.yml` | One attempt of Reverse's own idea generator (`scripts/twin_ideas.py`); run by the Control Center loop after the Owner starts it |
 | `aether_rollback.yml`, `aether_rollback_drill.yml` | Rollback and disposable rollback verification |
 | `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | Measurement and read-only grounding probes |
 | `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | Chat pulse, memory consolidation and status digest |

@@ -1,0 +1,92 @@
+"""Reverse's idea generator for the twin experiment: forecast, surprise, question.
+
+Before each candidate Reverse states how likely it thinks a gain is. Lab's verdict is compared with
+that forecast. The part of the exam that surprised it most, or that it understands least, becomes the
+next question, and the question is the idea. No model takes part here; Genesis uses a different
+principle (a population of ideas built from parts).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+PLACES = {
+    "choice": "scripts/lab_submit.py",
+    "history": "scripts/lab_submit.py",
+    "archives": "aether/core/outcome_predictor.py",
+}
+ABOUT = {
+    "choice": "which task I choose to work on next",
+    "history": "how well I forecast whether my own submission will be accepted",
+    "archives": "how well I forecast the outcome of an attempt from the history before it",
+}
+
+
+def surfaces() -> list[tuple[str, tuple[str, ...]]]:
+    return [(path, ()) for path in dict.fromkeys(PLACES.values())]
+
+
+def _beliefs(ledger: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    beliefs = ledger.setdefault("beliefs", {})
+    for name in PLACES:
+        beliefs.setdefault(name, {"p": 0.5, "tried": 0, "surprise": 0.0, "last": None})
+    return beliefs
+
+
+def question(name: str, belief: dict[str, Any]) -> str:
+    last = belief["last"]
+    if last is None:
+        return (
+            f"I have never tested a change of {ABOUT[name]}. What is the weakest assumption in "
+            f"{PLACES[name]}, and what change would test it?"
+        )
+    seen = f"the exam showed {last['gain']:+.4f}" if last.get("gain") is not None else "no result came out"
+    feeling = "I did not expect that" if belief["surprise"] >= 0.5 else "that is close to what I expected"
+    return (
+        f"Last time I changed {ABOUT[name]} ({last['why']}). I put the chance of a gain at "
+        f"{last['p']:.2f} and {seen}; {feeling}. What in {PLACES[name]} explains this, and what "
+        "different change would test the explanation?"
+    )
+
+
+def propose(ledger: dict[str, Any], sources: dict[str, str]) -> dict[str, Any]:
+    number = ledger.get("number", 0) + 1
+    beliefs = _beliefs(ledger)
+    open_names = [name for name in PLACES if PLACES[name] in sources]
+    if not open_names:
+        raise ValueError("the twin has none of the places questions are asked about")
+
+    def curiosity(name: str) -> float:
+        belief = beliefs[name]
+        return belief["p"] * (1 - belief["p"]) + belief["surprise"] / 2 + 1 / (1 + belief["tried"])
+
+    name = max(open_names, key=curiosity)
+    belief = beliefs[name]
+    belief["tried"] += 1
+    ledger["number"] = number
+    idea = {
+        "id": f"r{number}",
+        "path": PLACES[name],
+        "component": name,
+        "forecast": round(belief["p"], 3),
+        "surprise": round(belief["surprise"], 3),
+        "text": question(name, belief),
+    }
+    ledger["open"] = {"id": idea["id"], "component": name, "p": belief["p"]}
+    return idea
+
+
+def learn(ledger: dict[str, Any], feedback: dict[str, Any]) -> None:
+    asked = ledger.get("open")
+    if not asked or asked["id"] != feedback.get("idea_id"):
+        return
+    name = asked["component"]
+    belief = _beliefs(ledger)[name]
+    row = feedback.get("components", {}).get(name, {})
+    gain = row.get("gain")
+    happened = 1.0 if gain is not None and gain > 0 else 0.0
+    belief["surprise"] = abs(happened - asked["p"])
+    # a moving average keeps the belief away from certainty, so it can always be surprised again
+    belief["p"] = min(0.95, max(0.05, 0.7 * belief["p"] + 0.3 * happened))
+    belief["last"] = {"p": asked["p"], "gain": gain, "why": str(feedback.get("why", "a small change"))[:160]}
+    ledger["open"] = None
