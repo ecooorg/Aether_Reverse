@@ -15,7 +15,7 @@ The steps of every item (00.1, 00.2, ...) with their proof are in the
 
 - [x] WORLD-00: foundation. Here: new folders `champion/` and `challenger/`, random choice of goals as a baseline.
 - [x] WORLD-01: Solver and Explorer on real sequences. Here: Explorer with rehearsal and forecasts.
-- [ ] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: Critic: refute matches, find simpler rivals; Explorer foretells its doubt.
+- [x] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: Critic: refute matches, find simpler rivals; Explorer foretells its doubt.
 - [ ] WORLD-03: homeostat decides what to do. Here: review the old code for homeostasis, goals, self-model and sleep; build the homeostat, projects and sleep.
 - [ ] WORLD-04: seven days alone and the switch-off test. Here: no manual repair for a week.
 - [ ] WORLD-05: challengers proposed by the agent itself. Here: change its own skills, then its own mechanisms.
