@@ -14,16 +14,16 @@
    "tried": 8
   },
   "choice": {
-   "judged": 10,
+   "judged": 11,
    "last": {
     "gain": 0,
-    "p": 0.11490499999999997,
-    "why": "Since the recent changes to task choice (Thompson sampling, exploration weight adjustments) did not move the score, the task selection logic might be dominated "
+    "p": 0.08043349999999998,
+    "why": "Previous task selection modifications did not alter the score because the tasks chosen or the outcomes were dominated by existing behavior or unreachable code p"
    },
    "moved": 3,
-   "p": 0.08043349999999998,
-   "score": 0.2571,
-   "surprise": 0.11490499999999997,
+   "p": 0.05630344999999998,
+   "score": 0.2487,
+   "surprise": 0.08043349999999998,
    "tried": 9
   },
   "history": {
@@ -37,16 +37,11 @@
    "p": 0.05,
    "score": -0.1022,
    "surprise": 0.06411870499999997,
-   "tried": 7
+   "tried": 8
   }
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "aether/core/outcome_predictor.py",
-   "what": "Previous adjustments modified internal probability weighting that was either unused or gated off by walk_forward calibration criteria preventing test-lane selec"
-  },
   {
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
@@ -141,13 +136,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Since the recent changes to task choice (Thompson sampling, exploration weight adjustments) did not move the score, the task selection logic might be dominated "
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous task selection modifications did not alter the score because the tasks chosen or the outcomes were dominated by existing behavior or unreachable code p"
   }
  ],
- "number": 24,
+ "number": 25,
  "open": {
-  "component": "choice",
-  "id": "r24",
-  "p": 0.08043349999999998
+  "component": "history",
+  "id": "r25",
+  "p": 0.05
  },
  "outside_used": [
   "inj-experts-1",
