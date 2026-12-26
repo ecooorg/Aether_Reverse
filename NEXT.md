@@ -14,7 +14,7 @@ The steps of every item (00.1, 00.2, ...) with their proof are in the
 [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md).
 
 - [x] WORLD-00: foundation. Here: new folders `champion/` and `challenger/`, random choice of goals as a baseline.
-- [ ] WORLD-01: Solver and Explorer on real sequences. Here: Explorer with rehearsal and forecasts.
+- [x] WORLD-01: Solver and Explorer on real sequences. Here: Explorer with rehearsal and forecasts.
 - [ ] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: Critic: refute matches, find simpler rivals.
 - [ ] WORLD-03: homeostat decides what to do. Here: review the old code for homeostasis, goals, self-model and sleep; build the homeostat.
 - [ ] WORLD-04: seven days alone and the switch-off test. Here: no manual repair for a week.
