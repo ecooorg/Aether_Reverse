@@ -20,6 +20,8 @@ from world.session.tools import Tools
 from .rehearsal import Rehearsal
 from .weighing import Weighing, signs
 
+KINDS = ("first", "again")
+
 
 class Explorer:
     def __init__(
@@ -33,7 +35,8 @@ class Explorer:
             stored[name] = {}
             if path is not None and path.is_file():
                 stored[name] = json.loads(path.read_text(encoding="utf-8"))
-        self._weighing = Weighing(stored["forecasts"])
+        # a sequence that was tried in vain is another matter than a new one
+        self._weighing = {kind: Weighing(stored["forecasts"].get(kind, {})) for kind in KINDS}
         self._rehearsal = Rehearsal(stored["other_half"].get("moves", {}) if self._picture else {})
         self._families: dict[str, list[int]] = stored["families"].get("results", {})
         self._attempted: dict[str, int] = stored["attempted"].get("times", {})
@@ -54,10 +57,13 @@ class Explorer:
         for view in views:
             tried, right = self._families.get(view.family, [0, 0])
             self._signs[view.id] = signs(view, seen[view.id], tried, right)
-        return [self._weighing.chance(self._signs[view.id]) for view in views]
+        return [self._weighing[self._kind(view.id)].chance(self._signs[view.id]) for view in views]
+
+    def _kind(self, name: str) -> str:
+        return KINDS[name in self._attempted]
 
     def learn(self, results) -> None:
-        lessons = []
+        lessons = {kind: [] for kind in KINDS}
         for result in results:
             name, right = result.view.id, result.verdict == "match"
             if right:
@@ -66,17 +72,20 @@ class Explorer:
                     self._rehearsal.watch(result.answer.program)
             if result.goal is None:
                 continue
+            kind = self._kind(name)
             self._attempted[name] = self._attempted.get(name, 0) + 1
-            entry = self._families.setdefault(result.view.family, [0, 0])
-            entry[0] += 1
-            entry[1] += right
+            if kind == KINDS[0]:
+                entry = self._families.setdefault(result.view.family, [0, 0])
+                entry[0] += 1
+                entry[1] += right
             if name in self._signs:
-                lessons.append((self._signs[name], right))
-        self._weighing.learn(lessons, self._rng)
+                lessons[kind].append((self._signs[name], right))
+        for kind, weighing in self._weighing.items():
+            weighing.learn(lessons[kind], self._rng)
 
     def save(self, folder: Path) -> None:
         files = {
-            "forecasts": self._weighing.state(),
+            "forecasts": {kind: w.state() for kind, w in self._weighing.items()},
             "families": {"results": self._families},
             "other_half": {"moves": self._rehearsal.state()},
             "attempted": {"times": self._attempted, "solved": sorted(self._solved)},

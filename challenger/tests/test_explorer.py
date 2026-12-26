@@ -10,8 +10,9 @@ from world.baseline import genesis as other
 from world.compare.exam import exam
 from world.language import read
 from world.pack.load import Entry
-from world.session.halves import load
+from world.session.halves import Answer, Goal, Result, View, load
 from world.session.run import session
+from world.session.tools import Meter, Tools
 
 HERE = Path(__file__).resolve().parents[1]
 
@@ -89,3 +90,26 @@ def test_without_a_picture_nothing_is_learned_about_the_solver(tmp_path):
     session(plain, mine, entries(), number=1, budget=40_000_000, goals=200, questions=0)
     mine.save(tmp_path)
     assert json.loads((tmp_path / "other_half.json").read_text()) == {"moves": {}}
+
+
+def test_failing_again_does_not_spoil_forecasts_about_new_sequences():
+    mine = load("reverse", HERE, None, 1)
+    views = [View(f"A{k}", "f01", tuple(range(k, k + 12))) for k in range(1, 61)]
+    results = [Result(v, Goal(v.id, 0.5), Answer(v.id, "n"), "match") for v in views]
+
+    def forecast(some):
+        return mine.forecast(some, Tools(Meter(10**9), "explorer", 10**8))
+
+    unseen = View("A99", "f01", tuple(range(99, 111)))
+    forecast(views)
+    mine.learn(results[:30])
+    trusted = forecast([unseen])[0]
+    failed = [replace(result, verdict="refuted") for result in results[30:]]
+    mine.learn(failed)  # their first try
+    before = forecast([unseen])[0]
+    for _ in range(20):
+        forecast(views[30:])
+        mine.learn(failed)
+    assert before < trusted
+    assert forecast([unseen]) == [before]
+    assert forecast(views[30:31])[0] < 0.1
