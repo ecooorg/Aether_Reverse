@@ -1,0 +1,20 @@
+{
+ "id": "inj-trust-1",
+ "component": "archives",
+ "rationale": "Injected: the expected fitness of a pair trusts its own few attempts more (prior strength 0.25 instead of 2); the other estimates are unchanged.",
+ "changes": [
+  {
+   "path": "aether/core/outcome_predictor.py",
+   "edits": [
+    {
+     "find": "def _shrunk(successes, total, parent):\n    return (successes + PRIOR_STRENGTH * parent) / (total + PRIOR_STRENGTH)\n",
+     "replace": "FITNESS_PRIOR_STRENGTH = 0.25  # fitness is nearly the same for one pair each time, so little shrinkage fits it\n\n\ndef _shrunk(successes, total, parent, strength=None):\n    strength = PRIOR_STRENGTH if strength is None else strength\n    return (successes + strength * parent) / (total + strength)\n"
+    },
+    {
+     "find": "        level_target = _shrunk(sum(getter(item) for item in by_target), len(by_target), prior)\n        level_pair = _shrunk(sum(getter(item) for item in by_pair), len(by_pair), level_target)\n",
+     "replace": "        strength = FITNESS_PRIOR_STRENGTH if name == \"expected_fitness\" else None\n        level_target = _shrunk(sum(getter(item) for item in by_target), len(by_target), prior, strength)\n        level_pair = _shrunk(sum(getter(item) for item in by_pair), len(by_pair), level_target, strength)\n"
+    }
+   ]
+  }
+ ]
+}
