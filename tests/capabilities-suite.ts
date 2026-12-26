@@ -3094,7 +3094,8 @@ check('Legacy Android', 'L0 reference trials pass on crafted fixtures', async ()
 });
 check('Task queue', 'NEXT holds only the development strategy', () => {
     const queue = readFileSync(path.join(ROOT, 'NEXT.md'), 'utf8');
-    assert.deepEqual([...queue.matchAll(/^- \[.\] (WORLD-\d\d)/gm)].map(m => m[1]), ['WORLD-00', 'WORLD-01', 'WORLD-02', 'WORLD-03', 'WORLD-04', 'WORLD-05', 'WORLD-06', 'WORLD-07']);
+    const steps = [0, 1, 2, 3, 4, 5, 6, 7].map(number => `WORLD-0${number}`);
+    assert.deepEqual([...queue.matchAll(/^- \[.\] (WORLD-\d\d)/gm)].map(m => m[1]), steps);
 });
 check('Legacy governance', 'legacy profiles never emit analogy labels without a deterministic basis', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'cap-analogy-'));

@@ -102,7 +102,7 @@ try {
 } catch (error) {
   errors.push(`AGENTS.md Shared Core check failed: ${String(error.stderr || error.message).trim()}`);
 }
-for (const task of ['TWIN-01', 'TWIN-02', 'TWIN-03', 'TWIN-04']) {
+for (const task of [0, 1, 2, 3, 4, 5, 6, 7].map(number => `WORLD-0${number}`)) {
   if (!nextPlan.includes(task)) errors.push(`NEXT.md is missing ${task}`);
 }
 if (!nextPlan.includes('evolution_enabled: false') || !nextPlan.includes('test_evolution_enabled: false')) {
