@@ -1,21 +1,68 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0010",
- "question": "Does the outcome of cmp-0009 hold on tuning part B?",
- "change": "The rehearsal learns from the Solver's answers which moves it uses",
- "source": "outside",
- "champion": "8fc0a5f49e66174217a5f4ae0d346229a35ee4fb",
+ "budget": 1000000000,
  "challenger": "8fc0a5f49e66174217a5f4ae0d346229a35ee4fb",
- "other_half": "20482587be27ad7cf514f70658172618c47faa66",
+ "champion": "8fc0a5f49e66174217a5f4ae0d346229a35ee4fb",
+ "change": "The rehearsal learns from the Solver's answers which moves it uses",
+ "confirmation": null,
+ "id": "cmp-0010",
  "lab": "5580c0cc967807e6a344f0abee3b6eb761717706",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Holds on the second part.",
  "measure": "forecast_skill",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-b",
+ "other_half": "20482587be27ad7cf514f70658172618c47faa66",
+ "pairs": [
+  {
+   "challenger": 0.4765,
+   "challenger_false_share": 0.4935,
+   "challenger_steps": 983688542,
+   "champion": 0.3678,
+   "champion_false_share": 0.4935,
+   "champion_steps": 983688542,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 0.4283,
+   "challenger_false_share": 0.4704,
+   "challenger_steps": 983689763,
+   "champion": 0.35,
+   "champion_false_share": 0.4704,
+   "champion_steps": 983689763,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 0.415,
+   "challenger_false_share": 0.4849,
+   "challenger_steps": 983688704,
+   "champion": 0.3411,
+   "champion_false_share": 0.4849,
+   "champion_steps": 983688704,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 0.4058,
+   "challenger_false_share": 0.485,
+   "challenger_steps": 983688702,
+   "champion": 0.3385,
+   "champion_false_share": 0.485,
+   "champion_steps": 983688702,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 0.4665,
+   "challenger_false_share": 0.485,
+   "challenger_steps": 983689574,
+   "champion": 0.3625,
+   "champion_false_share": 0.485,
+   "champion_steps": 983689574,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the outcome of cmp-0009 hold on tuning part B?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,13 +70,17 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
+ "set": "tuning-b",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
  "without": [
   "picture"
- ]
+ ],
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }
