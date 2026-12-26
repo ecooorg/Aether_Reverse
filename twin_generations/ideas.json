@@ -1,16 +1,16 @@
 {
  "beliefs": {
   "archives": {
-   "judged": 9,
+   "judged": 10,
    "last": {
-    "gain": 0,
-    "p": 0.07276590649999995,
-    "why": "Make the calibration gate in select_pairs less restrictive by relaxing MIN_SCORED to 0, allowing test-lane pair selection to actually apply and modify test scor"
+    "gain": -0.0036,
+    "p": 0.05093613454999996,
+    "why": "Injected: the expected fitness of a pair trusts its own few attempts more (prior strength 0.25 instead of 2); the other estimates are unchanged."
    },
-   "moved": 2,
-   "p": 0.05093613454999996,
-   "score": -0.3607,
-   "surprise": 0.07276590649999995,
+   "moved": 3,
+   "p": 0.05,
+   "score": -0.3664,
+   "surprise": 0.05093613454999996,
    "tried": 8
   },
   "choice": {
@@ -24,7 +24,7 @@
    "p": 0.11490499999999997,
    "score": 0.2621,
    "surprise": 0.16414999999999996,
-   "tried": 7
+   "tried": 8
   },
   "history": {
    "judged": 7,
@@ -40,13 +40,8 @@
    "tried": 7
   }
  },
- "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
+ "hint": "",
  "journal": [
-  {
-   "outcome": "no measurable gain",
-   "path": "scripts/lab_submit.py",
-   "what": "In forecast, a task with several equal verdicts in a row is still pulled strongly toward the family average. Let the newest verdicts of the same task count more"
-  },
   {
    "outcome": "no score moved (probably never reached)",
    "path": "aether/core/outcome_predictor.py",
@@ -141,13 +136,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "The recent attempt to use Thompson sampling for task choice resulted in a minor negative score impact (-0.0021), indicating that the deterministic fallback/expl"
+  },
+  {
+   "outcome": "made a score worse",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "Injected: the expected fitness of a pair trusts its own few attempts more (prior strength 0.25 instead of 2); the other estimates are unchanged."
   }
  ],
- "number": 22,
+ "number": 23,
  "open": {
-  "component": "archives",
-  "id": "inj-trust-1",
-  "p": 0.05093613454999996
+  "component": "choice",
+  "id": "r23",
+  "p": 0.11490499999999997
  },
  "outside_used": [
   "inj-experts-1",
