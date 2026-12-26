@@ -51,6 +51,11 @@ class Half:
         self._forecasts = {view.id: p for view, p in zip(views, chances, strict=True)}
         return chances
 
+    def foretell_doubt(self) -> dict[str, float]:
+        if self._critic is None or not isinstance(self._explorer, Explorer):
+            return {}
+        return self._explorer.foretell_doubt()
+
     def criticise(self, answers, views, tools) -> list:
         if self._critic is None:
             return []

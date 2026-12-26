@@ -37,11 +37,13 @@ class Explorer:
                 stored[name] = json.loads(path.read_text(encoding="utf-8"))
         # a sequence that was tried in vain is another matter than a new one
         self._weighing = {kind: Weighing(stored["forecasts"].get(kind, {})) for kind in KINDS}
+        self._doubts = Weighing(stored["forecasts"].get("doubts", {}))
         self._rehearsal = Rehearsal(stored["other_half"].get("moves", {}) if self._picture else {})
         self._families: dict[str, list[int]] = stored["families"].get("results", {})
         self._attempted: dict[str, int] = stored["attempted"].get("times", {})
         self._solved: set[str] = set(stored["attempted"].get("solved", []))
         self._signs: dict[str, list[float]] = {}
+        self._last: dict[str, list[float]] = {}  # those of the latest forecast
 
     def explore(self, views: Sequence[View], count: int, tools: Tools) -> list[Goal]:
         """Goals at random among the sequences tried least often and not solved yet."""
@@ -57,13 +59,19 @@ class Explorer:
         for view in views:
             tried, right = self._families.get(view.family, [0, 0])
             self._signs[view.id] = signs(view, seen[view.id], tried, right)
+        self._last = {view.id: self._signs[view.id] for view in views}
         return [self._weighing[self._kind(view.id)].chance(self._signs[view.id]) for view in views]
+
+    def foretell_doubt(self) -> dict[str, float]:
+        """How likely the Critic is to doubt an answer so much that it is withheld."""
+        return {name: self._doubts.chance(signs) for name, signs in self._last.items()}
 
     def _kind(self, name: str) -> str:
         return KINDS[name in self._attempted]
 
     def learn(self, results) -> None:
         lessons = {kind: [] for kind in KINDS}
+        withheld = []
         for result in results:
             name, right = result.view.id, result.verdict == "match"
             if right:
@@ -80,12 +88,18 @@ class Explorer:
                 entry[1] += right
             if name in self._signs:
                 lessons[kind].append((self._signs[name], right))
+                guess = result.answer.program is not None and not result.answer.sure
+                withheld.append((self._signs[name], guess))
         for kind, weighing in self._weighing.items():
             weighing.learn(lessons[kind], self._rng)
+        self._doubts.learn(withheld, random.Random(len(self._attempted)))
 
     def save(self, folder: Path) -> None:
         files = {
-            "forecasts": {kind: w.state() for kind, w in self._weighing.items()},
+            "forecasts": {
+                **{kind: w.state() for kind, w in self._weighing.items()},
+                "doubts": self._doubts.state(),
+            },
             "families": {"results": self._families},
             "other_half": {"moves": self._rehearsal.state()},
             "attempted": {"times": self._attempted, "solved": sorted(self._solved)},

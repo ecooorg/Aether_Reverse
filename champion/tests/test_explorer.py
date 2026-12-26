@@ -113,3 +113,20 @@ def test_failing_again_does_not_spoil_forecasts_about_new_sequences():
     assert before < trusted
     assert forecast([unseen]) == [before]
     assert forecast(views[30:31])[0] < 0.1
+
+
+def test_it_learns_to_foretell_doubt():
+    """Long rests of doubt follow the signs of a sequence, so they can be learned."""
+    mine = load("reverse", HERE, None, 1)
+    views = [View(f"A{k}", "f01", tuple(range(k, k + 12)) if k % 2 else (0, 1) * 6)
+             for k in range(1, 201)]
+    mine.forecast(views, Tools(Meter(10**9), "explorer", 10**8))
+    assert set(mine.foretell_doubt()) == {view.id for view in views}
+    for _ in range(3):
+        mine.learn([
+            Result(v, Goal(v.id, 0.5), Answer(v.id, "n", sure=bool(int(v.id[1:]) % 2)), "refuted")
+            for v in views
+        ])
+    mine.forecast(views, Tools(Meter(10**9), "explorer", 10**8))
+    told = mine.foretell_doubt()
+    assert told["A2"] > told["A3"] + 0.1
