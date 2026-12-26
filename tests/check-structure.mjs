@@ -95,7 +95,7 @@ for (const workflow of files.filter(file => file.p.startsWith('.github')
   }
 }
 
-// 4. Queue policy: NEXT.md holds only the twin experiment (Owner decision 2026-12-25).
+// 4. Queue policy: NEXT.md holds only the agent development strategy (Owner decision 2026-12-26).
 const nextPlan = readFileSync('NEXT.md', 'utf8');
 try {
   execFileSync(process.execPath, ['.github/scripts/agents-core-check.mjs', 'AGENTS.md'], { stdio: 'pipe' });

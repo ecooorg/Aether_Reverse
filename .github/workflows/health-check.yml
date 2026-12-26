@@ -1,4 +1,4 @@
-# PAUSED 2026-12-25 (Owner decision): started by hand only until the twin experiment runs.
+# PAUSED 2026-12-25 (Owner decision): started by hand only while the new agent is being built.
 name: Health Check
 
 # Three-hourly check that the tools of the experiments work (not of the experiment results): scripts/health_check.py reads GitHub with the

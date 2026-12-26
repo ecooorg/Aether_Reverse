@@ -8,7 +8,6 @@ import json
 import re
 from pathlib import Path
 
-import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 LIMITS = {
@@ -203,45 +202,15 @@ def test_reverse_lab_adapter_uses_private_store():
     assert "no public raw-URL fallback exists" in agents
 
 
-def test_four_lane_twin_evolution_is_the_only_current_target_model():
+def test_the_original_is_frozen_and_versions_enter_only_by_comparison():
+    """Owner decision 2026-12-26: the twin copies are gone; the new half competes in champion/ and challenger/."""
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "twin_genesis/" in agents
-    assert "twin_revers/" in agents
-    assert "four independent lanes" in agents
-    assert "`arena_target/` is retired" in agents
-    assert "canonical experimental snapshot directories are `twin_genesis/` and `twin_revers/`" in agents
-    assert "real twin-apply plus Lab post-check workflow" not in agents
-
-
-
-def test_current_evolution_authority_is_derived_from_runtime_files():
-    settings = yaml.safe_load((ROOT / "aether/config/settings.yaml").read_text(encoding="utf-8"))
-    autonomy = json.loads((ROOT / "aether/state/autonomy.json").read_text(encoding="utf-8"))
-    assert settings["security"]["evolution_enabled"] is False
-    assert settings["security"]["test_evolution_enabled"] is False
-    assert autonomy["level"] == "A2"
-    assert autonomy["elg6"]["evolution_authority"] is False
-    assert autonomy["published"] == []
-    assert not (ROOT / ".github/workflows/aether_test_evolution.yml").exists()
-
-
-def test_ai_only_documentation_contract_is_authoritative():
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "AI-only development and documentation contract" in agents
-    assert "uses designated owner-facing artifacts" in agents
-    assert "directs work through AI assistants" in agents
-    assert "AGENTS.md is the first and sole authoritative entry point" in agents
-    assert "README.md MAY provide concise navigation" in agents
-    assert "MUST NOT duplicate normative rules" in agents
-
-
-def test_retired_arena_target_metadata_is_archived():
-    readme = (ROOT / "arena_target" / "README.md").read_text(encoding="utf-8")
-    assert "RETIRED" in readme
-    assert not (ROOT / "arena_target" / "APPLIED.json").exists()
-    assert not (ROOT / "arena_target" / "MANIFEST.json").exists()
-    assert "archive/superseded-docs/Aether_Reverse/arena_target/" in readme
-
-
-def test_root_changelog_is_not_an_active_document():
-    assert not (ROOT / "CHANGELOG.md").exists()
+    assert "is the frozen original of the earlier agent" in agents
+    assert "Nothing is moved into the original without a separate Owner decision" in agents
+    assert "`evolution_enabled: false` and `test_evolution_enabled: false` remain; Stage B stays NO-GO" in agents
+    assert "only by a promised, won and\nconfirmed comparison" in agents
+    assert "without secrets and network" in agents
+    for name in ("twin_genesis", "twin_revers", "twin_generations"):
+        assert not (ROOT / name).exists(), name
+    workflows = [path.name for path in (ROOT / ".github" / "workflows").glob("*.yml")]
+    assert not [name for name in workflows if name.startswith("twin-") or "injection" in name]

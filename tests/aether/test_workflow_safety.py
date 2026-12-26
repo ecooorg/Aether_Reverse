@@ -14,13 +14,14 @@ RETIRED = (
     "aether_dispatch_probe", "aether_grounding_probe", "aether_lab_submit", "aether_measure", "aether_pages",
     "aether_pulse", "aether_remote_dispatch_test", "aether_rollback", "aether_rollback_drill",
     "aether_rollback_guard_test", "aether_selfheal", "aether_sign_iterations", "aether_six_hourly_digest",
-    "aether_sleep", "twin-apply", "twin-sync",
+    "aether_sleep", "twin-apply", "twin-sync", "twin-round", "twin-promote", "twin-pair-sync", "outside-ideas",
+    "strategic-injection-intake",
 )
 
 
 @production_workflow_only
 def test_retired_processes_are_archived_and_the_health_check_is_paused():
-    """Owner decision 2026-12-25: only the twin experiment runs; old workflows live in the private archive."""
+    """Owner decision 2026-12-25: only the active program runs; old workflows live in the private archive."""
     for name in RETIRED:
         assert not (ROOT / f".github/workflows/{name}.yml").exists(), name
     health = yaml.safe_load((ROOT / ".github/workflows/health-check.yml").read_text(encoding="utf-8"))

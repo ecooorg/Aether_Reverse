@@ -134,6 +134,6 @@ console.log(JSON.stringify({n: full.length, size: sealed(text, full), newest: fu
 
 @production_workflow_only
 def test_owner_console_and_pulse_workflows_are_archived():
-    """Owner decision 2026-12-25: the chat console and the pulse are not part of the twin experiment."""
+    """Owner decision 2026-12-25: the chat console and the pulse are retired."""
     for name in ("aether_pulse", "aether_api_deploy", "aether_pages", "aether_diagnostics"):
         assert not (ROOT / f".github/workflows/{name}.yml").exists(), name
