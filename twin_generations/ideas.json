@@ -1,16 +1,16 @@
 {
  "beliefs": {
   "archives": {
-   "judged": 10,
+   "judged": 11,
    "last": {
-    "gain": -0.0036,
-    "p": 0.05093613454999996,
-    "why": "Injected: the expected fitness of a pair trusts its own few attempts more (prior strength 0.25 instead of 2); the other estimates are unchanged."
+    "gain": 0,
+    "p": 0.05,
+    "why": "Previous changes to prior strength or calibration gates either had no effect or worsened performance. We restore the default PRIOR_STRENGTH to 2.0 and instead a"
    },
    "moved": 3,
    "p": 0.05,
-   "score": -0.3664,
-   "surprise": 0.05093613454999996,
+   "score": -0.3557,
+   "surprise": 0.05,
    "tried": 9
   },
   "choice": {
@@ -24,7 +24,7 @@
    "p": 0.05630344999999998,
    "score": 0.2487,
    "surprise": 0.08043349999999998,
-   "tried": 9
+   "tried": 10
   },
   "history": {
    "judged": 8,
@@ -42,11 +42,6 @@
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "aether/core/outcome_predictor.py",
-   "what": "The calibration gate in select_pairs requires walk_forward calibration to hold (better_than_base and MIN_SCORED attempts), which keeps the predictor in shadow m"
-  },
   {
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
@@ -141,13 +136,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous adjustments modified helpers or non-writing parts that were bypassed or did not alter the generated source. We modify clean() to directly manipulate th"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "aether/core/outcome_predictor.py",
+   "what": "Previous changes to prior strength or calibration gates either had no effect or worsened performance. We restore the default PRIOR_STRENGTH to 2.0 and instead a"
   }
  ],
- "number": 26,
+ "number": 27,
  "open": {
-  "component": "archives",
-  "id": "r26",
-  "p": 0.05
+  "component": "choice",
+  "id": "r27",
+  "p": 0.05630344999999998
  },
  "outside_used": [
   "inj-experts-1",
