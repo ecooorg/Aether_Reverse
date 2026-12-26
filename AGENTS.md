@@ -155,9 +155,9 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 - Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Reverse implementation status local.
 - Reverse-specific role/lifecycle authority: Strategic Architect MUST inspect current code, configuration, workflows, tests, exact-SHA evidence and NEXT package order. The shared Governed Promotion stage is conceptual only; actual promotion requires the existing trusted Reverse code gate and an explicit Owner decision communicated through AI chat. No role, document, model result or passing test grants promotion authority.
 
-### Current program (Owner decision, 2026-12-25)
+### Current program (Owner decision, 2026-12-26)
 
-The only active program is the twin experiment: [TWIN_EXPERIMENT.md](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md). It overrides any older passage below. All earlier research programs and automatic processes are retired; their workflows and documents are archived in `ecooorg/Aether-data`. Do not restart them.
+The only active program is the agent development strategy: [AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Read it before planning any work. Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks what is worth studying and whether it is true: Explorer, Critic and homeostat. The strategy overrides any older passage below, including the shared competitive objective, the four lanes and the half-hourly rounds, which are stopped. The twin experiment is the closed preparatory stage; its files stay until the first successful comparison. Earlier research programs and automatic processes are retired and archived in `ecooorg/Aether-data`. Do not restart any of them.
 
 ## Shared competitive objective
 
