@@ -27,7 +27,7 @@
  "sessions": 10,
  "pairs": [],
  "confirmation": null,
- "verdict": null,
- "lesson": "",
+ "verdict": "inconclusive",
+ "lesson": "Stopped before any result was seen: practice had shown that the Critic's chances were too dark and would cost more right answers than promised.",
  "may_lose": 0.05
 }

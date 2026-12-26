@@ -21,6 +21,8 @@ from world.session.halves import Answer, Doubt, Result, View
 from ..explorer.weighing import Weighing, bits
 
 COUNTED = ("mod", "div", "if", "loop", "prod", "sum", "mul")
+# answers met by the way have no forecast, and a survived question changes what the rest means
+KINDS = ("by_the_way", "unasked", "asked")
 SIGNS = 16 + len(COUNTED)
 
 
@@ -36,10 +38,12 @@ class Critic:
         stored = {}
         if memory is not None and (memory / "critic.json").is_file():
             stored = json.loads((memory / "critic.json").read_text(encoding="utf-8"))
-        self._weighing = Weighing(stored.get("weighing", {}), SIGNS)
+        weights = stored.get("weighing", {})
+        self._weighing = {kind: Weighing(weights.get(kind, {}), SIGNS) for kind in KINDS}
         self._answers: list[int] = stored.get("answers", [0, 0])  # judged so far, and wrong ones
         self._told: dict[str, tuple[float, float]] = {}
-        self._seen: dict[str, dict[str, list[list[float]]]] = {}  # sequence -> program -> signs
+        # sequence -> program -> what was seen of it, with its kind
+        self._seen: dict[str, dict[str, list[tuple[str, list[float]]]]] = {}
 
     def criticise(
         self,
@@ -52,10 +56,11 @@ class Critic:
         for answer in answers:
             view, text = views[answer.id], write(answer.program)
             signs = self._signs(answer, text, view, forecasts.get(answer.id, 0.05))
+            kind = KINDS[0] if answer.by_the_way else KINDS[1 + bool(view.asked)]
             states = self._seen.setdefault(answer.id, {}).setdefault(text, [])
-            if signs not in states:
-                states.append(signs)
-            chance = 1 - self._weighing.chance(signs)
+            if (kind, signs) not in states:
+                states.append((kind, signs))
+            chance = 1 - self._weighing[kind].chance(signs)
             doubts.append(Doubt(answer.id, chance, doubted=chance > usual))
         return doubts
 
@@ -97,16 +102,19 @@ class Critic:
             for r in results
             if r.answer.program is not None and r.verdict is not None
         }
-        lessons = []
+        lessons: dict[str, list] = {kind: [] for kind in KINDS}
         for name, programs in self._seen.items():
             text, right = final.get(name, ("", False))
             for program, states in programs.items():
-                lessons += [(signs, right and program == text) for signs in states]
-        self._weighing.learn(lessons, self._rng)
-        self._answers[0] += len(lessons)
-        self._answers[1] += sum(not right for _, right in lessons)
+                for kind, signs in states:
+                    lessons[kind].append((signs, right and program == text))
+        for kind, weighing in self._weighing.items():
+            weighing.learn(lessons[kind], self._rng)
+            self._answers[0] += len(lessons[kind])
+            self._answers[1] += sum(not right for _, right in lessons[kind])
 
     def save(self, folder: Path) -> None:
-        state = {"answers": self._answers, "weighing": self._weighing.state()}
+        weights = {kind: weighing.state() for kind, weighing in self._weighing.items()}
+        state = {"answers": self._answers, "weighing": weights}
         text = json.dumps(state, sort_keys=True, separators=(",", ":"))
         (folder / "critic.json").write_text(text, encoding="utf-8")
