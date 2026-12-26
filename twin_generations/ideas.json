@@ -14,17 +14,17 @@
    "tried": 8
   },
   "choice": {
-   "judged": 7,
+   "judged": 8,
    "last": {
-    "gain": 0,
-    "p": 0.33499999999999996,
-    "why": "We adjust EXPLORATION upward from 0.3 to 0.5 to go further in the same direction as last time's Thompson sampling adjustment, following the positive score movem"
+    "gain": -0.0021,
+    "p": 0.23449999999999996,
+    "why": "Injected: the chance of success used to choose a task is drawn from what is known of it (Thompson sampling, wider draw), not taken as its single best estimate."
    },
-   "moved": 2,
-   "p": 0.23449999999999996,
-   "score": 0.2417,
-   "surprise": 0.33499999999999996,
-   "tried": 6
+   "moved": 3,
+   "p": 0.16414999999999996,
+   "score": 0.2479,
+   "surprise": 0.23449999999999996,
+   "tried": 7
   },
   "history": {
    "judged": 7,
@@ -40,13 +40,8 @@
    "tried": 7
   }
  },
- "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
+ "hint": "",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "scripts/lab_submit.py",
-   "what": "In choose_task, replace the fallback task scoring mechanism to use the recency weighted acceptance estimate of forecast() for each open task plus a bonus that s"
-  },
   {
    "outcome": "made a score worse",
    "path": "aether/core/outcome_predictor.py",
@@ -141,13 +136,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "We adjust EXPLORATION upward from 0.3 to 0.5 to go further in the same direction as last time's Thompson sampling adjustment, following the positive score movem"
+  },
+  {
+   "outcome": "made a score worse",
+   "path": "scripts/lab_submit.py",
+   "what": "Injected: the chance of success used to choose a task is drawn from what is known of it (Thompson sampling, wider draw), not taken as its single best estimate."
   }
  ],
- "number": 21,
+ "number": 22,
  "open": {
   "component": "choice",
-  "id": "inj-thompson-2",
-  "p": 0.23449999999999996
+  "id": "r22",
+  "p": 0.16414999999999996
  },
  "outside_used": [
   "inj-experts-1",
