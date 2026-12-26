@@ -11,7 +11,7 @@
    "p": 0.05,
    "score": -0.3664,
    "surprise": 0.05093613454999996,
-   "tried": 8
+   "tried": 9
   },
   "choice": {
    "judged": 11,
@@ -27,26 +27,21 @@
    "tried": 9
   },
   "history": {
-   "judged": 7,
+   "judged": 8,
    "last": {
     "gain": 0,
-    "p": 0.06411870499999997,
+    "p": 0.05,
     "why": "Previous adjustments modified helpers or non-writing parts that were bypassed or did not alter the generated source. We modify clean() to directly manipulate th"
    },
    "moved": 2,
    "p": 0.05,
    "score": -0.1022,
-   "surprise": 0.06411870499999997,
+   "surprise": 0.05,
    "tried": 8
   }
  },
  "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "scripts/lab_submit.py",
-   "what": "Previous adjustments to forecast or task selection did not move any scores because they didn't directly affect the primary prediction output or were untouched d"
-  },
   {
    "outcome": "no score moved (probably never reached)",
    "path": "aether/core/outcome_predictor.py",
@@ -141,12 +136,17 @@
    "outcome": "no score moved (probably never reached)",
    "path": "scripts/lab_submit.py",
    "what": "Previous task selection modifications did not alter the score because the tasks chosen or the outcomes were dominated by existing behavior or unreachable code p"
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Previous adjustments modified helpers or non-writing parts that were bypassed or did not alter the generated source. We modify clean() to directly manipulate th"
   }
  ],
- "number": 25,
+ "number": 26,
  "open": {
-  "component": "history",
-  "id": "r25",
+  "component": "archives",
+  "id": "r26",
   "p": 0.05
  },
  "outside_used": [
