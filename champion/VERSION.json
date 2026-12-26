@@ -1,9 +1,9 @@
 {
  "schema": "world-version@1",
  "half": "reverse",
- "version": 1,
+ "version": 2,
  "language": "1",
  "board": "1",
- "last_comparison": "cmp-0003",
- "note": "The Explorer tries every goal itself with few steps, using a picture of the Solver learned from its answers, and says how likely it is to be solved."
+ "last_comparison": "cmp-0015",
+ "note": "The Critic learns how likely an answer is wrong. Its doubts decide what the Solver asks and which answers it withholds."
 }

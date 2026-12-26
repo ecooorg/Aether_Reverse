@@ -1,21 +1,119 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0016",
- "question": "Does the outcome of cmp-0015 hold on tuning part B?",
- "change": "The Critic learns how likely an answer is wrong; its doubts decide what the Solver asks and which answers it withholds",
- "source": "outside",
- "champion": "244341a6a6a10f4348217790f5a2ec17c9004d29",
+ "budget": 1000000000,
  "challenger": "267aec00d65da710fbf3fe6e53333deb9a90f68f",
- "other_half": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "champion": "244341a6a6a10f4348217790f5a2ec17c9004d29",
+ "change": "The Critic learns how likely an answer is wrong; its doubts decide what the Solver asks and which answers it withholds",
+ "confirmation": null,
+ "id": "cmp-0016",
  "lab": "b8128dac1f88755ab5a0ce53029020eac53b01ba",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Holds on the second part, with about seven points.",
+ "may_lose": 0.05,
  "measure": "false_share",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-b",
+ "other_half": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "pairs": [
+  {
+   "challenger": 0.4591,
+   "challenger_false_share": 0.4591,
+   "challenger_steps": 983689375,
+   "champion": 0.4781,
+   "champion_false_share": 0.4781,
+   "champion_steps": 983689375,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 0.4477,
+   "challenger_false_share": 0.4477,
+   "challenger_steps": 983688542,
+   "champion": 0.4935,
+   "champion_false_share": 0.4935,
+   "champion_steps": 983688542,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 0.4883,
+   "challenger_false_share": 0.4883,
+   "challenger_steps": 983688508,
+   "champion": 0.5079,
+   "champion_false_share": 0.5079,
+   "champion_steps": 983688508,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 0.446,
+   "challenger_false_share": 0.446,
+   "challenger_steps": 983689763,
+   "champion": 0.4704,
+   "champion_false_share": 0.4704,
+   "champion_steps": 983689763,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 0.3517,
+   "challenger_false_share": 0.3517,
+   "challenger_steps": 983688767,
+   "champion": 0.5048,
+   "champion_false_share": 0.5048,
+   "champion_steps": 983688767,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 0.4062,
+   "challenger_false_share": 0.4062,
+   "challenger_steps": 983688704,
+   "champion": 0.4849,
+   "champion_false_share": 0.4849,
+   "champion_steps": 983688704,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 0.4354,
+   "challenger_false_share": 0.4354,
+   "challenger_steps": 983689377,
+   "champion": 0.4901,
+   "champion_false_share": 0.4901,
+   "champion_steps": 983689377,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 0.377,
+   "challenger_false_share": 0.377,
+   "challenger_steps": 983688702,
+   "champion": 0.485,
+   "champion_false_share": 0.485,
+   "champion_steps": 983688702,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 0.4201,
+   "challenger_false_share": 0.4201,
+   "challenger_steps": 983689593,
+   "champion": 0.4887,
+   "champion_false_share": 0.4887,
+   "champion_steps": 983689593,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 0.4968,
+   "challenger_false_share": 0.4968,
+   "challenger_steps": 983689574,
+   "champion": 0.485,
+   "champion_false_share": 0.485,
+   "champion_steps": 983689574,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the outcome of cmp-0015 hold on tuning part B?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,11 +121,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
- "may_lose": 0.05
+ "set": "tuning-b",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }

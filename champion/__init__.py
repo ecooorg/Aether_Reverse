@@ -10,6 +10,7 @@ from pathlib import Path
 
 from world.session.halves import Notes
 
+from .critic import Critic
 from .explorer import Explorer
 from .standin import Half as Plain
 
@@ -22,7 +23,8 @@ class Half:
     """The chains of this half.
 
     ``without`` names what is switched off for a comparison: ``explorer`` puts the plain stand-in in
-    its place, ``picture`` keeps the rehearsal from learning how the Solver works.
+    its place, ``critic`` leaves every answer undoubted, ``picture`` keeps the rehearsal from
+    learning how the Solver works.
     """
 
     SWITCHES = ("picture",)
@@ -33,24 +35,36 @@ class Half:
         plain = "explorer" in without
         self._shares = Plain(None, seed).shares() if plain else dict(SHARES)
         self._explorer = Plain(memory, seed, without) if plain else Explorer(memory, seed, without)
+        self._critic = None if "critic" in without else Critic(memory, seed)
+        self._forecasts: dict[str, float] = {}
 
     def shares(self) -> dict[str, float]:
         return dict(self._shares)
 
     def explore(self, views, count, tools):
-        return self._explorer.explore(views, count, tools)
+        goals = self._explorer.explore(views, count, tools)
+        self._forecasts = {goal.id: goal.forecast for goal in goals}
+        return goals
 
     def forecast(self, views, tools) -> list[float]:
-        return self._explorer.forecast(views, tools)
+        chances = self._explorer.forecast(views, tools)
+        self._forecasts = {view.id: p for view, p in zip(views, chances, strict=True)}
+        return chances
 
     def criticise(self, answers, views, tools) -> list:
-        return []
+        if self._critic is None:
+            return []
+        return self._critic.criticise(answers, views, self._forecasts)
 
     def learn(self, results) -> None:
         self._explorer.learn(results)
+        if self._critic is not None:
+            self._critic.learn(results)
 
     def feel(self, energy: float) -> Notes:
         return Notes()
 
     def save(self, folder: Path) -> None:
         self._explorer.save(folder)
+        if self._critic is not None:
+            self._critic.save(folder)

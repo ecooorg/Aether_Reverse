@@ -45,9 +45,9 @@ def signs(view: View, seen: Seen, tried: int, right: int) -> list[float]:
 class Weighing:
     """Logistic weights with a step size of their own for every sign."""
 
-    def __init__(self, stored: dict) -> None:
-        self._weights: list[float] = stored.get("weights", [START] + [0.0] * 8)
-        self._speeds: list[float] = stored.get("speeds", [0.0] * 9)
+    def __init__(self, stored: dict, count: int = 9) -> None:
+        self._weights: list[float] = stored.get("weights", [START] + [0.0] * (count - 1))
+        self._speeds: list[float] = stored.get("speeds", [0.0] * count)
 
     def chance(self, sign: Sequence[float]) -> float:
         total = sum(w * s for w, s in zip(self._weights, sign, strict=True))

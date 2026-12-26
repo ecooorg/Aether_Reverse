@@ -1,21 +1,119 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0015",
- "question": "Does a Critic lower the share of false claims?",
- "change": "The Critic learns how likely an answer is wrong; its doubts decide what the Solver asks and which answers it withholds",
- "source": "outside",
- "champion": "244341a6a6a10f4348217790f5a2ec17c9004d29",
+ "budget": 1000000000,
  "challenger": "267aec00d65da710fbf3fe6e53333deb9a90f68f",
- "other_half": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "champion": "244341a6a6a10f4348217790f5a2ec17c9004d29",
+ "change": "The Critic learns how likely an answer is wrong; its doubts decide what the Solver asks and which answers it withholds",
+ "confirmation": "cmp-0016",
+ "id": "cmp-0015",
  "lab": "b8128dac1f88755ab5a0ce53029020eac53b01ba",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Doubts that lead to questions and withheld answers cut false claims by about eleven points for one match in a hundred. How strict it is varies much between runs.",
+ "may_lose": 0.05,
  "measure": "false_share",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "pairs": [
+  {
+   "challenger": 0.4601,
+   "challenger_false_share": 0.4601,
+   "challenger_steps": 982920839,
+   "champion": 0.5541,
+   "champion_false_share": 0.5541,
+   "champion_steps": 982920839,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 0.4519,
+   "challenger_false_share": 0.4519,
+   "challenger_steps": 982919740,
+   "champion": 0.5512,
+   "champion_false_share": 0.5512,
+   "champion_steps": 982919740,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 0.4955,
+   "challenger_false_share": 0.4955,
+   "challenger_steps": 982919909,
+   "champion": 0.563,
+   "champion_false_share": 0.563,
+   "champion_steps": 982919909,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 0.4611,
+   "challenger_false_share": 0.4611,
+   "challenger_steps": 982921187,
+   "champion": 0.5495,
+   "champion_false_share": 0.5495,
+   "champion_steps": 982921187,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 0.3633,
+   "challenger_false_share": 0.3633,
+   "challenger_steps": 982919900,
+   "champion": 0.5648,
+   "champion_false_share": 0.5648,
+   "champion_steps": 982919900,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 0.4056,
+   "challenger_false_share": 0.4056,
+   "challenger_steps": 982919972,
+   "champion": 0.5524,
+   "champion_false_share": 0.5524,
+   "champion_steps": 982919972,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 0.4377,
+   "challenger_false_share": 0.4377,
+   "challenger_steps": 982920390,
+   "champion": 0.5544,
+   "champion_false_share": 0.5544,
+   "champion_steps": 982920390,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 0.3731,
+   "challenger_false_share": 0.3731,
+   "challenger_steps": 982919968,
+   "champion": 0.5573,
+   "champion_false_share": 0.5573,
+   "champion_steps": 982919968,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 0.4356,
+   "challenger_false_share": 0.4356,
+   "challenger_steps": 982920281,
+   "champion": 0.553,
+   "champion_false_share": 0.553,
+   "champion_steps": 982920281,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 0.5238,
+   "challenger_false_share": 0.5238,
+   "challenger_steps": 982920466,
+   "champion": 0.5515,
+   "champion_false_share": 0.5515,
+   "champion_steps": 982920466,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does a Critic lower the share of false claims?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,11 +121,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": "",
- "may_lose": 0.05
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }
