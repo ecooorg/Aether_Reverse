@@ -15,7 +15,7 @@ from .standin import Half as Plain
 
 __all__ = ["Half"]
 
-SHARES = {"explorer": 0.1, "solver": 0.9, "critic": 0.0, "dreamer": 0.0}
+SHARES = {"explorer": 0.05, "solver": 0.95, "critic": 0.0, "dreamer": 0.0}
 
 
 class Half:
