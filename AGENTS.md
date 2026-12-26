@@ -157,7 +157,7 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ### Current program (Owner decision, 2026-12-26)
 
-The only active program is the agent development strategy: [AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Read it before planning any work. Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks what is worth studying and whether it is true: Explorer, Critic and homeostat. The strategy overrides any older passage below, including the shared competitive objective, the four lanes and the half-hourly rounds, which are stopped. The twin experiment is the closed preparatory stage; its files stay until the first successful comparison. Earlier research programs and automatic processes are retired and archived in `ecooorg/Aether-data`. Do not restart any of them.
+The only active program is the agent development strategy: [AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Read it before planning any work. Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks what is worth studying and whether it is true: Explorer, Critic and homeostat. The strategy overrides any older passage below. The preparatory stage with twin copies is closed: its copies, tools, workflows and old exam left the active repositories on 2026-12-26 and are kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
 ## Shared competitive objective
 
@@ -172,7 +172,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 For self-improvement, model-routing, agent-role, capability-evaluation or evolution-memory work, read [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) first, then the relevant specialized documents listed in docs/INDEX.md. These are target contracts, not implementation status or new execution authority. Existing GROUND/TRACE, A2, security and release gates remain controlling.
 
 1. Read this `AGENTS.md`, inspect current code/configuration/workflows/tests, then read `NEXT.md` only for the active task queue. Treat other documents and checkpoints as subordinate references; never use them to infer runtime state.
-2. Take the next task from `NEXT.md`. `aether/state/autonomy.json` has `evolution_authority: false` and both self-evolution flags are false; only the twin experiment is permitted. Private data and archives live in `ecooorg/Aether-data`.
+2. Take the next task from `NEXT.md`. `aether/state/autonomy.json` has `evolution_authority: false` and both self-evolution flags are false; only the agent development strategy is worked on. Private data and archives live in `ecooorg/Aether-data`.
 3. Version: change only the root `VERSION` file when a deliberate SemVer bump is warranted; do not bump for every documentation or product-code change.
 4. This file may not grow beyond its budget in `tests/aether/test_docs_budget.py`; long policy text lives in `docs/`.
 5. The Shared Core is checked by `.github/scripts/agents-core-check.mjs` (workflow `structure.yml`). Do not edit the text between the Shared Core markers without the Owner's approval.
@@ -202,7 +202,7 @@ Repository identity: this checkout is the Reverse research platform, one of two 
    - Reverse code: `docs/ARCHITECTURE.md` (TypeScript core boundaries and data flow), `docs/CAPABILITIES.md` (capability boundaries and provider adapters), `docs/MCP.md` (MCP wire/tool contract), the security rules in `AGENTS.md`, and the relevant tests/workflows.
    - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem), the source-evolution, chat and interface documents are retired.
    - GROUND/TRACE technical contracts only where a code change requires them; dated phase roadmaps are archived and are never active instructions.
-3. The only active work is the twin experiment in `NEXT.md`; do not invent other tracks.
+3. The only active work is the agent development strategy in `NEXT.md`; do not invent other tracks.
 4. If the owner's request is not covered by an approved plan, add a clearly scoped task proposal to `NEXT.md` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
 5. Record actionable defects as uniquely identified items in `NEXT.md` with the affected code path, acceptance test and exact evidence. Do not maintain a second audit backlog or duplicate task status in prose.
 6. When you finish an increment, update code, the relevant tests, `NEXT.md` when task state changes, and only the unique technical contract affected. Do not create or update a changelog; prepare release notes only on explicit Owner request. Never duplicate status across documents.
@@ -212,7 +212,7 @@ Status vocabulary, used everywhere: **done**, **in progress**, **not started**, 
 
 ### 2. Development and delivery model — package execution is mandatory
 
-The root [`NEXT.md`](NEXT.md) is the authoritative queue; it holds only the twin experiment tasks (TWIN-01 to TWIN-04). The six-package queue is retired.
+The root [`NEXT.md`](NEXT.md) is the authoritative queue; it holds only the steps of the agent development strategy (WORLD-00 to WORLD-07). The six-package queue is retired.
 
 #### 2.2 Mainline and branches
 
@@ -412,10 +412,7 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 |---|---|
 | `capabilities.yml`, `structure.yml`, `supply-chain.yml`, `source-size-guard.yml` | Package build/tests, structure and link checks, supply-chain audit, source payload limits |
 | `aether_ci.yml` | Python tests, sandbox build/smoke checks and dispatch probes |
-| `aether_arena_patch.yml`, `twin-apply.yml`, `twin-sync.yml` | Retired and inert legacy `arena_target` workflows; no execution authority |
-| `strategic-injection-intake.yml`, `twin-pair-sync.yml` | SIIE four-lane proposal intake (manual while paused) and weekly twin generations |
-| `twin-candidate.yml`, `twin-promote.yml`, `twin-post-check.yml`, `twin-rollback.yml` | Pack a reviewed patch, apply an accepted candidate to a twin, keep or undo it after Lab's post-check, undo a promotion by hand |
-| `twin-round.yml` | One attempt of Reverse's own idea generator (`scripts/twin_ideas.py`); run by the Control Center loop after the Owner starts it |
+| `champion.yml`, `world-record.yml` | Checks of the new half; taking over the memory of a verified session |
 | `aether_rollback.yml`, `aether_rollback_drill.yml` | Rollback and disposable rollback verification |
 | `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | Measurement and read-only grounding probes |
 | `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | Chat pulse, memory consolidation and status digest |
@@ -431,74 +428,43 @@ Connectors the AI assistant should have enabled for this project:
 - **github**: commit directly to main (rule 0), read workflow runs and files
 - **Cloudflare**: Worker `aether-chat-api` and the scheduler Worker `ecooorg-scheduler`: deployments, cron schedules, logs
 
-## Evolution trial — Reverse rules
+## The original and the new half
 
-This section replaces three overlapping ones (2026-12-24). The dated Owner decision of 2026-12-23 supersedes every earlier target rule.
+**What works and what is frozen.** The new half lives in `champion/`, `challenger/` and `journal/`; everything else, above all
+`aether/`, `src/` and `tests/`, is the frozen original of the earlier agent: a store of ready parts that is read, tested and kept working,
+but not developed. Nothing is moved into the original without a separate Owner decision.
 
-**One mechanism.** Reverse has exactly one evolution mechanism, owned and implemented by Reverse: the engine in `aether/core/evolution.py`; `scripts/native_arena.py` is its workflow entrypoint. It is the same mechanism for every target and for any future self-evolution, with equivalent stages and decision logic: candidate construction, isolated validation, evaluation/Critic and selection, publication or application gates, post-application checks, failure handling and rollback. Only target context, permissions and explicitly necessary adapters may differ; an adapter is transport or CLI glue. Where the two paths are not yet equivalent, close that gap before treating trial results as evidence of Reverse's self-evolution capability. No separate arena proposer may be an independent engine: `scripts/arena_patch.py` is legacy compatibility code that no active workflow invokes, and it must not generate, select or implement a second algorithm.
+**Self-evolution stays off.** `evolution_enabled: false` and `test_evolution_enabled: false` remain; Stage B stays NO-GO. A result of
+the new half is no evidence that the original may evolve by itself.
 
-**Independence.** Reverse and Genesis compete to establish empirically which distinct mechanism produces better self-improvement. Do not merge, copy, share or standardize the two mechanisms, and do not replace both with a shared engine. Aether_Lab is the independent, neutral evaluator: it may apply common outcome metrics, comparable conditions and a hidden anchor, but does not use, own, dictate or unify either internal mechanism.
+**Where versions run.** Code of a champion or challenger runs only in the jobs of Aether_Lab without secrets and network
+(`world-session.yml`, `world-compare.yml`) and in the tests of `champion.yml`. A challenger enters `champion/` only by a promised, won and
+confirmed comparison, or as a change that is shown to alter no result. Both are recorded in `journal/`.
 
-**Targets.** The trial has four independent lanes: Genesis→twin_genesis, Genesis→twin_revers, Reverse→twin_genesis and Reverse→twin_revers. Each agent receives the same package and processes both pinned copies, `twin_revers/` (its own) and `twin_genesis/` (the competitor's), with its own mechanism. The canonical experimental snapshot directories are `twin_genesis/` and `twin_revers/`; `arena_target/` is retired and must not be used. All accepted changes stay inside those isolated copies; never modify live source trees or `main` source. Both `security.evolution_enabled: false` and `security.test_evolution_enabled: false` remain hard gates. A future self-evolution phase requires an explicit Owner decision after sufficient comparative evidence. A candidate applied to a twin is not proof that production self-evolution is enabled or safe.
-
-**Twin generations (Owner decision, 2026-12-24).** A twin lives for one week. `twin-pair-sync.yml` runs daily and, when a generation is due, takes the newest green parent commit and carries the twin's own changes onto it by three-way merge. A conflicting file takes the parent version and the twin's change is kept as a patch under `twin_generations/` for re-evaluation; `AGENTS.md` and `NEXT.md` always come from the parent. The goal of the trial is twin versions of the agents that are better than their parents.
-
-**Behavior evaluation (Owner decision, 2026-12-24).** Candidate code may be executed to evaluate twins, only in Aether_Lab's `siie-behavior-evaluate.yml`: a disposable container without network, secrets or write access, checked by an isolation probe before anything runs. This does not allow execution elsewhere, does not touch live agents and does not open Stage B. The exam (`agent-exam-v2`, `docs/ARENA.md` in Aether_Lab) judges the whole agent through fixed entry points on tasks drawn anew for every run: Genesis solves hidden list problems and selects parents, Reverse chooses tasks and forecasts outcomes. What needs a model call is not covered. One verdict per candidate tree; there is no second exam (the post-check of a promoted twin can only undo).
-
-**Changing a twin.** `twin-candidate.yml` packs a reviewed patch from `docs/strategic-injections/candidates/` as a candidate. `twin-promote.yml` applies a candidate only when the behavior run says `IMPROVED` and the static verdict matches that exact candidate. `twin-rollback.yml` undoes one promotion. The receiving side verifies the exact Lab verdict and patch digest and applies transactionally; it restores the exact pre-apply tree if any check fails.
-
-**Post-check (Owner decision, 2026-12-24).** A promotion is first `pending`: its receipt is `twin_generations/<twin>/promotions/<tree>.json`. Lab then checks the resulting twin in the same `siie-behavior-evaluate.yml`: its files must be exactly the judged candidate, and on newly drawn tasks no component may be worse than before the promotion. A repeated gain is recorded but not demanded. `twin-post-check.yml` closes the receipt as `passed`, or undoes the promotion when the check fails or has not arrived within 48 hours. While a receipt is pending, that twin takes no other promotion and no new generation. Claim an accepted round only for a receipt that is `passed`.
-
-**Source-payload ceilings.** Run `python -m aether.core.size_limits` before candidate creation, before and after application, and immediately before any commit or push. It counts actual working-tree files (tracked plus non-ignored untracked) without Git internals: live main, both twins together and the combined payload must each be <=20 MiB, and the Aether-data default-branch tree <=500 MiB. Missing, truncated, stale or unverifiable evidence fails closed. Reject or roll back growth beyond a cap; never raise a cap automatically, and never use GitHub's repository `size`, commit count, archive size or history size as a proxy. Do not let generated junk, duplicate artifacts, caches or logs accumulate in `main` or the twins.
-
-**Evidence and decision.** Preserve complete comparable evidence for every lane: proposal cost, candidate quality, failures, rollback and source-size impact. The 72-hour GREEN continuity qualification shows stable operation and is not permission to self-evolve; a RED, missing evidence, a failed author, application or post-check resets it. After sufficient data under comparable conditions, the AI assistant and the Owner jointly assess the evidence and choose the best-performing mechanism. Do not declare a winner or replace either mechanism before that; the Owner alone permits self-evolution. This section bypasses no safety, launch, testing or rollback gate.
-
-### Status of the trial — wired and rehearsed, not yet running on its own
-
-- Candidate generation: `strategic-injection-intake.yml` calls `scripts/strategic_task_runner.py` and `scripts/native_arena.py`, which use Reverse's own `aether/core/evolution.py::run_project_evolution`. It is started by hand; automatic intake is paused until the Owner enables it. `scripts/arena_patch.py` is legacy compatibility code.
-- Judgement, promotion and rollback were rehearsed on 2026-12-24 with two helpful and two harmful patches: Lab accepted only the helpful ones, refused a second exam for a judged tree, promotion refused the harmful ones, and rollback restored the exact tree before both were promoted again.
-- Not shown yet: a candidate written by the agent's own mechanism that passes the exam, and the 72-hour qualification. Do not claim either. Self-evolution and shadow self-evolution remain disabled pending separate Owner authorization.
+**Source-payload ceilings.** Run `python -m aether.core.size_limits` before a commit that adds data. Working-tree files without Git internals must
+stay at or below 20 MiB, the Aether-data default-branch tree at or below 500 MiB. Missing, truncated or stale evidence fails closed.
+Never raise a cap automatically, and never use GitHub's repository `size`, commit count or history size as a proxy.
 
 ## Strategic evolution injections
 
-- When the Owner requests a new strategic injection package, follow the canonical protocol in [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether_Reverse/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md). Prepare/consume proposals only within Reverse's independent architecture and existing safety and twin-only trial boundaries; record measured outcomes for learning.
+- The intake of injection packages ended with the twin copies. [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md) describes it as history. New outside mechanisms are built as challengers.
 
 ## Mandatory Gemini provider policy
 
 - The only permitted Gemini API model IDs are `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, in that order. Both normal and deep/strong calls use this same two-model cascade. No other model ID, legacy override, profile override, hidden fallback, or silent substitution is allowed.
-- Every strategic-injection workflow must expose all ten distinct secrets `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`. The intake workflow enables `GEMINI_REQUIRE_ALL_KEYS=true` and must fail closed if any slot is absent or duplicated.
+- A workflow that calls Gemini must expose all ten distinct secrets `GEMINI_API_KEY` and `GEMINI_API_KEY_1` through `GEMINI_API_KEY_9`, set `GEMINI_REQUIRE_ALL_KEYS=true` and fail closed if any slot is absent or duplicated. No active workflow calls Gemini now.
 - Key selection is a persisted round-robin cursor across workflow runs. Every attempted model/key request advances to the next configured key; the cursor is stored in the agent's private tracked state file and committed with the task receipt. A new request or workflow must never restart at slot 1 unless slot 10 was the last key used.
 - Gemini failures must preserve sanitized provider HTTP status, provider error status/reason/message, and request diagnostics while redacting all key material. Do not infer quota exhaustion from HTTP 429 alone; distinguish model/path errors, invalid request/schema, permission, quota, and transient service errors.
 - Keep candidate generation inert; these provider rules do not grant permission to execute or promote candidate code.
-- SIIE model context is bounded to 128 KiB of twin source text per generation request. Do not raise this cap without measuring Gemini input tokens; the Free Tier can enforce a per-model input-tokens-per-minute quota even when API keys belong to different projects.
+- Model context is bounded to 128 KiB of source text per generation request. Do not raise this cap without measuring Gemini input tokens; the Free Tier can enforce a per-model input-tokens-per-minute quota even when API keys belong to different projects.
 
-## Goal and approach (Owner, 2026-12-25)
+## Goal and approach (Owner, 2026-12-25, updated 2026-12-26)
 
-Genesis and Reverse are to develop, in competition, initiative and motivation and through them ideas of their own
-that improve their code, up to meaningful autonomy under the Owner's control. While they are weak, outside models
-build mechanisms into their twins and idea generators; help aims at that goal, the agents can change what was built
-in, their own results are counted apart and help shrinks as those grow. The goal is to be reached frugally, by local
-algorithms without huge language models. Before an injection, open sources are checked for the best current methods.
-Each outside idea carries a short `title` (up to seven words); the panel shows only that. For now, telling a right solution from a lucky one is delegated to strong outside models; self-directed improvement
-returns once working mechanisms exist inside the agents. The full text is in
-`docs/TWIN_EXPERIMENT.md` of `ecooorg/Aether`, section "Goal and approach"; read it before planning further work.
-
-## Outside ideas for the twins (Owner decision 2026-12-25)
-
-After every new message from the Owner in a chat, an assistant that can read this repository makes one short check
-of both request files before or alongside its answer:
-
-- `https://raw.githubusercontent.com/ecooorg/Aether_Genesis/main/twin_generations/outside.json`
-- `https://raw.githubusercontent.com/ecooorg/Aether_Reverse/main/twin_generations/outside.json`
-
-A missing file or a `request.status` other than `open` means there is nothing to do; say nothing about it. When it
-is `open`, read the brief next to it (file outside_brief.md), append up to 3 ideas to `ideas` (`id` new and
-unique, `component` from the brief, `text` in plain words, `from` the assistant's name), set `request.status` to
-`answered`, commit only that file to `main` with the message `outside: ideas from <assistant> [skip ci]`, and tell the
-Owner in one line. Answer a request with ideas only: no code, no change to twins, exams or evidence. Without write access, give the
-ideas to the Owner to paste into the Control Center.
-
-Ready-made code (injection) is a separate path, used only when the Owner asks for it (first decision 2026-12-25).
-It goes to `twin_generations/injections/<id>.json` of the agent repository and into the same queue, reaches only a
-twin, and only through the same exam, promotion and post-check. Its author does not read the exam tasks or exam
-code.
+The two halves of Aether are to develop, together, initiative and motivation and through them ideas of their own, up to
+meaningful autonomy under the Owner's control. While they are weak, outside models build mechanisms; such help is marked as
+outside work, counted apart and shrinks as the agent's own results grow. The goal is to be reached frugally, by local
+algorithms without huge language models inside. Before a new mechanism is built, open sources are checked for the best current
+methods. The world, not a model, tells a right solution from a lucky one. Every mechanism stays only if it wins its own
+comparison ([strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md),
+[rules of comparison](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md)). When and how an outside model may be
+asked is in [Operations](https://github.com/ecooorg/Aether/blob/main/docs/OPERATIONS.md), section 6.
