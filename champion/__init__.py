@@ -12,6 +12,7 @@ from world.session.halves import Notes
 
 from .critic import Critic
 from .explorer import Explorer
+from .homeostat import Homeostat
 from .standin import Half as Plain
 
 __all__ = ["Half"]
@@ -36,6 +37,7 @@ class Half:
         self._shares = Plain(None, seed).shares() if plain else dict(SHARES)
         self._explorer = Plain(memory, seed, without) if plain else Explorer(memory, seed, without)
         self._critic = None if "critic" in without else Critic(memory, seed)
+        self._home = None if "homeostat" in without or plain else Homeostat(memory)
         self._forecasts: dict[str, float] = {}
 
     def shares(self) -> dict[str, float]:
@@ -62,14 +64,25 @@ class Half:
         return self._critic.criticise(answers, views, self._forecasts)
 
     def learn(self, results) -> None:
+        if self._home is not None:  # first tries only, so before the Explorer records them
+            self._home.watch([
+                (r.view.family, r.goal.forecast, r.verdict == "match")
+                for r in results
+                if r.goal is not None and not self._explorer.tried(r.view.id)
+            ])
         self._explorer.learn(results)
         if self._critic is not None:
             self._critic.learn(results)
 
     def feel(self, energy: float) -> Notes:
-        return Notes()
+        notes = Notes()
+        if self._home is not None:  # shown on the board; nothing is decided by it yet
+            notes.messages.append(("homeostat", "drive", self._home.feel(energy), "own"))
+        return notes
 
     def save(self, folder: Path) -> None:
         self._explorer.save(folder)
         if self._critic is not None:
             self._critic.save(folder)
+        if self._home is not None:
+            self._home.save(folder)

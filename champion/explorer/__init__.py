@@ -69,6 +69,9 @@ class Explorer:
     def _kind(self, name: str) -> str:
         return KINDS[name in self._attempted]
 
+    def tried(self, name: str) -> bool:
+        return name in self._attempted
+
     def learn(self, results) -> None:
         lessons = {kind: [] for kind in KINDS}
         withheld = []
