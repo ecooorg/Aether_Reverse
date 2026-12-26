@@ -1,21 +1,68 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0003",
- "question": "Does the new Explorer foretell better than the average whether the Solver will succeed?",
- "change": "The Explorer tries every goal itself with few steps, using a picture of the Solver learned from its answers, and weighs what it sees; before it said the average",
- "source": "outside",
- "champion": "3922e63e890dce2cbde3019546c66269482bc7c5",
+ "budget": 1000000000,
  "challenger": "8b49db08eb5432fc6979a4c9e203c63ed59fa8b1",
- "other_half": "20482587be27ad7cf514f70658172618c47faa66",
+ "champion": "3922e63e890dce2cbde3019546c66269482bc7c5",
+ "change": "The Explorer tries every goal itself with few steps, using a picture of the Solver learned from its answers, and weighs what it sees; before it said the average",
+ "confirmation": "cmp-0004",
+ "id": "cmp-0003",
  "lab": "2310cffb770352216dc7b116cefa29583d5275ce",
- "world": {
-  "pack": "1",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "A quick own try foretells most of what the Solver can do.",
  "measure": "forecast_skill",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "20482587be27ad7cf514f70658172618c47faa66",
+ "pairs": [
+  {
+   "challenger": 0.449,
+   "challenger_false_share": 0.5512,
+   "challenger_steps": 982919740,
+   "champion": -0.0012,
+   "champion_false_share": 0.5567,
+   "champion_steps": 982920828,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 0.4392,
+   "challenger_false_share": 0.5495,
+   "challenger_steps": 982921187,
+   "champion": -0.0009,
+   "champion_false_share": 0.5541,
+   "champion_steps": 982920343,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 0.4074,
+   "challenger_false_share": 0.5524,
+   "challenger_steps": 982919972,
+   "champion": -0.0012,
+   "champion_false_share": 0.5462,
+   "champion_steps": 982920729,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 0.4251,
+   "challenger_false_share": 0.5573,
+   "challenger_steps": 982919968,
+   "champion": -0.0012,
+   "champion_false_share": 0.5623,
+   "champion_steps": 982921755,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 0.4684,
+   "challenger_false_share": 0.5515,
+   "challenger_steps": 982920466,
+   "champion": -0.0011,
+   "champion_false_share": 0.5682,
+   "champion_steps": 982920899,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does the new Explorer foretell better than the average whether the Solver will succeed?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +70,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "won",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "1"
+ }
 }
