@@ -5,15 +5,22 @@ ones that proved interesting, so there is no fixed list of tasks. Before each ta
 likely Genesis is to solve it. A task earns most when it is neither certain nor hopeless: tasks at
 the edge of Genesis' ability become the stepping stones for the next ones.
 
+To forecast, Reverse puts itself in Genesis' place: it tries the task with fewer tries and with the
+habits it has seen in Genesis' answers, then learns how much its own success says about Genesis'.
+
 Known ideas used here: an archive of stepping stones (open-ended search), a proposer rewarded for
 tasks of middle difficulty (self-play), attention to what is changing (learning progress).
 The steps themselves were chosen by hand.
 """
 from __future__ import annotations
 
+import itertools
+import math
 import random
 from collections.abc import Callable
 from typing import Any
+
+from rehearsal import Habits
 
 List = list[int]
 STEPS: dict[str, Callable[[List], List]] = {
@@ -46,8 +53,9 @@ ENDS: dict[str, Callable[[List], int]] = {
     "kinds": lambda v: len(set(v)),
 }
 Recipe = tuple[str, ...]  # steps, then one end
-MOST_STEPS = 6
+MOST_STEPS = 10
 SHOWN, HIDDEN = 5, 10
+SIGNS = 6
 
 
 def run(recipe: Recipe, values: List) -> int:
@@ -73,16 +81,36 @@ class Curiosity:
         self.grow = grow  # False is the control: every task is drawn afresh
         self.known: set[tuple[int, ...]] = set()
         self.stones: dict[Recipe, float] = {}
-        self.pairs: dict[tuple[str, str], list[float]] = {}  # recent results, 1 is solved
-        self.lengths: dict[int, list[float]] = {}
+        self.other = Habits(STEPS, ENDS, 1000)  # its picture of Genesis
+        self.weights = [0.0] * SIGNS
+        self.speeds = [0.0] * SIGNS
+        self.rows: dict[Recipe, tuple[list[Any], list[Any]]] = {}
+        self.signs: dict[Recipe, list[float]] = {}
 
     # ---- forecasting -------------------------------------------------------------------------
+    def _look(self, recipe: Recipe) -> list[float]:
+        """What Reverse can tell about a task: how unusual, how long, and its own rehearsal."""
+        rows = [(v, run(recipe, v)) for v in inputs(self.rng, SHOWN + HIDDEN)]
+        shown, hidden = self.rows[recipe] = rows[:SHOWN], rows[SHOWN:]
+        answer = self.other.solve(shown)
+        right = self.other.right(answer, hidden)
+        way = itertools.pairwise(("", *recipe[:-1]))
+        unusual = sum(1 - math.log(self.other.likely(a, b)) for a, b in way)
+        results = [out for _, out in shown]
+        return [
+            1.0,
+            (unusual - 12) / 6,
+            (len(recipe) - 4) / 2,
+            len(set(results)) / SHOWN - 0.6,
+            float(right),
+            float(answer is not None and not right),
+        ]
+
     def chance(self, recipe: Recipe) -> float:
-        """How likely Genesis is to solve it, from recent results on the same length and pairs."""
-        views = [(self.lengths.get(len(recipe), []), 2.0)]
-        views += [(self.pairs.get(p, []), 1.0) for p in zip(recipe, recipe[1:], strict=False)]
-        top = sum(w * (sum(rows[-12:]) + 0.5) for rows, w in views)
-        return top / sum(w * (len(rows[-12:]) + 1) for rows, w in views)
+        """How likely Genesis is to solve it."""
+        signs = self.signs[recipe] = self._look(recipe)
+        total = sum(w * s for w, s in zip(self.weights, signs, strict=True))
+        return 1 / (1 + math.exp(-max(-30.0, min(30.0, total))))
 
     # ---- inventing ---------------------------------------------------------------------------
     def _fresh(self) -> Recipe:
@@ -110,9 +138,11 @@ class Curiosity:
         seen = behaviour(recipe)
         if len(set(seen)) < 4 or seen in self.known:
             return False
-        # no step may be idle, or the task is easier than it looks
+        # no step and no two steps in a row may be idle, or the task is easier than it looks
         return all(
-            behaviour(recipe[:i] + recipe[i + 1 :]) != seen for i in range(len(recipe) - 1)
+            behaviour(recipe[:i] + recipe[i + n :]) != seen
+            for n in (1, 2)
+            for i in range(len(recipe) - n)
         )
 
     def invent(self) -> tuple[Recipe, float]:
@@ -123,29 +153,36 @@ class Curiosity:
             recipe = self._fresh() if fresh else self._child()
             if self._new(recipe):
                 options.append(recipe)
-            if len(options) == (6 if self.grow else 1):
+            if len(options) == (3 if self.grow else 1):
                 break
         if not options:
             raise RuntimeError("no new task found")
-        best = max(options, key=lambda r: self.interest(self.chance(r)))
+        chances = {recipe: self.chance(recipe) for recipe in options}
+        best = max(options, key=lambda r: self.interest(chances[r]))
         self.known.add(behaviour(best))
-        return best, self.chance(best)
+        return best, chances[best]
 
     @staticmethod
     def interest(chance: float) -> float:
         return 4 * chance * (1 - chance)
 
     def task(self, recipe: Recipe) -> tuple[list[Any], list[Any]]:
-        rows = [(v, run(recipe, v)) for v in inputs(self.rng, SHOWN + HIDDEN)]
-        return rows[:SHOWN], rows[SHOWN:]
+        """The shown and the hidden examples of a task that was just invented."""
+        made = self.rows[recipe]
+        self.rows.clear()
+        return made
 
     # ---- learning ----------------------------------------------------------------------------
-    def learn(self, recipe: Recipe, forecast: float, solved: bool) -> float:
-        """Remember the result; returns the surprise."""
+    def learn(self, recipe: Recipe, forecast: float, solved: bool, answer: Recipe | None) -> float:
+        """Remember the result and Genesis' answer; returns the surprise."""
         surprise = abs(float(solved) - forecast)
-        self.lengths.setdefault(len(recipe), []).append(float(solved))
-        for pair in zip(recipe, recipe[1:], strict=False):
-            self.pairs.setdefault(pair, []).append(float(solved))
+        for i, sign in enumerate(self.signs[recipe]):
+            pull = (float(solved) - forecast) * sign
+            self.speeds[i] += pull * pull
+            self.weights[i] += 0.3 * pull / math.sqrt(self.speeds[i] + 0.5)
+        self.signs.clear()
+        if answer:
+            self.other.remember(answer)
         # a solved task that was in doubt is the best stone; an unsolved one is kept weakly
         self.stones[recipe] = self.interest(forecast) * (1.0 if solved else 0.3) + 0.5 * surprise
         for stone in self.stones:
@@ -158,12 +195,13 @@ class Curiosity:
         return {
             "known": sorted(list(b) for b in self.known),
             "stones": [[list(s), round(self.stones[s], 4)] for s in best],
-            "pairs": [[*p, rows[-12:]] for p, rows in sorted(self.pairs.items())],
-            "lengths": [[n, rows[-12:]] for n, rows in sorted(self.lengths.items())],
+            "other": self.other.state(),
+            "weights": self.weights,
+            "speeds": self.speeds,
         }
 
     def restore(self, state: dict[str, Any]) -> None:
         self.known = {tuple(b) for b in state["known"]}
         self.stones = {tuple(s): w for s, w in state["stones"]}
-        self.pairs = {(a, b): rows for a, b, rows in state["pairs"]}
-        self.lengths = dict(state["lengths"])
+        self.other.restore(state["other"])
+        self.weights, self.speeds = state["weights"], state["speeds"]

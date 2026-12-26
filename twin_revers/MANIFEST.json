@@ -902,9 +902,9 @@
     },
     {
       "base_sha256": null,
-      "bytes": 7401,
+      "bytes": 8711,
       "path": "scripts/curiosity.py",
-      "sha256": "c288dccde1b8eb3ccdc95125e1da721b576f3ff59a8cfd590a36648cc1ee8c37"
+      "sha256": "cb901ff1ea0dc8ecb56f33519205bf6745e4ed29ae5333275362021d3eb06708"
     },
     {
       "base_sha256": "32c0633599dbbfb2150611a564dc0d8518a48d486043c5899be2747705c5eda0",
@@ -953,6 +953,12 @@
       "bytes": 3225,
       "path": "scripts/refresh_snapshot_manifest.py",
       "sha256": "10f0907417d707517e8e9651eb8f2939389a98d36b5d7ff3d1866e9e4771cd25"
+    },
+    {
+      "base_sha256": null,
+      "bytes": 4782,
+      "path": "scripts/rehearsal.py",
+      "sha256": "b8bcc215b771d2d3adc772b597466cf0333a690512dcb1e51b93f4da570f22a4"
     },
     {
       "base_sha256": "bc06b360352c9654c7c95dd31ea9c225b506942b7adb6275849e11b935480de6",
@@ -2887,5 +2893,5 @@
   "schema": "arena-twin-manifest@1",
   "snapshot": "twin_revers",
   "source_commit": "0966bf5235ba4710e445991de3a457862c4b682a",
-  "total_bytes": 4320187
+  "total_bytes": 4326279
 }
