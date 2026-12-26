@@ -22,7 +22,10 @@ from .weighing import Weighing, signs
 
 
 class Explorer:
-    def __init__(self, memory: Path | None, seed: int) -> None:
+    def __init__(
+        self, memory: Path | None, seed: int, without: frozenset[str] = frozenset()
+    ) -> None:
+        self._picture = "picture" not in without
         self._rng = random.Random(f"explorer:{seed}")
         stored = {}
         for name in ("forecasts", "families", "other_half", "attempted"):
@@ -31,7 +34,7 @@ class Explorer:
             if path is not None and path.is_file():
                 stored[name] = json.loads(path.read_text(encoding="utf-8"))
         self._weighing = Weighing(stored["forecasts"])
-        self._rehearsal = Rehearsal(stored["other_half"].get("moves", {}))
+        self._rehearsal = Rehearsal(stored["other_half"].get("moves", {}) if self._picture else {})
         self._families: dict[str, list[int]] = stored["families"].get("results", {})
         self._attempted: dict[str, int] = stored["attempted"].get("times", {})
         self._solved: set[str] = set(stored["attempted"].get("solved", []))
@@ -59,7 +62,8 @@ class Explorer:
             name, right = result.view.id, result.verdict == "match"
             if right:
                 self._solved.add(name)
-                self._rehearsal.watch(result.answer.program)
+                if self._picture:
+                    self._rehearsal.watch(result.answer.program)
             if result.goal is None:
                 continue
             self._attempted[name] = self._attempted.get(name, 0) + 1

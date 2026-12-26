@@ -19,14 +19,20 @@ SHARES = {"explorer": 0.1, "solver": 0.9, "critic": 0.0, "dreamer": 0.0}
 
 
 class Half:
-    """The chains of this half. A chain named in ``without`` is replaced by its plain stand-in."""
+    """The chains of this half.
+
+    ``without`` names what is switched off for a comparison: ``explorer`` puts the plain stand-in in
+    its place, ``picture`` keeps the rehearsal from learning how the Solver works.
+    """
+
+    SWITCHES = ("picture",)
 
     def __init__(
         self, memory: Path | None, seed: int, without: frozenset[str] = frozenset()
     ) -> None:
         plain = "explorer" in without
         self._shares = Plain(None, seed).shares() if plain else dict(SHARES)
-        self._explorer = Plain(memory, seed, without) if plain else Explorer(memory, seed)
+        self._explorer = Plain(memory, seed, without) if plain else Explorer(memory, seed, without)
 
     def shares(self) -> dict[str, float]:
         return dict(self._shares)

@@ -81,3 +81,11 @@ def test_memory_can_be_read_back(taught, tmp_path):
     load("reverse", HERE, memory, 3).save(copy)
     for path in memory.glob("*.json"):
         assert json.loads((copy / path.name).read_text()) == json.loads(path.read_text())
+
+
+def test_without_a_picture_nothing_is_learned_about_the_solver(tmp_path):
+    mine = load("reverse", HERE, None, 1, ["picture"])
+    plain = load("genesis", Path(other.__file__).parent, None, 1)
+    session(plain, mine, entries(), number=1, budget=40_000_000, goals=200, questions=0)
+    mine.save(tmp_path)
+    assert json.loads((tmp_path / "other_half.json").read_text()) == {"moves": {}}
