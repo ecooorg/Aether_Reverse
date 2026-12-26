@@ -14,16 +14,16 @@
    "tried": 8
   },
   "choice": {
-   "judged": 8,
+   "judged": 9,
    "last": {
-    "gain": -0.0021,
-    "p": 0.23449999999999996,
-    "why": "Injected: the chance of success used to choose a task is drawn from what is known of it (Thompson sampling, wider draw), not taken as its single best estimate."
+    "gain": 0,
+    "p": 0.16414999999999996,
+    "why": "The recent attempt to use Thompson sampling for task choice resulted in a minor negative score impact (-0.0021), indicating that the deterministic fallback/expl"
    },
    "moved": 3,
-   "p": 0.16414999999999996,
-   "score": 0.2479,
-   "surprise": 0.23449999999999996,
+   "p": 0.11490499999999997,
+   "score": 0.2621,
+   "surprise": 0.16414999999999996,
    "tried": 7
   },
   "history": {
@@ -40,13 +40,8 @@
    "tried": 7
   }
  },
- "hint": "",
+ "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "made a score worse",
-   "path": "aether/core/outcome_predictor.py",
-   "what": "Weight attempts by their age with a half-life of twenty attempts when calculating sums and totals in predict, operating at global, target, and pair levels."
-  },
   {
    "outcome": "no measurable gain",
    "path": "scripts/lab_submit.py",
@@ -141,13 +136,18 @@
    "outcome": "made a score worse",
    "path": "scripts/lab_submit.py",
    "what": "Injected: the chance of success used to choose a task is drawn from what is known of it (Thompson sampling, wider draw), not taken as its single best estimate."
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "The recent attempt to use Thompson sampling for task choice resulted in a minor negative score impact (-0.0021), indicating that the deterministic fallback/expl"
   }
  ],
  "number": 22,
  "open": {
-  "component": "choice",
-  "id": "r22",
-  "p": 0.16414999999999996
+  "component": "archives",
+  "id": "inj-trust-1",
+  "p": 0.05093613454999996
  },
  "outside_used": [
   "inj-experts-1",
@@ -157,6 +157,7 @@
   "cmy2vkqxc-2",
   "cmy2vkqxc-3",
   "inj-thompson-1",
-  "inj-thompson-2"
+  "inj-thompson-2",
+  "inj-trust-1"
  ]
 }
