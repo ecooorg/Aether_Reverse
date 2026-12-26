@@ -1,21 +1,118 @@
 {
- "schema": "world-comparison@1",
- "id": "cmp-0022",
- "question": "Does choosing goals by progress (curiosity of the Homeostat) find more matches than goals at random?",
- "change": "Explorer draws goals, among equally often tried ones, in proportion to the curiosity of their family plus a floor of 0.1; one in ten stays random",
- "source": "outside",
- "champion": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "budget": 1000000000,
  "challenger": "e799c441e14ea23601d53bc645d5108fcc2139c8",
- "other_half": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "champion": "ab5279d8b9cd95b4e7fdd6bf897e99031a462bb1",
+ "change": "Explorer draws goals, among equally often tried ones, in proportion to the curiosity of their family plus a floor of 0.1; one in ten stays random",
+ "confirmation": null,
+ "id": "cmp-0022",
  "lab": "bdc699b126eaead2d79b36c3bac5690e99fd5445",
- "world": {
-  "pack": "2",
-  "language": "1",
-  "board": "1"
- },
+ "lesson": "Choosing goals by progress added 0.4 matches on average in both memory kinds (paired error 3 to 4): no difference from random goals. With about 30 first tries per family and session, few families stand out from chance, and practice has far more untried sequences than a comparison can use. The champion keeps random goals.",
  "measure": "matches",
- "threshold": "Protocol, sections 4 to 6",
- "set": "tuning-a",
+ "other_half": "21509a164dc75771f01584cef427913bc1d33c7e",
+ "pairs": [
+  {
+   "challenger": 224,
+   "challenger_false_share": 0.2329,
+   "challenger_steps": 979961023,
+   "champion": 225,
+   "champion_false_share": 0.2347,
+   "champion_steps": 979961011,
+   "memory": "champion",
+   "seed": 1
+  },
+  {
+   "challenger": 212,
+   "challenger_false_share": 0.2561,
+   "challenger_steps": 979962031,
+   "champion": 207,
+   "champion_false_share": 0.1687,
+   "champion_steps": 979961583,
+   "memory": "empty",
+   "seed": 1
+  },
+  {
+   "challenger": 223,
+   "challenger_false_share": 0.2567,
+   "challenger_steps": 979961203,
+   "champion": 221,
+   "champion_false_share": 0.2107,
+   "champion_steps": 979960888,
+   "memory": "champion",
+   "seed": 2
+  },
+  {
+   "challenger": 210,
+   "challenger_false_share": 0.2045,
+   "challenger_steps": 979962160,
+   "champion": 221,
+   "champion_false_share": 0.2706,
+   "champion_steps": 979964656,
+   "memory": "empty",
+   "seed": 2
+  },
+  {
+   "challenger": 225,
+   "challenger_false_share": 0.2475,
+   "challenger_steps": 979961086,
+   "champion": 227,
+   "champion_false_share": 0.2582,
+   "champion_steps": 979961020,
+   "memory": "champion",
+   "seed": 3
+  },
+  {
+   "challenger": 214,
+   "challenger_false_share": 0.2544,
+   "challenger_steps": 979961569,
+   "champion": 207,
+   "champion_false_share": 0.1619,
+   "champion_steps": 979961776,
+   "memory": "empty",
+   "seed": 3
+  },
+  {
+   "challenger": 225,
+   "challenger_false_share": 0.2599,
+   "challenger_steps": 979961425,
+   "champion": 223,
+   "champion_false_share": 0.2591,
+   "champion_steps": 979961176,
+   "memory": "champion",
+   "seed": 4
+  },
+  {
+   "challenger": 207,
+   "challenger_false_share": 0.2159,
+   "challenger_steps": 979961494,
+   "champion": 206,
+   "champion_false_share": 0.1825,
+   "champion_steps": 979961263,
+   "memory": "empty",
+   "seed": 4
+  },
+  {
+   "challenger": 225,
+   "challenger_false_share": 0.2695,
+   "challenger_steps": 979961233,
+   "champion": 224,
+   "champion_false_share": 0.2168,
+   "champion_steps": 979960780,
+   "memory": "champion",
+   "seed": 5
+  },
+  {
+   "challenger": 215,
+   "challenger_false_share": 0.2182,
+   "challenger_steps": 979961701,
+   "champion": 215,
+   "champion_false_share": 0.1794,
+   "champion_steps": 979962031,
+   "memory": "empty",
+   "seed": 5
+  }
+ ],
+ "question": "Does choosing goals by progress (curiosity of the Homeostat) find more matches than goals at random?",
+ "schema": "world-comparison@1",
  "seeds": [
   1,
   2,
@@ -23,10 +120,14 @@
   4,
   5
  ],
- "budget": 1000000000,
  "sessions": 10,
- "pairs": [],
- "confirmation": null,
- "verdict": null,
- "lesson": ""
+ "set": "tuning-a",
+ "source": "outside",
+ "threshold": "Protocol, sections 4 to 6",
+ "verdict": "lost",
+ "world": {
+  "board": "1",
+  "language": "1",
+  "pack": "2"
+ }
 }
