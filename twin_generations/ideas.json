@@ -14,17 +14,17 @@
    "tried": 8
   },
   "choice": {
-   "judged": 5,
+   "judged": 6,
    "last": {
-    "gain": 0,
-    "p": 0.058824499999999974,
-    "why": "Previous adjustments modified selection logic, forecasting, or helper functions that did not directly alter the generated source or answers submitted by run(). "
+    "gain": 0.0029,
+    "p": 0.05,
+    "why": "Injected: the chance of success used to choose a task is drawn from what is known of it (Thompson sampling), not taken as its single best estimate."
    },
-   "moved": 1,
-   "p": 0.05,
-   "score": 0.2363,
-   "surprise": 0.058824499999999974,
-   "tried": 5
+   "moved": 2,
+   "p": 0.33499999999999996,
+   "score": 0.2588,
+   "surprise": 0.95,
+   "tried": 6
   },
   "history": {
    "judged": 7,
@@ -40,13 +40,8 @@
    "tried": 7
   }
  },
- "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
+ "hint": "",
  "journal": [
-  {
-   "outcome": "made a score worse",
-   "path": "scripts/lab_submit.py",
-   "what": "Injected: interest goes to task families where the forecast error is changing fastest."
-  },
   {
    "outcome": "made a score worse",
    "path": "scripts/lab_submit.py",
@@ -141,13 +136,18 @@
    "outcome": "no score moved (probably never reached)",
    "path": "aether/core/outcome_predictor.py",
    "what": "Make the calibration gate in select_pairs less restrictive by relaxing MIN_SCORED to 0, allowing test-lane pair selection to actually apply and modify test scor"
+  },
+  {
+   "outcome": "no measurable gain",
+   "path": "scripts/lab_submit.py",
+   "what": "Injected: the chance of success used to choose a task is drawn from what is known of it (Thompson sampling), not taken as its single best estimate."
   }
  ],
- "number": 20,
+ "number": 21,
  "open": {
   "component": "choice",
-  "id": "inj-thompson-1",
-  "p": 0.05
+  "id": "r21",
+  "p": 0.33499999999999996
  },
  "outside_used": [
   "inj-experts-1",
