@@ -3092,9 +3092,9 @@ check('Legacy Android', 'L0 reference trials pass on crafted fixtures', async ()
     const report = await runAndroidReferenceTrials();
     assert.equal(report.ok, true);
 });
-check('Task queue', 'NEXT holds only the twin experiment', () => {
+check('Task queue', 'NEXT holds only the development strategy', () => {
     const queue = readFileSync(path.join(ROOT, 'NEXT.md'), 'utf8');
-    assert.deepEqual([...queue.matchAll(/^- \[.\] (TWIN-\d\d)/gm)].map(m => m[1]), ['TWIN-01', 'TWIN-02', 'TWIN-03', 'TWIN-04']);
+    assert.deepEqual([...queue.matchAll(/^- \[.\] (WORLD-\d\d)/gm)].map(m => m[1]), ['WORLD-00', 'WORLD-01', 'WORLD-02', 'WORLD-03', 'WORLD-04', 'WORLD-05', 'WORLD-06', 'WORLD-07']);
 });
 check('Legacy governance', 'legacy profiles never emit analogy labels without a deterministic basis', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'cap-analogy-'));

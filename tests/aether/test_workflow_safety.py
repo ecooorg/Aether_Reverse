@@ -56,9 +56,9 @@ def test_candidate_sandbox_excludes_private_state_and_host_dependencies():
 
 
 
-def test_queue_is_the_twin_experiment_only():
+def test_queue_is_the_development_strategy_only():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    assert re.findall(r"^- \[.\] (TWIN-\d\d)", queue, flags=re.MULTILINE) == ["TWIN-01", "TWIN-02", "TWIN-03", "TWIN-04"]
+    assert re.findall(r"^- \[.\] (WORLD-\d\d)", queue, flags=re.MULTILINE) == [f"WORLD-0{n}" for n in range(8)]
     assert "evolution_enabled: false" in queue
     assert "test_evolution_enabled: false" in queue
 
