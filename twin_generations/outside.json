@@ -49,6 +49,13 @@
    "id": "inj-thompson-1",
    "title": "Choose tasks by sampled chance",
    "text": "Ready-made code: the chance of success used to choose a task is drawn from what is known of it, not taken as its single best estimate."
+  },
+  {
+   "component": "choice",
+   "from": "Claude",
+   "id": "inj-thompson-2",
+   "title": "Choose tasks by a wider sampled chance",
+   "text": "Ready-made code, second and wider form: the chance of success used to choose a task is drawn from what is known of it."
   }
  ],
  "request": {
