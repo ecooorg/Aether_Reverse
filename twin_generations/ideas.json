@@ -14,17 +14,17 @@
    "tried": 8
   },
   "choice": {
-   "judged": 9,
+   "judged": 10,
    "last": {
     "gain": 0,
-    "p": 0.16414999999999996,
-    "why": "The recent attempt to use Thompson sampling for task choice resulted in a minor negative score impact (-0.0021), indicating that the deterministic fallback/expl"
+    "p": 0.11490499999999997,
+    "why": "Since the recent changes to task choice (Thompson sampling, exploration weight adjustments) did not move the score, the task selection logic might be dominated "
    },
    "moved": 3,
-   "p": 0.11490499999999997,
-   "score": 0.2621,
-   "surprise": 0.16414999999999996,
-   "tried": 8
+   "p": 0.08043349999999998,
+   "score": 0.2571,
+   "surprise": 0.11490499999999997,
+   "tried": 9
   },
   "history": {
    "judged": 7,
@@ -40,13 +40,8 @@
    "tried": 7
   }
  },
- "hint": "",
+ "hint": "Your previous change left every score exactly as before, so the new code was probably never reached. Make sure this change runs when the existing public functions are called.",
  "journal": [
-  {
-   "outcome": "no score moved (probably never reached)",
-   "path": "aether/core/outcome_predictor.py",
-   "what": "Following the previous direction where weighting recent attempts improved performance slightly, we push further by increasing the recency emphasis (reducing the"
-  },
   {
    "outcome": "no score moved (probably never reached)",
    "path": "aether/core/outcome_predictor.py",
@@ -141,13 +136,18 @@
    "outcome": "made a score worse",
    "path": "aether/core/outcome_predictor.py",
    "what": "Injected: the expected fitness of a pair trusts its own few attempts more (prior strength 0.25 instead of 2); the other estimates are unchanged."
+  },
+  {
+   "outcome": "no score moved (probably never reached)",
+   "path": "scripts/lab_submit.py",
+   "what": "Since the recent changes to task choice (Thompson sampling, exploration weight adjustments) did not move the score, the task selection logic might be dominated "
   }
  ],
- "number": 23,
+ "number": 24,
  "open": {
   "component": "choice",
-  "id": "r23",
-  "p": 0.11490499999999997
+  "id": "r24",
+  "p": 0.08043349999999998
  },
  "outside_used": [
   "inj-experts-1",
