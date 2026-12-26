@@ -1,0 +1,20 @@
+{
+ "schema": "old-code-review@1",
+ "step": "03.1",
+ "date": "2026-12-26",
+ "scope": "Code under aether/core that deals with homeostasis, goals, motivation, self-model, sleep and graph. Nothing there is imported by champion/; the originals stay unchanged.",
+ "source": "outside",
+ "decisions": [
+  {"file": "aether/core/homeostasis.py", "decision": "rewrite", "take": "values kept between 0 and 1 and updated from measured events", "why": "its inputs are a graph about source code; the world gives verdicts and forecasts"},
+  {"file": "aether/core/motivation.py", "decision": "leave", "take": "a noisy or ungrounded signal counts for nothing", "why": "a hand-weighted sum of nine estimates; here reward is measured directly"},
+  {"file": "aether/core/initiative.py", "decision": "reuse the idea", "take": "satiate: interest in a focus halves while it is chosen and nothing is learned", "why": "this is boredom, already tried in the live agent"},
+  {"file": "aether/core/prediction.py", "decision": "reuse the idea", "take": "expected_information_gain and novelty_decay", "why": "small formulas with no dependencies"},
+  {"file": "aether/core/outcome_predictor.py", "decision": "reuse the idea", "take": "estimates of a rare group shrunk towards the overall one", "why": "families have very different numbers of attempts"},
+  {"file": "aether/core/questions.py", "decision": "reuse the idea", "take": "a surprise raises a question and is tested against a control", "why": "surprise drives the homeostat of phase 3"},
+  {"file": "aether/core/self_model.py", "decision": "rewrite in phase 4", "take": "a snapshot built only from records, missing values stay empty", "why": "reads files of the old evolution loop"},
+  {"file": "aether/core/sleep_engine.py", "decision": "leave", "take": "", "why": "bound to a database and an outside model"},
+  {"file": "aether/core/hypergraph.py", "decision": "leave", "take": "", "why": "the world keeps its own graph of confirmed links, and links did not win"},
+  {"file": "aether/core/goals.py", "decision": "leave", "take": "", "why": "records of authority over goals, not a way of choosing them"},
+  {"file": "aether/core/attention.py", "decision": "leave", "take": "", "why": "competition between text fragments has no counterpart in the world"}
+ ]
+}
