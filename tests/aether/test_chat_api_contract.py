@@ -101,9 +101,9 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'document.addEventListener("visibilitychange"' in APP
 
 
-def test_queue_holds_only_the_twin_experiment_and_keeps_the_gates():
+def test_queue_holds_only_the_strategy_and_keeps_the_gates():
     queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
-    assert all(task in queue for task in ("TWIN-01", "TWIN-02", "TWIN-03", "TWIN-04"))
+    assert all(f"WORLD-0{number}" in queue for number in range(8))
     assert "Package 1" not in queue
     assert "evolution_enabled: false" in queue
     assert "test_evolution_enabled: false" in queue
