@@ -1,0 +1,33 @@
+{
+ "schema": "world-comparison@1",
+ "id": "cmp-0016",
+ "question": "Does the outcome of cmp-0015 hold on tuning part B?",
+ "change": "The Critic learns how likely an answer is wrong; its doubts decide what the Solver asks and which answers it withholds",
+ "source": "outside",
+ "champion": "244341a6a6a10f4348217790f5a2ec17c9004d29",
+ "challenger": "267aec00d65da710fbf3fe6e53333deb9a90f68f",
+ "other_half": "644128a0a51c90e65c76dcc9b9905f28c1242290",
+ "lab": "b8128dac1f88755ab5a0ce53029020eac53b01ba",
+ "world": {
+  "pack": "1",
+  "language": "1",
+  "board": "1"
+ },
+ "measure": "false_share",
+ "threshold": "Protocol, sections 4 to 6",
+ "set": "tuning-b",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "budget": 1000000000,
+ "sessions": 10,
+ "pairs": [],
+ "confirmation": null,
+ "verdict": null,
+ "lesson": "",
+ "may_lose": 0.05
+}
