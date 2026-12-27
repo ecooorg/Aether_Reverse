@@ -9,6 +9,7 @@ praise, descriptions or free text.
 from __future__ import annotations
 
 import json
+import random
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -43,6 +44,17 @@ class SelfModel:
             row["success"] += share * (solved - row["success"])
             row["steps"] += share * (steps - row["steps"])
         return error / len(records) if records else 0.0
+
+    def weakest(self, count: int, least: int = 5) -> list[str]:
+        """Where a change should look first (step 05.5): families tried often and solved seldom."""
+        tried = [(row["success"], -row["tries"], name) for name, row in self.families.items()
+                 if row["tries"] >= least]
+        return [name for _, _, name in sorted(tried)[:count]]
+
+    def anywhere(self, count: int, seed: int, least: int = 5) -> list[str]:
+        """The control of ``weakest``: the same number of places drawn at random."""
+        tried = sorted(name for name, row in self.families.items() if row["tries"] >= least)
+        return random.Random(f"places:{seed}").sample(tried, min(count, len(tried)))
 
     def changed(self, champion: str) -> None:
         """A new champion keeps the claims and trusts them less until reality has met them again."""

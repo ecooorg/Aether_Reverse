@@ -19,3 +19,10 @@ def test_a_new_champion_trusts_old_claims_less():
     sure = model.claim("a", 0.0)[0]
     model.changed("8")
     assert 0 < model.claim("a", 0.0)[0] < sure
+
+
+def test_the_weakest_place_comes_first_and_has_a_control():
+    model = SelfModel(None)
+    model.meet([("good", True, 1)] * 6 + [("bad", False, 1)] * 6 + [("rare", False, 1)])
+    assert model.weakest(1) == ["bad"]
+    assert set(model.anywhere(5, seed=1)) == {"good", "bad"}
