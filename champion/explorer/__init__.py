@@ -17,6 +17,7 @@ from pathlib import Path
 from world.session.halves import Goal, View
 from world.session.tools import Tools
 
+from ..slots import Slots
 from .rehearsal import Rehearsal
 from .weighing import Weighing, signs
 
@@ -28,6 +29,7 @@ class Explorer:
         self, memory: Path | None, seed: int, without: frozenset[str] = frozenset()
     ) -> None:
         self._picture = "picture" not in without
+        self.home, self.slots = None, Slots(None)
         self._rng = random.Random(f"explorer:{seed}")
         stored = {}
         for name in ("forecasts", "families", "other_half", "attempted"):
@@ -46,13 +48,26 @@ class Explorer:
         self._last: dict[str, list[float]] = {}  # those of the latest forecast
 
     def explore(self, views: Sequence[View], count: int, tools: Tools) -> list[Goal]:
-        """Goals at random among the sequences tried least often and not solved yet."""
+        """Goals in the order of the goal_value formula, at random where it gives the same."""
         open_views = [view for view in views if view.id not in self._solved]
         self._rng.shuffle(open_views)
-        open_views.sort(key=lambda view: self._attempted.get(view.id, 0))
+        open_views.sort(key=self._worth, reverse=True)  # stable: equal values keep the random order
         chosen = open_views[:count]
         chances = self.forecast(chosen, tools)
         return [Goal(v.id, p, "random") for v, p in zip(chosen, chances, strict=True)]
+
+    def _worth(self, view: View) -> int:
+        """Forecast is the family's share of first tries solved: cheap, known before choosing."""
+        tried, right = self._families.get(view.family, [0, 0])
+        home = self.home
+        progress = 0.0 if home is None else home.progress(view.family)
+        return self.slots.number("goal", {
+            "forecast": 1000 * right // tried if tried else 0,
+            "progress": int(progress * 1_000_000),
+            "attempts": self._attempted.get(view.id, 0),
+            "boredom": 0 if home is None else int(home.boredom * 1000),
+            "tension": 0 if home is None else int(home.tension * 1000),
+        })
 
     def forecast(self, views: Sequence[View], tools: Tools) -> list[float]:
         seen = self._rehearsal.look(views, tools)

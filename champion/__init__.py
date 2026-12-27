@@ -13,11 +13,12 @@ from world.session.halves import Notes
 from .critic import Critic
 from .explorer import Explorer
 from .homeostat import Homeostat
+from .slots import Slots
 from .standin import Half as Plain
 
 __all__ = ["Half"]
 
-SHARES = {"explorer": 0.05, "solver": 0.95, "critic": 0.0, "dreamer": 0.0}
+SHARES = {"critic": 0.0, "dreamer": 0.0}  # explorer and solver are slot formulas
 
 
 class Half:
@@ -34,10 +35,18 @@ class Half:
         self, memory: Path | None, seed: int, without: frozenset[str] = frozenset()
     ) -> None:
         plain = "explorer" in without
-        self._shares = Plain(None, seed).shares() if plain else dict(SHARES)
+        self._slots = Slots(memory)
+        drives = {"boredom": 0, "tension": 0, "curiosity": 0, "energy": 1000}
+        own = {
+            part: min(max(self._slots.number(part, drives), 0), 1000) / 1000
+            for part in ("explorer", "solver")
+        }
+        self._shares = Plain(None, seed).shares() if plain else {**SHARES, **own}
         self._explorer = Plain(memory, seed, without) if plain else Explorer(memory, seed, without)
         self._critic = None if "critic" in without else Critic(memory, seed)
         self._home = None if "homeostat" in without or plain else Homeostat(memory)
+        if isinstance(self._explorer, Explorer):
+            self._explorer.home, self._explorer.slots = self._home, self._slots
         self._forecasts: dict[str, float] = {}
 
     def shares(self) -> dict[str, float]:
@@ -82,6 +91,7 @@ class Half:
 
     def save(self, folder: Path) -> None:
         self._explorer.save(folder)
+        self._slots.save(folder)
         if self._critic is not None:
             self._critic.save(folder)
         if self._home is not None:
