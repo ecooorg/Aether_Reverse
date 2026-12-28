@@ -12,7 +12,7 @@ Four measurable properties of the motivation loop, none of which changes a choic
 * prediction: every row stores the focus score as ``prediction.p`` before the outcome exists; the later outcome is
   linked by id (``resolve``) and ``brier`` measures the calibration. Numeric acceptance thresholds are NOT approved here:
   ``MIN_ACTION_SCORE`` is a provisional shadow diagnostic and is not tuned after looking at results
-  (docs/AETHER_MOTIVATION.md section 10).
+  (section 10 of the archived motivation specification).
 """
 from __future__ import annotations
 

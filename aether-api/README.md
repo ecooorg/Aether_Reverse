@@ -1,5 +1,7 @@
 # Aether authenticated chat API
 
+> Part of the frozen original. The workflows that deployed this Worker and answered its messages were retired on 2026-12-25 and are archived in private `ecooorg/Aether-data`; the text describes how it worked.
+
 This Worker replaces the public GitHub-Issue message handoff with a same-origin, owner-authenticated chat. It serves the PWA assets and API from one `workers.dev` origin, so the encrypted HttpOnly session cookie is first-party on mobile browsers.
 
 ## Data flow

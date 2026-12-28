@@ -153,23 +153,19 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 - The ecosystem execution register is canonically maintained in `ecooorg/Aether/AETHER_EXECUTION_REGISTER.json`. `aether-ui/execution-register.json` is a generated read-only view. Submit status proposals only as `.execution-register/updates/<unique-id>.json` records conforming to Aether's `schemas/execution-register-update.schema.json`; never edit the generated view. A `completed` proposal requires a successful workflow run on the exact source SHA on `main` and a digest-verified independent acceptance report from another repository.
 
 - Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Reverse implementation status local.
-- Reverse-specific role/lifecycle authority: Strategic Architect MUST inspect current code, configuration, workflows, tests, exact-SHA evidence and NEXT package order. The shared Governed Promotion stage is conceptual only; actual promotion requires the existing trusted Reverse code gate and an explicit Owner decision communicated through AI chat. No role, document, model result or passing test grants promotion authority.
+- No role, document, model result or passing test grants promotion authority. Anything that enters the original needs an explicit Owner decision communicated through AI chat.
 
-### Current program (Owner decision, 2026-12-26)
+### Current program (Owner decisions, 2026-12-26 and 2026-12-28)
 
-The only active program is the agent development strategy: [AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Read it before planning any work. Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks what is worth studying and whether it is true: Explorer, Critic and homeostat. The strategy overrides any older passage below. The preparatory stage with twin copies is closed: its copies, tools, workflows and old exam left the active repositories on 2026-12-26 and are kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+The only active program is the [agent development strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks what is worth studying and whether it is true: Explorer, Critic and homeostat. Since 2026-12-28 development of the champion is paused: it is the yardstick, and its code and memory stay as they are. New concepts compete as prototypes in the [tournament](https://github.com/ecooorg/Aether_Lab/blob/main/tournament/README.md) of Aether_Lab. What is under way and next is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); read it before planning any work. The strategy overrides any older passage below. The preparatory stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
-## Shared competitive objective
+## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
 
-**What is being researched (Owner decision, 2026-12-24).** The subject is motivation, initiative and pseudo-consciousness arising inside the agents: an agent that notices, asks and proposes by itself, an idea generator. Self-improvement is the way to test and develop this: an idea counts when it survives independent evaluation and makes the agent better. The project does not create or train a self-improving language model, and the agents do not compete with external models. Agents propose; external models may implement what they propose. Only functional signs are claimed (choices of the agent's own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an external model or an assistant is labelled as such and is not credited to the agent.
-
-**Two idea generators on different principles (Owner decision, 2026-12-24).** Both agents generate ideas, by mechanisms built on different principles, and both are strengthened at the same time so that the competition stays fair; the added components need not be the same. How it is done today: Reverse forecasts its own results, is surprised when it is wrong and asks about itself (`docs/AETHER_ARCHITECTURE.md` in Aether_Reverse); Genesis combines parts into ideas, tries them and selects (`docs/IDEA_GENERATION.md` in Aether_Genesis).
-
-Aether_Genesis and Aether_Reverse are independent, competing research platforms with the same strategic objective: develop increasingly capable mechanisms for AI-system self-improvement. They began from different architectural foundations and must retain independent designs, evolutionary algorithms, internal strategies and implementation choices. Neither platform is a production counterpart, predecessor, read-only reference or subordinate implementation of the other. Reverse's additional program/code-analysis capabilities are properties of its architectural foundation; they do not define a different strategic mission. Competition exists to preserve meaningful choice, challenge conservative convergence and discover both better implementations and genuinely new mechanisms. Aether_Lab evaluates both under comparable, neutral conditions; it does not prescribe or unify their internal mechanisms. Strong results may inform the wider Aether ecosystem only through evidence-backed, explicitly governed adoption. A result winning one comparison does not terminate the other platform's independent development.
+The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means right answers on sequences it has never seen, with false answers counted. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
 
 ### First steps
 
-For self-improvement, model-routing, agent-role, capability-evaluation or evolution-memory work, read [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) first, then the relevant specialized documents listed in docs/INDEX.md. These are target contracts, not implementation status or new execution authority. Existing GROUND/TRACE, A2, security and release gates remain controlling.
+For self-improvement, model-routing, agent-role, capability-evaluation or evolution-memory work, read [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) first, then the relevant specialized documents listed in docs/INDEX.md. These are target contracts, not implementation status or new execution authority. Existing security and release gates remain controlling.
 
 1. Read this `AGENTS.md`, inspect current code/configuration/workflows/tests, then read `NEXT.md` only for the active task queue. Treat other documents and checkpoints as subordinate references; never use them to infer runtime state.
 2. Take the next task from `NEXT.md`. `aether/state/autonomy.json` has `evolution_authority: false` and both self-evolution flags are false; only the agent development strategy is worked on. Private data and archives live in `ecooorg/Aether-data`.
@@ -180,28 +176,25 @@ For self-improvement, model-routing, agent-role, capability-evaluation or evolut
 ### Project notes on Core C2 and C3
 
 - C2 in Aether_Reverse (current data layout): `main` is the only permanent branch. Reverse state and the live `memory.db` are stored privately in `ecooorg/Aether-data/reverse/` with daily slices in `reverse/memory-slices/`; workflows load and save them through `scripts/memory_store.py`. Lab operational stores, Arena results, artifacts, slices, branch copies, workflow logs and chat exports are also in private Aether-data. Public `Aether_Lab` retains only the Genesis Stage B shadow population under `data/evolution/genesis/` and its manifest. Private-store integration: `scripts/lab_submit.py` and `aether/core/initiative.py` read task and feedback files only from `AETHER_LAB_LEDGER_DIR`, mounted from private `ecooorg/Aether-data/lab/lab-ledger/` by authenticated sparse checkout using `ECOOORG_DATA_TOKEN`. Missing mounts and read failures fail closed; no public raw-URL fallback exists. Exact-SHA workflow verification remains required before describing the integration as operational. Cloudflare KV, workflow artifacts and browser storage are working copies only. Never copy private data into a public repository.
-- C3 in Aether_Reverse: the `ecooorg` account has 2,000 included Actions minutes per month for private repositories (this repository is public, but the rules apply to every repository so workflows stay portable). Slot timing comes from the Cloudflare worker `ecooorg-scheduler` (`workflow_dispatch` with `trigger=external`); chains and scheduled workflows exit early when idle.
+- C3 in Aether_Reverse: no workflow has a schedule. Checks run on push; `world-record.yml` is started by the scheduler of the Control Center when a verified session must be taken over.
 
-This repository holds three things, and these rules apply to every assistant that changes any of them:
+This repository holds the new half of the agent (`champion/`, `challenger/`, `journal/`) and the frozen original, which consists of three things. These rules apply to every assistant that changes any of them:
 
 1. **Reverse** — a compact, local-first analysis core (TypeScript, CLI plus MCP stdio server) that gives an AI research agent verifiable facts about programs and processes.
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded evolution engine. Self-evolution and test-evolution are disabled by both configuration flags. Runtime autonomy A2 is recorded but carries no evolution authority.
-3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`).
+3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`). The workflows that deployed the last two are retired.
 
 The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
 
-Last reviewed against the root `VERSION` file. `ecooorg/Aether_Reverse` is an independent research platform competing with `ecooorg/Aether_Genesis` to develop mechanisms for AI-system self-improvement. It also contains a local-first program/code-analysis core and an optional cognitive subsystem; these are capabilities of its distinct architectural foundation, not a different strategic mission. A2 describes runtime autonomy only and grants no self-evolution authority; self-evolution remains disabled. `ecooorg/Aether_Lab` is the neutral evaluator; operational ledgers, artifacts, logs and archives live in private `ecooorg/Aether-data`. The authoritative local execution queue is root `NEXT.md`; implementation details and verification contracts remain in their focused technical documents. If any subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
+Last reviewed against the root `VERSION` file. A2 in the state files describes runtime autonomy of the original only and grants no self-evolution authority; self-evolution remains disabled. The local execution queue is root `NEXT.md`; implementation details and verification contracts remain in their focused technical documents. If a subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
 
 ### 1. Orientation: read before you change anything
 
-Repository identity: this checkout is the Reverse research platform, one of two independent competitors developing mechanisms for AI-system self-improvement. Its local-first program/code-analysis core and optional cognitive subsystem are additional capabilities of its distinct architectural foundation, not a separate strategic objective. Lab changes do not constitute Reverse implementation or release evidence. Workflows may commit runtime state and evidence to `main`; this does not authorize self-evolution or `evo(reverse)` source mutations. Inspect the exact current SHA before every write.
-
 0. Historical documentation is stored only in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/`. This public repository must not contain a local `archive/` directory or frozen historical document copies. Read this `AGENTS.md` first; subordinate technical specifications are non-authoritative for status and permissions. Do not restore historical copies or use them as current instructions.
-1. Read current code, configuration, workflow definitions and tests before interpreting any status text. `NEXT.md` is the task queue; it is not runtime evidence. The GROUND and TRACE work and product patch packages are retired.
+1. Read current code, configuration, workflow definitions and tests before interpreting any status text. `NEXT.md` is the task queue; it is not runtime evidence. The GROUND, TRACE and product patch packages are retired.
 2. Then read what your task touches:
    - Reverse code: `docs/ARCHITECTURE.md` (TypeScript core boundaries and data flow), `docs/CAPABILITIES.md` (capability boundaries and provider adapters), `docs/MCP.md` (MCP wire/tool contract), the security rules in `AGENTS.md`, and the relevant tests/workflows.
-   - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem), the source-evolution, chat and interface documents are retired.
-   - GROUND/TRACE technical contracts only where a code change requires them; dated phase roadmaps are archived and are never active instructions.
+   - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem); the motivation, source-evolution, chat and interface documents are archived.
 3. The only active work is the agent development strategy in `NEXT.md`; do not invent other tracks.
 4. If the owner's request is not covered by an approved plan, add a clearly scoped task proposal to `NEXT.md` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
 5. Record actionable defects as uniquely identified items in `NEXT.md` with the affected code path, acceptance test and exact evidence. Do not maintain a second audit backlog or duplicate task status in prose.
@@ -210,11 +203,11 @@ Repository identity: this checkout is the Reverse research platform, one of two 
 
 Status vocabulary, used everywhere: **done**, **in progress**, **not started**, **open**, **partial**, **pending verification**. Never invent another label.
 
-### 2. Development and delivery model — package execution is mandatory
+### 2. Development and delivery model
 
-The root [`NEXT.md`](NEXT.md) is the authoritative queue; it holds only the steps of the agent development strategy (WORLD-00 to WORLD-07). The six-package queue is retired.
+The root [`NEXT.md`](NEXT.md) is the authoritative queue; it holds only the steps of the agent development strategy (WORLD-00 to WORLD-07).
 
-#### 2.2 Mainline and branches
+#### 2.1 Mainline and branches
 
 - Product work is committed directly to `main`, one coherent forward-only commit per logical change (Core C7). Do not create feature branches or pull requests.
 - `main` is the only permanent branch (Core C2). No automatic process creates branches. The former branches `workflow-logs`, `lab-submissions` and `aether-evolution-lineage` were copied (Lab `data/`, `aether/state/lineage/`) and deleted on 2026-12-19.
@@ -222,22 +215,12 @@ The root [`NEXT.md`](NEXT.md) is the authoritative queue; it holds only the step
 - Keep `main` buildable. Incomplete or unverified behavior remains disabled, isolated, proposal-only or in shadow mode. A red check blocks activation and changes to its failing surface, not unrelated work in the active package.
 - Never weaken, skip or delete checks to make a run pass. Fix product defects or correct demonstrably stale tests without weakening their safety contract.
 
-#### 2.3 Package delivery and reporting
+#### 2.2 Delivery and reporting
 
 - Every code, test, data and documentation change is preserved by Git commits and relevant exact-SHA evidence. A version change edits only the root `VERSION` file; do not maintain a changelog.
-- Maintain `NEXT.md` as the live execution ledger: package status, completed task IDs, remaining tasks, verification iterations, CI run IDs and exact accepted SHA.
-- Record the result of each independent iteration, including scenario ID, run ID, exact source SHA, evidence IDs/digest, Critic and integrity result where applicable. Duplicate workflow runs do not count as distinct scenarios.
-- Report exact commit SHAs, Actions run IDs and conclusions, remaining tasks/iterations, external blockers, isolated components and evidence required for activation. Never claim a green result that was not observed.
-- State commits written by Aether workflows (memory, graph and state files) are not product changes and need no version bump.
-- Commit messages are English, imperative, and mention the version when it is bumped. **The subject prefix `evo(reverse):` is reserved** for commits made by Aether's autonomous evolution; never use it yourself.
-
-#### 2.4 Critical execution protocol — atomic package completion
-
-Execute the active package in one uninterrupted work sequence. At the beginning, enumerate every task in that package. For each task, implement, verify, and immediately continue to the next independent task. Never stop merely to report partial progress or ask whether to continue. Do not end while any task remains unprocessed. If a task is genuinely blocked, exhaust independent approaches, mark only that task `[!] BLOCKED`, record the concrete reason and exact owner action (if any), and continue every other independent task. Run all applicable tests, linters, and exact-SHA workflows before package closure. A package may be reported only when every task is `[x]` complete or `[!]` blocked and `TASKS_UNPROCESSED: 0`. End the package report with:
-
-`[PACKAGE_STATUS: PROCESSED | DONE: X | BLOCKED: Y | TASKS_UNPROCESSED: 0]`
-
-This protocol does not permit fabricated evidence, bypassing safety gates, or treating an external blocker as completed. Keep working on all authorized, unblocked tasks; an actual platform/context/tool limit must be recorded in the durable execution checkpoint.
+- Report exact commit SHAs, Actions run IDs and conclusions, what remains and what was not verified. Never claim a green result that was not observed.
+- State commits written by workflows are not product changes and need no version bump.
+- Commit messages are English, imperative, and mention the version when it is bumped. **The subject prefix `evo(reverse):` is reserved** for commits of the original's autonomous evolution, which is off; never use it yourself.
 
 ### 3. Owner environment
 
@@ -282,7 +265,7 @@ docs/           Documentation
 
 ### 6. Definition of done
 
-A package is finished only when every task and feasible verification iteration in its `NEXT.md` section is complete, the package documentation is synchronized, and all required CI is green on the exact final `main` SHA. An externally blocked manual/owner action must be explicitly recorded and keeps the package status `blocked external`, never `done`. A change is finished only when everything that applies holds and you have actually seen it pass.
+A change is finished only when everything that applies holds and you have actually seen it pass.
 
 **Reverse (TypeScript) changes**
 
@@ -291,7 +274,7 @@ A package is finished only when every task and feasible verification iteration i
 3. `node tests/check-structure.mjs --built`, `npm run format:check`, `npm run size:check` and `npm run lint` pass.
 4. MCP and CLI stay backward compatible. Tools listed in `docs/MCP.md` match `tools/list` exactly (the table is generated by `npm run docs:mcp:write`; the generated table and declared tool count are checked against the source registry by the structural-indexer tests).
 5. Documentation, help text and version metadata are updated in the same change.
-6. The `Capabilities` workflow is green. A push runs one Linux job (Node 22); the full matrix (Linux, macOS, Windows, Node 22 and 24, plus the package check) starts by hand (Actions → Capabilities → Run workflow, `os: all`). Before declaring a patch done, run it. Never claim macOS or Windows results you did not see.
+6. The `Capabilities` workflow is green. A push runs one Linux job (Node 22); the full matrix (Linux, macOS, Windows, Node 22 and 24, plus the package check) starts by hand (Actions → Capabilities → Run workflow, `os: all`). Run it before a change to the original is declared done. Never claim macOS or Windows results you did not see.
 
 **Aether (Python) changes**
 
@@ -326,7 +309,7 @@ Never weaken, skip or delete a test or check to make a run pass. If a check is w
 **Aether**
 
 - **Protected ring.** Aether must never modify, and its evolution may never touch: `aether/core/`, `aether/llm/`, `aether/storage/`, `aether/comms/`, `aether/config/`, `aether/state/`, `aether/memory/`, `.github/workflows/`, `tests/aether/` (the authoritative list is `security.protected_paths` in `aether/config/settings.yaml`). Prefixes protect all nested subfolders. You, as an assistant, may edit these files as part of a documented task, but never to make an evolution candidate pass and never to loosen a safeguard (Critic threshold, allowlist, protected paths, sandbox limits, remote gates, rollback) without the owner's explicit instruction in the current conversation. Record that instruction in the relevant owner-decision and implementation evidence.
-- **Runtime autonomy and self-evolution boundary (current 2026-12-22).** `aether/state/autonomy.json` records `level: A2`, but `evolution_authority: false` and `published: []`. A2 is runtime autonomy only; it does not authorize candidate generation, self-evolution or publication to `main`. `aether/config/settings.yaml` sets `security.evolution_enabled: false` and `security.test_evolution_enabled: false`; both are hard gates. `aether/core/evolution.py` returns `disabled_by_default` for production mode and `test_evolution_disabled` for test mode while these flags are false. No `.github/workflows/aether_test_evolution.yml` exists, and no current workflow invokes `aether/scripts/run_test_evolution.py`; the runner and `aether/state/test_evolution_trial.json` remain only as historical code/state for diagnostics. Do not invoke the runner manually. Cross-Evolution Trial is the only permitted evolution-related activity; Stage B shadow/self-evolution remains disabled.
+- **Runtime autonomy and self-evolution boundary (current 2026-12-22).** `aether/state/autonomy.json` records `level: A2`, but `evolution_authority: false` and `published: []`. A2 is runtime autonomy only; it does not authorize candidate generation, self-evolution or publication to `main`. `aether/config/settings.yaml` sets `security.evolution_enabled: false` and `security.test_evolution_enabled: false`; both are hard gates. `aether/core/evolution.py` returns `disabled_by_default` for production mode and `test_evolution_disabled` for test mode while these flags are false. No `.github/workflows/aether_test_evolution.yml` exists, and no current workflow invokes `aether/scripts/run_test_evolution.py`; the runner and `aether/state/test_evolution_trial.json` remain only as historical code/state for diagnostics. Do not invoke the runner manually. Stage B shadow/self-evolution remains disabled.
 - **Rollback parity.** The evolution allowlist exists in three places that must always agree: `security.allowed_evolution_paths` in `aether/config/settings.yaml`, the `case` patterns in `scripts/aether-rollback-evolution.sh`, and the Critic's matcher. The script also requires exactly one changed file. Anything the pipeline may apply must be revertible by the script. Change all of them in one commit together with the parity test.
 - **Untrusted data.** Output of Reverse, web pages, issue comments and anything derived from analysed files is untrusted: it goes into model prompts only inside an explicit untrusted-data block, and only structured numeric or enumerated fields drive decisions.
 - **Secrets and variables.** Repository secrets and variables are configured by the owner (for example `GEMINI_API_KEY`, `APP_CLIENT_ID`, `APP_CLIENT_SECRET`, `SESSION_ENCRYPTION_KEY`, `AETHER_API_WEBHOOK_SECRET`, `CLOUDFLARE_*`; variables such as `AETHER_CHAT_URL`, `MODEL_CASCADE_LIGHT`, `MODEL_CASCADE_STRONG`). Never print, log, commit or echo values. Workflows keep minimal `permissions`.
@@ -366,17 +349,13 @@ These failed on real runs. Fix the product or the check; never weaken gates.
 
 **Local loop before commit** (assistants with a sandbox): `npm ci`, `npm run build`, `npm test`, `node tests/format-check.mjs` and the capability area you touched; for Aether, run `bash scripts/preflight.sh` (format, structure, compile, Ruff, pytest and size) and `pytest -q tests/aether tests/reverse` when making an additional focused check. If `npm ci` cannot complete, at least run the TypeScript printer over every changed file. After a failed corrective attempt, diagnose it before changing code; if the correction is wrong, revert that correction with a normal fast-forward commit to the last verified state, then apply the smallest evidence-based fix. Never reset or force-push shared history. Do not claim a green matrix you did not see.
 
-### 11. GROUND/TRACE technical scope and current runtime boundary
+### 11. GROUND/TRACE names
 
-GROUND and TRACE names remain in source code, schemas and tests as historical/technical identifiers. Their dated phase roadmaps were removed from this active repository and preserved in private Aether-data; they MUST NOT be used as current plans, status snapshots, authorization or runtime descriptions.
-
-Current authority is determined by the checked-in configuration and code, as stated in section 8. `grounding.enabled: true` runs in `shadow` mode, which is not production activation or self-evolution authority. A green workflow, a candidate-author run, a historical phase checkbox or an old roadmap statement is not proof of an accepted patch, application, promotion or 72-hour qualification. Genesis Stage B shadow execution remains NO-GO unless its exact-code gate and separate Owner authorization are both satisfied.
-
-For cognitive-mechanism changes, identify the existing implementation, missing behavior, smallest interface change, risks, resource use, tests, baseline, acceptance criteria and rollback path before editing. Extend an existing bounded subsystem rather than creating a parallel mechanism. Verify all claims against current code and tests.
+GROUND and TRACE remain in source code, schemas and tests as technical identifiers of the original. Their roadmaps and specifications are in private Aether-data and MUST NOT be used as current plans, status or authorization. `grounding.enabled: true` runs in `shadow` mode, which is no production activation and no self-evolution authority.
 
 ### 12. Naming
 
-The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`, environment variables `REVERSE_*`, local store `~/.reverse`, MCP server name `reverse`. The cognitive subsystem is **Aether** (Python package `aether`, state under `aether/`). Stage names are **GROUND** and **TRACE**; their identifiers are `G0–G7`, `T0–T8`, `GR-xx`, `TR-xx`. The R&A 3.0 label is a strategic/documentation baseline, not product semver; see `docs/AETHER_MOTIVATION.md`. Audit finding IDs (`R-xx`, `F-xx`, `N-xx`) are not stage IDs. Provenance labels in Aether code are `ANCHORED`, `DERIVED`, `SIMULATED` and `COUNTERFACTUAL`; they are not the evidence classes `E0–E4`.
+The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`, environment variables `REVERSE_*`, local store `~/.reverse`, MCP server name `reverse`. The cognitive subsystem is **Aether** (Python package `aether`, state under `aether/`). Stage names are **GROUND** and **TRACE**; their identifiers are `G0–G7`, `T0–T8`, `GR-xx`, `TR-xx`. The R&A 3.0 label is a former documentation baseline, not product semver. Audit finding IDs (`R-xx`, `F-xx`, `N-xx`) are not stage IDs. Provenance labels in Aether code are `ANCHORED`, `DERIVED`, `SIMULATED` and `COUNTERFACTUAL`; they are not the evidence classes `E0–E4`.
 
 ### 13. Working with the user
 
@@ -410,16 +389,12 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 
 | Workflow | Role |
 |---|---|
-| `capabilities.yml`, `structure.yml`, `supply-chain.yml`, `source-size-guard.yml` | Package build/tests, structure and link checks, supply-chain audit, source payload limits |
-| `aether_ci.yml` | Python tests, sandbox build/smoke checks and dispatch probes |
 | `champion.yml`, `world-record.yml` | Checks of the new half; taking over the memory of a verified session |
-| `aether_rollback.yml`, `aether_rollback_drill.yml` | Rollback and disposable rollback verification |
-| `aether_measure.yml`, `aether_accelerated_acceptance.yml`, `aether_grounding_probe.yml` | Measurement and read-only grounding probes |
-| `aether_pulse.yml`, `aether_sleep.yml`, `aether_six_hourly_digest.yml` | Chat pulse, memory consolidation and status digest |
-| `aether_lab_submit.yml` | Lab submission artifact generation |
-| `aether_api_deploy.yml`, `aether_pages.yml` | Chat API and UI deployment |
-| `health-check.yml`, `nightly-full-verification.yml`, `mutation.yml` | Health, deep verification and mutation checks |
-| `aether_gemini_smoke.yml`, `aether_dispatch_probe.yml`, `aether_remote_dispatch_test.yml`, `aether_rollback_guard_test.yml` | Manual model, dispatch and rollback probes |
+| `capabilities.yml`, `structure.yml`, `supply-chain.yml`, `source-size-guard.yml`, `versioning.yml` | Package build/tests, structure and link checks, supply-chain audit, source payload limits, version format |
+| `aether_ci.yml` | Python tests, sandbox build/smoke checks |
+| `nightly-full-verification.yml`, `mutation.yml`, `health-check.yml` | Deep, mutation and health checks, by hand only; the health check is switched off |
+| `aether_gemini_smoke.yml` | Live model probe, by hand only |
+| `squash-all.yml` | Squashing of history, only on the Owner's word |
 
 ## Recommended connectors — Aether_Reverse
 
@@ -444,10 +419,6 @@ confirmed comparison, or as a change that is shown to alter no result. Both are 
 **Source-payload ceilings.** Run `python -m aether.core.size_limits` before a commit that adds data. Working-tree files without Git internals must
 stay at or below 20 MiB, the Aether-data default-branch tree at or below 500 MiB. Missing, truncated or stale evidence fails closed.
 Never raise a cap automatically, and never use GitHub's repository `size`, commit count or history size as a proxy.
-
-## Strategic evolution injections
-
-- The intake of injection packages ended with the twin copies. [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](https://github.com/ecooorg/Aether/blob/main/docs/STRATEGIC_EVOLUTION_INJECTIONS.md) describes it as history. New outside mechanisms are built as challengers.
 
 ## Mandatory Gemini provider policy
 

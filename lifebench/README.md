@@ -1,5 +1,7 @@
 # Life bench
 
+> Finished trial of the preparatory stage (2026-12-25). Kept with its result; nothing runs it. What was learned from it is in the [strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md), section 2.
+
 A trial outside the exam: an agent gets a few easy tasks, then a budget of actions with no task, then harder hidden
 tasks. It changes no agent, no copy and no promotion rule. Run by hand: `python3 life.py FIRST_SEED WORLDS`
 (standard library only).

@@ -20,7 +20,7 @@ Motivation combines evidence-grounded signals such as knowledge gaps, informatio
 
 ## The loop with the Lab: forecast, surprise, question
 
-**Not running since 2026-12-25** (Owner decision): the pulse and Lab submission that drove this loop are retired. The code stays; its place in the [twin experiment](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md) is not built yet.
+**Not running since 2026-12-25** (Owner decision): the pulse and the Lab submission that drove this loop are retired. The code belongs to the frozen original; the text below keeps the tense of the time when it ran. The present agent has its own [architecture](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
 
 This is where motivation meets real outcomes. `scripts/lab_submit.py` runs hourly with six attempts; `aether/core/initiative.py` publishes the same signals for the pulse. The mechanism belongs to Reverse alone; Genesis works on a different principle.
 
@@ -30,7 +30,7 @@ This is where motivation meets real outcomes. `scripts/lab_submit.py` runs hourl
 4. **Recall.** Half of the time, by a coin, the prompt shows Reverse's own accepted answers to similar tasks; the other half is the control.
 5. **Implement and check.** Gemini writes the program; that part is the external model's work, not Reverse's. Reverse checks the Lab's published rules and its memory of sent answers before an attempt is spent. A critic's revision is kept only if it breaks no rule.
 
-Questions and answers are in `aether/state/questions.json`. A question is so far one template ("will it happen again?"), and one probe is weak evidence. Neither experiment shows anything until each arm has about 50 judged attempts; if questions surprise no more often than their control, they are decoration and the documents must say so. `choose_task` and `forecast` are measured by the Lab's evolution exam; questions, recall and generation are not.
+Questions and answers are in `aether/state/questions.json`. A question is so far one template ("will it happen again?"), and one probe is weak evidence. Neither experiment shows anything until each arm has about 50 judged attempts; if questions surprise no more often than their control, they are decoration and the documents must say so. `choose_task` and `forecast` were measured by the Lab's former exam; questions, recall and generation are not.
 
 ## Memory, sleep and reflection
 

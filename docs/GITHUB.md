@@ -1,11 +1,11 @@
 # GitHub delivery and verification
 
-Canonical production repository: `ecooorg/Aether_Reverse`. The separate isolated evolution research repository is `ecooorg/Evolution_Lab`; do not treat lab commits as production releases.
+Canonical production repository: `ecooorg/Aether_Reverse`. `ecooorg/Evolution_Lab` is archived.
 
 ## Branches, pull requests and direct delivery
 
 - The default branch is main. When the owner authorizes repository work and the connected GitHub integration has write access, the assistant commits directly to main.
-- Delivery is by small, atomic, fast-forward commits guarded by the expected current SHA. No branches, pull requests, ZIP archives, manual file uploads or extra confirmation steps.
+- Delivery is by coherent, fast-forward commits, one per logical change, guarded by the expected current SHA. No branches, pull requests, ZIP archives, manual file uploads or extra confirmation steps.
 - Never force-push or rewrite history. If the main SHA changes during work, fetch the new head and retry against that exact SHA.
 - Git commit history and annotated tags are the authoritative technical change history. Release notes are prepared only when the Owner explicitly requests them; no commit, release workflow or schedule generates them.
 - If an Actions check fails, stop stacking changes on the red commit. Diagnose the first failure, fix forward or revert, then verify the new main SHA.
@@ -37,7 +37,7 @@ The owner does not need a local terminal. Do not ask for npm ci, npm test, shell
 
 ## Workflow log archive
 
-GitHub deletes run logs and artifacts after their retention period. Since 4.115 (Core C2: `main` is the only permanent branch) `ecooorg/Aether_Lab` archives the logs of this repository: `archive_workflow_logs.yml` there writes them to `data/logs/Aether_Reverse/workflow-logs/<workflow>/<YYYY-MM-DD>/` on Lab `main` (failed runs in full, successful runs as a summary, cancelled and skipped runs as a header), and `data-archive.yml` there keeps every run artifact in `data/artifacts/`. The former branch `workflow-logs` of this repository was moved there unchanged.
+GitHub deletes run logs and artifacts after their retention period. `ecooorg/Aether_Lab` archives them into private `ecooorg/Aether-data` (`logs/Aether_Reverse/workflow-logs/` and `artifacts/`) with `archive_workflow_logs.yml` and `data-archive.yml`, both started by hand since 2026-12-25.
 
 ## Diagnostics in the workflows
 

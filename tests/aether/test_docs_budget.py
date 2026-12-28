@@ -14,23 +14,12 @@ LIMITS = {
     "AGENTS.md": 100000,
     "NEXT.md": 40000,
     "docs/AETHER_ARCHITECTURE.md": 9000,
-    "docs/AETHER_CHAT_GUIDE.md": 2000,
-    "docs/AETHER_EVOLUTION.md": 21000,
-    "docs/AETHER_GROUNDING_DECISIONS.md": 11000,
-    "docs/AETHER_GROUNDING_SPEC.md": 20000,
-    "docs/AETHER_MOTIVATION.md": 19000,
-    "docs/AETHER_TRACE_DECISIONS.md": 12000,
-    "docs/AETHER_TRACE_SCORECARD.md": 3000,
-    "docs/AETHER_TRACE_SPEC.md": 24000,
-    "docs/AETHER_UI.md": 3000,
     "docs/ARCHITECTURE.md": 34000,
     "docs/BENCHMARKS.md": 5000,
     "docs/CAPABILITIES.md": 35000,
     "docs/GITHUB.md": 10000,
     "docs/INDEX.md": 4000,
     "docs/MCP.md": 25000,
-    "docs/SECURITY.md": 13000,
-    "docs/STRATEGIC_EVOLUTION_INJECTIONS.md": 14000,
     "docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md": 14000,
     "docs/AI_MODEL_ORCHESTRATION.md": 10000,
     "docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md": 10000,
@@ -42,7 +31,6 @@ LIMITS = {
     "docs/SELF_IMPROVEMENT_SYNC.md": 6000,
     "docs/SELF_IMPROVEMENT_SYNC.json": 3000,
 
-    "docs/TRACE.md": 15000,
 }
 
 
@@ -176,7 +164,8 @@ def test_archived_launch_plans_are_not_live_instructions():
         "docs/EVOLUTION_LAUNCH_PLAN.md",
         "docs/PRODUCT_AND_ITERATION_PLAN.md",
     )
-    for relative in archived + ("docs/AETHER_COGNITIVE_DEVELOPMENT.md", "docs/ITERATION_READINESS.md"):
+    retired = ("docs/AETHER_MOTIVATION.md", "docs/STRATEGIC_EVOLUTION_INJECTIONS.md")
+    for relative in archived + retired + ("docs/AETHER_COGNITIVE_DEVELOPMENT.md", "docs/ITERATION_READINESS.md"):
         assert not (ROOT / relative).exists(), relative
     for relative in (
         "AGENTS.md",

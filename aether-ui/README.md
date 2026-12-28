@@ -9,3 +9,5 @@ The canonical ecosystem Control Center has moved to the Aether repository and is
 ## Chat and Evolution Readiness
 
 The authenticated chat Worker and Evolution Readiness interface remain in this repository. They are independent of the Control Center runtime. The chat service stores encrypted private conversation data; the Control Center does not access or modify that data.
+
+The workflows that deployed the console and the chat, and the pulse that answered, were retired on 2026-12-25. The code is part of the frozen original.

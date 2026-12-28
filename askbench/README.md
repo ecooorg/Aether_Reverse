@@ -1,5 +1,7 @@
 # askbench: a world that answers
 
+> Finished trial of the preparatory stage (2026-12-25). Kept with its result; nothing runs it. What was learned from it is in the [strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md), section 2.
+
 The agent chooses an input, the world returns what a hidden rule makes of it, and the agent keeps only the rules that fit every answer. A rule is a chain of one to three list operations from `../lifebench`. A rule counts as solved when the agent's guess (the shortest rule that still fits) gives the right output on 30 unseen inputs. Nothing here is part of the exam and nothing was copied into an agent.
 
 Run: `python3 ask.py FIRST_SEED WORLDS`. The table is 300 worlds (seeds 1 to 300) with 12 hidden rules each.
