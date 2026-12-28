@@ -1,6 +1,6 @@
 # Documentation map
 
-Read [AGENTS.md](../AGENTS.md) first; it is the sole instruction and authority entry point. This index only maps active documentation. The synchronized self-improvement specification set is normative; historical plans and snapshots belong in private Aether-data.
+Read [AGENTS.md](../AGENTS.md) first; it is the sole instruction and authority entry point. This index only maps active documentation. Historical plans and snapshots belong in private Aether-data.
 
 ## Rules
 
@@ -25,8 +25,7 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 | Security and benchmarks | [AGENTS.md](../AGENTS.md), [BENCHMARKS.md](BENCHMARKS.md) |
 | Delivery and verification | [GITHUB.md](GITHUB.md) |
 | Python cognitive subsystem and UI | [AETHER_ARCHITECTURE.md](AETHER_ARCHITECTURE.md), [aether-api/README.md](../aether-api/README.md) |
-| Self-improvement specifications | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md), [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md), [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md), [SELF_IMPROVEMENT_LIFECYCLE.md](SELF_IMPROVEMENT_LIFECYCLE.md), [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md), [EVOLUTION_MEMORY_AND_KNOWLEDGE.md](EVOLUTION_MEMORY_AND_KNOWLEDGE.md), [DOCUMENTATION_COMPLIANCE.md](DOCUMENTATION_COMPLIANCE.md), [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json) |
-| Traceability and synchronization | [SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md](SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md), [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
+| Synchronization with ecooorg/Aether | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
 | Historical archive | Private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/` and `archive/documentation-cleanup/` (non-authoritative) |
 
 Last reviewed against the root `VERSION` file.

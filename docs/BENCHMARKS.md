@@ -36,4 +36,4 @@ Per benchmark: mean, median, min, max, P95 (nearest rank), sample standard devia
 
 ## Scope boundary: product benchmarks versus agent capability
 
-The methodology above measures programs/processes under test. It does not measure Aether's own problem-solving, architectural reasoning, self-diagnosis, adaptability or generalization. Those agent-level dimensions have a separate target contract in docs/CAPABILITY_EVALUATION.md. Do not relabel an existing runtime benchmark as agent-capability evidence.
+The methodology above measures programs/processes under test. It does not measure Aether's own problem-solving, architectural reasoning, self-diagnosis, adaptability or generalization. The united agent is measured by the [Evaluation protocol](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md). Do not relabel an existing runtime benchmark as agent-capability evidence.

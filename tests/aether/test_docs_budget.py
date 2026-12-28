@@ -20,14 +20,6 @@ LIMITS = {
     "docs/GITHUB.md": 10000,
     "docs/INDEX.md": 4000,
     "docs/MCP.md": 25000,
-    "docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md": 14000,
-    "docs/AI_MODEL_ORCHESTRATION.md": 10000,
-    "docs/AI_AGENT_ROLES_AND_RESPONSIBILITIES.md": 10000,
-    "docs/SELF_IMPROVEMENT_LIFECYCLE.md": 10000,
-    "docs/CAPABILITY_EVALUATION.md": 10000,
-    "docs/EVOLUTION_MEMORY_AND_KNOWLEDGE.md": 10000,
-    "docs/DOCUMENTATION_COMPLIANCE.md": 8000,
-    "docs/SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md": 8000,
     "docs/SELF_IMPROVEMENT_SYNC.md": 6000,
     "docs/SELF_IMPROVEMENT_SYNC.json": 3000,
 
@@ -92,32 +84,11 @@ def test_review_lines_defer_to_the_version_file():
         assert [line.strip() for line in found] == ["Last reviewed against the root `VERSION` file."], f"{relative}: {found}"
 
 
-def test_self_improvement_requirements_registry_is_traceable():
-    import json
-
-    docs = ROOT / "docs"
-    registry = json.loads((docs / "SELF_IMPROVEMENT_REQUIREMENTS.json").read_text(encoding="utf-8"))
-    assert registry["schema_version"] == "1.0.0"
-    requirements = registry["requirements"]
-    ids = [item["id"] for item in requirements]
-    assert len(ids) == len(set(ids))
-    assert len(requirements) >= 10
-    for item in requirements:
-        assert item["status"] == "normative"
-        assert item["rule"].strip()
-        assert item["verification"].strip()
-        expected_scope = (
-            ["genesis", "reverse"]
-            if item["id"] != "SIS-017"
-            else ["genesis", "reverse", "lab", "aether-data"]
-        )
-        assert item["applies_to"] == expected_scope
-        assert (ROOT / item["source"]).is_file()
-
-
-def test_self_improvement_documents_are_registered_and_present():
+def test_the_retired_suite_of_general_rules_does_not_return():
+    """Owner decision 2026-12-28: archived in Aether-data; the program is described in ecooorg/Aether."""
     index = (ROOT / "docs/INDEX.md").read_text(encoding="utf-8")
-    required = (
+    retired = (
+        "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
         "SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md",
         "AI_MODEL_ORCHESTRATION.md",
         "AI_AGENT_ROLES_AND_RESPONSIBILITIES.md",
@@ -127,12 +98,12 @@ def test_self_improvement_documents_are_registered_and_present():
         "DOCUMENTATION_COMPLIANCE.md",
         "SELF_IMPROVEMENT_REQUIREMENTS.json",
     )
-    for name in required:
-        assert name in index
-        assert (ROOT / "docs" / name).is_file()
+    for name in retired:
+        assert name not in index
+        assert not (ROOT / "docs" / name).exists()
 
 
-def test_self_improvement_sync_matrix_covers_all_four_repositories():
+def test_sync_manifest_covers_all_four_repositories():
     import json
 
     docs = ROOT / "docs"
@@ -151,11 +122,7 @@ def test_self_improvement_sync_matrix_covers_all_four_repositories():
     assert sync["ai_only_contract"] == lock["ai_only_contract"]
     for relative, digest in lock["files"].items():
         assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
-    matrix = (docs / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
-    for requirement in (f"SIS-{number:03d}" for number in range(1, 18)):
-        assert requirement in matrix
     index = (docs / "INDEX.md").read_text(encoding="utf-8")
-    assert "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md" in index
     assert "SELF_IMPROVEMENT_SYNC.md" in index
 
 
