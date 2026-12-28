@@ -13,12 +13,14 @@ from world.session.halves import Notes
 from .critic import Critic
 from .explorer import Explorer
 from .homeostat import Homeostat
+from .projects import Projects
 from .slots import Slots
 from .standin import Half as Plain
 
 __all__ = ["Half"]
 
 SHARES = {"critic": 0.0, "dreamer": 0.0}  # explorer and solver are slot formulas
+PROJECTS = False  # step 03.6: switched on only by a won comparison
 
 
 class Half:
@@ -47,6 +49,9 @@ class Half:
         self._home = None if "homeostat" in without or plain else Homeostat(memory)
         if isinstance(self._explorer, Explorer):
             self._explorer.home, self._explorer.slots = self._home, self._slots
+        self._projects = None
+        if PROJECTS and "projects" not in without and isinstance(self._explorer, Explorer):
+            self._projects = self._explorer.projects = Projects(memory)
         self._forecasts: dict[str, float] = {}
 
     def shares(self) -> dict[str, float]:
@@ -73,12 +78,18 @@ class Half:
         return self._critic.criticise(answers, views, self._forecasts)
 
     def learn(self, results) -> None:
-        if self._home is not None:  # first tries only, so before the Explorer records them
-            self._home.watch([
+        if self._home is not None or self._projects is not None:
+            # first tries only, so before the Explorer records them
+            first = [
                 (r.view.family, r.goal.forecast, r.verdict == "match")
                 for r in results
                 if r.goal is not None and not self._explorer.tried(r.view.id)
-            ])
+            ]
+            if self._home is not None:
+                self._home.watch(first)
+            if self._projects is not None:
+                progress = self._home.progress if self._home is not None else lambda family: 0.0
+                self._projects.watch(first, progress)
         self._explorer.learn(results)
         if self._critic is not None:
             self._critic.learn(results)
@@ -96,3 +107,5 @@ class Half:
             self._critic.save(folder)
         if self._home is not None:
             self._home.save(folder)
+        if self._projects is not None:
+            self._projects.save(folder)

@@ -30,6 +30,7 @@ class Explorer:
     ) -> None:
         self._picture = "picture" not in without
         self.home, self.slots = None, Slots(None)
+        self.projects = None  # step 03.6, set by the Half
         self._rng = random.Random(f"explorer:{seed}")
         stored = {}
         for name in ("forecasts", "families", "other_half", "attempted"):
@@ -52,9 +53,13 @@ class Explorer:
         open_views = [view for view in views if view.id not in self._solved]
         self._rng.shuffle(open_views)
         open_views.sort(key=self._worth, reverse=True)  # stable: equal values keep the random order
-        chosen = open_views[:count]
+        claimed = [] if self.projects is None else self.projects.claim(open_views, count)
+        mine = {view.id for view in claimed}
+        rest = [view for view in open_views if view.id not in mine]
+        chosen = [*claimed, *rest[: count - len(claimed)]]
         chances = self.forecast(chosen, tools)
-        return [Goal(v.id, p, "random") for v, p in zip(chosen, chances, strict=True)]
+        return [Goal(v.id, p, "progress" if v.id in mine else "random")
+                for v, p in zip(chosen, chances, strict=True)]
 
     def _worth(self, view: View) -> int:
         """Forecast is the family's share of first tries solved: cheap, known before choosing."""
