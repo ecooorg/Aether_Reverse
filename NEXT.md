@@ -17,7 +17,7 @@ finished in the [results](https://github.com/ecooorg/Aether/blob/main/docs/RESUL
 - [x] WORLD-00: foundation. Here: new folders `champion/` and `challenger/`, random choice of goals as a baseline.
 - [x] WORLD-01: Solver and Explorer on real sequences. Here: Explorer with rehearsal and forecasts.
 - [x] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: Critic: refute matches, find simpler rivals; Explorer foretells its doubt.
-- [ ] WORLD-03: a source of growth, sought by the tournament of prototypes (step 03.30); then a homeostat that decides what to do. Here: nothing to do; Explorer, Critic and homeostat of version 2 stay unchanged as the yardstick.
+- [ ] WORLD-03: a source of growth. Parts proven in the tournament enter through `challenger/`, one at a time (Owner, 2026-12-29). Here: the accepted champion stays as it is until a challenger wins and is confirmed.
 - [ ] WORLD-04: seven days alone and the switch-off test. Here: no manual repair for a week.
 - [ ] WORLD-05: challengers proposed by the agent itself. Here: change its own skills, then its own mechanisms.
 - [ ] WORLD-06: second world: small open-source functions with tests.
