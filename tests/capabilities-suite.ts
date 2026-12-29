@@ -1640,7 +1640,7 @@ check('Docs', 'architecture and MCP reference contracts remain internally valid'
         await docs('INDEX.md')
     ];
     assert.ok(!/### Fact categories \(planned\)/.test(arch), 'fact categories are implemented, not planned');
-    assert.ok(index.includes('[NEXT.md](../NEXT.md)'), 'docs index identifies NEXT.md as the active task queue');
+    assert.ok(index.includes('[NEXT.md](../NEXT.md)'), 'docs index names NEXT.md');
     const securityRulesLink = '[AGENTS.md](../AGENTS.md)';
     assert.ok(index.includes(securityRulesLink), 'docs index points to the authoritative security rules');
     for (const sentence of mcp.split(/(?<=\.)\s+/).filter(x => x.length > 40))
@@ -3092,10 +3092,10 @@ check('Legacy Android', 'L0 reference trials pass on crafted fixtures', async ()
     const report = await runAndroidReferenceTrials();
     assert.equal(report.ok, true);
 });
-check('Task queue', 'NEXT holds only the development strategy', () => {
+check('Task queue', 'NEXT points to the one source of the state of work and keeps no list', () => {
     const queue = readFileSync(path.join(ROOT, 'NEXT.md'), 'utf8');
-    const steps = [0, 1, 2, 3, 4, 5, 6, 7].map(number => `WORLD-0${number}`);
-    assert.deepEqual([...queue.matchAll(/^- \[.\] (WORLD-\d\d)/gm)].map(m => m[1]), steps);
+    assert.ok(queue.includes('AETHER_PROGRESS.json'));
+    assert.doesNotMatch(queue, /^\s*- \[.\]/m);
 });
 check('Legacy governance', 'legacy profiles never emit analogy labels without a deterministic basis', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'cap-analogy-'));

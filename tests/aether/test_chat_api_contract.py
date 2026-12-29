@@ -92,7 +92,7 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'setInterval(' not in APP
     assert 'schedulePoll(10000)' in APP
     assert 'new-messages' in (ROOT/'aether-ui/index.html').read_text(encoding='utf-8')
-    assert 'aether-chat-v17' in (ROOT/'aether-ui/sw.js').read_text(encoding='utf-8')
+    assert 'aether-chat-v18' in (ROOT/'aether-ui/sw.js').read_text(encoding='utf-8')
     assert 'const host=$("messages"),wasAtBottom=nearBottom(host),oldTop=host.scrollTop;' in APP
     assert 'if(previous===signature)continue;' in APP
     assert 'else if(!wasAtBottom&&changed){if(added)showNewMessages(newMessageCount+added);host.scrollTop=oldTop}' in APP
@@ -101,9 +101,9 @@ def test_chat_updates_incrementally_without_rebuilding_or_forcing_scroll_on_ever
     assert 'document.addEventListener("visibilitychange"' in APP
 
 
-def test_queue_holds_only_the_strategy_and_keeps_the_gates():
+def test_queue_points_to_the_one_source_and_keeps_the_gates():
     queue=(ROOT/"NEXT.md").read_text(encoding="utf-8")
-    assert all(f"WORLD-0{number}" in queue for number in range(8))
+    assert "AETHER_PROGRESS.json" in queue
     assert "Package 1" not in queue
     assert "evolution_enabled: false" in queue
     assert "test_evolution_enabled: false" in queue

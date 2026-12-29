@@ -57,9 +57,10 @@ def test_candidate_sandbox_excludes_private_state_and_host_dependencies():
 
 
 
-def test_queue_is_the_development_strategy_only():
+def test_queue_points_to_the_one_source_and_keeps_no_second_list():
     queue = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    assert re.findall(r"^- \[.\] (WORLD-\d\d)", queue, flags=re.MULTILINE) == [f"WORLD-0{n}" for n in range(8)]
+    assert "AETHER_PROGRESS.json" in queue
+    assert not re.findall(r"^\s*- \[.\]", queue, flags=re.MULTILINE)
     assert "evolution_enabled: false" in queue
     assert "test_evolution_enabled: false" in queue
 

@@ -20,7 +20,7 @@ Motivation combines evidence-grounded signals such as knowledge gaps, informatio
 
 ## The loop with the Lab: forecast, surprise, question
 
-**Not running since 2026-12-25** (Owner decision): the pulse and the Lab submission that drove this loop are retired. The code belongs to the frozen original; the text below keeps the tense of the time when it ran. The present agent has its own [architecture](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
+**Not running since 2026-12-25** (Owner decision): the pulse and the Lab submission that drove this loop are retired. The code belongs to the frozen original; the text below keeps the tense of the time when it ran. The present agent has its own [architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md).
 
 This is where motivation meets real outcomes. `scripts/lab_submit.py` runs hourly with six attempts; `aether/core/initiative.py` publishes the same signals for the pulse. The mechanism belongs to Reverse alone; Genesis works on a different principle.
 

@@ -5,21 +5,21 @@ Read [AGENTS.md](../AGENTS.md) first; it is the sole instruction and authority e
 ## Rules
 
 1. List every live `docs/*.md` file below and enforce its byte limit.
-2. One topic, one authoritative document. Task status lives only in `NEXT.md`.
+2. One topic, one authoritative document. Task status lives only in `AETHER_PROGRESS.json` of ecooorg/Aether.
 3. Git commit history and annotated tags are the authoritative change history. Prepare release notes only when the Owner explicitly requests them; never generate them automatically.
 4. Move superseded documents to private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/`; never keep public historical copies.
 5. Do not paste logs. Record exact run IDs and SHAs.
-6. Keep links valid and documentation status aligned with NEXT.md and exact-SHA evidence.
+6. Keep links valid and documentation status aligned with exact-SHA evidence.
 
 ## Status words
 
-working · implemented, not accepted · planned · experimental · blocked. Task state is in NEXT.md; runtime status comes from code, configuration and exact-SHA workflow evidence.
+working · implemented, not accepted · planned · experimental · blocked. Task state is in `AETHER_PROGRESS.json` of ecooorg/Aether; runtime status comes from code, configuration and exact-SHA workflow evidence.
 
 ## Map
 
 | Topic | Documents |
 |---|---|
-| Rules and execution queue | [AGENTS.md](../AGENTS.md), [NEXT.md](../NEXT.md) |
+| Rules, and where the work is written down | [AGENTS.md](../AGENTS.md), [NEXT.md](../NEXT.md) |
 | Change history | Git commits and annotated release tags; release notes only on explicit Owner request |
 | Core architecture and MCP | [ARCHITECTURE.md](ARCHITECTURE.md), [CAPABILITIES.md](CAPABILITIES.md), [MCP.md](MCP.md) |
 | Security and benchmarks | [AGENTS.md](../AGENTS.md), [BENCHMARKS.md](BENCHMARKS.md) |
@@ -30,9 +30,8 @@ working · implemented, not accepted · planned · experimental · blocked. Task
 
 Last reviewed against the root `VERSION` file.
 
-## The new half of the agent
+## The champion of the closed line
 
-- [Architecture of the united agent](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md) — Explorer, Critic and homeostat in `champion/`, their memory and journal.
-- [Development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md) — what is under way, all of it in Aether_Lab. The champion is frozen since 2026-12-29.
+- `champion/` (Explorer, Critic, homeostat) with its memory and journal belongs to the closed line of number sequences; its description is in private `Aether-data` (`archive/documentation-cleanup/2026-12-29/Aether/docs/`).
 
 The technical documents above describe the frozen original (`aether/`, `src/`): code that stays and is tested, but not run.

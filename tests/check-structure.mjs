@@ -95,16 +95,15 @@ for (const workflow of files.filter(file => file.p.startsWith('.github')
   }
 }
 
-// 4. Queue policy: NEXT.md holds only the agent development strategy (Owner decision 2026-12-26).
+// 4. Queue policy: NEXT.md points to the one source of the state of work and keeps no list (Owner decision 2026-12-29).
 const nextPlan = readFileSync('NEXT.md', 'utf8');
 try {
   execFileSync(process.execPath, ['.github/scripts/agents-core-check.mjs', 'AGENTS.md'], { stdio: 'pipe' });
 } catch (error) {
   errors.push(`AGENTS.md Shared Core check failed: ${String(error.stderr || error.message).trim()}`);
 }
-for (const task of [0, 1, 2, 3, 4, 5, 6, 7].map(number => `WORLD-0${number}`)) {
-  if (!nextPlan.includes(task)) errors.push(`NEXT.md is missing ${task}`);
-}
+if (!nextPlan.includes('AETHER_PROGRESS.json')) errors.push('NEXT.md does not point to AETHER_PROGRESS.json');
+if (/^\s*- \[[ x]\]/m.test(nextPlan)) errors.push('NEXT.md keeps a second list of tasks');
 if (!nextPlan.includes('evolution_enabled: false') || !nextPlan.includes('test_evolution_enabled: false')) {
   errors.push('NEXT.md must preserve both disabled self-evolution safety flags');
 }

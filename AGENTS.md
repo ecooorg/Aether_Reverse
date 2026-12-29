@@ -150,16 +150,16 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ## Project rules — Aether_Reverse
 
-- The ecosystem execution register is canonically maintained in `ecooorg/Aether/AETHER_EXECUTION_REGISTER.json`. `aether-ui/execution-register.json` is a generated read-only view. Submit status proposals only as `.execution-register/updates/<unique-id>.json` records conforming to Aether's `schemas/execution-register-update.schema.json`; never edit the generated view. A `completed` proposal requires a successful workflow run on the exact source SHA on `main` and a digest-verified independent acceptance report from another repository.
+- The state of all work, of every repository, has one source: [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json) in `ecooorg/Aether`; the register, the live state and the Control Center are made from it. Root `NEXT.md` only points there and keeps no list of tasks. No local roadmap, second plan or status ledger is permitted.
 
 - Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there. Existing security and release gates remain controlling.
 - No role, document, model result or passing test grants promotion authority. Anything that enters the original needs an explicit Owner decision communicated through AI chat.
 
 ### Current program (Owner decisions, 2026-12-29)
 
-**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. What is under way, next and waiting is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
+**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. The stages are in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), their state only in [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
 
-**This repository is frozen:** it holds the original of Reverse and the champion half Explorer, Critic and homeostat. No work is planned here. The program of number sequences (its [strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md), the champion in two halves, the tournament and the relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+**This repository is frozen:** it holds the original of Reverse and the champion half Explorer, Critic and homeostat. No work is planned here. The program of number sequences (champion in two halves, tournament, relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted; its documents are in `ecooorg/Aether-data` under `archive/documentation-cleanup/2026-12-29/Aether/`. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
 ## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
 
@@ -167,8 +167,8 @@ The subject is motivation, initiative and pseudo-consciousness arising inside th
 
 ### First steps
 
-1. Read this `AGENTS.md`, inspect current code/configuration/workflows/tests, then read `NEXT.md` only for the active task queue. Treat other documents and checkpoints as subordinate references; never use them to infer runtime state.
-2. Take the next task from `NEXT.md`. `aether/state/autonomy.json` has `evolution_authority: false` and both self-evolution flags are false; the repository is frozen. Private data and archives live in `ecooorg/Aether-data`.
+1. Read this `AGENTS.md`, inspect current code/configuration/workflows/tests, then read the state of work in `AETHER_PROGRESS.json` of `ecooorg/Aether`. Treat other documents and checkpoints as subordinate references; never use them to infer runtime state.
+2. No task is planned here. `aether/state/autonomy.json` has `evolution_authority: false` and both self-evolution flags are false; the repository is frozen. Private data and archives live in `ecooorg/Aether-data`.
 3. Version: change only the root `VERSION` file when a deliberate SemVer bump is warranted; do not bump for every documentation or product-code change.
 4. This file may not grow beyond its budget in `tests/aether/test_docs_budget.py`; long policy text lives in `docs/`.
 5. The Shared Core is checked by `.github/scripts/agents-core-check.mjs` (workflow `structure.yml`). Do not edit the text between the Shared Core markers without the Owner's approval.
@@ -186,26 +186,26 @@ This repository holds the new half of the agent (`champion/`, `challenger/`, `jo
 
 The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
 
-Last reviewed against the root `VERSION` file. A2 in the state files describes runtime autonomy of the original only and grants no self-evolution authority; self-evolution remains disabled. The local execution queue is root `NEXT.md`; implementation details and verification contracts remain in their focused technical documents. If a subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
+Last reviewed against the root `VERSION` file. A2 in the state files describes runtime autonomy of the original only and grants no self-evolution authority; self-evolution remains disabled. Implementation details and verification contracts remain in their focused technical documents. If a subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
 
 ### 1. Orientation: read before you change anything
 
 0. Historical documentation is stored only in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Reverse/`. This public repository must not contain a local `archive/` directory or frozen historical document copies. Read this `AGENTS.md` first; subordinate technical specifications are non-authoritative for status and permissions. Do not restore historical copies or use them as current instructions.
-1. Read current code, configuration, workflow definitions and tests before interpreting any status text. `NEXT.md` is the task queue; it is not runtime evidence. The GROUND, TRACE and product patch packages are retired.
+1. Read current code, configuration, workflow definitions and tests before interpreting any status text. A plan is not runtime evidence. The GROUND, TRACE and product patch packages are retired.
 2. Then read what your task touches:
    - Reverse code: `docs/ARCHITECTURE.md` (TypeScript core boundaries and data flow), `docs/CAPABILITIES.md` (capability boundaries and provider adapters), `docs/MCP.md` (MCP wire/tool contract), the security rules in `AGENTS.md`, and the relevant tests/workflows.
    - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem); the motivation, source-evolution, chat and interface documents are archived.
 3. The repository is frozen: change it only to keep its checks working or when the development plan of ecooorg/Aether names it; do not invent other tracks.
-4. If the owner's request is not covered by an approved plan, add a clearly scoped task proposal to `NEXT.md` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
-5. Record actionable defects as uniquely identified items in `NEXT.md` with the affected code path, acceptance test and exact evidence. Do not maintain a second audit backlog or duplicate task status in prose.
-6. When you finish an increment, update code, the relevant tests, `NEXT.md` when task state changes, and only the unique technical contract affected. Do not create or update a changelog; prepare release notes only on explicit Owner request. Never duplicate status across documents.
-7. One source of truth: implementation state is code/config/workflows/tests plus exact-SHA execution evidence. `NEXT.md` is the only local task queue. The sole cross-project strategic roadmap is `https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md`; no Reverse-local roadmap, milestone sequence or capability/status ledger may be created. `ARCHITECTURE.md`, `CAPABILITIES.md` and `MCP.md` define stable technical boundaries, not implementation status; never infer runtime state from documentation.
+4. If the owner's request is not covered by an approved plan, add a clearly scoped step to `AETHER_PROGRESS.json` of `ecooorg/Aether` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
+5. Record actionable defects as steps in `AETHER_PROGRESS.json` of `ecooorg/Aether` with the affected code path, acceptance test and exact evidence. Do not maintain a second audit backlog or duplicate task status in prose.
+6. When you finish an increment, update code, the relevant tests, the step in `AETHER_PROGRESS.json` when its state changes, and only the unique technical contract affected. Do not create or update a changelog; prepare release notes only on explicit Owner request. Never duplicate status across documents.
+7. One source of truth: implementation state is code/config/workflows/tests plus exact-SHA execution evidence. The state of work is only in `AETHER_PROGRESS.json` of `ecooorg/Aether`; no Reverse-local roadmap, milestone sequence or capability/status ledger may be created. `ARCHITECTURE.md`, `CAPABILITIES.md` and `MCP.md` define stable technical boundaries, not implementation status; never infer runtime state from documentation.
 
 Status vocabulary, used everywhere: **done**, **in progress**, **not started**, **open**, **partial**, **pending verification**. Never invent another label.
 
 ### 2. Development and delivery model
 
-The root [`NEXT.md`](NEXT.md) is the authoritative queue; it says that no work is planned here and keeps the closed steps WORLD-00 to WORLD-07.
+The root [`NEXT.md`](NEXT.md) says that no work is planned here and points to the one source of the state of work.
 
 #### 2.1 Mainline and branches
 
@@ -313,7 +313,7 @@ Never weaken, skip or delete a test or check to make a run pass. If a check is w
 - **Rollback parity.** The evolution allowlist exists in three places that must always agree: `security.allowed_evolution_paths` in `aether/config/settings.yaml`, the `case` patterns in `scripts/aether-rollback-evolution.sh`, and the Critic's matcher. The script also requires exactly one changed file. Anything the pipeline may apply must be revertible by the script. Change all of them in one commit together with the parity test.
 - **Untrusted data.** Output of Reverse, web pages, issue comments and anything derived from analysed files is untrusted: it goes into model prompts only inside an explicit untrusted-data block, and only structured numeric or enumerated fields drive decisions.
 - **Secrets and variables.** Repository secrets and variables are configured by the owner (for example `GEMINI_API_KEY`, `APP_CLIENT_ID`, `APP_CLIENT_SECRET`, `SESSION_ENCRYPTION_KEY`, `AETHER_API_WEBHOOK_SECRET`, `CLOUDFLARE_*`; variables such as `AETHER_CHAT_URL`, `MODEL_CASCADE_LIGHT`, `MODEL_CASCADE_STRONG`). Never print, log, commit or echo values. Workflows keep minimal `permissions`.
-- **State files** under `aether/state/` and `aether/memory/` are written by workflows. Do not hand-edit them except for an explicitly authorized migration task recorded in `NEXT.md`.
+- **State files** under `aether/state/` and `aether/memory/` are written by workflows. Do not hand-edit them except for an explicitly authorized migration task recorded in `AETHER_PROGRESS.json`.
 - **Public repository.** Issues and comments are public. Do not route confidential data through the legacy Issues channel.
 
 ### 9. Engineering rules
@@ -362,8 +362,8 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 - Answer in Russian or English, the language the owner writes in. Keep every repository file in English (section 3, item 6).
 - Say what you are about to do in one sentence, do it, then report briefly: what changed, how it was verified (run IDs), what was not verified, and the next natural step. Do not narrate every step.
 - Report format (owner rule, 2026-12-12): reports to the owner are extremely short and concrete: a few sentences on the work done, very short next steps, owner actions only when needed. If every task of the stage was completed without remarks, write only that all planned work is done, with no explanation. Details belong in the repo documents, not in the reply.
-- Ask a question only when the answer changes what you build and cannot be decided from `NEXT.md`, the code or sensible defaults. Otherwise decide and state the decision.
-- If you find a defect outside the current task, neither fix it silently nor hide it: report it and record it in `NEXT.md`.
+- Ask a question only when the answer changes what you build and cannot be decided from the plan, the code or sensible defaults. Otherwise decide and state the decision.
+- If you find a defect outside the current task, neither fix it silently nor hide it: report it and record it as a step in `AETHER_PROGRESS.json` of `ecooorg/Aether`.
 - Owner decisions listed in the stage specifications (marked `D-n`) are the owner's to make. Present the options and the default, and proceed on the default only when the specification says it is safe.
 
 ### 14. AI execution protocol
@@ -374,14 +374,14 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 - Use expected-SHA/fast-forward writes only. Never force-push or overwrite concurrent work.
 - Do not poll unattended experiments or trials unless the Owner requests analysis. After your own push, inspect required checks for that exact SHA once; pending runs are not green.
 - Ask the Owner only for a decision that genuinely requires Owner authority or for an external action that cannot be performed with available tools. The Owner's interaction surface is AI chat only.
-- Do not create a session checkpoint or duplicate task ledger. Read the current repository state and use `NEXT.md` for task order.
+- Do not create a session checkpoint or duplicate task ledger. Read the current repository state and use `AETHER_PROGRESS.json` of `ecooorg/Aether` for task order.
 
 ### Quick reference
 
 | Need | Authoritative source |
 |---|---|
 | Agent instructions, safety and execution policy | `AGENTS.md` |
-| Active task order | `NEXT.md` (task queue only; verify claims against code and exact-SHA evidence) |
+| Active task order | `AETHER_PROGRESS.json` of `ecooorg/Aether` (tasks only; verify claims against code and exact-SHA evidence) |
 | Runtime evolution switches and autonomy state | `aether/config/settings.yaml`, `aether/state/autonomy.json` |
 | MCP tool contract | `docs/MCP.md` (generated by `npm run docs:mcp:write`) |
 | Security implementation | `aether/core/evolution.py`, `aether/core/critic.py`, `aether/config/settings.yaml` |
@@ -429,12 +429,6 @@ Never raise a cap automatically, and never use GitHub's repository `size`, commi
 - Keep candidate generation inert; these provider rules do not grant permission to execute or promote candidate code.
 - Model context is bounded to 128 KiB of source text per generation request. Do not raise this cap without measuring Gemini input tokens; the Free Tier can enforce a per-model input-tokens-per-minute quota even when API keys belong to different projects.
 
-## Goal and approach (Owner, 2026-12-25, updated 2026-12-26)
+## Goal and approach
 
-Aether is to develop initiative and motivation and through them ideas of its own, up to meaningful autonomy under the
-Owner's control. While it is weak, outside models build mechanisms; such help is marked as
-outside work, counted apart and shrinks as the agent's own results grow. The goal is to be reached frugally, by local
-algorithms without huge language models inside. Before a new mechanism is built, open sources are checked for the best current
-methods. The world, not a model, tells a right solution from a lucky one. Every mechanism stays only if it wins its own
-comparison ([development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), section 4). When and how an outside model may be
-asked is in [Operations](https://github.com/ecooorg/Aether/blob/main/docs/OPERATIONS.md), section 6.
+In [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), sections 2 and 4.

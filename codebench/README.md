@@ -1,6 +1,6 @@
 # Code bench
 
-> Finished trial of the preparatory stage (2026-12-25). Kept with its result; nothing runs it. What was learned from it is in the [strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md), section 2.
+> Finished trial of the preparatory stage (2026-12-25). Kept with its result; nothing runs it. What was learned from it is in the strategy of 26.12.2026, section 2, kept in private `Aether-data` (`archive/documentation-cleanup/2026-12-29/Aether/docs/`).
 
 A trial outside the exam: can ready-made rules improve given code, and where do they stop? It changes no agent,
 no copy and no promotion rule. Run by hand: `python3 run.py` (needs numpy, ruff and bandit).
