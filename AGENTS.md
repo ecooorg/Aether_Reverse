@@ -178,7 +178,7 @@ The subject is motivation, initiative and pseudo-consciousness arising inside th
 - C2 in Aether_Reverse (current data layout): `main` is the only permanent branch. Reverse state and the live `memory.db` are stored privately in `ecooorg/Aether-data/reverse/` with daily slices in `reverse/memory-slices/`; workflows load and save them through `scripts/memory_store.py`. Lab operational stores, Arena results, artifacts, slices, branch copies, workflow logs and chat exports are also in private Aether-data. Public `Aether_Lab` retains only the Genesis Stage B shadow population under `data/evolution/genesis/` and its manifest. Private-store integration: `scripts/lab_submit.py` and `aether/core/initiative.py` read task and feedback files only from `AETHER_LAB_LEDGER_DIR`, mounted from private `ecooorg/Aether-data/lab/lab-ledger/` by authenticated sparse checkout using `ECOOORG_DATA_TOKEN`. Missing mounts and read failures fail closed; no public raw-URL fallback exists. Exact-SHA workflow verification remains required before describing the integration as operational. Cloudflare KV, workflow artifacts and browser storage are working copies only. Never copy private data into a public repository.
 - C3 in Aether_Reverse: no workflow has a schedule. Checks run on push; `world-record.yml` is started by the scheduler of the Control Center when a verified session must be taken over.
 
-This repository holds the new half of the agent (`champion/`, `challenger/`, `journal/`) and the frozen original, which consists of three things. These rules apply to every assistant that changes any of them:
+This repository holds half of the champion of the closed line (`champion/`, `challenger/`, `journal/`) and the frozen original, which consists of three things. These rules apply to every assistant that changes any of them:
 
 1. **Reverse** — a compact, local-first analysis core (TypeScript, CLI plus MCP stdio server) that gives an AI research agent verifiable facts about programs and processes.
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded evolution engine. Self-evolution and test-evolution are disabled by both configuration flags. Runtime autonomy A2 is recorded but carries no evolution authority.
@@ -389,7 +389,7 @@ The product is **Reverse**: CLI command `reverse`, npm package `reverse-compact`
 
 | Workflow | Role |
 |---|---|
-| `champion.yml`, `world-record.yml` | Checks of the new half; taking over the memory of a verified session |
+| `champion.yml`, `world-record.yml` | Checks of the champion half; taking over the memory of a verified session |
 | `capabilities.yml`, `structure.yml`, `supply-chain.yml`, `source-size-guard.yml`, `versioning.yml` | Package build/tests, structure and link checks, supply-chain audit, source payload limits, version format |
 | `aether_ci.yml` | Python tests, sandbox build/smoke checks |
 | `nightly-full-verification.yml`, `mutation.yml`, `health-check.yml` | Deep, mutation and health checks, by hand only; the health check is switched off |
@@ -403,18 +403,19 @@ Connectors the AI assistant should have enabled for this project:
 - **github**: commit directly to main (rule 0), read workflow runs and files
 - **Cloudflare**: Worker `aether-chat-api` and the scheduler Worker `ecooorg-scheduler`: deployments, cron schedules, logs
 
-## The original and the new half
+## The original and the half of the champion
 
-**What works and what is frozen.** The new half lives in `champion/`, `challenger/` and `journal/`; everything else, above all
+**Everything here is frozen.** `champion/`, `challenger/` and `journal/` hold half of the champion of the closed line of number sequences; everything else, above all
 `aether/`, `src/` and `tests/`, is the frozen original of the earlier agent: a store of ready parts that is read, tested and kept working,
 but not developed. Nothing is moved into the original without a separate Owner decision.
 
 **Self-evolution stays off.** `evolution_enabled: false` and `test_evolution_enabled: false` remain; Stage B stays NO-GO. A result of
-the new half is no evidence that the original may evolve by itself.
+the champion is no evidence that the original may evolve by itself.
 
 **Where versions run.** Code of a champion or challenger runs only in the jobs of Aether_Lab without secrets and network
-(`world-session.yml`, `world-compare.yml`) and in the tests of `champion.yml`. A challenger enters `champion/` only by a promised, won and
-confirmed comparison, or as a change that is shown to alter no result. Both are recorded in `journal/`.
+(`world-session.yml`, `world-compare.yml`) and in the tests of `champion.yml`. No challenger is started any
+more; code and memory of the champion change only by a promised, won and
+confirmed comparison, recorded in `journal/`.
 
 **Source-payload ceilings.** Run `python -m aether.core.size_limits` before a commit that adds data. Working-tree files without Git internals must
 stay at or below 20 MiB, the Aether-data default-branch tree at or below 500 MiB. Missing, truncated or stale evidence fails closed.
