@@ -155,20 +155,20 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 - Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there. Existing security and release gates remain controlling.
 - No role, document, model result or passing test grants promotion authority. Anything that enters the original needs an explicit Owner decision communicated through AI chat.
 
-### Current program (Owner decisions, 2026-12-26 to 2026-12-29)
+### Current program (Owner decisions, 2026-12-29)
 
-**Direction (Owner, 29.12.2026):** the main work is the seven goals in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked in [the new world](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) (design agreed, to be built); read both before planning any work. Number sequences, the tournament and champion challengers are a side line: what was started is finished, nothing new is started there. Where the paragraph below differs, this one holds.
+**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. What is under way, next and waiting is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
 
-The only active program is the [agent development strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository holds the half that asks what is worth studying and whether it is true: Explorer, Critic and homeostat. Development of the champion was paused on 2026-12-28 and resumed on 2026-12-29 (Owner): a change goes into `challenger/`, one mechanism at a time, and becomes the champion only by a won and confirmed comparison; until then the champion stays as it is. New concepts compete as prototypes in the [tournament](https://github.com/ecooorg/Aether_Lab/blob/main/tournament/README.md) of Aether_Lab. What is under way and next is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); read it before planning any work. The strategy overrides any older passage below. The preparatory stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+**This repository is frozen:** it holds the original of Reverse and the champion half Explorer, Critic and homeostat. No work is planned here. The program of number sequences (its [strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md), the champion in two halves, the tournament and the relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
 ## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
 
-The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means right answers on sequences it has never seen, with false answers counted. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
+The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means the seven goals, each with its own mark. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
 
 ### First steps
 
 1. Read this `AGENTS.md`, inspect current code/configuration/workflows/tests, then read `NEXT.md` only for the active task queue. Treat other documents and checkpoints as subordinate references; never use them to infer runtime state.
-2. Take the next task from `NEXT.md`. `aether/state/autonomy.json` has `evolution_authority: false` and both self-evolution flags are false; only the agent development strategy is worked on. Private data and archives live in `ecooorg/Aether-data`.
+2. Take the next task from `NEXT.md`. `aether/state/autonomy.json` has `evolution_authority: false` and both self-evolution flags are false; the repository is frozen. Private data and archives live in `ecooorg/Aether-data`.
 3. Version: change only the root `VERSION` file when a deliberate SemVer bump is warranted; do not bump for every documentation or product-code change.
 4. This file may not grow beyond its budget in `tests/aether/test_docs_budget.py`; long policy text lives in `docs/`.
 5. The Shared Core is checked by `.github/scripts/agents-core-check.mjs` (workflow `structure.yml`). Do not edit the text between the Shared Core markers without the Owner's approval.
@@ -195,7 +195,7 @@ Last reviewed against the root `VERSION` file. A2 in the state files describes r
 2. Then read what your task touches:
    - Reverse code: `docs/ARCHITECTURE.md` (TypeScript core boundaries and data flow), `docs/CAPABILITIES.md` (capability boundaries and provider adapters), `docs/MCP.md` (MCP wire/tool contract), the security rules in `AGENTS.md`, and the relevant tests/workflows.
    - Aether code: `docs/AETHER_ARCHITECTURE.md` (optional Python cognitive subsystem); the motivation, source-evolution, chat and interface documents are archived.
-3. The only active work is the agent development strategy in `NEXT.md`; do not invent other tracks.
+3. The repository is frozen: change it only to keep its checks working or when the development plan of ecooorg/Aether names it; do not invent other tracks.
 4. If the owner's request is not covered by an approved plan, add a clearly scoped task proposal to `NEXT.md` and proceed with independent approved work; ask the owner only when scope, authority or an irreversible decision genuinely requires it. Do not use an unanswered clarification as a reason to leave unrelated work idle.
 5. Record actionable defects as uniquely identified items in `NEXT.md` with the affected code path, acceptance test and exact evidence. Do not maintain a second audit backlog or duplicate task status in prose.
 6. When you finish an increment, update code, the relevant tests, `NEXT.md` when task state changes, and only the unique technical contract affected. Do not create or update a changelog; prepare release notes only on explicit Owner request. Never duplicate status across documents.
@@ -205,7 +205,7 @@ Status vocabulary, used everywhere: **done**, **in progress**, **not started**, 
 
 ### 2. Development and delivery model
 
-The root [`NEXT.md`](NEXT.md) is the authoritative queue; it holds only the steps of the agent development strategy (WORLD-00 to WORLD-07).
+The root [`NEXT.md`](NEXT.md) is the authoritative queue; it says that no work is planned here and keeps the closed steps WORLD-00 to WORLD-07.
 
 #### 2.1 Mainline and branches
 
@@ -431,11 +431,10 @@ Never raise a cap automatically, and never use GitHub's repository `size`, commi
 
 ## Goal and approach (Owner, 2026-12-25, updated 2026-12-26)
 
-The two halves of Aether are to develop, together, initiative and motivation and through them ideas of their own, up to
-meaningful autonomy under the Owner's control. While they are weak, outside models build mechanisms; such help is marked as
+Aether is to develop initiative and motivation and through them ideas of its own, up to meaningful autonomy under the
+Owner's control. While it is weak, outside models build mechanisms; such help is marked as
 outside work, counted apart and shrinks as the agent's own results grow. The goal is to be reached frugally, by local
 algorithms without huge language models inside. Before a new mechanism is built, open sources are checked for the best current
 methods. The world, not a model, tells a right solution from a lucky one. Every mechanism stays only if it wins its own
-comparison ([strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md),
-[rules of comparison](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md)). When and how an outside model may be
+comparison ([development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), section 4). When and how an outside model may be
 asked is in [Operations](https://github.com/ecooorg/Aether/blob/main/docs/OPERATIONS.md), section 6.
