@@ -19,7 +19,7 @@ Every delivered main increment must be checked on its exact commit SHA by:
 - Structure — nested source/import and Markdown-link integrity.
 - Supply chain — production dependency audit, npm signatures and SBOM.
 
-Record run IDs and exact source SHAs in NEXT.md only when they change an active task's acceptance evidence; otherwise rely on the workflow's exact-SHA records. A green run on another SHA is not evidence for the current commit.
+Record run IDs and exact source SHAs in the step of `AETHER_PROGRESS.json` of ecooorg/Aether only when they change an active task's acceptance evidence; otherwise rely on the workflow's exact-SHA records. A green run on another SHA is not evidence for the current commit.
 
 Capabilities push runs use the Linux Node 22 job to keep routine verification inexpensive. The manual workflow_dispatch matrix can run os: all for Linux, macOS and Windows on Node 22/24 when cross-platform coverage is needed. Structure also supports a manual OS matrix. Do not infer Windows/macOS results from Linux-only runs.
 
