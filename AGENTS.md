@@ -181,7 +181,7 @@ Reverse are frozen and do not compete.
 
 ### Project notes on Core C2 and C3
 
-- C2 in Aether_Reverse (current data layout): `main` is the only permanent branch. Reverse state and the live `memory.db` are stored privately in `ecooorg/Aether-data/reverse/` with daily slices in `reverse/memory-slices/`; workflows load and save them through `scripts/memory_store.py`. Lab operational stores, Arena results, artifacts, slices, branch copies, workflow logs and chat exports are also in private Aether-data. Public `Aether_Lab` retains only the Genesis Stage B shadow population under `data/evolution/genesis/` and its manifest. Private-store integration: `scripts/lab_submit.py` and `aether/core/initiative.py` read task and feedback files only from `AETHER_LAB_LEDGER_DIR`, mounted from private `ecooorg/Aether-data/lab/lab-ledger/` by authenticated sparse checkout using `ECOOORG_DATA_TOKEN`. Missing mounts and read failures fail closed; no public raw-URL fallback exists. Exact-SHA workflow verification remains required before describing the integration as operational. Cloudflare KV, workflow artifacts and browser storage are working copies only. Never copy private data into a public repository.
+- C2 in Aether_Reverse (current data layout): `main` is the only permanent branch. Reverse state and the live `memory.db` are stored privately in `ecooorg/Aether-data/reverse/` (the daily slices written until 31.12.2026 were removed at the Owner's word); workflows load and save them through `scripts/memory_store.py`. Lab operational stores, Arena results, artifacts, slices, branch copies, workflow logs and chat exports are also in private Aether-data. Public `Aether_Lab` retains only the Genesis Stage B shadow population under `data/evolution/genesis/` and its manifest. Private-store integration: `scripts/lab_submit.py` and `aether/core/initiative.py` read task and feedback files only from `AETHER_LAB_LEDGER_DIR`, mounted from private `ecooorg/Aether-data/lab/lab-ledger/` by authenticated sparse checkout using `ECOOORG_DATA_TOKEN`. Missing mounts and read failures fail closed; no public raw-URL fallback exists. Exact-SHA workflow verification remains required before describing the integration as operational. Cloudflare KV, workflow artifacts and browser storage are working copies only. Never copy private data into a public repository.
 - C3 in Aether_Reverse: no workflow has a schedule. Checks run on push; `world-record.yml` is started by the scheduler of the Control Center when a verified session must be taken over.
 
 This repository holds half of the champion of the closed line (`champion/`, `challenger/`, `journal/`) and the frozen original, which consists of three things. These rules apply to every assistant that changes any of them:
@@ -190,7 +190,7 @@ This repository holds half of the champion of the closed line (`champion/`, `cha
 2. **Aether** — an optional Python 3.12 cognitive subsystem (`aether/`) with persistent memory, a truth-valued knowledge graph, an owner chat (Issues and a private Cloudflare-hosted PWA) and a guarded evolution engine. Self-evolution and test-evolution are disabled by both configuration flags. Runtime autonomy A2 is recorded but carries no evolution authority.
 3. **The delivery machinery** — GitHub Actions workflows, the Owner Console (`aether-ui/`) and the chat Worker (`aether-api/`). The workflows that deployed the last two are retired.
 
-The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`, daily slices in `reverse/memory-slices/`); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
+The live `aether/memory/memory.db` is stored in the private `ecooorg/Aether-data` (`reverse/`; the daily slices written until 31.12.2026 were removed at the Owner's word); workflows load and save it with `scripts/memory_store.py`, and main keeps no copy (owner decisions 2026-12-20 and 2026-12-21: the file is git-ignored, history is squashed regularly).
 
 Last reviewed against the root `VERSION` file. A2 in the state files describes runtime autonomy of the original only and grants no self-evolution authority; self-evolution remains disabled. Implementation details and verification contracts remain in their focused technical documents. If a subordinate document disagrees with this file or current code, current code and this file win; correct or archive the conflicting document in the same change.
 
@@ -247,7 +247,6 @@ Use SemVer 2.0.0 in the root `VERSION` file. Version changes are deliberate and 
 - Apply MAJOR/MINOR/PATCH according to `VERSIONING_STANDARD.md`; never infer or automatically increment a version.
 - Do not leave a stale prerelease label after later steps shipped.
 - Capability tests read the expected product version directly from root `VERSION` and assert that package/service manifests do not define competing product versions.
-- When a product patch closes, its row in the status table says **done** with the release, never *in progress*.
 
 ### 5. Repository layout
 
