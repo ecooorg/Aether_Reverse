@@ -1,6 +1,6 @@
 # Capability boundaries and provider adapters
 
-This document defines stable capability semantics, provider registration boundaries and format-specific constraints. It is not a runtime inventory, implementation-status ledger or task queue. Current behavior must be checked in source and exact-SHA tests; uncompleted work belongs only in root `NEXT.md`.
+This document defines stable capability semantics, provider registration boundaries and format-specific constraints. It is not a runtime inventory, implementation-status ledger or task queue. Current behavior must be checked in source and exact-SHA tests; the state of work is only in `AETHER_PROGRESS.json` of ecooorg/Aether.
 
 ## Result status semantics
 

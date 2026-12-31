@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document defines the architecture of the standalone TypeScript analysis core under `src/`, including its CLI and MCP entry points. It does not describe the optional Python cognitive subsystem (`AETHER_ARCHITECTURE.md`) or the MCP wire contract (`MCP.md`). It is an architecture contract, not an implementation inventory, status report or task queue. Current behavior is established from code, tests and exact-SHA CI; local work order is only in `NEXT.md`.
+This document defines the architecture of the standalone TypeScript analysis core under `src/`, including its CLI and MCP entry points. It does not describe the optional Python cognitive subsystem (`AETHER_ARCHITECTURE.md`) or the MCP wire contract (`MCP.md`). It is an architecture contract, not an implementation inventory, status report or task queue. Current behavior is established from code, tests and exact-SHA CI; the state of work is only in `AETHER_PROGRESS.json` of ecooorg/Aether.
 
 ## Purpose and responsibility boundaries
 
